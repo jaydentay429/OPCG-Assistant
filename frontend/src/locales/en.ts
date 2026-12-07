@@ -512,27 +512,38 @@ const dict: Record<string, string> = {
   "legal.updated": "This notice is provided for transparency and may be updated over time.",
   "legal.disclaimer.title": "Disclaimer",
   "legal.disclaimer.p1":
-    "OPCG Card Assistant is an unofficial, fan-made website and browser tool. It is not affiliated with, endorsed by, approved by, or officially connected with BANDAI, Bandai Namco, Shueisha, Toei Animation, or the official ONE PIECE CARD GAME.",
+    "OPCG Card Assistant is an unofficial, fan-made website and browser tool. It is not produced, endorsed, sponsored or approved by BANDAI CO., LTD., Bandai Namco, Shueisha, Toei Animation or Eiichiro Oda, and it is not officially connected with the ONE PIECE CARD GAME.",
   "legal.disclaimer.p2":
-    "All trademarks, card names, artwork, logos, and game terminology remain the property of their respective owners. Any use on this site is for fan reference, deck-building, collection tracking, and rules practice only.",
+    "ONE PIECE and the ONE PIECE CARD GAME, including card names, card text, card images, logos and game terms, are trademarks and copyrighted works of their respective owners. We use them only so players can look up cards, build decks, track collections and practise the rules.",
   "legal.disclaimer.p3":
-    "Market price figures (when shown) are third-party references such as Yuyu-tei and may be incomplete or outdated. Always confirm prices on the original source before buying or selling.",
+    "Card images are copies of images published on official ONE PIECE CARD GAME sources. We keep them on our own image server (img.optcgassistant.com) so pages load quickly, and show them only to identify cards. We do not sell card images.",
   "legal.disclaimer.p4":
-    "The live battle feature is a community practice sandbox for learning turn structure and effects. It is not an official digital client and may differ from tournament or printed rulings.",
+    "Market price figures (when shown) are third-party references such as Yuyu-tei and may be incomplete or outdated. Always confirm prices on the original source before buying or selling.",
   "legal.disclaimer.p5":
+    "The practice board is a rules-learning aid for turn structure and card effects. It is not a digital version of the ONE PIECE CARD GAME or an official client, and it may differ from tournament or printed rulings.",
+  "legal.disclaimer.p6":
     "This project accepts voluntary sponsorship to help with hosting costs. Sponsorship does not purchase advertising inventory for rights-holder brands, and sponsors are not endorsed by BANDAI or related parties.",
-  "legal.disclaimer.p6": "For copyright or trademark concerns, contact jaydentay429@gmail.com. We aim to review good-faith notices promptly. This page is not legal advice.",
+  "legal.disclaimer.p7":
+    "Rights holders: email legal@optcgassistant.com with the material or page address you want removed. We reply within 48 hours and remove the named card images, pages or features within 48 hours of a valid notice. Please support the official game.",
+  "legal.disclaimer.p8":
+    "This page is not legal advice.",
   "legal.terms.title": "Terms of Use",
   "legal.terms.p1":
     "By using OPCG Card Assistant you agree to use it as an unofficial fan tool for personal, non-infringing purposes such as searching cards, building decks, tracking a collection, and practicing rules.",
   "legal.terms.p2":
     "Accounts are for your own use. Do not attempt to disrupt the service, abuse multiplayer rooms, scrape the site aggressively, or use the service to misrepresent affiliation with rights holders.",
   "legal.terms.p3":
-    "Features are provided as-is without warranty. Card text encoding, AI opponents, and price data may contain errors. You are responsible for verifying official materials when accuracy matters.",
+    "Posts, comments, deck names and other content you submit are your responsibility. You keep any rights you have in it and let us display it on this site. Do not post official card image files or scans, unreleased card leaks, counterfeit or proxy cards (or where to buy or make them), other people's personal data, spam, or anything that pretends to be official, BANDAI staff, a shop or a moderator. We may remove such content and warn, mute or suspend the account.",
   "legal.terms.p4":
-    "We may suspend access that harms other users or the service. We may update these terms; continued use after changes means you accept the updated terms.",
+    "The Cards & Trade forum is a place to talk. We do not handle money or cards, do not hold payments and do not guarantee any trade, so you trade at your own risk. Trade posts should state the card number, condition, price in RM and area. Meeting in person or using a platform with buyer protection is safer.",
   "legal.terms.p5":
-    "Questions about these terms: jaydentay429@gmail.com.",
+    "Takedown notices: if you believe content on this site infringes your rights, email legal@optcgassistant.com with your name, the material, the page address and how you hold the rights. We reply within 48 hours and remove material named in a valid notice within 48 hours. If your post was removed and you think that was a mistake, reply to our notice email. Accounts that repeatedly post infringing material will be suspended.",
+  "legal.terms.p6":
+    "Features are provided as-is without warranty. Card text encoding, AI opponents, and price data may contain errors. You are responsible for verifying official materials when accuracy matters.",
+  "legal.terms.p7":
+    "We may suspend access that harms other users or the service. We may update these terms; continued use after changes means you accept the updated terms.",
+  "legal.terms.p8":
+    "Questions about these terms: legal@optcgassistant.com.",
   "legal.privacy.title": "Privacy",
   "legal.privacy.p1":
     "We process account information you provide (such as username and email) to operate login, password reset, and synced features like decks, collection, and binder data.",
@@ -541,7 +552,7 @@ const dict: Record<string, string> = {
   "legal.privacy.p3":
     "We do not sell personal data. We do not run third-party display ad networks on this site as a revenue product.",
   "legal.privacy.p4":
-    "If you are in Malaysia or elsewhere with personal-data laws, you may request access or deletion of account data by emailing jaydentay429@gmail.com, subject to security checks and legal exceptions.",
+    "If you are in Malaysia or elsewhere with personal-data laws, you may request access or deletion of account data by emailing legal@optcgassistant.com, subject to security checks and legal exceptions.",
   "legal.privacy.p5":
     "This notice may change as the service evolves. Contact the same email for privacy questions.",
   "play.title": "Live Battle",

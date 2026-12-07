@@ -6,8 +6,8 @@ import { useI18n } from "@/lib/i18n";
 type DocId = "disclaimer" | "terms" | "privacy";
 
 const PARA_COUNTS: Record<DocId, number> = {
-  disclaimer: 6,
-  terms: 5,
+  disclaimer: 8,
+  terms: 8,
   privacy: 5,
 };
 

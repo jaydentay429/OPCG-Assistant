@@ -92,8 +92,8 @@ def test_normal_name_search_ranks_exact_name_before_a_substring():
 def test_set_prefixes_and_fullwidth_card_numbers():
     """Partial set codes match ids only. Counts are the live catalog."""
     expected = {
-        "P-": (259, "P-001"),
-        "P": (259, "P-001"),
+        "P-": (260, "P-001"),
+        "P": (260, "P-001"),
         "OP": (3663, "OP01-001"),
         "Op": (3663, "OP01-001"),
         "OP1": (1503, "OP10-001"),
