@@ -13,6 +13,7 @@ import smtplib
 import sqlite3
 import tempfile
 import threading
+import time
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from pathlib import Path
@@ -2248,6 +2249,69 @@ def ensure_market_price_data_fresh() -> None:
             load_market_price_data()
     finally:
         _market_price_reload_lock.release()
+
+
+# The daily official sync rewrites index/cards_by_id.json while the API keeps
+# running. Without a reload, new cards only appeared after a restart (deploy).
+# A request checks the file at most once per CARDS_INDEX_CHECK_SECONDS; a
+# changed file is reloaded on a background thread, so no request waits on the
+# parse and every request keeps the snapshot already in memory until the new
+# one is ready. A failed read (half-written file, bad JSON) keeps the old
+# snapshot and is retried on the next check.
+CARDS_INDEX_CHECK_SECONDS = 60.0
+cards_index_mtime = 0.0
+_cards_index_last_check = 0.0
+_cards_index_reload_lock = threading.Lock()
+
+
+def _cards_index_file_mtime() -> float:
+    try:
+        return INDEX_PATH.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+def reload_cards_index_if_changed() -> bool:
+    """Reload the card index when its file changed. True when a reload happened."""
+    global cards_index_mtime
+    if _cards_index_file_mtime() <= cards_index_mtime:
+        return False
+    if not _cards_index_reload_lock.acquire(blocking=False):
+        return False
+    try:
+        mtime_before = _cards_index_file_mtime()
+        if mtime_before <= cards_index_mtime:
+            return False
+        try:
+            load_cards_index()
+            rebuild_local_image_url_map()
+            rebuild_filter_index()
+        except Exception as exc:  # keep serving the previous snapshot
+            _log.warning("cards index reload failed, keeping previous snapshot: %s", exc)
+            return False
+        if _cards_index_file_mtime() == mtime_before:
+            cards_index_mtime = mtime_before
+        # else: the file changed during the read; the next check reloads again.
+        return True
+    finally:
+        _cards_index_reload_lock.release()
+
+
+def ensure_cards_index_fresh(now: float | None = None) -> None:
+    global _cards_index_last_check
+    current = time.monotonic() if now is None else now
+    if current - _cards_index_last_check < CARDS_INDEX_CHECK_SECONDS:
+        return
+    _cards_index_last_check = current
+    if _cards_index_file_mtime() <= cards_index_mtime:
+        return
+    threading.Thread(target=reload_cards_index_if_changed, daemon=True).start()
+
+
+@app.middleware("http")
+async def _cards_index_freshness_middleware(request: Request, call_next):
+    ensure_cards_index_fresh()
+    return await call_next(request)
 
 
 def _is_hard_miss_price_status(status: str) -> bool:
@@ -7177,6 +7241,8 @@ def startup_event() -> None:
     card_comments.init_card_comments_db()
     load_official_snapshot_data()
     load_cached_attribute_map()
+    global cards_index_mtime
+    cards_index_mtime = _cards_index_file_mtime()
     load_cards_index()
     rebuild_local_image_url_map()
     rebuild_filter_index()

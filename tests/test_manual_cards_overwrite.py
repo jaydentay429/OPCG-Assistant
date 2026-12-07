@@ -36,6 +36,7 @@ def test_seed_matches_index_and_ids_are_unique():
         "EB05-008",
         "EB05-040",
         "P-160",
+        "P-162",
         "OP18-089",
         "OP18-076",
         "OP18-106",
@@ -553,7 +554,7 @@ def test_seed_matches_index_and_ids_are_unique():
         "EB05-048",
     ):
         assert overrides["cards"][cid]["card_id"] == cid
-    for cid in ("OP18-112", "OP18-111", "OP18-106", "EB05-016-P1"):
+    for cid in ("OP18-112", "OP18-111", "OP18-106", "EB05-016-P1", "P-162"):
         assert cid not in overrides["cards"]
     assert overrides["cards"]["EB05-016"]["card_id"] == "EB05-016"
     assert overrides["cards"]["EB05-048"]["card_id"] == "EB05-048"
@@ -584,8 +585,8 @@ def test_seed_matches_index_and_ids_are_unique():
 
 def test_official_sync_overwrites_screenshot_row_without_duplicates():
     index: dict = {}
-    assert apply_manual_cards(index) == 86
-    assert apply_manual_cards(index) == 86
+    assert apply_manual_cards(index) == 87
+    assert apply_manual_cards(index) == 87
     assert list(index).count("EB05-046") == 1
     assert index["EB05-046"]["name"] == "大和"
 

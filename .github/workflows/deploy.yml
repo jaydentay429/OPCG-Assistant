@@ -191,6 +191,16 @@ jobs:
           bash deploy/optcgassistant/promote-frontend.sh '${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}'
           systemctl restart opcg-web || { journalctl -u opcg-web -n 50 --no-pager || true; exit 1; }
           bash deploy/optcgassistant/wait-http.sh http://127.0.0.1:3000/ opcg-web
+          # The code rsync above replaced index/cards_by_id.json with the
+          # committed copy, which drops cards the daily official sync added
+          # since that commit. Re-run the official sync in the background
+          # (detached, so this job does not wait or spend minutes on it). It
+          # takes the same flock as the 02:00 UTC cron, so it is skipped if one
+          # is already running. The API reloads the index when the file changes.
+          mkdir -p /opt/opcg/logs
+          nohup setsid bash deploy/optcgassistant/run_daily_official_sync.sh \
+            >> /opt/opcg/logs/daily_official_cron.log 2>&1 < /dev/null &
+          echo "started background official sync to restore cards added since the commit"
           EOF
 
       # Read-only. Missing or 0-byte card_effects.json is a warning, not a

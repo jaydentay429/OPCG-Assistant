@@ -30,7 +30,7 @@ export function FooterNote() {
           {t("footer.unofficial")}
         </Link>
         <span aria-hidden="true"> · </span>
-        <a href="mailto:jaydentay429@gmail.com" title={t("sponsor.desc")}>
+        <a href="mailto:contact@optcgassistant.com" title={t("sponsor.desc")}>
           {t("sponsor.title")}
         </a>
         <span aria-hidden="true"> · </span>

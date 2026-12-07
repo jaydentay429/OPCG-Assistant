@@ -205,3 +205,16 @@ HTTPS 与反代
   第一次运行只记下现有卡号（meta/card_alerts_state.json），不会把全部卡当成新卡寄出。
   试跑不发信：cd /opt/opcg/app && CARD_ALERTS_ENABLED=1 .venv/bin/python scripts/send_card_alerts.py --dry-run
   日志：/opt/opcg/logs/daily_card_alerts_latest.log
+
+对战紧急开关（/play 与全部 /battle/* 路由）
+  收到权利人通知、要立刻关掉对战时，在服务器上执行（DigitalOcean 网页 Console 也可以）：
+    sudo bash /opt/opcg/app/deploy/optcgassistant/battle_switch.sh off
+  重新打开：同一条命令把 off 换成 on。只看现况：换成 status。
+  脚本只改 .env 里的 BATTLE_ENABLED 一行并重启 opcg-api；搜索、组牌、价格、论坛照常。
+  关掉后 /battle/* 回 404，WebSocket 拒绝握手，/play 显示「暂停」提示，不必重新部署前端。
+
+部署后的卡表补回
+  GitHub Actions 部署会用仓库里的 index/cards_by_id.json 覆盖服务器那份。重启服务后，workflow 会在后台
+  启动一次 run_daily_official_sync.sh（和每日 cron 共用锁，已经在跑就跳过），把提交之后官方新增的卡补回。
+  API 每 60 秒检查一次 cards_by_id.json，文件变了自动重新载入，不需要重启。
+  日志：/opt/opcg/logs/daily_official_latest.log

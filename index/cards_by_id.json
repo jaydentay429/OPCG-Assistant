@@ -212169,5 +212169,53 @@
     "effect_hans": "【主要】若自己的领航卡拥有包含『B・W』特征时，将最多1张费用2以下的角色卡放回持有者的手牌或卡组下面。\n【反击】自己的领航卡，在这场对战中，力量值+3000。",
     "effect_en": "[Main] If your Leader's type includes \"Baroque Works\", return up to 1 Character with a cost of 2 or less to the owner's hand or the bottom of their deck.\n[Counter] Your Leader gains +3000 power during this battle.",
     "effect_ja": "【メイン】自分のリーダーが『B・W』を含む特徴を持つ場合、コスト2以下のキャラ1枚までを、持ち主の手札かデッキの下に戻す。\n【カウンター】自分のリーダーを、このバトル中、パワー+3000。"
+  },
+  "P-162": {
+    "card_id": "P-162",
+    "preview": true,
+    "manual_source": "official_jp_cardlist",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "pack_id": "P",
+    "name": "Mr.王子",
+    "name_en": "Mr.Prince",
+    "name_ja": "Mr.プリンス",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "藍"
+    ],
+    "colors_en": [
+      "Blue"
+    ],
+    "cost": 1,
+    "power": 2000,
+    "life": null,
+    "counter": 2000,
+    "rarity": "P",
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ],
+    "traits": [
+      "阿拉巴斯坦王國",
+      "草帽一行人"
+    ],
+    "traits_en": [
+      "Alabasta",
+      "Straw Hat Crew"
+    ],
+    "effect": "在規則上，這張卡片的卡片名稱也可視為「香吉士」。\n【登場時】從自己的卡組上面查看5張卡片，公開最多1張擁有《阿拉巴斯坦王國》特徵的卡片，並加入手牌。之後，將其餘卡片依任意順序放到卡組下面，並廢棄1張自己的手牌。",
+    "effect_en": "Also treat this card's name as [Sanji] according to the rules.\n[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Alabasta} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order and trash 1 card from your hand.",
+    "card_sets": [
+      "交流会 2027年1月開催記念品"
+    ],
+    "text_origin": "self_translated_temporary",
+    "effect_ja": "ルール上、このカードはカード名を「サンジ」としても扱う。\n【登場時】自分のデッキの上から5枚を見て、特徴《アラバスタ王国》を持つカード1枚までを公開し、手札に加え、残りを好きな順番でデッキの下に置く。その後、自分の手札1枚を捨てる。"
   }
 }
