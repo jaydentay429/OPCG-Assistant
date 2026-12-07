@@ -27,6 +27,8 @@ OPTCG 工具站：Python API 加 Next.js 前端，界面为繁中、简中、英
 
 官方或第三方来源 → 根目录 `sync_official_cards.py`、`sync_yuyutei_prices.py`、`sync_limitless.py` 等，由 `sync_daily_pipeline.py` 串起来 → `index/*.json` → `app.py` → `frontend/`。
 
+`app.py` 运行中会发现 `index/cards_by_id.json` 被改写：每个请求最多每 60 秒看一次文件时间，变了就在后台线程重新载入（`reload_cards_index_if_changed`），读坏了保留旧资料。所以每日官方同步加的新卡不用重启就会出现。卡组页、系列列表、sitemap 用的 `frontend/src/generated/*` 仍是部署时生成的。
+
 卡图 WebP 由 `scripts/generate_card_webp.py` 从 PNG 另存到 R2（不覆盖原 PNG）。列表页和单卡页异画缩略图用 manifest 里同一个 `?h=` 拼缩略图地址；单卡页主图用全尺寸 WebP。WebP 还没有时回退到 PNG。sitemap、og:image、twitter:image、JSON-LD 仍用 PNG。
 
 效果文本另外走 `scripts/compile_card_effects.py` 与审计脚本，人工修正落在 `index/card_effect_overrides.json`，对战引擎从这里读。界面简中卡名由 `frontend/scripts/generate-hans-names.mjs` 写入 locale 生成文件和 `meta/name_hans_by_en.json`。
@@ -57,7 +59,7 @@ sitemap 的单卡 `<lastmod>` 来自 `index/card_lastmod.json`：`scripts/update
 
 ## 部署
 
-`.github/workflows/deploy.yml` 在 `main` 上构建前端并同步到 VPS。连接用 GitHub Actions secrets `VPS_SSH_KEY`、`VPS_HOST`、`VPS_USER`（只写名字，值在仓库 Secrets 里）。站点与 API 的反代、服务文件在 `deploy/optcgassistant/`。`index/card_effects.json` 在服务器上由 `scripts/compile_card_effects.py` 生成，仓库里只留 0 字节占位。代码 rsync 排除该文件，以及 `index/card_effects.json.tmp`、`index/card_effects.json.new` 和原子写入的 `index/.card_effects.json.*.tmp`，因此部署不会覆盖它；这条 rsync 仍然不用 `--delete`，exclude 在以后加上 `--delete` 时也不会把服务器文件删掉。重启后若该文件缺失或为 0 字节，workflow 只打警告，不失败，不删除，也不重编译。每日官方同步先把 packs 里 R2 还没有的 `<ID>.png` 补上 R2，再从 R2 只补本地缺失的卡图（不覆盖已有文件），然后为还没有的 WebP 衍生图补 w200、w320 和全尺寸（失败只记日志），最后按 R2 对象体重建 manifest。衍生图文件名带内容哈希，manifest 解析会跳过它们，清单仍然只记 PNG 的哈希。卡页图片和 og:image 用的是部署时打进前端的那份 manifest：先拉 VPS 清单，只补上仓库里有而 VPS 没有的卡号（已有条目以 VPS 为准，不删不改），再构建，并把新卡号写回 VPS。每日同步不重新部署前端。
+`.github/workflows/deploy.yml` 在 `main` 上构建前端并同步到 VPS。连接用 GitHub Actions secrets `VPS_SSH_KEY`、`VPS_HOST`、`VPS_USER`（只写名字，值在仓库 Secrets 里）。站点与 API 的反代、服务文件在 `deploy/optcgassistant/`。`index/card_effects.json` 在服务器上由 `scripts/compile_card_effects.py` 生成，仓库里只留 0 字节占位。代码 rsync 排除该文件，以及 `index/card_effects.json.tmp`、`index/card_effects.json.new` 和原子写入的 `index/.card_effects.json.*.tmp`，因此部署不会覆盖它；这条 rsync 仍然不用 `--delete`，exclude 在以后加上 `--delete` 时也不会把服务器文件删掉。重启后若该文件缺失或为 0 字节，workflow 只打警告，不失败，不删除，也不重编译。每日官方同步先把 packs 里 R2 还没有的 `<ID>.png` 补上 R2，再从 R2 只补本地缺失的卡图（不覆盖已有文件），然后为还没有的 WebP 衍生图补 w200、w320 和全尺寸（失败只记日志），最后按 R2 对象体重建 manifest。衍生图文件名带内容哈希，manifest 解析会跳过它们，清单仍然只记 PNG 的哈希。卡页图片和 og:image 用的是部署时打进前端的那份 manifest：先拉 VPS 清单，只补上仓库里有而 VPS 没有的卡号（已有条目以 VPS 为准，不删不改），再构建，并把新卡号写回 VPS。每日同步不重新部署前端。代码 rsync 会用仓库里的 `index/cards_by_id.json` 覆盖服务器那份，所以部署最后会在后台（`nohup setsid`）再跑一次 `run_daily_official_sync.sh`，把提交之后同步进来的卡补回；它和 02:00 UTC 的 cron 共用一把 flock。
 
 对战紧急开关：`deploy/optcgassistant/battle_switch.sh off|on|status` 改服务器 `.env` 的 `BATTLE_ENABLED` 并重启 `opcg-api`，用法见 `deploy/optcgassistant/README.txt`。
 
