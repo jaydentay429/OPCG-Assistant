@@ -152,6 +152,7 @@ ALLOWED_OPS = frozenset(
         "rule_deckout_end_of_turn",
         "rule_deckout_win",
         "cannot_attack_leader_on_play_turn",
+        "cannot_attack_all",
         "rule_ban_events_cost_gte",
         "unsupported",
     }
@@ -735,6 +736,11 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
     if kind == "equalize_don_to_opponent":
         if raw.get("summary"):
             op["summary"] = str(raw.get("summary"))[:160]
+    if kind == "cannot_attack_all":
+        # 「all Characters with a cost of 3 or 4 cannot attack」(P-084): both players' Characters.
+        for key in ("cost_gte", "cost_lte"):
+            if raw.get(key) is not None:
+                op[key] = max(0, min(20, int(raw[key])))
     if kind == "extra_turn":
         if raw.get("summary"):
             op["summary"] = str(raw.get("summary"))[:160]
@@ -749,6 +755,9 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["owner"] = owner
         if raw.get("active_only"):
             op["active_only"] = True
+        for flag in ("given_only", "to_cost_area"):
+            if raw.get(flag):
+                op[flag] = True
     if kind == "rest_don":
         if raw.get("any_number"):
             op["any_number"] = True
@@ -1189,7 +1198,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                 op["duration"] = dur
             if raw.get("per_target_don_attached"):
                 op["per_target_don_attached"] = True
-            for flag in ("per_last_trashed", "per_last_ko"):
+            for flag in ("per_last_trashed", "per_last_ko", "per_last_returned"):
                 # 「for every card trashed」(OP06-014) / 「for every Character K.O.'d」(OP06-095).
                 if raw.get(flag):
                     op[flag] = True
@@ -3634,6 +3643,8 @@ def normalize_card_entry(card_id: str, raw: dict[str, Any] | None) -> dict[str, 
                 out[key] = max(0, min(10, int(raw.get(key) or 0)))
             except (TypeError, ValueError):
                 pass
+    if isinstance(raw, dict) and str(raw.get("deck_only_trait") or "").strip():
+        out["deck_only_trait"] = str(raw["deck_only_trait"]).strip()[:60]
     return out
 
 

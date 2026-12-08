@@ -117,6 +117,9 @@ def script_entry(card_id: str) -> dict[str, Any]:
     for key in ("deck_ban_event_cost_gte", "deck_ban_cost_gte"):
         if script.get(key) is not None:
             entry[key] = script[key]
+    if script.get("deck_only_trait"):
+        # 「you may only include {X} type cards in your deck」(ST37-001, P-117).
+        entry["deck_only_trait"] = str(script["deck_only_trait"])
     return entry
 
 

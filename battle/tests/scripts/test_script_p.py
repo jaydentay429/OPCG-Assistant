@@ -19,6 +19,7 @@ from harness import (
 )
 from test_script_eb03_a import (
     _activate,
+    _counter,
     _drain,
     _inst,
     _options,
@@ -27,6 +28,7 @@ from test_script_eb03_a import (
     _to_choice,
 )
 from test_script_op01_blue_purple import _look_to_bottom
+from test_script_op03_blue_purple import _hit
 from test_script_st01_10 import _cids, _don_total, _leader_act, _opp_attacks
 from test_script_st11_20 import _look_keep
 from test_script_st21_38_a import _opp_effect_ko
@@ -36,7 +38,7 @@ from battle.engine import effective_character_cost, effects_negated_now
 LEADER = "VL:5000"
 OPP = "VL:5000"
 SHC = "Straw Hat Crew"
-UNSUPPORTED = {"P-059", "P-084", "P-117"}
+UNSUPPORTED: set[str] = set()
 
 
 def _attack(st, iid, target="leader"):
@@ -476,6 +478,41 @@ def test_p_058_where_the_wind_blows():
     assert not _inst(st, 0, "f").rested
 
 
+def test_p_059_worlds_continuation():
+    st = match(player(0, "VL:5000::Uta", don_active=2, hand=["P-059"], characters=[ch("a", "V:1:1000"), ch("b", "V:2:2000")]),
+               player(1, OPP), turn_seat=1)
+    _counter(st, "P-059")
+    _to_choice(st)
+    choose(st, 0, "a")
+    _to_choice(st)
+    choose(st, 0, "b")
+    _to_choice(st)
+    choose(st, 0, "leader")
+    _drain(st)
+    assert sorted(st.player(0).hand) == ["V:1:1000", "V:2:2000"] and power(st, 0, "leader") == 9000
+
+
+def test_p_059_stop_after_one():
+    st = match(player(0, "VL:5000::Uta", don_active=2, hand=["P-059"], characters=[ch("a", "V:1:1000"), ch("b", "V:2:2000")]),
+               player(1, OPP), turn_seat=1)
+    _counter(st, "P-059")
+    _to_choice(st)
+    choose(st, 0, "a")
+    _to_choice(st)
+    choose(st, 0, None)
+    _to_choice(st)
+    choose(st, 0, "leader")
+    _drain(st)
+    assert st.player(0).hand == ["V:1:1000"] and power(st, 0, "leader") == 7000
+
+
+def test_p_059_needs_uta_leader():
+    st = match(player(0, LEADER, don_active=2, hand=["P-059"], characters=[ch("a", "V:1:1000")]), player(1, OPP), turn_seat=1)
+    _counter(st, "P-059")
+    _drain(st)
+    assert _cids(st, 0) == ["V:1:1000"] and power(st, 0, "leader") == 5000
+
+
 def test_p_060_tot_musica():
     st = match(player(0, "ST11-001", don_active=2), player(1, OPP, don_active=3))
     play(st, 0, "P-060")
@@ -623,6 +660,30 @@ def test_p_083_shanks():
     _pick(st, ["hand:0:V:1:1000", "x"])
     _drain(st)
     assert power(st, 1, "x") == 4000 and len(st.player(0).hand) == 2
+
+
+def _can_attack(st, seat, iid):
+    return any(a["type"] == "attack" and a.get("attacker_iid") == iid for a in legal_actions(st, seat, catalog))
+
+
+def test_p_084_buggy_cost_3_or_4_cannot_attack():
+    st = match(player(0, "VL:5000::Buggy", characters=[ch("b", "P-084"), ch("x", "V:3:3000"), ch("y", "V:2:2000")]),
+               player(1, OPP, characters=[ch("o4", "V:4:4000"), ch("o5", "V:5:5000")]))
+    assert not _can_attack(st, 0, "b") and not _can_attack(st, 0, "x") and _can_attack(st, 0, "y")
+    st.turn_seat = 1
+    assert not _can_attack(st, 1, "o4") and _can_attack(st, 1, "o5")
+    # Without a [Buggy] Leader only Buggy himself cannot attack.
+    st = match(player(0, LEADER, characters=[ch("b", "P-084"), ch("x", "V:3:3000")]), player(1, OPP))
+    assert not _can_attack(st, 0, "b") and _can_attack(st, 0, "x")
+
+
+def test_p_084_buggy_on_play():
+    st = match(player(0, LEADER, don_active=7, hand=["P-084", "V:6:6000:Cross Guild", "V:7:7000:Cross Guild"]), player(1, OPP))
+    play(st, 0, "P-084")
+    _to_choice(st)
+    assert _options(st) == ["hand:0:V:6:6000:Cross Guild"]
+    _pick(st, ["hand:0:V:6:6000:Cross Guild"])
+    assert "V:6:6000:Cross Guild" in _cids(st, 0)
 
 
 def test_p_085_bonney():
@@ -888,6 +949,25 @@ def test_p_116_robin():
     _pick(st, ["hand:0:V:2:2000"])
     _drain(st)
     assert len(st.player(0).hand) == 1 and "V:2:2000" in st.player(0).trash
+
+
+def test_p_117_nami_leader_mill_and_deckout_win():
+    st = match(player(0, "P-117", leader_don=1, deck=["V:1:5000"] * 30), player(1, OPP))
+    _hit(st, "leader")
+    assert len(st.player(0).deck) == 29 and len(st.player(1).life) == 3
+    from battle.rules.checkpoints import rule_process
+
+    st.player(0).deck = []
+    rule_process(st)
+    assert st.status == "finished" and st.winner_seat == 0
+
+
+def test_p_117_nami_leader_east_blue_only_deck():
+    from battle.engine import validate_battle_deck
+
+    err = validate_battle_deck("P-117", {"ST22-002": 4}, catalog)
+    assert err and "East Blue" in err
+    assert validate_battle_deck("P-117", {"OP04-041": 4}, catalog) == "Main deck must contain exactly 50 cards."
 
 
 def test_p_118_lilith():

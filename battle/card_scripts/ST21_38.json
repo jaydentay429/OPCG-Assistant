@@ -1749,8 +1749,50 @@
   },
   "ST28-004": {
    "fingerprint": "95cdad6e751006de",
-   "status": "unsupported",
-   "notes": "Returning given DON!! to the cost area rested is not modelled yet."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "require_life_lte": 2,
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 1000,
+       "target_kind": "leader",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 2,
+       "given_only": true,
+       "to_cost_area": true,
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "turn"
+      },
+      {
+       "op": "buff_self",
+       "amount": 1000,
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "The 2 DON!! can come from any of your Leader and Characters; they go to the cost area rested, not the DON!! deck."
   },
   "ST28-005": {
    "fingerprint": "a51c47335167cfb5",
@@ -2631,8 +2673,31 @@
   },
   "ST30-014": {
    "fingerprint": "b8adcb979bd7371d",
-   "status": "unsupported",
-   "notes": "Giving up to 2 rested DON!! to each of 2 Characters is not modelled yet."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_character",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "attach_don",
+       "count": 2,
+       "target_count": 2,
+       "optional": true,
+       "from_rested": true,
+       "target_kind": "own_character",
+       "base_power_eq": 6000
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "ST30-015": {
    "fingerprint": "80e5750cf72e1d55",
@@ -3694,8 +3759,29 @@
   },
   "ST37-001": {
    "fingerprint": "0b701b92670916fe",
-   "status": "unsupported",
-   "notes": "The Alabasta-only deck rule and the end-of-turn trash down to 7 are not modelled yet."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 2
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "self",
+       "optional": false,
+       "until_hand_size": 7,
+       "at_end_of_turn": true
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Each attack queues its own end-of-turn trash down to 7; the later ones do nothing.",
+   "deck_only_trait": "Alabasta"
   },
   "ST37-006": {
    "fingerprint": "740705f031514403",

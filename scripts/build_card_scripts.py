@@ -53,7 +53,7 @@ def main(name: str) -> None:
     }
     for cid, entry in sorted(mod.CARDS.items()):
         row = {"fingerprint": cs.fingerprint(cards[cid]), "status": entry.get("status", "reviewed")}
-        for key in ("keywords", "also_named", "abilities", "max_copies", "notes", "deck_ban_cost_gte"):
+        for key in ("keywords", "also_named", "abilities", "max_copies", "notes", "deck_ban_cost_gte", "deck_only_trait"):
             if entry.get(key):
                 row[key] = entry[key]
         names = {m.lower() for m in _INCLUDING.findall(str(cards[cid].get("effect_en") or ""))}

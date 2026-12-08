@@ -1238,8 +1238,32 @@
   },
   "P-059": {
    "fingerprint": "f6c9ec227a6bd584",
-   "status": "unsupported",
-   "notes": "Returning any number of your Characters and +2000 per returned Character is not modelled yet."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "require_leader_name": "Uta",
+     "ops": [
+      {
+       "op": "return_to_hand",
+       "count": 5,
+       "optional": true,
+       "target_kind": "own_character"
+      },
+      {
+       "op": "buff",
+       "amount": 2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle",
+       "per_last_returned": true
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "No returned Character means no power gain."
   },
   "P-060": {
    "fingerprint": "f6167b464605f653",
@@ -1676,8 +1700,69 @@
   },
   "P-084": {
    "fingerprint": "5e0328ca52aa5ec5",
-   "status": "unsupported",
-   "notes": "'All Characters with a cost of 3 or 4 cannot attack' (both players) is not modelled yet."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "cannot_attack",
+       "target_kind": "self"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "cannot_attack",
+       "target_kind": "self"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "require_leader_name": "Buggy",
+     "ops": [
+      {
+       "op": "cannot_attack_all",
+       "cost_gte": 3,
+       "cost_lte": 4
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_leader_name": "Buggy",
+     "ops": [
+      {
+       "op": "cannot_attack_all",
+       "cost_gte": 3,
+       "cost_lte": 4
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "trait_contains": "Cross Guild",
+       "cost_lte": 6
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "The cost 3 or 4 ban covers both players' Characters and uses their current cost."
   },
   "P-085": {
    "fingerprint": "516e54a342f95a40",
@@ -2489,8 +2574,33 @@
   },
   "P-117": {
    "fingerprint": "4926d2f8e8996254",
-   "status": "unsupported",
-   "notes": "Deck-building restriction ({East Blue} only) is not enforced by the deck check yet."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "ops": [
+      {
+       "op": "rule_deckout_win"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "your_turn",
+     "trigger_on": "own_attack_dealt_damage",
+     "require_don_attached_gte": 1,
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_deck_top",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Same as OP03-040 plus the {East Blue}-only deck rule; the damage effect resolves before the Life card's [Trigger] (OP03-040 Q&A).",
+   "deck_only_trait": "East Blue"
   },
   "P-118": {
    "fingerprint": "839deb2890a3655f",

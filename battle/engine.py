@@ -252,6 +252,7 @@ def validate_battle_deck(leader_id: str, cards: dict[str, int], catalog: Catalog
         return "Invalid Leader."
     ban_event_cost_gte: int | None = None
     ban_cost_gte: int | None = None
+    only_trait = ""
     try:
         from battle.effect_library import get_abilities, get_card_entry
 
@@ -261,6 +262,7 @@ def validate_battle_deck(leader_id: str, cards: dict[str, int], catalog: Catalog
         if entry.get("deck_ban_cost_gte") is not None:
             # 「you cannot include cards with a cost of N or more in your deck」(OP12-001): printed cost (Q&A).
             ban_cost_gte = int(entry["deck_ban_cost_gte"])
+        only_trait = str(entry.get("deck_only_trait") or "")
         for ab in get_abilities(leader_id):
             if ab.get("deck_ban_event_cost_gte") is not None:
                 ban_event_cost_gte = int(ab["deck_ban_event_cost_gte"])
@@ -286,6 +288,8 @@ def validate_battle_deck(leader_id: str, cards: dict[str, int], catalog: Catalog
             return "Main deck cannot include Leaders."
         if ban_cost_gte is not None and printed_cost(info) >= ban_cost_gte:
             return f"{cid}: Leader forbids cards with cost ≥{ban_cost_gte}."
+        if only_trait and not _info_has_trait(info, only_trait):
+            return f"{cid}: Leader only allows {{{only_trait}}} type cards."
         if ban_event_cost_gte is not None and card_type_of(info) == "event":
             if printed_cost(info) >= int(ban_event_cost_gte):
                 return f"{cid}: Leader forbids Events with cost ≥{ban_event_cost_gte}."
@@ -4783,6 +4787,32 @@ def _character_cannot_attack(
         if not _ability_board_conditions_ok(state, seat, ability, catalog, source_iid=ch.iid):
             continue
         return True
+    return _cannot_attack_by_field_aura(state, ch, catalog)
+
+
+def _cannot_attack_by_field_aura(state: MatchState, ch: CardInst, catalog: CatalogFn) -> bool:
+    """「If your Leader is [Buggy], all Characters with a cost of 3 or 4 cannot attack」(P-084): either side."""
+    from battle.effect_library import get_card_entry
+
+    cost: int | None = None
+    for src_seat, src_player in enumerate(state.players):
+        for src in src_player.characters:
+            for ability in get_card_entry(src.card_id).get("abilities") or []:
+                for op in ability.get("ops") or []:
+                    if op.get("op") != "cannot_attack_all":
+                        continue
+                    if effects_negated_now(state, src_seat, src.iid, catalog):
+                        continue
+                    if not _ability_board_conditions_ok(state, src_seat, ability, catalog, source_iid=src.iid):
+                        continue
+                    if cost is None:
+                        owner_seat = next(i for i, p in enumerate(state.players) if any(c is ch for c in p.characters))
+                        cost = effective_character_cost(state, owner_seat, ch, catalog)
+                    if op.get("cost_gte") is not None and cost < int(op["cost_gte"]):
+                        continue
+                    if op.get("cost_lte") is not None and cost > int(op["cost_lte"]):
+                        continue
+                    return True
     return False
 
 

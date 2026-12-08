@@ -505,6 +505,18 @@ CARDS["ST38-015"] = {"abilities": [
     {"timing": "counter_event", "ops": [leader_buff(3000, duration="battle")]},
 ]}
 
-CARDS.update(unsupported(["ST28-004"], "Returning given DON!! to the cost area rested is not modelled yet."))
-CARDS.update(unsupported(["ST30-014"], "Giving up to 2 rested DON!! to each of 2 Characters is not modelled yet."))
-CARDS.update(unsupported(["ST37-001"], "The Alabasta-only deck rule and the end-of-turn trash down to 7 are not modelled yet."))
+CARDS["ST28-004"] = {"abilities": [
+    {"timing": "your_turn", "require_life_lte": 2, "ops": [{"op": "buff", "amount": 1000, "target_kind": "leader", "optional": False}]},
+    {"timing": "activate_main", "once": True, "optional": True, "ops": [
+        {"op": "return_don", "count": 2, "given_only": True, "to_cost_area": True, "as_cost": True, "optional": True},
+        {"op": "grant_keyword", "keyword": "rush", "target_kind": "self", "duration": "turn"},
+        {"op": "buff_self", "amount": 1000, "duration": "turn"}]}],
+    "notes": "The 2 DON!! can come from any of your Leader and Characters; they go to the cost area rested, not the DON!! deck."}
+CARDS["ST30-014"] = {"abilities": [{"timing": "activate_main", "optional": True, "ops": [
+    {"op": "rest_character", "target_kind": "self", "as_cost": True, "optional": True},
+    {"op": "attach_don", "count": 2, "target_count": 2, "optional": True, "from_rested": True, "target_kind": "own_character",
+     "base_power_eq": 6000}]}]}
+CARDS["ST37-001"] = {"deck_only_trait": "Alabasta", "abilities": [{"timing": "when_attacking", "ops": [
+    {"op": "draw", "count": 2},
+    {"op": "trash_hand", "count": 1, "owner": "self", "optional": False, "until_hand_size": 7, "at_end_of_turn": True}]}],
+    "notes": "Each attack queues its own end-of-turn trash down to 7; the later ones do nothing."}

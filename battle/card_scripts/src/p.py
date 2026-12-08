@@ -338,6 +338,18 @@ CARDS["PRB01-001"] = {"abilities": [{"timing": "activate_main", "once": True, "o
     {"op": "grant_keyword", "keyword": "rush", "count": 1, "optional": True, "target_kind": "own_character", "cost_lte": 8,
      "require_no_on_play": True, "duration": "turn"}]}]}
 
-CARDS.update(unsupported(["P-059"], "Returning any number of your Characters and +2000 per returned Character is not modelled yet."))
-CARDS.update(unsupported(["P-084"], "'All Characters with a cost of 3 or 4 cannot attack' (both players) is not modelled yet."))
-CARDS.update(unsupported(["P-117"], "Deck-building restriction ({East Blue} only) is not enforced by the deck check yet."))
+CARDS["P-059"] = {"abilities": [{"timing": "counter_event", "require_leader_name": "Uta", "ops": [
+    {"op": "return_to_hand", "count": 5, "optional": True, "target_kind": "own_character"},
+    buff_battle(2000, per_last_returned=True)]}],
+    "notes": "No returned Character means no power gain."}
+CARDS["P-084"] = {"abilities": [
+    *both_turns(ops=[{"op": "cannot_attack", "target_kind": "self"}]),
+    *both_turns(require_leader_name="Buggy", ops=[{"op": "cannot_attack_all", "cost_gte": 3, "cost_lte": 4}]),
+    {"timing": "on_play", "ops": [{"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "from_zone": "hand",
+                                   "trait_contains": "Cross Guild", "cost_lte": 6}]}],
+    "notes": "The cost 3 or 4 ban covers both players' Characters and uses their current cost."}
+CARDS["P-117"] = {"deck_only_trait": "East Blue", "abilities": [
+    {"timing": "your_turn", "ops": [{"op": "rule_deckout_win"}]},
+    {"timing": "your_turn", "trigger_on": "own_attack_dealt_damage", "require_don_attached_gte": 1, "optional": True,
+     "ops": [{"op": "trash_deck_top", "count": 1}]}],
+    "notes": "Same as OP03-040 plus the {East Blue}-only deck rule; the damage effect resolves before the Life card's [Trigger] (OP03-040 Q&A)."}

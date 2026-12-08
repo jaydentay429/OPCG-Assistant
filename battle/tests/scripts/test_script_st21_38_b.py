@@ -50,10 +50,9 @@ def test_all_st30_38_ready():
     for set_n, top in tops.items():
         for n in range(1, top + 1):
             cid = f"ST{set_n}-{n:03d}"
-            assert ready(cid) == (cid != "ST30-014"), cid
-    for cid in ("ST37-006", "ST37-007", "ST37-015", "ST38-001", "ST38-004", "ST38-008", "ST38-015"):
+            assert ready(cid), cid
+    for cid in ("ST37-001", "ST37-006", "ST37-007", "ST37-015", "ST38-001", "ST38-004", "ST38-008", "ST38-015"):
         assert ready(cid), cid
-    assert not ready("ST37-001")
 
 
 # ================================================================ ST-30
@@ -166,8 +165,14 @@ def test_st30_013_vanilla():
     assert ready("ST30-013")
 
 
-def test_st30_014_unsupported():
-    assert not ready("ST30-014")
+def test_st30_014_mr3_two_don_each():
+    st = match(player(0, LEADER, don_rested=4, characters=[ch("a", "V:3:6000"), ch("b", "V:4:6000"), ch("c", "V:3:5000"),
+                                                          ch("m", "ST30-014")]), player(1, OPP))
+    assert _activate(st, "m")
+    _to_choice(st)
+    _pick(st, ["a", "b"])
+    don = {c.iid: c.don_attached for c in st.player(0).characters}
+    assert don == {"a": 2, "b": 2, "c": 0, "m": 0} and _inst(st, 0, "m").rested and st.player(0).don_rested == 0
 
 
 def test_st30_015_whitebeard_era():
@@ -497,8 +502,27 @@ def test_st36_005_kid():
 
 
 # ================================================================ ST-37
-def test_st37_001_unsupported():
-    assert not ready("ST37-001")
+def test_st37_001_luffy_leader_draw_then_trash_to_7():
+    st = match(player(0, "ST37-001", hand=["V:1:1000"] * 6, deck=[f"V:{i}:1000" for i in range(1, 11)]), player(1, OPP))
+    act(st, 0, {"type": "attack", "attacker_iid": "leader", "target_iid": "leader"})
+    _drain(st)
+    assert len(st.player(0).hand) == 8
+    if st.phase == "block":
+        act(st, 1, {"type": "block", "blocker_iid": None})
+    if st.phase == "counter":
+        act(st, 1, {"type": "pass_counter"})
+    _drain(st)
+    act(st, 0, {"type": "end_turn"})
+    _drain(st)
+    assert len(st.player(0).hand) == 7
+
+
+def test_st37_001_luffy_leader_alabasta_only_deck():
+    from battle.engine import validate_battle_deck
+
+    err = validate_battle_deck("ST37-001", {"ST22-002": 4}, catalog)
+    assert err and "Alabasta" in err
+    assert validate_battle_deck("ST37-001", {"ST37-006": 4}, catalog) == "Main deck must contain exactly 50 cards."
 
 
 def test_st37_006_ace():

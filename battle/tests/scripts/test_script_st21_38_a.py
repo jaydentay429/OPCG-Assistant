@@ -53,9 +53,8 @@ def test_all_st21_29_ready():
     for set_n, top in ((21, 17), (22, 17), (23, 5), (24, 5), (25, 5), (26, 5), (27, 5), (29, 17)):
         for n in range(1, top + 1):
             assert ready(f"ST{set_n}-{n:03d}"), (set_n, n)
-    for cid in ("ST28-001", "ST28-002", "ST28-003", "ST28-005"):
+    for cid in ("ST28-001", "ST28-002", "ST28-003", "ST28-004", "ST28-005"):
         assert ready(cid)
-    assert not ready("ST28-004")
 
 
 # ================================================================ ST-21
@@ -604,8 +603,32 @@ def test_st28_003_kinemon():
     assert [c.card_id for c in st.player(0).characters] == ["ST28-003"]
 
 
-def test_st28_004_unsupported():
-    assert not ready("ST28-004")
+def test_st28_004_momonosuke_leader_aura():
+    st = match(player(0, LEADER, life=["V:1:1000"] * 2, characters=[ch("m", "ST28-004")]), player(1, OPP))
+    assert power(st, 0, "leader") == 6000
+    st = match(player(0, LEADER, life=["V:1:1000"] * 3, characters=[ch("m", "ST28-004")]), player(1, OPP))
+    assert power(st, 0, "leader") == 5000
+
+
+def test_st28_004_momonosuke_given_don_to_cost_area():
+    st = match(player(0, LEADER, leader_don=1, don_given=2, characters=[ch("m", "ST28-004", don_attached=1, summoning_sick=True)]),
+               player(1, OPP))
+    assert _activate(st, "m")
+    _to_choice(st)
+    assert sorted(_options(st)) == ["don:char:m", "don:leader"]
+    _pick(st, ["don:leader"])
+    p = st.player(0)
+    # Both given DON!! go to the cost area rested (not the DON!! deck); Rush and +1000 this turn.
+    assert p.don_rested == 2 and p.leader_don == 0 and _inst(st, 0, "m").don_attached == 0
+    assert "rush" in keywords(st, 0, "m") and power(st, 0, "m") == 8000
+    assert not _activate(st, "m")  # Once Per Turn
+
+
+def test_st28_004_momonosuke_needs_two_given_don():
+    st = match(player(0, LEADER, leader_don=1, don_given=1, characters=[ch("m", "ST28-004", summoning_sick=True)]), player(1, OPP))
+    _activate(st, "m")
+    _drain(st)
+    assert st.player(0).leader_don == 1 and "rush" not in keywords(st, 0, "m") and power(st, 0, "m") == 7000
 
 
 def test_st28_005_yamato():

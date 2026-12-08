@@ -7202,9 +7202,15 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 n = max(1, int(op.get("count") or 1))
                 cap = n
 
-            def _field_total() -> int:
+            # 「return 2 total of your currently given DON!! cards to your cost area rested」(ST28-004).
+            given_only = bool(op.get("given_only"))
+            to_cost_area = bool(op.get("to_cost_area"))
+
+            def _field_total(given_only: bool = given_only, don_owner: PlayerState = don_owner) -> int:
                 if op.get("active_only"):
                     return int(don_owner.don_active or 0)
+                if given_only:
+                    return int(don_owner.leader_don or 0) + sum(int(c.don_attached or 0) for c in don_owner.characters)
                 return (
                     int(don_owner.don_active or 0)
                     + int(don_owner.don_rested or 0)
@@ -7212,14 +7218,14 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     + sum(int(c.don_attached or 0) for c in don_owner.characters)
                 )
 
-            def _options() -> tuple[list[str], dict[str, str]]:
+            def _options(given_only: bool = given_only, don_owner: PlayerState = don_owner) -> tuple[list[str], dict[str, str]]:
                 opts: list[str] = []
                 labels: dict[str, str] = {}
-                if int(don_owner.don_active or 0) > 0:
+                if int(don_owner.don_active or 0) > 0 and not given_only:
                     opts.append("don:active")
                     labels["don:active"] = f"don_active:{int(don_owner.don_active)}"
                 if not op.get("active_only"):
-                    if int(don_owner.don_rested or 0) > 0:
+                    if int(don_owner.don_rested or 0) > 0 and not given_only:
                         opts.append("don:rested")
                         labels["don:rested"] = f"don_rested:{int(don_owner.don_rested)}"
                     if int(don_owner.leader_don or 0) > 0:
@@ -7234,7 +7240,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         labels[tok] = f"don_char:{attached}:{ch.card_id}"
                 return opts, labels
 
-            def _take_one(token: str) -> bool:
+            def _take_one(token: str, to_cost_area: bool = to_cost_area, don_owner: PlayerState = don_owner) -> bool:
                 tok = str(token or "").strip().lower()
                 if tok == "don:active" and int(don_owner.don_active or 0) > 0:
                     don_owner.don_active -= 1
@@ -7252,6 +7258,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     return False
                 if int(don_owner.don_given or 0) > 0:
                     don_owner.don_given -= 1
+                if to_cost_area:
+                    don_owner.don_rested = int(don_owner.don_rested or 0) + 1
                 return True
 
             if not op.get("_continue_return_don"):
@@ -7351,7 +7359,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             try:
                 from battle.engine import _fire_don_returned
 
-                if fire_n:
+                if fire_n and not to_cost_area:
                     _fire_don_returned(state, owner_seat, fire_n, catalog)
             except Exception:
                 pass
@@ -9018,17 +9026,20 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             logs.append({"key": "play.log.effect_applied", "summary": "extra_turn"})
         elif kind == "buff":
             amount = int(op.get("amount") or 0)
-            if op.get("per_last_trashed") or op.get("per_last_ko"):
-                # 「+1000 for every card trashed」(OP06-014) / 「for every Character K.O.'d」(OP06-095).
+            if op.get("per_last_trashed") or op.get("per_last_ko") or op.get("per_last_returned"):
+                # 「+1000 for every card trashed」(OP06-014) / 「for every Character K.O.'d」(OP06-095)
+                # / 「+2000 for every returned Character」(P-059).
                 if op.get("per_last_trashed"):
                     times = int(getattr(player, "_last_trash_hand_count", 0) or 0)
+                elif op.get("per_last_returned"):
+                    times = int(getattr(player, "_last_return_to_hand_count", 0) or 0)
                 else:
                     times = int(getattr(player, "_ko_tally_base", 0) or 0) - len(player.characters)
                     player._ko_tally_base = 0  # type: ignore[attr-defined]
                 if times <= 0:
                     continue
                 amount *= times
-                op = dict(op, amount=amount, per_last_trashed=False, per_last_ko=False)
+                op = dict(op, amount=amount, per_last_trashed=False, per_last_ko=False, per_last_returned=False)
             target = str(op.get("target_iid") or "")
             optional = bool(op.get("optional", False))
             per_choose = bool(op.get("per_choose"))
@@ -9370,7 +9381,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             target = str(op.get("target_iid") or "")
             ctype = str(op.get("card_type") or "").strip().lower()
             tk = str(op.get("target_kind") or "opponent_character")
-            if not op.get("target_iid"):
+            if not op.get("target_iid") and not op.get("_continue_return"):
                 setattr(player, "_last_return_to_hand_count", 0)
             # Optional colon-cost: return THIS character to its owner's hand.
             # Cards on your field are yours; the engine has no separate owner.
@@ -9529,6 +9540,12 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         pass
                     if owner_seat != seat and _cs.scripts_mode():
                         queue.extend(_opp_returned_watcher_ops(state, seat, catalog))
+                    left = int(op.get("count") or 1) - 1
+                    if left > 0 and _cs.scripts_mode() and not op.get("all") and op.get("optional"):
+                        # 「return any number of Characters」(P-059): keep offering until the player stops.
+                        nxt = {k: v for k, v in op.items() if k != "target_iid"}
+                        nxt.update(count=left, _continue_return=True)
+                        queue.insert(0, nxt)
                     break
         elif kind == "trash":
             target = str(op.get("target_iid") or "")
