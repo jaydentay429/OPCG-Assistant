@@ -224,7 +224,7 @@ def test_op15_074_varie():
     st = match(player(0, ENEL_L, don_active=1, don_given=1, characters=[ch("c", "V:1:1000")]), player(1, OPP))
     play(st, 0, "OP15-074")
     _drain(st)
-    assert len(st.player(0).hand) == 1 and st.player(0).characters[0].cost_mod == 2
+    assert len(st.player(0).hand) == 1 and st.player(0).characters[0].cost_until_end == [{"amount": 2, "expire_seat": 1}]
 
 
 def test_op15_075_el_thor():

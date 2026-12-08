@@ -296,6 +296,8 @@ class PendingSearch:
     reveal_adds: bool = False
     # Card ids added this search (public when reveal_adds).
     added_card_ids: list[str] = field(default_factory=list)
+    # destination=play: play the picked card rested (EB02-025).
+    play_rested: bool = False
 
 
 @dataclass

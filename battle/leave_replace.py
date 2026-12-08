@@ -931,6 +931,24 @@ def try_replace_leave(
             return bool(src.once_used)
         return bool(getattr(owner, "leader_once_used", False))
 
+    covered = getattr(owner, "_replace_battle_ko_iids", None)
+    if (
+        bool(getattr(owner, "replace_battle_ko", False))
+        and by_ko
+        and not by_effect
+        and owner.hand
+        and isinstance(covered, set)
+        and victim.iid in covered
+    ):
+        # 「[Counter] If any of your Characters would be K.O.'d in battle during this turn,
+        # you may trash 1 card from your hand instead.」(EB02-030), scripts mode only.
+        rbk = {"op": "replace_leave", "trigger": "ko", "target": "own_filtered", "cost": "trash_hand", "optional": True,
+               "summary": "replace_battle_ko"}
+        if _begin_optional_replace(
+            state, owner_seat, victim, None, "leader", owner.leader_card_id, rbk, False, catalog, kind="leave"
+        ):
+            return True
+
     for card_id, source_iid, src_inst in sources:
         for ab in get_abilities(card_id):
             for op in ab.get("ops") or []:

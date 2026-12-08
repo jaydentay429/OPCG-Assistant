@@ -2630,6 +2630,12 @@ def _ability_board_conditions_ok(
                 pass
         if n < need_n:
             return False
+    if ability.get("require_chars_power_count_lte") is not None:
+        # 「If you have 2 or less Characters with 5000 power or more」(EB02-022: counts itself).
+        need_pow = int(ability.get("require_chars_power_count_threshold") or 0)
+        n = sum(1 for c in player.characters if inst_power(state, seat, c.iid, catalog) >= need_pow)
+        if n > int(ability["require_chars_power_count_lte"]):
+            return False
     if ability.get("require_don_active_gte") is not None:
         if int(player.don_active or 0) < int(ability["require_don_active_gte"]):
             return False
@@ -4127,7 +4133,9 @@ def _activate_spec_legal(
             return False
     if spec.get("require_trash_gte") is not None and len(player.trash) < int(spec["require_trash_gte"]):
         return False
-    lead_name = str(spec.get("require_leader_name") or "").strip()
+    # 「Leader has {X} type or is [Y]」 is checked by _ability_board_conditions_ok (EB02-006).
+    name_or_trait = bool(spec.get("require_leader_name_or_trait"))
+    lead_name = "" if name_or_trait else str(spec.get("require_leader_name") or "").strip()
     if lead_name:
         needles = [x.strip() for x in lead_name.split("|") if x.strip()] or [lead_name]
         lead = catalog(player.leader_card_id)
@@ -4170,7 +4178,7 @@ def _activate_spec_legal(
     req = str(spec.get("require_all_chars_trait") or "").strip()
     if req and not _chars_all_have_trait(player, req, catalog):
         return False
-    lead_req = str(spec.get("require_leader_trait") or "").strip()
+    lead_req = "" if name_or_trait else str(spec.get("require_leader_trait") or "").strip()
     if lead_req:
         lead = catalog(player.leader_card_id)
         opts = [t.strip() for t in lead_req.split("|") if t.strip()] or [lead_req]
@@ -4527,6 +4535,9 @@ def legal_actions(state: MatchState, seat: int, catalog: CatalogFn) -> list[dict
             source_rested=st.rested,
             source_once_used=st.once_used,
         ):
+            continue
+        if not _ability_board_conditions_ok(state, seat, spec, catalog, source_iid=st.iid):
+            # Same check as _activate_main (EB02-041's DON!! comparison).
             continue
         actions.append(
             {
@@ -5651,7 +5662,7 @@ def _resolve_attack(state: MatchState, catalog: CatalogFn) -> dict[str, Any]:
         inst = next((c for c in defender.characters if c.iid == target_iid), None)
         if inst:
             # Counter/protection: trash 1 hand instead of battle KO.
-            if defender.replace_battle_ko and defender.hand:
+            if defender.replace_battle_ko and defender.hand and not _cs_scripts_mode():
                 cid = defender.hand.pop(0)
                 defender.trash.append(cid)
                 state.add_log("play.log.trashes", name=defender.username, id=cid)
@@ -6531,7 +6542,9 @@ def _resolve_search(state: MatchState, seat: int, picks: list[int], catalog: Cat
                 # Park into hand briefly so the free-play helper can consume it.
                 player.hand.append(cid)
                 token = f"hand:{len(player.hand) - 1}:{cid}"
-                played = _effect_play_from_hand_token(state, seat, token, catalog)
+                played = _effect_play_from_hand_token(
+                    state, seat, token, catalog, as_rested=bool(getattr(pending, "play_rested", False))
+                )
                 if not played.get("ok"):
                     # Could not play (board full etc.) — leave in hand as fallback.
                     state.add_log(

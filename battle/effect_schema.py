@@ -92,6 +92,7 @@ ALLOWED_OPS = frozenset(
         "deny_blocker",
         "allow_attack_active",
         "replace_battle_ko",
+        "move_given_don",
         "win_game",
         "arm_untap_on_char_battle",
         "arm_draw_on_event",
@@ -247,6 +248,8 @@ _ABILITY_GATE_INTS = (
     ("require_chars_base_cost_count_lte", 0, 10),
     ("require_chars_base_power_gte", 0, 20000),
     ("require_chars_base_power_count_gte", 0, 10),
+    ("require_chars_power_count_lte", 0, 10),
+    ("require_chars_power_count_threshold", 0, 20000),
     ("require_field_chars_cost_gte", 0, 10),
     ("require_field_chars_cost_count_gte", 0, 10),
     ("require_field_char_cost_gte", 0, 12),
@@ -524,7 +527,7 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["require_opp_leader_attribute"] = str(raw.get("require_opp_leader_attribute"))[:40]
     if raw.get("trigger_on"):
         ton = str(raw.get("trigger_on") or "").strip().lower()
-        if ton in {"self_rested", "board", "rested_by_opp_char", "rested_by_opp_effect"}:
+        if ton in {"self_rested", "board", "rested_by_opp_char", "rested_by_opp_effect", "opp_char_returned_to_hand"}:
             out["trigger_on"] = ton
 
 
@@ -2111,6 +2114,11 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         chooser = str(raw.get("chooser") or "").strip().lower()
         if chooser in {"self", "opponent"}:
             op["chooser"] = chooser
+    if kind == "move_given_don":
+        # 「Give up to 1 of your currently given DON!! cards to 1 of your {X} type Characters」(EB02-009).
+        op["optional"] = bool(raw.get("optional", True))
+        if raw.get("trait_contains"):
+            op["trait_contains"] = str(raw.get("trait_contains"))[:80]
     if kind == "replace_battle_ko":
         op["duration"] = "turn"
         if raw.get("summary"):
@@ -2362,6 +2370,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["summary"] = str(raw.get("summary"))[:160]
     if kind == "skip_untap":
         op["count"] = max(1, min(5, int(raw.get("count") or 1)))
+        if raw.get("same_target_as_prior"):
+            op["same_target_as_prior"] = True
         tk = str(raw.get("target_kind") or "opponent_character_rested").strip()
         if tk in TARGET_KINDS or tk.endswith("_rested") or tk in {"self", "own_character", "any_character", "all", "all_characters", "leader", "own_leader", "self_leader"}:
             op["target_kind"] = tk
@@ -3289,6 +3299,9 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         except (TypeError, ValueError):
             pass
     # Common op-level gates (「之後，若…」).
+    for _sk in ("require_only_own_chars_trait", "require_own_chars_all_trait"):
+        if raw.get(_sk) and _sk not in op:
+            op[_sk] = str(raw.get(_sk))[:40]
     if raw.get("require_leader_trait") and "require_leader_trait" not in op:
         op["require_leader_trait"] = str(raw.get("require_leader_trait"))[:80]
     if raw.get("require_leader_name") and "require_leader_name" not in op:

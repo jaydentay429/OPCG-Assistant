@@ -6490,6 +6490,38 @@ def _note_left_don(state: MatchState, inst: Any) -> None:
     left[str(inst.iid)] = int(inst.don_attached or 0)
 
 
+def _opp_returned_watcher_ops(state: MatchState, seat: int, catalog: Callable[[str], dict[str, Any]]) -> list[dict[str, Any]]:
+    """「[Your Turn] [Once Per Turn] When your opponent's Character is returned to the owner's hand
+    by your effect」(EB02-023): queue the watcher's ops after the current effect's ops."""
+    from battle.effect_library import ability_is_runnable, get_abilities
+
+    player = state.player(seat)
+    if state.turn_seat != seat:
+        return []
+    used = getattr(player, "_opp_returned_used", None)
+    if not isinstance(used, set):
+        used = set()
+        player._opp_returned_used = used  # type: ignore[attr-defined]
+    turn = int(state.turn_number or 0)
+    out: list[dict[str, Any]] = []
+    sources = [("leader", player.leader_card_id)] + [(c.iid, c.card_id) for c in player.characters]
+    for src_iid, cid in sources:
+        for ab in get_abilities(cid):
+            if str(ab.get("trigger_on") or "") != "opp_char_returned_to_hand" or not ability_is_runnable(ab):
+                continue
+            key = (turn, src_iid)
+            if ab.get("once") and key in used:
+                continue
+            if ab.get("once"):
+                used.add(key)
+            for o in ab.get("ops") or []:
+                oo = dict(o)
+                oo.setdefault("source_iid", src_iid)
+                oo.setdefault("card_id", cid)
+                out.append(oo)
+    return out
+
+
 def _op_board_gate_keys() -> frozenset[str]:
     from battle.effect_schema import _ABILITY_GATE_INTS
 
@@ -6577,7 +6609,12 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             continue
         if op.get("if_played") and int(getattr(player, "_last_play_from_hand_count", 0) or 0) <= 0:
             continue
-        if op.get("require_own_name_all") or op.get("require_chars_base_power_eq") is not None:
+        if (
+            op.get("require_own_name_all")
+            or op.get("require_chars_base_power_eq") is not None
+            or op.get("require_only_own_chars_trait")
+            or op.get("require_own_chars_all_trait")
+        ):
             from battle.engine import _ability_board_conditions_ok
 
             if not _ability_board_conditions_ok(state, seat, op, catalog):
@@ -7136,10 +7173,16 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 continue
             logs.append({"key": "play.log.return_don", "name": don_owner.username, "n": 1})
             setattr(player, "_last_return_don_count", already + 1)
+            # Scripts mode: a fixed 「DON!! −N」 is one return of N cards, so watchers such as
+            # 「When 2 or more DON!! cards … are returned」(EB02-035) fire once with the total.
+            fire_n = 1
+            if _cs.scripts_mode() and not any_number:
+                fire_n = already + 1 if n - 1 <= 0 else 0
             try:
                 from battle.engine import _fire_don_returned
 
-                _fire_don_returned(state, owner_seat, 1, catalog)
+                if fire_n:
+                    _fire_don_returned(state, owner_seat, fire_n, catalog)
             except Exception:
                 pass
             if any_number:
@@ -8712,6 +8755,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 return logs
             if op.get("if_life_to_hand") and int(getattr(player, "_last_life_to_hand_count", 0) or 0) <= 0:
                 continue
+            if _cs.scripts_mode() and not target and not op.get("same_target_as_prior") and op.get("count") and not op.get("all"):
+                # A declined 「up to 1」 buff leaves no prior target for 「the selected Character」(EB02-021).
+                player._last_buff_target_iid = ""  # type: ignore[attr-defined]
             if op.get("same_target_as_prior") or str(op.get("target_kind") or "").strip().lower() in {
                 "prior",
                 "prior_buff",
@@ -8965,6 +9011,52 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     cont["_buff_repeats_left"] = left
                     cont.pop("target_iid", None)
                     queue.insert(0, cont)
+        elif kind == "move_given_don":
+            # Step 1 picks the card holding the DON!!, step 2 the Character that receives it.
+            picked = str(op.get("target_iid") or "")
+            src_iid = str(op.get("from_iid") or "")
+            if not src_iid and picked:
+                src_iid, picked = picked, ""
+            if not src_iid:
+                holders = (["leader"] if int(player.leader_don or 0) > 0 else []) + [
+                    c.iid for c in player.characters if int(c.don_attached or 0) > 0
+                ]
+                if not holders or state.pending_choice:
+                    continue
+                state.pending_choice = PendingChoice(
+                    seat=seat, card_id=str(op.get("card_id") or ""), source_iid=str(op.get("source_iid") or ""),
+                    target_kind="own_leader_or_character", options=holders, remaining_ops=[dict(op), *queue],
+                    optional=bool(op.get("optional", True)), summary="Choose a card whose given DON!! to move",
+                    purpose=purpose_from_op(op),
+                )
+                logs.append({"key": "play.log.choice_offer", "name": player.username})
+                return logs
+            if not picked:
+                filters = {"trait_contains": op["trait_contains"]} if op.get("trait_contains") else None
+                dests = [x for x in _choice_options(state, seat, "own_character", catalog, filters) if x != src_iid]
+                if not dests or state.pending_choice:
+                    continue
+                nxt = dict(op, from_iid=src_iid)
+                nxt.pop("target_iid", None)
+                state.pending_choice = PendingChoice(
+                    seat=seat, card_id=str(op.get("card_id") or ""), source_iid=str(op.get("source_iid") or ""),
+                    target_kind="own_character", options=dests, remaining_ops=[nxt, *queue],
+                    optional=False, summary="Choose a Character to give the DON!! to", purpose=purpose_from_op(op),
+                )
+                logs.append({"key": "play.log.choice_offer", "name": player.username})
+                return logs
+            dest = next((c for c in player.characters if c.iid == picked), None)
+            if dest is None:
+                continue
+            if src_iid == "leader" and int(player.leader_don or 0) > 0:
+                player.leader_don -= 1
+            else:
+                src = next((c for c in player.characters if c.iid == src_iid), None)
+                if src is None or int(src.don_attached or 0) <= 0:
+                    continue
+                src.don_attached -= 1
+            dest.don_attached += 1
+            logs.append({"key": "play.log.effect_applied", "summary": "move_given_don"})
         elif kind == "return_to_hand":
             target = str(op.get("target_iid") or "")
             ctype = str(op.get("card_type") or "").strip().lower()
@@ -9119,6 +9211,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         )
                     except Exception:
                         pass
+                    if owner_seat != seat and _cs.scripts_mode():
+                        queue.extend(_opp_returned_watcher_ops(state, seat, catalog))
                     break
         elif kind == "trash":
             target = str(op.get("target_iid") or "")
@@ -9414,6 +9508,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     cid = hand_owner.hand.pop(idx)
                     hand_owner.trash.append(cid)
                     trashed = 1
+                    player._last_trashed_hand_cid = cid  # type: ignore[attr-defined]
                     logs.append({"key": "play.log.trashes", "name": hand_owner.username, "id": cid})
                 if trashed:
                     prev = int(getattr(player, "_last_trash_hand_count", 0) or 0)
@@ -9515,6 +9610,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     pass
         elif kind == "replace_battle_ko":
             player.replace_battle_ko = True
+            # Only the Characters on the field now are covered (EB02-030 Q&A).
+            player._replace_battle_ko_iids = {c.iid for c in player.characters}  # type: ignore[attr-defined]
             logs.append({"key": "play.log.effect_applied", "summary": "replace_battle_ko"})
         elif kind == "play_characters_rested":
             logs.append({"key": "play.log.effect_applied", "summary": "play_characters_rested"})
@@ -9556,6 +9653,10 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             tk = str(op.get("target_kind") or "opponent_character_rested").strip().lower()
             if tk in {"self", "own_character", "source"}:
                 src = str(op.get("source_iid") or op.get("target_iid") or "")
+                if op.get("same_target_as_prior"):
+                    src = str(getattr(player, "_last_buff_target_iid", "") or "")
+                    if not any(c.iid == src for c in player.characters):
+                        continue
                 if src and src not in player.skip_untap_iids:
                     player.skip_untap_iids.append(src)
                     logs.append({"key": "play.log.effect_applied", "summary": "skip_untap"})
@@ -10757,7 +10858,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     continue
                 inst = next((c for c in player.characters if c.iid == target), None) if target else None
                 if inst:
-                    inst.cost_mod += amt
+                    if _duration_is_until_opp_end(op.get("duration")):
+                        # 「+2 cost until the end of your opponent's next turn」(EB02-041).
+                        inst.cost_until_end.append({"amount": amt, "expire_seat": _opp_end_expire_seat(seat)})
+                    else:
+                        inst.cost_mod += amt
                     logs.append({"key": "play.log.effect_applied", "id": inst.card_id, "summary": f"grant_cost:{amt}"})
         elif kind == "redirect_attack":
             if state.attack and state.attack.attacker_seat == state.other(seat):
@@ -12850,6 +12955,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 reveal_adds=reveal_adds,
                 to_top_or_bottom=bool(op.get("to_top_or_bottom")),
                 order_dest="bottom" if not op.get("to_top_or_bottom") else "",
+                play_rested=bool(op.get("as_rested")) and destination == "play",
             )
             logs.append({"key": "play.log.search_offer", "name": player.username, "n": len(revealed)})
             # Pause; remaining ops resume after search resolves.
@@ -12873,6 +12979,14 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
 
                 op = dict(op)
                 op["cost_lte"] = int(_don_on_field(player))
+            if op.get("same_name_as_trashed"):
+                # 「the same card name as the trashed card」(EB02-039).
+                trashed_cid = str(getattr(player, "_last_trashed_hand_cid", "") or "")
+                if not trashed_cid or int(getattr(player, "_last_trash_hand_count", 0) or 0) <= 0:
+                    continue
+                op = dict(op)
+                op.pop("same_name_as_trashed", None)
+                op["name_contains"] = str(catalog(trashed_cid).get("name_en") or catalog(trashed_cid).get("name") or trashed_cid)
             # Play this exact source card (On K.O. revival, Trigger 「使這張卡片登場」).
             if op.get("self_card"):
                 cid = str(op.get("card_id") or "")
