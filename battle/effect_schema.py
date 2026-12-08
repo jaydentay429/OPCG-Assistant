@@ -2339,6 +2339,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if raw.get("target_iid"):
             op["target_iid"] = str(raw.get("target_iid"))[:40]
         op["optional"] = bool(raw.get("optional", True))
+        if raw.get("all"):
+            op["all"] = True
         for key, lo, hi in (("cost_lte", 0, 10), ("cost_eq", 0, 10)):
             if raw.get(key) is not None:
                 try:

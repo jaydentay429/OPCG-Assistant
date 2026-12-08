@@ -4004,6 +4004,9 @@ def legal_actions(state: MatchState, seat: int, catalog: CatalogFn) -> list[dict
             continue
         if ctype == "event" and not event_playable_in_main(info):
             continue
+        if _blocked_by_cannot_play(player, info, ctype):
+            # Do not offer a play the engine would refuse (OP17-085 "cannot play Characters this turn").
+            continue
         if ctype == "character":
             if len(player.characters) < 5:
                 actions.append({"type": "play_card", "hand_index": idx, "card_id": cid, "cost": cost, "card_type": ctype})

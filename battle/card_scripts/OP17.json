@@ -2060,7 +2060,7 @@
     {
      "timing": "on_play",
      "optional": true,
-     "require_field_char_cost_gte": 10,
+     "require_own_char_cost_gte": 10,
      "ops": [
       {
        "op": "return_don",
@@ -2090,7 +2090,7 @@
     {
      "timing": "on_play",
      "optional": true,
-     "require_field_char_cost_gte": 10,
+     "require_own_char_cost_gte": 10,
      "ops": [
       {
        "op": "return_don",
@@ -2457,6 +2457,778 @@
        "optional": true,
        "target_kind": "own_leader_or_character",
        "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-079": {
+   "fingerprint": "49a4a24d34c5388a",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "own_character",
+       "all": true,
+       "cost_gte": 12,
+       "duration": "permanent",
+       "optional": false
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "own_character",
+       "all": true,
+       "cost_gte": 12,
+       "duration": "permanent",
+       "optional": false
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-080": {
+   "fingerprint": "6e6943ad39d0c521",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": false,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trash_rest": true,
+       "trait_contains": "Elbaph"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-081": {
+   "fingerprint": "7514a887396cf6ec",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_leader_trait": "Elbaph",
+     "ops": [
+      {
+       "op": "grant_cost",
+       "amount": 12,
+       "optional": false,
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_leader_trait": "Elbaph",
+     "ops": [
+      {
+       "op": "grant_cost",
+       "amount": 12,
+       "optional": false,
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "add_from_trash",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "cost_lte": 8,
+       "exclude_name": "Gerd"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-082": {
+   "fingerprint": "3ff0828111596d3b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 2
+      },
+      {
+       "op": "trash_hand",
+       "count": 2,
+       "optional": false,
+       "owner": "self"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-083": {
+   "fingerprint": "f5816f152cf87682",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent",
+       "optional": false
+      },
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent",
+       "optional": false
+      },
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-084": {
+   "fingerprint": "8f0eacf747a794f1",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blockerless",
+       "target_kind": "own_character",
+       "count": 1,
+       "optional": true,
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-085": {
+   "fingerprint": "8264a48f61273533",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "grant_cost",
+       "amount": 12,
+       "optional": false,
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "grant_cost",
+       "amount": 12,
+       "optional": false,
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "require_leader_trait": "Elbaph",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "name_contains": "Brogy",
+       "cost_lte": 5,
+       "from_zone": "hand_or_trash"
+      },
+      {
+       "op": "cannot_play_from_hand",
+       "card_type": "character"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-086": {
+   "fingerprint": "9966ec9c101c2164",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self",
+       "trait_contains": "Elbaph"
+      },
+      {
+       "op": "draw",
+       "count": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-087": {
+   "fingerprint": "c5bebbfd45a76be7",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "buff",
+       "amount": -3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-089": {
+   "fingerprint": "26b9d1bd358c15e1",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "grant_cost",
+       "amount": 12,
+       "optional": false,
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "grant_cost",
+       "amount": 12,
+       "optional": false,
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": false,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trash_rest": true,
+       "trait_contains": "Elbaph"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-090": {
+   "fingerprint": "49e127fff465d1ee",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-091": {
+   "fingerprint": "5bd5371790cd3e04",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "opponent",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-092": {
+   "fingerprint": "24b5e81154b9fe8e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "grant_cost",
+       "amount": 12,
+       "optional": false,
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "grant_cost",
+       "amount": 12,
+       "optional": false,
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "require_leader_trait": "Elbaph",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "name_contains": "Dorry",
+       "cost_lte": 5,
+       "from_zone": "hand_or_trash"
+      },
+      {
+       "op": "cannot_play_from_hand",
+       "card_type": "character"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-093": {
+   "fingerprint": "b51ae01485906db8",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "permanent",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "cost_lte": 2,
+       "from_zone": "trash"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-094": {
+   "fingerprint": "187d29edc7174e83",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_leader_trait": "Elbaph",
+     "ops": [
+      {
+       "op": "grant_cost",
+       "amount": 12,
+       "optional": false,
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_leader_trait": "Elbaph",
+     "ops": [
+      {
+       "op": "grant_cost",
+       "amount": 12,
+       "optional": false,
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-095": {
+   "fingerprint": "c4ca33655196a4eb",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "your_turn",
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_effect",
+       "optional": true,
+       "target": "own_filtered",
+       "cost": "trash_to_bottom",
+       "trash_count": 3
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-096": {
+   "fingerprint": "ca1228ea3e313c35",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "add_from_trash",
+       "count": 1,
+       "optional": true,
+       "trait_contains": "Elbaph"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-097": {
+   "fingerprint": "f712ea748945d328",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "reduce_cost",
+       "amount": -1,
+       "all": true,
+       "target_kind": "opponent_character",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 3000,
+       "target_kind": "leader",
+       "duration": "battle",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-098": {
+   "fingerprint": "3ef28174a6f72587",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "require_field_char_cost_gte": 12,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 6,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 6
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 6
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 3000,
+       "target_kind": "leader",
+       "duration": "battle",
+       "optional": false
       }
      ],
      "status": "verified"

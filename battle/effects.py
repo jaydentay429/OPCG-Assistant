@@ -1582,6 +1582,14 @@ def _merge_continuous_self_keyword_grants(
             tk = str(o.get("target_kind") or "self").strip().lower()
             trait = str(o.get("trait_contains") or o.get("trait_includes") or "").strip()
             board_wide = bool(o.get("all") or trait or o.get("name_contains") or o.get("trait_all") or o.get("trait_any"))
+            if o.get("cost_gte") is not None and tk not in {"", "self"}:
+                # "All of your Characters with a cost of N or more gain …" (OP17-079): live cost.
+                if state is None or owner_seat is None or catalog is None:
+                    return None
+                from battle.engine import effective_character_cost
+
+                if effective_character_cost(state, owner_seat, inst, catalog) < int(o["cost_gte"]):
+                    return None
             if tk in {"", "self"}:
                 if src_iid != inst.iid:
                     return None
@@ -7977,6 +7985,15 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     return logs
         elif kind == "reduce_cost":
             amount = int(op.get("amount") or 0)
+            if op.get("all") and not op.get("target_iid"):
+                # "Give all of your opponent's Characters −N cost during this turn" (OP17-097).
+                tk_all = str(op.get("target_kind") or "opponent_character")
+                for iid in _choice_options(state, seat, tk_all, catalog, None):
+                    hit = next((c for c in (*foe.characters, *player.characters) if c.iid == iid), None)
+                    if hit is not None:
+                        hit.cost_mod += amount
+                logs.append({"key": "play.log.effect_applied", "summary": f"cost{amount:+d}:all"})
+                continue
             remaining = max(1, min(5, int(op.get("count") or 1)))
             target = str(op.get("target_iid") or "")
             tk = str(op.get("target_kind") or "opponent_character")
