@@ -105,3 +105,12 @@ def test_choice_ops_say_if_they_are_optional(cid):
         for op in _all_ops(ability.get("ops")):
             if op.get("op") in _DEFAULTS_TO_OPTIONAL and not op.get("as_cost"):
                 assert "optional" in op, f"{cid} {ability['timing']} {op['op']}: set \"optional\" true (up to / may) or false (must)"
+
+
+@pytest.mark.parametrize("cid", sorted(c for c, s in SCRIPTS.items() if s.get("status") == "reviewed"))
+def test_buff_on_this_card_uses_buff_self(cid):
+    # ``buff`` has no "self" pool and silently does nothing; ``buff_self`` is the op for this card.
+    for ability in SCRIPTS[cid].get("abilities") or []:
+        for op in _all_ops(ability.get("ops")):
+            if op.get("op") == "buff":
+                assert op.get("target_kind") not in {"self", "source"}, f"{cid}: use buff_self"

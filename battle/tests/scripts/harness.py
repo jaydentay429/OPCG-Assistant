@@ -5,6 +5,7 @@ Real cards come from ``index/cards_by_id.json``. Fillers are made up on the fly:
 * ``"V:<cost>:<power>"``                  vanilla Character
 * ``"V:<cost>:<power>:<trait>|<trait>"``  vanilla Character with types
 * ``"VE:<cost>"`` / ``"VS:<cost>"``        vanilla Event / Stage
+* ``"VL:<power>:<trait>|<trait>:<name>"``   vanilla Leader (all colours)
 
 Fillers have no text, so they need no script.
 """
@@ -47,6 +48,23 @@ def catalog(cid: str) -> dict[str, Any]:
             "cost": cost,
             "power": power,
             "counter": 1000,
+            "colors": ["紅", "綠", "藍", "紫", "黑", "黃"],
+            "colors_en": ["Red", "Green", "Blue", "Purple", "Black", "Yellow"],
+            "traits": traits,
+            "traits_en": traits,
+        }
+    if kind == "VL":
+        power = int(parts[1]) if len(parts) > 1 and parts[1] else 5000
+        traits = parts[2].split("|") if len(parts) > 2 and parts[2] else []
+        name = parts[3] if len(parts) > 3 else "Filler Leader"
+        return {
+            "card_id": cid,
+            "name": name,
+            "name_en": name,
+            "card_type": "LEADER",
+            "card_type_en": "Leader",
+            "power": power,
+            "life": 5,
             "colors": ["紅", "綠", "藍", "紫", "黑", "黃"],
             "colors_en": ["Red", "Green", "Blue", "Purple", "Black", "Yellow"],
             "traits": traits,
