@@ -6640,6 +6640,13 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             continue
         if op.get("if_played") and int(getattr(player, "_last_play_from_hand_count", 0) or 0) <= 0:
             continue
+        if op.get("same_target_as_negated") and not op.get("target_iid"):
+            last_neg = str(getattr(player, "_last_negate_target_iid", "") or "")
+            if not last_neg:
+                continue
+            op = dict(op)
+            op.pop("same_target_as_negated", None)
+            op["target_iid"] = last_neg
         if (
             op.get("require_own_name_all")
             or op.get("require_chars_base_power_eq") is not None
@@ -7224,6 +7231,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             fire_n = 1
             if _cs.scripts_mode() and not any_number:
                 fire_n = already + 1 if n - 1 <= 0 else 0
+            elif _cs.scripts_mode():
+                # 「Return 1 or more DON!!」 is one return too: fire once when the player stops
+                # (engine skip path) or nothing is left to return (OP09-061).
+                left = cap - (already + 1)
+                fire_n = already + 1 if left <= 0 or _field_total() <= 0 else 0
             try:
                 from battle.engine import _fire_don_returned
 
@@ -7864,7 +7876,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             filters = {
                 k: op[k]
                 for k in ("cost_lte", "cost_eq", "base_cost_lte", "power_lte", "base_power_lte", "trait_contains",
-                          "cost_eq_don_attached")
+                          "cost_eq_don_attached", "require_trigger")
                 if op.get(k) is not None
             }
             tk = str(op.get("target_kind") or "opponent_character")
@@ -8361,6 +8373,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 logs.append({"key": "play.log.gains_power", "id": ch.card_id, "amount": f"{amount:+d}"})
         elif kind == "trash_deck_top":
             n = max(1, min(10, int(op.get("count") or 1)))
+            if op.get("equal_trashed"):
+                # 「Trash the same number of cards from the top of your deck as you did from your hand」(OP09-059).
+                n = max(0, int(getattr(player, "_last_trash_hand_count", 0) or 0))
+                if n <= 0:
+                    continue
             optional = bool(op.get("optional", False))
             moved = 0
             for _ in range(n):
@@ -10169,6 +10186,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             )
         elif kind == "negate_effects":
             tk = str(op.get("target_kind") or "opponent_leader_or_character")
+            if not op.get("target_iid"):
+                player._last_negate_target_iid = ""  # type: ignore[attr-defined]
             if tk == "opponent_leader":
                 tk = "leader"
             target = str(op.get("target_iid") or "")
@@ -10241,6 +10260,13 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 logs.append({"key": "play.log.effect_applied", "summary": "negate_effects"})
         elif kind == "negate_on_play":
             side = str(op.get("side") or "opponent")
+            if _cs.scripts_mode():
+                # Self side is a continuous Leader aura (read live by engine.on_play_negated).
+                if side in {"opponent", "both"}:
+                    expire = _opp_end_expire_seat(seat) if _duration_is_until_opp_end(op.get("duration")) else seat
+                    foe.negate_on_play_until.append({"expire_seat": expire})
+                    logs.append({"key": "play.log.effect_applied", "summary": "negate_on_play:opponent"})
+                continue
             if side in {"self", "both"}:
                 player.negate_on_play = True
             if side in {"opponent", "both"}:
@@ -12049,7 +12075,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                             target_kind=choice_tk,
                             options=options,
                             remaining_ops=[dict(op, count=1),
-                                           *([dict(op, count=count - 1, optional=True)] if count > 1 else []), *queue],
+                                           *([dict({k: v for k, v in op.items() if not str(k).startswith("require_")},
+                                                   count=count - 1, optional=True)] if count > 1 else []), *queue],
                             optional=bool(op.get("optional", True)),
                             summary="Choose a card to set active",
                             purpose=purpose_from_op(op),
@@ -12059,7 +12086,10 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     target = options[0]
                     if count > 1 and len(options) > 1:
                         # 「Set up to N … as active」with N or fewer candidates: all of them (EB04-013).
-                        queue = [dict(op, target_iid=x, count=1) for x in options[1:count]] + queue
+                        # The op's conditions were checked once already (OP09-041: setting the first one active
+                        # must not turn off the rest).
+                        base = {k: v for k, v in op.items() if not str(k).startswith("require_")}
+                        queue = [dict(base, target_iid=x, count=1) for x in options[1:count]] + queue
             if target == "leader" or target == f"leader-{seat}":
                 player.leader_rested = False
                 setattr(player, "_last_set_active_iid", "leader")

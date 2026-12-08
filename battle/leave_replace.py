@@ -995,6 +995,10 @@ def try_replace_leave(
                     # 「If this Character would be K.O.'d in battle」(OP10-034).
                     if not by_ko or by_effect:
                         continue
+                elif trigger == "effect_ko":
+                    # 「would be K.O.'d by an effect」(OP09-012): any player's effect, not battle.
+                    if not by_effect or not by_ko:
+                        continue
                 elif trigger == "opp_effect_ko":
                     # 「would be K.O.'d by your opponent's effect」(EB04-043): effect K.O. only.
                     if not by_opponent or not by_effect or not by_ko:

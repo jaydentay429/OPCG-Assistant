@@ -1654,6 +1654,12 @@ def resolve_ability(
     # Negation gates
     if timing == "on_play" and player.negate_on_play:
         return None
+    if timing == "on_play":
+        from battle import card_scripts as _cs_mod
+        from battle.engine import on_play_negated
+
+        if _cs_mod.scripts_mode() and on_play_negated(state, seat):
+            return None
     from battle.engine import inst_effects_negated
 
     if inst_effects_negated(player, source_iid):

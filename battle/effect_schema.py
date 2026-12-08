@@ -214,7 +214,9 @@ _ABILITY_GATE_INTS = (
     ("require_opp_field_char_base_power_gte", 0, 20000),
     ("require_victim_base_power_gte", 0, 20000),
     ("require_leader_power_lte", -20000, 20000),
+    ("require_leader_power_gte", 0, 30000),
     ("require_don_field_deficit_gte", 0, 10),
+    ("require_hand_deficit_gte", 0, 20),
     ("require_don_field_gte", 0, 20),
     ("require_don_active_gte", 0, 20),
     ("require_either_don_field_gte", 0, 20),
@@ -257,6 +259,7 @@ _ABILITY_GATE_INTS = (
     ("require_opp_char_cost_0_or_gte", 1, 12),
     ("require_own_char_cost_gte", 0, 12),
     ("require_own_char_cost_count_gte", 0, 10),
+    ("require_own_char_cost_count_lte", 0, 10),
     ("require_own_trigger_chars_gte", 0, 10),
     ("require_opp_chars_count_gte", 0, 10),
     ("require_chars_cost_sum_gte", 0, 50),
@@ -1375,6 +1378,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if kind == "ko":
             if raw.get("cost_eq_don_attached"):
                 op["cost_eq_don_attached"] = True
+            if raw.get("require_trigger"):
+                op["require_trigger"] = True
             if raw.get("count") is not None:
                 try:
                     op["count"] = max(1, min(5, int(raw.get("count") or 1)))
@@ -2209,7 +2214,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if trigger in {"any_leave", "leave", "any"}:
             op["any_leave"] = True
             op["trigger"] = trigger
-        elif trigger not in {"ko", "opp_remove", "opp_effect", "opp_effect_ko", "ko_or_opp_effect", "battle_ko"}:
+        elif trigger not in {"ko", "opp_remove", "opp_effect", "opp_effect_ko", "ko_or_opp_effect", "battle_ko", "effect_ko"}:
             op["trigger"] = "ko"
         else:
             op["trigger"] = trigger
@@ -2441,6 +2446,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
     if kind == "trash_deck_top":
         op["count"] = max(1, min(10, int(raw.get("count") or 1)))
         op["optional"] = bool(raw.get("optional", False))
+        if raw.get("equal_trashed"):
+            op["equal_trashed"] = True
         if raw.get("as_cost"):
             op["as_cost"] = True
         if raw.get("summary"):
@@ -3369,6 +3376,14 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["require_own_char_cost_gte"] = max(0, min(12, int(raw.get("require_own_char_cost_gte") or 0)))
         except (TypeError, ValueError):
             pass
+    if raw.get("require_own_char_cost_count_lte") is not None and "require_own_char_cost_count_lte" not in op:
+        try:
+            op["require_own_char_cost_count_lte"] = max(0, min(10, int(raw.get("require_own_char_cost_count_lte") or 0)))
+        except (TypeError, ValueError):
+            pass
+    if raw.get("same_target_as_negated"):
+        # 「that card / that Character」 after 「negate the effect of up to 1 …」(OP09-093/097/098).
+        op["same_target_as_negated"] = True
     if raw.get("require_no_own_char_cost_gte") is not None and "require_no_own_char_cost_gte" not in op:
         try:
             op["require_no_own_char_cost_gte"] = max(

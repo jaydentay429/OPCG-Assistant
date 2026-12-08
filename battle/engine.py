@@ -1547,6 +1547,9 @@ def _clear_turn_duration_effects(state: MatchState) -> None:
         p.leader_keywords_until_end = [
             e for e in (p.leader_keywords_until_end or []) if int(e.get("expire_seat", -1)) != ending_seat
         ]
+        p.negate_on_play_until = [
+            e for e in (p.negate_on_play_until or []) if int(e.get("expire_seat", -1)) != ending_seat
+        ]
         kept_tax: list[dict[str, Any]] = []
         for rule in p.attack_tax_rules:
             dur = str(rule.get("duration") or "until_opp_turn_end")
@@ -1760,6 +1763,35 @@ def inst_effects_negated(player, source_iid: str) -> bool:
     if inst.effects_negated:
         return True
     return bool(getattr(inst, "effects_negated_until_end", None))
+
+
+def _characters_enter_rested(player: Any) -> bool:
+    """A Leader or Character of ``player`` says 「Your Character cards are played rested」."""
+    from battle.effect_library import get_abilities
+
+    for cid in [player.leader_card_id, *(c.card_id for c in player.characters)]:
+        for ab in get_abilities(cid):
+            if ab.get("characters_enter_rested") or any(o.get("op") == "play_characters_rested" for o in (ab.get("ops") or [])):
+                return True
+    return False
+
+
+def on_play_negated(state: MatchState, seat: int) -> bool:
+    """Scripts mode: 「Your [On Play] effects are negated」 on your Leader, or an opponent's
+    「your opponent's [On Play] effects are negated until the end of your opponent's next turn」(OP09-081)."""
+    from battle.effect_library import get_abilities
+
+    player = state.player(seat)
+    if player.negate_on_play_until:
+        return True
+    if inst_effects_negated(player, "leader"):
+        return False
+    timing = "your_turn" if state.turn_seat == seat else "opponent_turn"
+    for ab in get_abilities(player.leader_card_id, timing):
+        for op in ab.get("ops") or []:
+            if op.get("op") == "negate_on_play" and str(op.get("side") or "") == "self":
+                return True
+    return False
 
 
 def negated_by_own_aura(state: MatchState, seat: int, iid: str, catalog: CatalogFn) -> bool:
@@ -2143,6 +2175,11 @@ def _board_power_aura_bonus(
             for ability in get_abilities(src_cid, timing):
                 if not ability_is_runnable(ability):
                     continue
+                if not any(
+                    str(o.get("op") or "") in {"buff", "buff_all_own"} and int(o.get("amount") or 0)
+                    for o in ability.get("ops") or []
+                ):
+                    continue
                 if not _ability_board_conditions_ok(
                     state, seat, ability, catalog, don_attached=don_att, source_iid=src_iid
                 ):
@@ -2505,6 +2542,11 @@ def _ability_board_conditions_ok(
         rested = sum(1 for c in foe.characters if c.rested)
         if rested < int(ability["require_opp_rested_chars_gte"]):
             return False
+    # 「the number of cards in your hand is at least N less than the number in your opponent's hand」(OP09-092).
+    if ability.get("require_hand_deficit_gte") is not None and len(player.hand) > len(foe.hand) - int(
+        ability["require_hand_deficit_gte"]
+    ):
+        return False
     if ability.get("require_don_field_deficit_gte") is not None:
         if _don_on_field(player) > _don_on_field(foe) - int(ability["require_don_field_deficit_gte"]):
             return False
@@ -2748,7 +2790,8 @@ def _ability_board_conditions_ok(
     if ability.get("require_own_char_cost_gte") is not None:
         gte = int(ability["require_own_char_cost_gte"])
         trait = str(ability.get("require_chars_trait") or "").strip()
-        need_n = max(1, int(ability.get("require_own_char_cost_count_gte") or 1))
+        cap = ability.get("require_own_char_cost_count_lte")
+        need_n = int(ability.get("require_own_char_cost_count_gte") or (0 if cap is not None else 1))
         n = 0
         for c in player.characters:
             if effective_character_cost(state, seat, c, catalog) < gte:
@@ -2757,6 +2800,9 @@ def _ability_board_conditions_ok(
                 continue
             n += 1
         if n < need_n:
+            return False
+        if cap is not None and n > int(cap):
+            # 「if you do not have 5 Characters with a cost of 5 or more」(OP09-051).
             return False
     if ability.get("vs_leader_only") or ability.get("require_vs_leader"):
         tgt = getattr(state, "_attack_target_iid", None)
@@ -3153,6 +3199,10 @@ def _ability_board_conditions_ok(
     if ability.get("require_leader_power_lte") is not None:
         if inst_power(state, seat, "leader", catalog) > int(ability["require_leader_power_lte"]):
             return False
+    if ability.get("require_leader_power_gte") is not None and inst_power(state, seat, "leader", catalog) < int(
+        ability["require_leader_power_gte"]
+    ):
+        return False
     if ability.get("require_opp_leader_power_gte") is not None:
         need = int(ability["require_opp_leader_power_gte"])
         if inst_power(state, state.other(seat), "leader", catalog) < need:
@@ -3534,6 +3584,11 @@ def _static_battle_ko_immune(state: MatchState, seat: int, inst: CardInst, catal
         ):
             continue
         for op in ops:
+            if op.get("vs_leader_only"):
+                # 「cannot be K.O.'d in battle by Leaders」(OP09-025).
+                if attack is not None and attack.attacker_iid == "leader":
+                    return True
+                continue
             want = str(op.get("attacker_attribute") or "").strip()
             if not want:
                 return True
@@ -5408,6 +5463,12 @@ def _finish_cleared_interactive(state: MatchState, catalog: CatalogFn) -> None:
         _event_after_effects(state, int(tail["seat"]), str(tail["cid"]), catalog, start=int(tail.get("step") or 0))
         if state.status != "playing" or _pending_interactive(state):
             return
+    if state.deferred_don_returned is not None:
+        ret = state.deferred_don_returned
+        state.deferred_don_returned = None
+        _fire_don_returned(state, int(ret["seat"]), int(ret["n"]), catalog)
+        if state.status != "playing" or _pending_interactive(state):
+            return
     if state.deferred_opp_event_seat is not None:
         ev_seat = state.deferred_opp_event_seat
         state.deferred_opp_event_seat = None
@@ -6191,6 +6252,12 @@ def _resolve_choice(state: MatchState, seat: int, target_iid: str | None, catalo
                     logs = apply_ops(state, controller, rest, catalog)
                     for line in logs:
                         state.add_log(line)
+                from battle import card_scripts as _cs_ret
+
+                if _cs_ret.scripts_mode() and first.get("_continue_return_don"):
+                    # The player stopped returning: the DON!! went back as one return (OP09-061).
+                    don_seat = state.other(controller) if str(first.get("owner") or "") == "opponent" else controller
+                    state.deferred_don_returned = {"seat": don_seat, "n": ret_paid}
                 _propagate_or_commit_once(state, pending, controller, paid=True)
                 state.touch()
                 if state.status == "playing" and not _pending_interactive(state):
@@ -6218,7 +6285,13 @@ def _resolve_choice(state: MatchState, seat: int, target_iid: str | None, catalo
 
     logs: list[dict[str, Any]] = []
     if target_kind == "effect_option":
-        branch = list((pending.option_branches or {}).get(str(target_iid)) or [])
+        branch = [dict(x) for x in ((pending.option_branches or {}).get(str(target_iid)) or [])]
+        for bo in branch:
+            # 「this Character」 inside a branch is the card that offered the choice (OP09-084).
+            if pending.source_iid:
+                bo.setdefault("source_iid", pending.source_iid)
+            if pending.card_id:
+                bo.setdefault("card_id", pending.card_id)
         if branch:
             logs = apply_ops(state, controller, branch, catalog)
         if remaining:
@@ -6490,6 +6563,9 @@ def _effect_play_from_hand_token(
     pile.pop(idx)
     keywords = detect_keywords(info)
     rush_full = has_rush(info)
+    if not as_rested and _cs_scripts_mode() and _characters_enter_rested(player):
+        # 「Your Character cards are played rested」(OP09-022) covers plays by effects too.
+        as_rested = True
     inst = CardInst(
         iid=new_iid("ch"),
         card_id=cid,

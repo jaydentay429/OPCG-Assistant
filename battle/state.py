@@ -179,6 +179,8 @@ class PlayerState:
     cannot_draw_by_effect: bool = False
     # OP10-030: this turn, Character effects cannot set DON!! active (Leader/Stage/Event effects still can).
     cannot_active_don_by_character: bool = False
+    # OP09-081: this player's [On Play] effects are negated until the listed End Phase ({"expire_seat": int}).
+    negate_on_play_until: list[dict[str, Any]] = field(default_factory=list)
     # Armed by Activate: Main — when you activate an Event this turn matching cost_gte, draw.
     # Entries: {cost_gte: int, count: int, source_iid?: str}
     draw_on_event_rules: list[dict[str, Any]] = field(default_factory=list)
@@ -380,6 +382,7 @@ class MatchState:
     # Event paused on a choice (scripts mode): the rest of its after-effects run once it clears.
     # Shape: {"seat": int, "cid": str, "step": int} (0 armed draw, 1 own on_event watchers, 2 opponent watchers).
     deferred_event_tail: dict[str, Any] | None = None
+    deferred_don_returned: dict[str, Any] | None = None
     # Last search add disclosure for the opponent (restricted → ids; else count only).
     # Shape: {"seat": int, "n": int, "ids": list[str]}
     public_search_adds: dict[str, Any] | None = None
