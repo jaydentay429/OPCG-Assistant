@@ -7,6 +7,7 @@ from harness import (
     catalog,
     ch,
     choose,
+    confirm,
     keywords,
     legal_actions,
     match,
@@ -59,9 +60,54 @@ def _opp_attacks(st):
 
 
 def test_all_op11_041_081_ready():
-    for n in range(41, 82):
+    for n in range(40, 82):
         assert ready(f"OP11-{n:03d}"), n
-    assert not ready("OP11-040")
+
+
+SHC_CARD = "V:3:3000:Straw Hat Crew"
+
+
+def _luffy_turn(don, deck_top=None):
+    """Seat 1 ends its turn; seat 0 (OP11-040 Leader) starts its turn with ``don`` DON!! on the field."""
+    deck = ["V:1:1000", "V:2:1000", SHC_CARD, "V:4:1000", "V:5:1000", "V:6:6000"] if deck_top is None else deck_top
+    st = match(player(0, "OP11-040", don_active=don, deck=[*deck, *(["V:9:1000"] * 5)]), player(1, OPP), turn_seat=1)
+    st.player(0).turns_completed = 1
+    st.player(1).turns_completed = 1
+    act(st, 1, {"type": "end_turn"})
+    return st
+
+
+def test_op11_040_luffy_leader_before_draw():
+    st = _luffy_turn(8)
+    # Refresh Phase: nothing drawn and no DON!! added yet (Q&A).
+    assert st.pending_effect is not None and st.player(0).hand == [] and st.player(0).don_active == 8
+    confirm(st, 0, True)
+    act(st, 0, {"type": "select_search", "index": 2})
+    act(st, 0, {"type": "select_choice", "target_iid": "deck:bottom"})
+    while st.pending_search is not None:
+        act(st, 0, {"type": "order_search_bottom", "index": 0})
+    p = st.player(0)
+    # The draw comes after the look, so it takes the 6th card; then the DON!! Phase adds 2.
+    assert p.hand == [SHC_CARD, "V:6:6000"] and p.don_active == 10 and st.phase == "main"
+
+
+def test_op11_040_luffy_leader_rest_on_top():
+    st = _luffy_turn(8)
+    confirm(st, 0, True)
+    act(st, 0, {"type": "select_search", "index": 2})
+    act(st, 0, {"type": "select_choice", "target_iid": "deck:top"})
+    while st.pending_search is not None:
+        act(st, 0, {"type": "order_search_bottom", "index": 0})
+    assert st.player(0).hand == [SHC_CARD, "V:1:1000"]
+
+
+def test_op11_040_luffy_leader_decline_or_short_don():
+    st = _luffy_turn(8)
+    confirm(st, 0, False)
+    assert st.player(0).hand == ["V:1:1000"] and st.player(0).don_active == 10
+    # 7 DON!! before the DON!! Phase is not enough, even though 9 are there after it.
+    st = _luffy_turn(7)
+    assert st.pending_effect is None and st.player(0).hand == ["V:1:1000"] and st.player(0).don_active == 9
 
 
 def test_op11_041_nami_leader_draw():

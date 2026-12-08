@@ -827,8 +827,42 @@
   },
   "OP18-027": {
    "fingerprint": "f05732544a1978c3",
-   "status": "unsupported",
-   "notes": "Base power of the Leader becomes 7000 only while active with 3+ DON!! on the opponent's turn: not yet modelled."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "opponent_turn",
+     "require_leader_name": "Monkey.D.Luffy",
+     "require_leader_active": true,
+     "require_leader_don_gte": 3,
+     "ops": [
+      {
+       "op": "set_base_power",
+       "target_kind": "leader",
+       "amount": 7000,
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "active_don",
+       "count": 2
+      },
+      {
+       "op": "deny_rest",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 6,
+       "duration": "until_opp_turn_end"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "OP18-028": {
    "fingerprint": "7d74124c27f05ae2",
@@ -2573,8 +2607,34 @@
   },
   "OP18-080": {
    "fingerprint": "a170ef3f8704b4a8",
-   "status": "unsupported",
-   "notes": "Watches cards trashed by a [Marshall.D.Teach] Leader's effect: no such hook yet."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "once": true,
+     "on_hand_trashed_by_effect": true,
+     "require_effect_source_leader_name": "Marshall.D.Teach",
+     "require_no_other_name": "Van Augur",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "No Q&A. Both [Marshall.D.Teach] Leaders (OP09-081, OP16-080) only trash from hand as a cost, so a cost trash counts."
   },
   "OP18-081": {
    "fingerprint": "dfa3a79d5ed4212e",
@@ -3480,8 +3540,23 @@
   },
   "OP18-105": {
    "fingerprint": "9d90928e4e483980",
-   "status": "unsupported",
-   "notes": "Activates another card's [Trigger] from hand: not yet modelled."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "trigger",
+     "require_leader_trait": "~CP",
+     "ops": [
+      {
+       "op": "activate_hand_trigger",
+       "trait_contains": "~CP",
+       "exclude_name": "Spandam",
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: the revealed card goes back to the hand and Spandam is trashed. A 「play this card」 [Trigger] part is left out, since the card stays in the hand."
   },
   "OP18-106": {
    "fingerprint": "7d1d53e97d6e5197",
@@ -3817,8 +3892,49 @@
   },
   "OP18-117": {
    "fingerprint": "b2a54e551a780da9",
-   "status": "unsupported",
-   "notes": "Buster Call: trash all Life, trash all Characters, play 5 different Vice Admirals from deck or trash."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_life",
+       "until_life_eq": 0,
+       "owner": "self",
+       "position": "top",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "trash",
+       "all": true,
+       "target_kind": "own_character",
+       "optional": false,
+       "require_leader_name": "Spandam"
+      },
+      {
+       "op": "trash",
+       "all": true,
+       "target_kind": "opponent_character",
+       "optional": false,
+       "require_leader_name": "Spandam"
+      },
+      {
+       "op": "play_from_hand",
+       "count": 5,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "deck_or_trash",
+       "trait_contains": "Vice Admiral",
+       "distinct_from_own_field_names": true,
+       "require_leader_name": "Spandam"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: with 0 Life nothing happens. Without a [Spandam] Leader the Life is still trashed but nothing else happens. The deck is shuffled after the plays."
   },
   "OP18-118": {
    "fingerprint": "e79ccffe8235226f",

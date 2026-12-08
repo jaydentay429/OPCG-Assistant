@@ -76,6 +76,31 @@ def test_op18_025_gonbe_only_when_rested():
     assert st.player(0).leader_rested is False
 
 
+LUFFY_L = "VL:5000::Monkey.D.Luffy"
+
+
+def test_op18_027_zoro_sogeking_leader_base_7000():
+    def lead(leader=LUFFY_L, don=3, rested=False):
+        st = match(player(0, leader, leader_don=don, characters=[ch("z", "OP18-027")]), player(1, "VL:5000"), turn_seat=1)
+        st.player(0).leader_rested = rested
+        return power(st, 0, "leader")
+
+    # Opponent's turn, active Luffy Leader with 3 DON!! given: base 7000 (given DON!! add nothing on this turn).
+    assert lead() == 7000
+    assert lead(don=2) == 5000 and lead(rested=True) == 5000 and lead(leader="VL:5000::Zoro") == 5000
+    st = match(player(0, LUFFY_L, leader_don=3, characters=[ch("z", "OP18-027")]), player(1, "VL:5000"))
+    assert power(st, 0, "leader") == 8000  # own turn: only the 3 DON!!
+
+
+def test_op18_027_zoro_sogeking_on_play():
+    st = match(player(0, "VL:5000", don_active=5, don_rested=2, hand=["OP18-027"]),
+               player(1, "VL:5000", characters=[ch("t", "V:6:6000"), ch("u", "V:7:7000")]))
+    play(st, 0, "OP18-027")
+    assert st.player(0).don_active == 2
+    # Only the cost 6 Character can be picked, so it resolves on its own.
+    assert st.player(1).deny_rest_until_opp_end_iids == ["t"]
+
+
 def test_op18_028_chimney_rests_gonbe_and_self():
     st = match(player(0, "OP18-022", leader_rested=True, characters=[ch("c", "OP18-028"), ch("g", "OP18-025")]),
                player(1, "OP01-001"))

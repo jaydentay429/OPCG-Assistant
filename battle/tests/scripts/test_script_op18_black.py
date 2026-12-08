@@ -83,6 +83,48 @@ def test_op18_079_spandam_needs_cp_card():
     assert len(st.player(0).life) == life0 and st.player(0).don_active == 2
 
 
+def _teach_trash(extra_chars=(), leader="OP09-081"):
+    chars = [ch("v", "OP18-080"), *extra_chars]
+    st = match(player(0, leader, hand=["V:1:1000", "V:2:2000"], deck=["V:3:3000"] * 5, characters=chars), player(1, OPP))
+    act(st, 0, {"type": "activate_main", "source_iid": "leader"})
+    _drain(st)
+    return st
+
+
+def test_op18_080_van_augur_draw_on_teach_trash():
+    st = _teach_trash()
+    assert len(st.player(0).hand) == 2 and "V:3:3000" in st.player(0).hand
+    # Once Per Turn: a second trash this turn does not draw again.
+    st.player(0).leader_once_used = False
+    act(st, 0, {"type": "activate_main", "source_iid": "leader"})
+    _drain(st)
+    assert len(st.player(0).hand) == 1
+
+
+def test_op18_080_van_augur_needs_no_other_van_augur():
+    st = _teach_trash(extra_chars=[ch("v2", "OP18-080")])
+    assert len(st.player(0).hand) == 1
+
+
+def test_op18_080_van_augur_ignores_other_effects():
+    st = match(player(0, BLACK_LEADER, don_active=1, hand=["V:1:1000", "OP09-081"], deck=["V:3:3000"] * 5,
+                      characters=[ch("v", "OP18-080")]), player(1, OPP))
+    st.player(0).hand_trashed_by_effect_this_turn = False
+    from battle.engine import fire_hand_trash_by_effect
+
+    fire_hand_trash_by_effect(st, 0, catalog, effect_card_id="OP09-081", trashed_count=1)  # not the Leader's effect
+    _drain(st)
+    assert len(st.player(0).hand) == 2
+
+
+def test_op18_080_van_augur_on_ko_draw():
+    st = match(player(0, BLACK_LEADER, deck=["V:3:3000"] * 5, characters=[ch("v", "OP18-080", rested=True)]),
+               player(1, OPP, characters=[ch("big", "V:9:20000")]), turn_seat=1)
+    attack_unblocked(st, 1, "big", "v")
+    _drain(st)
+    assert st.player(0).hand == ["V:3:3000"]
+
+
 def test_op18_081_oars_needs_moria_character():
     st = match(player(0, BLACK_LEADER, characters=[ch("o", "OP18-081"), ch("m", "OP09-085")]), player(1, OPP))
     assert {"double_attack", "blocker"} <= set(keywords(st, 0, "o"))

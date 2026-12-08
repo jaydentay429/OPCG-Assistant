@@ -319,7 +319,37 @@ CARDS["ST20-005"] = {"abilities": [{"timing": "on_play", "optional": True, "ops"
     ]}]}],
     "notes": "The opponent picks; both options act on the opponent."}
 
-CARDS.update(unsupported(["ST13-001", "ST13-002", "ST13-003"], "Face-up Life Leader rules are not modelled yet."))
-CARDS.update(unsupported(["ST13-004", "ST13-016"], "Placing 1 Life card on top of the deck after looking at all Life is not modelled yet."))
-CARDS.update(unsupported(["ST13-007", "ST13-010", "ST13-014"], "Revealing the top Life card and playing it is not modelled yet."))
-CARDS.update(unsupported(["ST13-009"], "Turning any one face-up Life card face-down as a cost is not modelled yet."))
+CARDS["ST13-001"] = {"abilities": [{"timing": "activate_main", "once": True, "optional": True, "require_don_attached_gte": 1, "ops": [
+    {"op": "place_on_life", "owner": "self", "target_kind": "own_character", "cost_gte": 3, "power_gte": 7000, "position": "top",
+     "face": "up", "as_cost": True, "optional": True},
+    {"op": "buff", "amount": 2000, "count": 1, "optional": True, "target_kind": "own_character", "duration": "until_opp_turn_end"}]}],
+    "notes": "No Q&A. 'Until the start of your next turn' is kept until the end of the opponent's turn (same for power)."}
+CARDS["ST13-002"] = {"abilities": [
+    {"timing": "activate_main", "once": True, "require_don_attached_gte": 2, "ops": [
+        {"op": "search_deck", "top_n": 5, "max_add": 1, "order_bottom": True, "destination": "life", "face": "up", "reveal_adds": True,
+         "card_type": "character", "cost_eq": 5}]},
+    {"timing": "end_of_your_turn", "ops": [{"op": "trash_life", "position": "all_face_up", "all": True, "face_up": True, "owner": "self",
+                                            "optional": False}]}]}
+CARDS["ST13-003"] = {"abilities": [
+    *both_turns(ops=[{"op": "rule_face_up_life_to_deck_bottom"}]),
+    {"timing": "activate_main", "once": True, "optional": True, "require_don_attached_gte": 2, "ops": [
+        trash_own_hand(1, as_cost=True, optional=True),
+        {"op": "cards_to_life", "count": 2, "optional": True, "from_zone": "hand_or_trash", "card_type": "character", "cost_eq": 5,
+         "face": "up", "require_life_lte": 0}]}],
+    "notes": "No Q&A. A face-up Life card can still use its [Trigger]; only the add-to-hand part goes to the deck bottom instead."}
+CARDS["ST13-004"] = {"abilities": [{"timing": "on_play", "ops": [
+    {"op": "add_life", "count": 1, "optional": False, "position": "top"},
+    {"op": "reorder_life", "owner": "self", "to_deck_top": True}]}]}
+for _cid, _name in (("ST13-007", "Sabo"), ("ST13-010", "Portgas.D.Ace"), ("ST13-014", "Monkey.D.Luffy")):
+    CARDS[_cid] = {"abilities": [{"timing": "activate_main", "optional": True, "ops": [
+        {"op": "trash", "target_kind": "self", "as_cost": True, "optional": True},
+        {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "from_zone": "life_top", "name_contains": _name,
+         "cost_eq": 5},
+        {"op": "buff", "amount": 2000, "count": 1, "optional": True, "target_kind": "leader", "duration": "until_opp_turn_end",
+         "if_played": True}]}],
+        "notes": "A card that is not played stays on top of the Life face-down (as in the OP10-022 Q&A)."}
+CARDS["ST13-009"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
+    {"op": "flip_life", "face": "down", "position": "any", "as_cost": True, "optional": True},
+    {"op": "trash_life", "count": 1, "owner": "opponent", "position": "top", "optional": True, "require_opp_hand_gte": 7}]}]}
+CARDS["ST13-016"] = {"keywords": ["rush"], "abilities": [{"timing": "on_play", "ops": [
+    {"op": "reorder_life", "owner": "self", "to_deck_top": True}]}]}

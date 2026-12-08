@@ -153,6 +153,9 @@ ALLOWED_OPS = frozenset(
         "rule_deckout_win",
         "cannot_attack_leader_on_play_turn",
         "cannot_attack_all",
+        "activate_hand_trigger",
+        "rule_face_up_life_to_deck_bottom",
+        "cards_to_life",
         "rule_ban_events_cost_gte",
         "unsupported",
     }
@@ -241,6 +244,7 @@ _ABILITY_GATE_INTS = (
     ("require_distinct_own_chars_trait_gte", 0, 10),
     ("require_rested_own_chars_gte", 0, 10),
     ("require_opp_hand_gte", 0, 20),
+    ("require_leader_don_gte", 0, 10),
     ("require_field_char_cost_eq", 0, 10),
     ("require_field_char_cost_0_or_gte", 0, 10),
     ("require_opp_don_field_gte", 0, 20),
@@ -347,6 +351,8 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["require_opp_life_left_this_turn"] = True
     if raw.get("require_effect_source_trait"):
         out["require_effect_source_trait"] = str(raw.get("require_effect_source_trait"))[:40]
+    if raw.get("require_effect_source_leader_name"):
+        out["require_effect_source_leader_name"] = str(raw.get("require_effect_source_leader_name"))[:60]
     if raw.get("require_all_chars_trait"):
         out["require_all_chars_trait"] = str(raw.get("require_all_chars_trait"))[:40]
     if raw.get("require_chars_trait"):
@@ -540,6 +546,10 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["on_any_ko"] = True
     if raw.get("on_battle_end_vs_char"):
         out["on_battle_end_vs_char"] = True
+    if raw.get("pre_draw"):
+        out["pre_draw"] = True
+    if raw.get("require_own_chars_all_no_counter"):
+        out["require_own_chars_all_no_counter"] = True
     if raw.get("on_life_damage"):
         out["on_life_damage"] = True
     if raw.get("require_leader_multicolor"):
@@ -736,6 +746,26 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
     if kind == "equalize_don_to_opponent":
         if raw.get("summary"):
             op["summary"] = str(raw.get("summary"))[:160]
+    if kind == "cards_to_life":
+        op["count"] = max(1, min(5, int(raw.get("count") or 1)))
+        op["optional"] = bool(raw.get("optional", True))
+        zone = str(raw.get("from_zone") or "hand_or_trash").strip().lower()
+        op["from_zone"] = zone if zone in {"hand", "trash", "hand_or_trash"} else "hand_or_trash"
+        face = str(raw.get("face") or "down").strip().lower()
+        op["face"] = face if face in {"up", "down"} else "down"
+        ctype = str(raw.get("card_type") or "character").strip().lower()
+        op["card_type"] = ctype if ctype in {"character", "event", "stage"} else "character"
+        for key in ("cost_eq", "cost_lte", "cost_gte"):
+            if raw.get(key) is not None:
+                op[key] = max(0, min(20, int(raw[key])))
+        if raw.get("trait_contains"):
+            op["trait_contains"] = str(raw["trait_contains"])[:60]
+    if kind == "activate_hand_trigger":
+        if raw.get("trait_contains"):
+            op["trait_contains"] = str(raw["trait_contains"])[:60]
+        if raw.get("exclude_name"):
+            op["exclude_name"] = str(raw["exclude_name"])[:60]
+        op["optional"] = bool(raw.get("optional", True))
     if kind == "cannot_attack_all":
         # 「all Characters with a cost of 3 or 4 cannot attack」(P-084): both players' Characters.
         for key in ("cost_gte", "cost_lte"):
@@ -1796,8 +1826,10 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if raw.get("trait_or_attribute"):
             op["trait_or_attribute"] = True
         zone = str(raw.get("from_zone") or "hand").strip().lower()
-        if zone in {"hand", "trash", "hand_or_trash", "deck", "life", "deck_top", "life_top"}:
+        if zone in {"hand", "trash", "hand_or_trash", "deck", "life", "deck_top", "life_top", "deck_or_trash"}:
             op["from_zone"] = zone
+        if raw.get("distinct_from_own_field_names"):
+            op["distinct_from_own_field_names"] = True
         if raw.get("require_trigger"):
             op["require_trigger"] = True
         if raw.get("require_no_effect"):
@@ -3403,7 +3435,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         face = str(raw.get("face") or "down").strip().lower()
         op["face"] = face if face in {"up", "down"} else "down"
         pos = str(raw.get("position") or "top_or_bottom").strip().lower()
-        op["position"] = pos if pos in {"top", "bottom", "top_or_bottom"} else "top_or_bottom"
+        op["position"] = pos if pos in {"top", "bottom", "top_or_bottom", "any"} else "top_or_bottom"
         op["optional"] = bool(raw.get("optional", True))
         if raw.get("as_cost"):
             op["as_cost"] = True
@@ -3460,6 +3492,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["add"] = True
         if raw.get("require_no_counter"):
             op["require_no_counter"] = True
+        if raw.get("self_only"):
+            op["self_only"] = True
         if raw.get("summary"):
             op["summary"] = str(raw.get("summary"))[:160]
     if kind == "rule_don_deck_size":
@@ -3594,7 +3628,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         op["require_chars_trait"] = str(raw.get("require_chars_trait"))[:80]
     if raw.get("same_target_as_prior") and "same_target_as_prior" not in op:
         op["same_target_as_prior"] = True
-    for flag in ("require_leader_active",):
+    for flag in ("require_leader_active", "if_played"):
         if raw.get(flag) and flag not in op:
             op[flag] = True
     # Any numeric board gate on an op ("cost: If ..., do this") is kept, never silently dropped.

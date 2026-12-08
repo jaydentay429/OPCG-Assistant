@@ -234,6 +234,8 @@ class PendingTrigger:
     remaining_hits: int = 0
     banish: bool = False
     summary: str = ""
+    # The Life card was face-up (ST13-003: goes to the deck bottom instead of the hand).
+    face_up: bool = False
 
 
 @dataclass
@@ -386,6 +388,9 @@ class MatchState:
     # Shape: {"seat": int, "pre_iids": list[str]}
     deferred_trigger_watchers: dict[str, Any] | None = None
     deferred_don_returned: dict[str, Any] | None = None
+    # Seat whose turn paused in the Refresh Phase on a 「start of your turn」 effect (OP11-040):
+    # draw, DON!! Phase and the main-phase hooks run once it clears.
+    deferred_turn_finish: int | None = None
     # Last search add disclosure for the opponent (restricted → ids; else count only).
     # Shape: {"seat": int, "n": int, "ids": list[str]}
     public_search_adds: dict[str, Any] | None = None

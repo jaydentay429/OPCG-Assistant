@@ -69,6 +69,57 @@ def test_op18_104_strawberry_banish():
     assert "banish" in _kws("OP18-104")
 
 
+def test_op18_105_spandam_activates_hand_trigger():
+    st = match(player(0, CP_LEADER, hand=["OP03-096", "OP18-105", "V:1:1000"], deck=["V:3:3000"] * 5), player(1, OPP))
+    take_trigger(st, 0, "OP18-105")
+    # Another [Spandam] and a card without a [Trigger] cannot be revealed.
+    assert st.pending_choice is not None and st.pending_choice.options == ["hand:0:OP03-096"]
+    choose(st, 0, "hand:0:OP03-096")
+    p = st.player(0)
+    # Draw 2 from Tempest Kick Sky Slicer's [Trigger]; it goes back to the hand and Spandam is trashed (Q&A).
+    assert p.hand.count("V:3:3000") == 2 and "OP03-096" in p.hand and "OP18-105" in p.trash
+
+
+def test_op18_105_spandam_needs_cp_leader():
+    st = match(player(0, PLAIN, hand=["OP03-096"], deck=["V:3:3000"] * 5), player(1, OPP))
+    take_trigger(st, 0, "OP18-105")
+    assert st.pending_choice is None and st.player(0).hand == ["OP03-096"]
+
+
+VA_ONI = "V:3:5000:Vice Admiral:Onigumo"
+VA_MOMO = "V:4:6000:Vice Admiral:Momonga"
+
+
+def _buster_call(leader="VL:5000::Spandam", life=3):
+    st = match(player(0, leader, don_active=10, life=["V:1:1000"] * life, hand=["OP18-117"],
+                      deck=[VA_ONI, "V:1:1000", VA_MOMO, *(["V:2:2000"] * 5)], trash=[VA_MOMO], characters=[ch("a", "V:1:1000")]),
+               player(1, OPP, characters=[ch("x", "V:5:5000")]))
+    play(st, 0, "OP18-117")
+    if st.pending_effect is not None:
+        confirm(st, 0, True)
+    return st
+
+
+def test_op18_117_buster_call():
+    st = _buster_call()
+    p = st.player(0)
+    assert p.life == [] and not st.player(1).characters
+    assert sorted(st.pending_choice.options) == sorted(["deck:0:" + VA_ONI, "deck:2:" + VA_MOMO, "trash:0:" + VA_MOMO])
+    choose(st, 0, "trash:0:" + VA_MOMO)
+    # A second [Momonga] is not offered: the names must differ.
+    assert st.pending_choice.options == ["deck:0:" + VA_ONI]
+    choose(st, 0, "deck:0:" + VA_ONI)
+    assert st.pending_choice is None
+    assert sorted(c.card_id for c in p.characters) == sorted([VA_ONI, VA_MOMO]) and "V:1:1000" in p.trash
+
+
+def test_op18_117_buster_call_no_life_or_not_spandam():
+    st = _buster_call(life=0)
+    assert [c.iid for c in st.player(0).characters] == ["a"] and st.player(1).characters and st.pending_choice is None
+    st = _buster_call(leader="VL:5000::Lucci")
+    assert st.player(0).life == [] and [c.iid for c in st.player(0).characters] == ["a"] and st.player(1).characters
+
+
 def test_op18_106_doberman_double_attack():
     assert "double_attack" in _kws("OP18-106")
 

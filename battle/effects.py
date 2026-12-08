@@ -10324,6 +10324,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     )
                     continue
                 revealed = list(life_owner.life)
+                faces = list(life_owner.life_face or []) + [False] * len(revealed)
+                life_owner._reorder_faces = list(zip(revealed, faces[: len(revealed)]))  # type: ignore[attr-defined]
                 life_owner.life.clear()
                 life_owner.life_face.clear()
                 state.pending_search = PendingSearch(
@@ -10350,6 +10352,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 if not life_owner.life:
                     continue
                 revealed = list(life_owner.life)
+                faces = list(life_owner.life_face or []) + [False] * len(revealed)
+                life_owner._reorder_faces = list(zip(revealed, faces[: len(revealed)]))  # type: ignore[attr-defined]
                 life_owner.life.clear()
                 life_owner.life_face.clear()
                 state.pending_search = PendingSearch(
@@ -10833,6 +10837,109 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 oo.setdefault("source_iid", str(op.get("source_iid") or ""))
             queue = ev_ops + queue
             logs.append({"key": "play.log.effect_applied", "id": cid, "summary": "activate_trash_event"})
+        elif kind == "cards_to_life":
+            # 「add up to 2 Character cards with a cost of 5 from your hand or trash to the top of your Life cards
+            # face-up」(ST13-003): one pick at a time from either zone.
+            target = str(op.get("target_iid") or "")
+            zone = str(op.get("from_zone") or "hand_or_trash")
+            m_tok = re.match(r"^(hand|trash):(\d+):(.+)$", target)
+            if not m_tok:
+                fake = dict(op)
+                fake["card_type"] = str(op.get("card_type") or "character")
+                options = []
+                if zone in {"hand", "hand_or_trash"}:
+                    options += [f"hand:{i}:{cid}" for i, cid in enumerate(player.hand) if _hand_card_matches_play_op(catalog(cid), fake)]
+                if zone in {"trash", "hand_or_trash"}:
+                    options += [f"trash:{i}:{cid}" for i, cid in enumerate(player.trash) if _hand_card_matches_play_op(catalog(cid), fake)]
+                if not options or state.pending_choice:
+                    continue
+                state.pending_choice = PendingChoice(
+                    seat=seat,
+                    card_id=str(op.get("card_id") or ""),
+                    source_iid=str(op.get("source_iid") or ""),
+                    target_kind="hand_card",
+                    options=options,
+                    remaining_ops=[dict(op), *queue],
+                    optional=bool(op.get("optional", True)),
+                    summary=str(op.get("summary") or "Add a card to the top of your Life"),
+                    purpose=purpose_from_op(op),
+                )
+                logs.append({"key": "play.log.choice_offer", "name": player.username})
+                return logs
+            pile = player.hand if m_tok.group(1) == "hand" else player.trash
+            cid = m_tok.group(3)
+            idx = int(m_tok.group(2))
+            if not (0 <= idx < len(pile) and pile[idx] == cid):
+                if cid not in pile:
+                    continue
+                idx = pile.index(cid)
+            pile.pop(idx)
+            while len(player.life_face) < len(player.life):
+                player.life_face.append(False)
+            player.life.insert(0, cid)
+            player.life_face.insert(0, str(op.get("face") or "down") == "up")
+            logs.append({"key": "play.log.add_life", "name": player.username, "n": 1})
+            left = int(op.get("count") or 1) - 1
+            if left > 0:
+                # The 「If you have 0 Life cards」 check was made once, before the first card.
+                nxt = {k: v for k, v in op.items() if k != "target_iid" and not k.startswith("require_")}
+                nxt.update(count=left, optional=True)
+                queue.insert(0, nxt)
+        elif kind == "activate_hand_trigger":
+            # 「reveal up to 1 card with a type including "CP" … from your hand. Activate the [Trigger] effect of the
+            # revealed card」(OP18-105). The revealed card goes back to the hand (Q&A), so a 「play this card」 part is left out.
+            from battle.effect_library import lookup_runnable_ability
+
+            def _trigger_ops(cid: str) -> list[dict[str, Any]]:
+                ab = lookup_runnable_ability(cid, "trigger") or {}
+                return [dict(x) for x in (ab.get("ops") or [])
+                        if isinstance(x, dict) and x.get("op") not in {"unsupported", "trigger_card_to_hand"} and not x.get("self_card")]
+
+            target = str(op.get("target_iid") or "")
+            if not target.startswith("hand:"):
+                trait = str(op.get("trait_contains") or "").strip()
+                excl = str(op.get("exclude_name") or "").strip()
+                options = []
+                for i, cid in enumerate(player.hand):
+                    info = catalog(cid)
+                    if trait:
+                        from battle.engine import _info_has_trait
+
+                        if not _info_has_trait(info, trait):
+                            continue
+                    if excl and _card_excluded_by_name(info, excl):
+                        continue
+                    if _trigger_ops(cid):
+                        options.append(f"hand:{i}:{cid}")
+                if not options or state.pending_choice:
+                    continue
+                state.pending_choice = PendingChoice(
+                    seat=seat,
+                    card_id=str(op.get("card_id") or ""),
+                    source_iid=str(op.get("source_iid") or ""),
+                    target_kind="hand_card",
+                    options=options,
+                    remaining_ops=[dict(op), *queue],
+                    optional=bool(op.get("optional", True)),
+                    summary=str(op.get("summary") or "Reveal a card in your hand to activate its [Trigger]"),
+                    purpose=purpose_from_op(op),
+                )
+                logs.append({"key": "play.log.choice_offer", "name": player.username})
+                return logs
+            cid = target.split(":", 2)[2]
+            if cid not in player.hand:
+                continue
+            logs.append({"key": "play.log.reveals", "name": player.username, "id": cid})
+            from battle.engine import _ability_board_conditions_ok
+
+            if not _ability_board_conditions_ok(state, seat, lookup_runnable_ability(cid, "trigger") or {}, catalog):
+                continue
+            trig_ops = _trigger_ops(cid)
+            for oo in trig_ops:
+                oo["card_id"] = cid
+                oo.setdefault("source_iid", str(op.get("source_iid") or ""))
+            queue = trig_ops + queue
+            logs.append({"key": "play.log.effect_applied", "id": cid, "summary": "activate_hand_trigger"})
         elif kind == "activate_timing":
             from battle.effect_library import get_card_entry
 
@@ -11557,12 +11664,26 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             as_cost = bool(op.get("as_cost"))
             life_owner = foe if str(op.get("owner") or "self") == "opponent" else player
             until = op.get("until_life_eq")
+            if op.get("all") and op.get("face_up"):
+                # 「Trash all your face-up Life cards」(ST13-002).
+                faces = list(life_owner.life_face or [])
+                keep = [(c, f) for c, f in zip(life_owner.life, faces + [False] * (len(life_owner.life) - len(faces))) if not f]
+                gone = [c for c, f in zip(life_owner.life, faces) if f]
+                if gone:
+                    life_owner.trash.extend(gone)
+                    life_owner.life = [c for c, _ in keep]
+                    life_owner.life_face = [False] * len(keep)
+                    logs.append({"key": "play.log.effect_applied", "summary": "trash_face_up_life", "n": len(gone)})
+                continue
             if until is not None:
                 target_life = max(0, min(10, int(until)))
                 n = max(0, len(life_owner.life) - target_life)
             else:
                 n = max(1, min(10, int(op.get("count") or 1)))
             if n <= 0:
+                if as_cost:
+                    # 「You may trash all of your Life cards:」with no Life: nothing happens (OP18-117 Q&A).
+                    return logs
                 continue
             if len(life_owner.life) < n and until is None:
                 if as_cost:
@@ -11831,7 +11952,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 hit.don_attached = 0
             owner_field.characters = [c for c in owner_field.characters if c.iid != hit.iid]
             while len(life_owner.life_face) < len(life_owner.life):
-                life_owner.life_face.append(True)
+                life_owner.life_face.append(False)
             if chosen_pos == "life:bottom" or pos == "bottom":
                 life_owner.life.append(hit.card_id)
                 life_owner.life_face.append(face_up)
@@ -11873,12 +11994,20 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 as_cost
                 and optional
                 and chosen not in {"life:top", "life:bottom"}
+                and not re.match(r"^life:\d+$", chosen)
                 and not state.pending_choice
             ):
+                labels = {"life:top": "Life top", "life:bottom": "Life bottom"}
                 if pos == "bottom":
                     opts = ["life:bottom"]
                 elif pos == "top":
                     opts = ["life:top"]
+                elif pos == "any":
+                    # 「turn 1 of your face-up Life cards face-down」(ST13-009): any card not already on the wanted face.
+                    opts = [f"life:{i}" for i in range(len(player.life)) if bool(player.life_face[i]) != (face == "up")]
+                    labels = {o: f"Life {int(o.split(':')[1]) + 1} from top" for o in opts}
+                    if not opts:
+                        return logs
                 else:
                     # ST36-005: only a card not already on the wanted face can pay the cost.
                     want_up = face == "up"
@@ -11900,7 +12029,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     remaining_ops=[dict(op), *queue],
                     optional=True,
                     summary=str(op.get("summary") or f"You may flip Life face-{face}"),
-                    option_labels={"life:top": "Life top", "life:bottom": "Life bottom"},
+                    option_labels=labels,
                     purpose=purpose_from_op(op),
                 )
                 logs.append({"key": "play.log.choice_offer", "name": player.username})
@@ -11925,7 +12054,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     player.life_face[i] = face == "up"
                 logs.append({"key": "play.log.effect_applied", "summary": f"flip_life:{face}"})
                 continue
-            if chosen == "life:bottom" or pos == "bottom":
+            if re.match(r"^life:\d+$", chosen) and int(chosen.split(":")[1]) < len(player.life):
+                idx = int(chosen.split(":")[1])
+            elif chosen == "life:bottom" or pos == "bottom":
                 idx = len(player.life) - 1
             else:
                 idx = 0
@@ -13794,6 +13925,22 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     info = catalog(cid)
                     if _hand_card_matches_play_op(info, op) and not _effect_ban(info):
                         options.append(f"deck:{i}:{cid}")
+            if zone == "deck_or_trash":
+                # 「play up to a total of 5 {Vice Admiral} type Character cards … from your deck or trash. Then, shuffle
+                # your deck」(OP18-117).
+                if not any(isinstance(q, dict) and q.get("op") == "shuffle_deck" for q in queue):
+                    queue.insert(0, {"op": "shuffle_deck", "owner_seat": hand_owner.seat})
+                for pile_name, pile in (("deck", hand_owner.deck), ("trash", hand_owner.trash)):
+                    for i, cid in enumerate(pile):
+                        info = catalog(cid)
+                        if _hand_card_matches_play_op(info, op) and not _effect_ban(info):
+                            options.append(f"{pile_name}:{i}:{cid}")
+            if op.get("distinct_from_own_field_names") and options:
+                # 「with different card names」 after the field was cleared: a name already on your field was played by this effect.
+                field_names = {str(catalog(c.card_id).get("name_en") or catalog(c.card_id).get("name") or "") for c in hand_owner.characters}
+                options = [tok for tok in options
+                           if str(catalog(tok.split(":", 2)[2]).get("name_en") or catalog(tok.split(":", 2)[2]).get("name") or "")
+                           not in field_names]
             if zone == "deck_top" and hand_owner.deck:
                 # 「reveal 1 card from the top of your deck … you may play that card」: a card not played stays on top.
                 cid = hand_owner.deck[0]

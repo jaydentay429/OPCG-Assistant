@@ -108,6 +108,9 @@ def effective_counter(state: MatchState, seat: int, card_id: str, catalog: Catal
                 ):
                     continue
                 for op in ops:
+                    if op.get("self_only") and src_cid != card_id:
+                        # 「this card in your hand has a +2000 Counter」(OP17-118): only itself, only from hand.
+                        continue
                     want_type = str(op.get("card_type") or "character").strip().lower()
                     if want_type and card_type_of(info) != want_type:
                         continue
@@ -513,6 +516,47 @@ def _begin_turn(state: MatchState, seat: int, catalog: CatalogFn) -> None:
     player.attack_active_iids.clear()
     player.attacked_this_turn_iids.clear()
     player.deny_blocker.clear()
+    state.phase = "main"
+    if _cs_scripts_mode() and _fire_pre_draw_turn_start(state, seat, catalog):
+        state.deferred_turn_finish = seat
+        state.touch()
+        return
+    _finish_begin_turn(state, seat, catalog)
+
+
+def _fire_pre_draw_turn_start(state: MatchState, seat: int, catalog: CatalogFn) -> bool:
+    """「This effect can be activated at the start of your turn」(OP11-040) resolves in the Refresh Phase,
+    before the draw (Q&A). Returns True when it paused on a choice."""
+    from battle.effect_library import ability_is_runnable, get_abilities
+
+    player = state.player(seat)
+    if effects_negated_now(state, seat, "leader", catalog):
+        return False
+    for ab in get_abilities(player.leader_card_id):
+        if not ab.get("pre_draw") or not ability_is_runnable(ab):
+            continue
+        if not _ability_board_conditions_ok(state, seat, ab, catalog, don_attached=int(player.leader_don or 0), source_iid="leader"):
+            continue
+        ops = [dict(o, source_iid="leader", card_id=player.leader_card_id) for o in ab.get("ops") or [] if isinstance(o, dict)]
+        pending = PendingEffect(
+            effect_id=new_iid("fx"),
+            seat=seat,
+            card_id=player.leader_card_id,
+            source_iid="leader",
+            summary=str(ab.get("summary") or "turn_start")[:240],
+            ops=ops,
+            uncertain=False,
+        )
+        if ab.get("optional"):
+            state.pending_effect = pending
+            return True
+        _run_pending_effect(state, pending, catalog)
+        return _pending_interactive(state)
+    return False
+
+
+def _finish_begin_turn(state: MatchState, seat: int, catalog: CatalogFn) -> None:
+    player = state.player(seat)
     # Draw (6-3-1)
     is_first_turn = player.turns_completed == 0
     is_first_player_turn_one = is_first_turn and seat == state.first_seat
@@ -2935,6 +2979,14 @@ def _ability_board_conditions_ok(
     if ability.get("require_leader_active") and player.leader_rested:
         # 「If your Leader … is active」(OP06-088).
         return False
+    # 「If you only have Characters without a Counter」(OP17-118): needs at least 1 Character (Q&A).
+    if ability.get("require_own_chars_all_no_counter") and (
+        not player.characters or any(printed_counter(catalog(c.card_id)) > 0 for c in player.characters)
+    ):
+        return False
+    if ability.get("require_leader_don_gte") is not None and int(player.leader_don or 0) < int(ability["require_leader_don_gte"]):
+        # 「your active [Monkey.D.Luffy] Leader with 3 or more DON!! cards given」(OP18-027).
+        return False
     if ability.get("require_self_active") and source_iid:
         # 「If this Character is active」(OP12-024).
         me = next((c for c in player.characters if c.iid == source_iid), None)
@@ -4240,6 +4292,12 @@ def fire_hand_trash_by_effect(
             if src_trait:
                 if not effect_card_id or not _info_has_trait(effect_info, src_trait):
                     continue
+            src_leader = str(ab.get("require_effect_source_leader_name") or "").strip()
+            # 「trashed from your hand by your [Marshall.D.Teach] Leader's effect」(OP18-080).
+            if src_leader and (
+                not effect_card_id or effect_card_id != owner.leader_card_id or not _card_name_has(effect_info, src_leader)
+            ):
+                continue
             if ab.get("once") and once_used:
                 continue
             if not _ability_board_conditions_ok(
@@ -4887,7 +4945,10 @@ def legal_actions(state: MatchState, seat: int, catalog: CatalogFn) -> list[dict
                     }
                 )
             return actions
-        actions = [concede_action, {"type": "skip_search"}]
+        actions = [concede_action]
+        if str(pending.destination or "") != "deck_top_life_rest":
+            # 「place 1 card at the top of your deck」(ST13-004/016) is not optional.
+            actions.append({"type": "skip_search"})
         if pending.selected:
             actions.append({"type": "confirm_search", "n": len(pending.selected)})
         for idx in pending.eligible:
@@ -5301,7 +5362,7 @@ def apply_action(
         result.get("ok")
         and kind in {"select_search", "confirm_search", "skip_search", "order_search_bottom"}
         and state.pending_search is None
-        and state.deferred_event_tail is not None
+        and (state.deferred_event_tail is not None or state.deferred_turn_finish is not None)
     ):
         # An Event that paused on a deck search finishes its 「when you activate an Event」 tail (OP01-062).
         _finish_cleared_interactive(state, catalog)
@@ -5955,6 +6016,12 @@ def _finish_cleared_interactive(state: MatchState, catalog: CatalogFn) -> None:
     """Shared post-choice / post-effect progress (combat enter + trigger tail + board resume)."""
     if state.status != "playing" or _pending_interactive(state):
         return
+    if state.deferred_turn_finish is not None:
+        turn_seat = state.deferred_turn_finish
+        state.deferred_turn_finish = None
+        _finish_begin_turn(state, turn_seat, catalog)
+        if state.status != "playing" or _pending_interactive(state):
+            return
     if state.deferred_event_tail is not None:
         tail = state.deferred_event_tail
         state.deferred_event_tail = None
@@ -6443,6 +6510,7 @@ def _deal_one_life_damage(
         rule_process(state)
         return False
     card_id = player.life.pop(0)
+    face_up = bool(player.life_face and player.life_face[0])
     # Keep life_face aligned with remaining Life (index 0 = top / damage order).
     if player.life_face:
         player.life_face.pop(0)
@@ -6456,10 +6524,27 @@ def _deal_one_life_damage(
         pass
     hooks = _deal_damage_hooks(state, seat, catalog)
     if hooks:
-        resume = {"seat": seat, "card_id": card_id, "banish": banish, "remaining_hits": int(remaining_hits or 0)}
+        resume = {"seat": seat, "card_id": card_id, "banish": banish, "remaining_hits": int(remaining_hits or 0),
+                  "face_up": face_up}
         if _run_damage_hooks(state, hooks, resume, catalog):
             return True
-    return _finish_life_damage_card(state, seat, card_id, catalog, banish=banish, remaining_hits=remaining_hits)
+    return _finish_life_damage_card(state, seat, card_id, catalog, banish=banish, remaining_hits=remaining_hits,
+                                    face_up=face_up)
+
+
+def _life_card_to_hand(state: MatchState, seat: int, card_id: str, face_up: bool, catalog: CatalogFn) -> None:
+    """A damaged Life card goes to the hand by the rules, unless the Leader sends face-up ones to the deck bottom
+    (「Your face-up Life cards are placed at the bottom of your deck instead of being added to your hand」, ST13-003)."""
+    player = state.player(seat)
+    if face_up and _cs_scripts_mode() and not effects_negated_now(state, seat, "leader", catalog):
+        from battle.effect_library import get_abilities
+
+        if any(o.get("op") == "rule_face_up_life_to_deck_bottom" for ab in get_abilities(player.leader_card_id)
+               for o in (ab.get("ops") or [])):
+            player.deck.append(card_id)
+            state.add_log("play.log.return_bottom", name=player.username, n=1)
+            return
+    player.hand.append(card_id)
 
 
 def _deal_damage_hooks(state: MatchState, dmg_seat: int, catalog: CatalogFn) -> list[dict[str, Any]]:
@@ -6535,6 +6620,7 @@ def _finish_life_damage_card(
     *,
     banish: bool,
     remaining_hits: int,
+    face_up: bool = False,
 ) -> bool:
     """The damaged Life card goes to the trash ([Banish]), offers its [Trigger], or goes to the hand."""
     player = state.player(seat)
@@ -6578,12 +6664,13 @@ def _finish_life_damage_card(
             remaining_hits=remaining_hits,
             banish=banish,
             summary=summary,
+            face_up=face_up,
         )
         state.phase = "trigger"
         state.add_log("play.log.trigger_offer", name=player.username, id=card_id)
         state.touch()
         return True
-    player.hand.append(card_id)
+    _life_card_to_hand(state, seat, card_id, face_up, catalog)
     state.add_log("play.log.life_taken", name=player.username, left=len(player.life))
     try:
         if fire_life_leave(state, seat, catalog):
@@ -6644,7 +6731,7 @@ def _resolve_trigger(state: MatchState, seat: int, accept: bool, catalog: Catalo
         elif state.status == "playing":
             state.deferred_trigger_watchers = {"seat": seat, "pre_iids": sorted(pre_iids)}
     else:
-        player.hand.append(card_id)
+        _life_card_to_hand(state, seat, card_id, bool(getattr(pending, "face_up", False)), catalog)
         state.add_log("play.log.trigger_no", name=player.username, id=card_id)
     try:
         if state.status == "playing" and not _pending_interactive(state):
@@ -6838,7 +6925,8 @@ def _resolve_choice(state: MatchState, seat: int, target_iid: str | None, catalo
             return {"ok": True}
         if state.status == "playing":
             paused = _finish_life_damage_card(
-                state, dmg_seat, str(resume.get("card_id") or ""), catalog, banish=banish, remaining_hits=remaining
+                state, dmg_seat, str(resume.get("card_id") or ""), catalog, banish=banish, remaining_hits=remaining,
+                face_up=bool(resume.get("face_up")),
             )
             if paused:
                 state.touch()
@@ -6979,7 +7067,9 @@ def _resolve_choice(state: MatchState, seat: int, target_iid: str | None, catalo
         if remaining:
             first = dict(remaining[0])
             first["target_iid"] = target_iid
-            first["position"] = "bottom" if target_iid == "life:bottom" else "top"
+            if not re.match(r"^life:\d+$", str(target_iid)):
+                # 「life:N」 names one card for a position-"any" pick (ST13-009); keep that position.
+                first["position"] = "bottom" if target_iid == "life:bottom" else "top"
             logs = apply_ops(state, controller, [first, *remaining[1:]], catalog)
     elif remaining and isinstance(remaining[0], dict) and not (
         # A play / add-from-trash pick must not hand its token to the next hand op (EB04-025).
@@ -6993,6 +7083,11 @@ def _resolve_choice(state: MatchState, seat: int, target_iid: str | None, catalo
         first = dict(remaining[0])
         first["target_iid"] = target_iid
         first["optional"] = False
+        logs = apply_ops(state, controller, [first, *remaining[1:]], catalog)
+    elif remaining and remaining[0].get("op") in {"activate_hand_trigger", "cards_to_life"} and str(target_iid).startswith(("hand:", "trash:")):
+        # 「Activate the [Trigger] effect of the revealed card」(OP18-105): the pick feeds the op, not a play.
+        first = dict(remaining[0])
+        first["target_iid"] = target_iid
         logs = apply_ops(state, controller, [first, *remaining[1:]], catalog)
     elif target_kind == "hand_card" or str(target_iid).startswith("hand:") or str(target_iid).startswith("trash:"):
         if then_op and then_op.get("op") == "hand_to_life":
@@ -7383,7 +7478,7 @@ def _resolve_search(state: MatchState, seat: int, picks: list[int], catalog: Cat
             if leftovers:
                 if len(leftovers) == 1:
                     life_owner.life = list(leftovers)
-                    life_owner.life_face = [False]
+                    life_owner.life_face = _restore_life_faces(life_owner, life_owner.life)
                     return _finish_search(state, seat, remaining, catalog)
                 state.pending_search = PendingSearch(
                     seat=pending.seat,
@@ -7509,6 +7604,17 @@ def _resolve_search(state: MatchState, seat: int, picks: list[int], catalog: Cat
     return _finish_search(state, seat, remaining, catalog)
 
 
+def _restore_life_faces(life_owner, cards: list[str]) -> list[bool]:
+    """Life cards put back after being looked at keep the face they had (a face-up card stays face-up)."""
+    stash = list(getattr(life_owner, "_reorder_faces", None) or [])
+    life_owner._reorder_faces = []  # type: ignore[attr-defined]
+    out: list[bool] = []
+    for cid in cards:
+        hit = next((i for i, (c, _) in enumerate(stash) if c == cid), None)
+        out.append(bool(stash.pop(hit)[1]) if hit is not None else False)
+    return out
+
+
 def _order_search_bottom(state: MatchState, seat: int, index: int, catalog: CatalogFn) -> dict[str, Any]:
     pending = state.pending_search
     if not pending or pending.seat != seat or pending.phase != "order":
@@ -7529,7 +7635,7 @@ def _order_search_bottom(state: MatchState, seat: int, index: int, catalog: Cata
         life_owner = state.player(int(life_seat)) if life_seat is not None else player
         # First chosen = Life top (index 0).
         life_owner.life = list(pending.bottom_order)
-        life_owner.life_face = [False] * len(life_owner.life)
+        life_owner.life_face = _restore_life_faces(life_owner, life_owner.life)
         state.add_log(
             {
                 "key": "play.log.effect_applied",

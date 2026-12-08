@@ -561,23 +561,151 @@
   },
   "ST13-001": {
    "fingerprint": "31834decbdb06e19",
-   "status": "unsupported",
-   "notes": "Face-up Life Leader rules are not modelled yet."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "place_on_life",
+       "owner": "self",
+       "target_kind": "own_character",
+       "cost_gte": 3,
+       "power_gte": 7000,
+       "position": "top",
+       "face": "up",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "buff",
+       "amount": 2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_character",
+       "duration": "until_opp_turn_end"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "No Q&A. 'Until the start of your next turn' is kept until the end of the opponent's turn (same for power)."
   },
   "ST13-002": {
    "fingerprint": "ea35dba2bedd8db7",
-   "status": "unsupported",
-   "notes": "Face-up Life Leader rules are not modelled yet."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "require_don_attached_gte": 2,
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "life",
+       "face": "up",
+       "reveal_adds": true,
+       "card_type": "character",
+       "cost_eq": 5
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "end_of_your_turn",
+     "ops": [
+      {
+       "op": "trash_life",
+       "position": "all_face_up",
+       "all": true,
+       "face_up": true,
+       "owner": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "ST13-003": {
    "fingerprint": "1eaa2751e34c1c42",
-   "status": "unsupported",
-   "notes": "Face-up Life Leader rules are not modelled yet."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "rule_face_up_life_to_deck_bottom"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "rule_face_up_life_to_deck_bottom"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "require_don_attached_gte": 2,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "self",
+       "optional": true,
+       "as_cost": true
+      },
+      {
+       "op": "cards_to_life",
+       "count": 2,
+       "optional": true,
+       "from_zone": "hand_or_trash",
+       "card_type": "character",
+       "cost_eq": 5,
+       "face": "up",
+       "require_life_lte": 0
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "No Q&A. A face-up Life card can still use its [Trigger]; only the add-to-hand part goes to the deck bottom instead."
   },
   "ST13-004": {
    "fingerprint": "932a925794f2f7e3",
-   "status": "unsupported",
-   "notes": "Placing 1 Life card on top of the deck after looking at all Life is not modelled yet."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "add_life",
+       "count": 1,
+       "optional": false,
+       "position": "top"
+      },
+      {
+       "op": "reorder_life",
+       "owner": "self",
+       "to_deck_top": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "ST13-005": {
    "fingerprint": "200a570a2d7df252",
@@ -638,8 +766,41 @@
   },
   "ST13-007": {
    "fingerprint": "2a1605030999bde7",
-   "status": "unsupported",
-   "notes": "Revealing the top Life card and playing it is not modelled yet."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "life_top",
+       "name_contains": "Sabo",
+       "cost_eq": 5
+      },
+      {
+       "op": "buff",
+       "amount": 2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "leader",
+       "duration": "until_opp_turn_end",
+       "if_played": true
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "A card that is not played stays on top of the Life face-down (as in the OP10-022 Q&A)."
   },
   "ST13-008": {
    "fingerprint": "d41985f13c61d723",
@@ -671,13 +832,69 @@
   },
   "ST13-009": {
    "fingerprint": "3bbe714c791c73bd",
-   "status": "unsupported",
-   "notes": "Turning any one face-up Life card face-down as a cost is not modelled yet."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "flip_life",
+       "face": "down",
+       "position": "any",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "trash_life",
+       "count": 1,
+       "owner": "opponent",
+       "position": "top",
+       "optional": true,
+       "require_opp_hand_gte": 7
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "ST13-010": {
    "fingerprint": "2e2ea817553fb443",
-   "status": "unsupported",
-   "notes": "Revealing the top Life card and playing it is not modelled yet."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "life_top",
+       "name_contains": "Portgas.D.Ace",
+       "cost_eq": 5
+      },
+      {
+       "op": "buff",
+       "amount": 2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "leader",
+       "duration": "until_opp_turn_end",
+       "if_played": true
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "A card that is not played stays on top of the Life face-down (as in the OP10-022 Q&A)."
   },
   "ST13-011": {
    "fingerprint": "a65ed792bc636fc0",
@@ -747,8 +964,41 @@
   },
   "ST13-014": {
    "fingerprint": "ab8cba03651b06f9",
-   "status": "unsupported",
-   "notes": "Revealing the top Life card and playing it is not modelled yet."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "life_top",
+       "name_contains": "Monkey.D.Luffy",
+       "cost_eq": 5
+      },
+      {
+       "op": "buff",
+       "amount": 2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "leader",
+       "duration": "until_opp_turn_end",
+       "if_played": true
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "A card that is not played stays on top of the Life face-down (as in the OP10-022 Q&A)."
   },
   "ST13-015": {
    "fingerprint": "e86f9d5692722501",
@@ -783,8 +1033,23 @@
   },
   "ST13-016": {
    "fingerprint": "20f59b0bd72ff4f1",
-   "status": "unsupported",
-   "notes": "Placing 1 Life card on top of the deck after looking at all Life is not modelled yet."
+   "status": "reviewed",
+   "keywords": [
+    "rush"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "reorder_life",
+       "owner": "self",
+       "to_deck_top": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "ST13-017": {
    "fingerprint": "9889a72f3729cc4d",

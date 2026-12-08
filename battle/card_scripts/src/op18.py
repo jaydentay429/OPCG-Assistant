@@ -802,6 +802,33 @@ CARDS["OP18-114"] = {  # Wanze
     ],
 }
 
+CARDS["OP18-027"] = {"abilities": [
+    {"timing": "opponent_turn", "require_leader_name": "Monkey.D.Luffy", "require_leader_active": True, "require_leader_don_gte": 3,
+     "ops": [{"op": "set_base_power", "target_kind": "leader", "amount": 7000, "optional": False}]},
+    {"timing": "on_play", "ops": [
+        {"op": "active_don", "count": 2},
+        {"op": "deny_rest", "count": 1, "optional": True, "target_kind": "opponent_character", "cost_lte": 6, "duration": "until_opp_turn_end"}]}]}
+
+CARDS["OP18-080"] = {"abilities": [
+    {"timing": "your_turn", "once": True, "on_hand_trashed_by_effect": True, "require_effect_source_leader_name": "Marshall.D.Teach",
+     "require_no_other_name": "Van Augur", "ops": [{"op": "draw", "count": 1}]},
+    {"timing": "on_ko", "ops": [{"op": "draw", "count": 1}]}],
+    "notes": "No Q&A. Both [Marshall.D.Teach] Leaders (OP09-081, OP16-080) only trash from hand as a cost, so a cost trash counts."}
+
+CARDS["OP18-105"] = {"abilities": [cp_trigger(
+    {"op": "activate_hand_trigger", "trait_contains": "CP", "exclude_name": "Spandam", "optional": True})],
+    "notes": "Q&A: the revealed card goes back to the hand and Spandam is trashed. A 「play this card」 [Trigger] part is left out, "
+             "since the card stays in the hand."}
+
+CARDS["OP18-117"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
+    {"op": "trash_life", "until_life_eq": 0, "owner": "self", "position": "top", "as_cost": True, "optional": True},
+    {"op": "trash", "all": True, "target_kind": "own_character", "optional": False, "require_leader_name": "Spandam"},
+    {"op": "trash", "all": True, "target_kind": "opponent_character", "optional": False, "require_leader_name": "Spandam"},
+    {"op": "play_from_hand", "count": 5, "optional": True, "card_type": "character", "from_zone": "deck_or_trash",
+     "trait_contains": "Vice Admiral", "distinct_from_own_field_names": True, "require_leader_name": "Spandam"}]}],
+    "notes": "Q&A: with 0 Life nothing happens. Without a [Spandam] Leader the Life is still trashed but nothing else happens. "
+             "The deck is shuffled after the plays."}
+
 # ---------------------------------------------------------------- not yet supported (blocked from decks)
 _REPLACE = "Replacement effect (\"would be removed / K.O.'d ... instead\"); needs a tested replacement hook before it can be played."
 for _cid, _why in {
@@ -812,15 +839,11 @@ for _cid, _why in {
     # "OP18-068": _REPLACE,
     # "OP18-069": _REPLACE,
     # "OP18-071": _REPLACE,
-    "OP18-027": "Base power of the Leader becomes 7000 only while active with 3+ DON!! on the opponent's turn: not yet modelled.",
     # "OP18-037": "\"Rest up to 1 of your opponent's cards\" can pick DON!! and Stages too; the engine has no op for that yet.",
     # "OP18-053": "Look at 3, reorder, then top or bottom: needs a reorder-only search op test.",
-    "OP18-080": "Watches cards trashed by a [Marshall.D.Teach] Leader's effect: no such hook yet.",
     # "OP18-082": "Base power becomes the opponent Leader's power: no tested op yet.",
     # "OP18-087": "\"If you only have Characters with a cost of 12 or more\" needs a new gate.",
     # "OP18-097": "Leader-gated play-cost reduction for two types: not yet tested.",
-    "OP18-105": "Activates another card's [Trigger] from hand: not yet modelled.",
     # "OP18-114": "Look at and reorder your Life cards: not yet modelled.",
-    "OP18-117": "Buster Call: trash all Life, trash all Characters, play 5 different Vice Admirals from deck or trash.",
 }.items():
     CARDS[_cid] = {"status": "unsupported", "notes": _why}

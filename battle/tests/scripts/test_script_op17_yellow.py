@@ -66,9 +66,42 @@ def _cids(st, seat):
 
 
 def test_all_op17_yellow_ready():
-    for n in [*range(99, 118), 119]:
+    for n in range(99, 120):
         assert ready(f"OP17-{n:03d}"), n
-    assert not ready("OP17-118")
+
+
+def test_op17_118_xebec_hand_counter():
+    from battle.engine import effective_counter
+
+    def ctr(chars):
+        st = match(player(0, LEADER, hand=["OP17-118"], characters=chars), player(1, OPP))
+        return effective_counter(st, 0, "OP17-118", catalog)
+
+    no_ctr = ch("k", "P-010")  # Kaido: no Counter
+    assert ctr([no_ctr]) == 2000
+    assert ctr([]) == 0  # 0 Characters: no Counter (Q&A)
+    assert ctr([no_ctr, ch("v", "V:1:1000")]) == 0
+    # On the field it does not give other hand cards a Counter.
+    st = match(player(0, LEADER, hand=["P-010"], characters=[ch("x", "OP17-118")]), player(1, OPP))
+    assert effective_counter(st, 0, "P-010", catalog) == 0
+
+
+def test_op17_118_xebec_on_play():
+    a1, a2 = "V:5:5000:Rocks Pirates:Alpha", "V:5:5000:Rocks Pirates:Alpha"
+    st = match(player(0, LEADER, don_active=10, deck=["V:1:1000"] * 5,
+                      hand=["OP17-118", a1, "V:4:4000:Rocks Pirates:Beta", a2, "V:6:6000:Rocks Pirates:Gamma", "V:2:2000"]),
+               player(1, OPP))
+    play(st, 0, "OP17-118")
+    while st.pending_effect is not None:
+        confirm(st, 0, True)
+    assert "V:1:1000" in st.player(0).hand
+    opts = st.pending_choice.options
+    assert all("Rocks Pirates" in o for o in opts) and len(opts) == 4
+    choose(st, 0, next(o for o in opts if o.endswith("Alpha")))
+    # Same name and over the remaining 4 cost are gone.
+    assert [o.split(":", 2)[2] for o in st.pending_choice.options] == ["V:4:4000:Rocks Pirates:Beta"]
+    choose(st, 0, st.pending_choice.options[0])
+    assert sorted(_cids(st, 0)) == ["OP17-118", "V:4:4000:Rocks Pirates:Beta", a1]
 
 
 def test_op17_099_linlin_leader_opponent_chooses():

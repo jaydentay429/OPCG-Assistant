@@ -3980,8 +3980,44 @@
   },
   "OP17-118": {
    "fingerprint": "ad571b8678aa60d0",
-   "status": "unsupported",
-   "notes": "Needs a hand Counter that checks 'only Characters without a Counter' and playing up to 2 cards with different names and a total cost of 9 or less; not in the engine yet."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "hand_cost",
+     "require_own_chars_all_no_counter": true,
+     "ops": [
+      {
+       "op": "hand_counter",
+       "amount": 2000,
+       "card_type": "character",
+       "self_only": true
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "play_from_hand",
+       "count": 2,
+       "optional": true,
+       "card_type": "character_or_stage",
+       "from_zone": "hand",
+       "trait_contains": "Rocks Pirates",
+       "different_names": true,
+       "total_cost_lte": 9,
+       "cost_lte": 9
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: no Counter with 0 Characters; only the Character area counts; playing just 1 card is allowed."
   },
   "OP17-119": {
    "fingerprint": "ec68c5c85fca7fe3",

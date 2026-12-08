@@ -1781,7 +1781,7 @@ def resolve_ability(
             return False
         if ability.get("on_own_trait_leave_or_ko") or ability.get("on_char_leave_by_own_effect"):
             return False
-        if ability.get("on_any_ko") or ability.get("on_battle_end_vs_char"):
+        if ability.get("on_any_ko") or ability.get("on_battle_end_vs_char") or ability.get("pre_draw"):
             return False
         if ability.get("on_opp_ko") or any(
             isinstance(o, dict) and o.get("on_opp_ko") for o in (ability.get("ops") or [])

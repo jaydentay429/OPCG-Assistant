@@ -1090,8 +1090,29 @@
   },
   "OP11-040": {
    "fingerprint": "0474aab23d25191d",
-   "status": "unsupported",
-   "notes": "Start-of-turn effect resolves in the Refresh Phase before the draw (Q&A); the engine's turn_start fires after the DON!! Phase, which changes which cards are drawn and the DON!! count."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "turn_start",
+     "pre_draw": true,
+     "optional": true,
+     "require_don_field_gte": 8,
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "to_top_or_bottom": true,
+       "trait_contains": "Straw Hat Crew"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: resolves in the Refresh Phase, before the draw; the 8 DON!! are counted before the DON!! Phase."
   },
   "OP11-041": {
    "fingerprint": "5cb33384b1c86535",

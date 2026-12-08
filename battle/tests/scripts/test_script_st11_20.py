@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from harness import (
     act,
+    attack_unblocked,
     catalog,
     ch,
     choose,
@@ -34,7 +35,7 @@ from battle.engine import effective_character_cost
 LEADER = "VL:5000"
 OPP = "VL:5000"
 SHC = "Straw Hat Crew"
-UNSUPPORTED = {"ST13-001", "ST13-002", "ST13-003", "ST13-004", "ST13-007", "ST13-009", "ST13-010", "ST13-014", "ST13-016"}
+UNSUPPORTED: set[str] = set()
 
 
 def _attack(st, iid, target="leader"):
@@ -346,9 +347,155 @@ def test_st13_019_three_brothers():
     assert "V:5:5000::Portgas.D.Ace" in st.player(0).hand
 
 
-def test_st13_unsupported():
-    for cid in UNSUPPORTED:
-        assert not ready(cid)
+def _life(st, seat=0):
+    p = st.player(seat)
+    return p.life, p.life_face
+
+
+def test_st13_001_sabo_leader():
+    st = match(player(0, "ST13-001", leader_don=1, life=["V:1:1000"] * 2,
+                      characters=[ch("b", "V:4:7000"), ch("w", "V:2:7000"), ch("s", "V:3:6000")]), player(1, OPP))
+    act(st, 0, {"type": "activate_main", "source_iid": "leader"})
+    _to_choice(st)
+    assert _options(st) == ["b"]  # cost 3 or more and 7000 power or more
+    choose(st, 0, "b")
+    _to_choice(st)
+    choose(st, 0, "s")
+    assert _life(st) == (["V:4:7000", "V:1:1000", "V:1:1000"], [True, False, False])
+    assert power(st, 0, "s") == 8000
+    st.turn_seat = 1
+    assert power(st, 0, "s") == 8000  # until the start of your next turn
+
+
+def test_st13_001_sabo_leader_needs_don():
+    st = match(player(0, "ST13-001", characters=[ch("b", "V:4:7000")]), player(1, OPP))
+    assert not any(a["type"] == "activate_main" and a.get("source_iid") == "leader" for a in legal_actions(st, 0, catalog))
+
+
+def test_st13_002_ace_leader():
+    marco = "V:5:5000:Whitebeard Pirates:Marco"
+    st = match(player(0, "ST13-002", leader_don=2, life=["V:1:1000"] * 2,
+                      deck=["V:1:1000", marco, "V:4:4000", "V:2:2000", "V:3:3000", "V:9:9000"]), player(1, OPP))
+    act(st, 0, {"type": "activate_main", "source_iid": "leader"})
+    _to_choice(st)
+    assert _search_options(st) == [marco]  # only a cost 5 Character
+    _search_pick(st, [marco])
+    assert _life(st) == ([marco, "V:1:1000", "V:1:1000"], [True, False, False]) and st.player(0).deck[0] == "V:9:9000"
+    act(st, 0, {"type": "end_turn"})
+    _drain(st)
+    # End of your turn: all face-up Life cards are trashed.
+    assert _life(st) == (["V:1:1000", "V:1:1000"], [False, False]) and marco in st.player(0).trash
+
+
+def test_st13_003_luffy_leader_face_up_life_to_deck_bottom():
+    st = match(player(0, "ST13-003", life=["V:5:5000::Ace", "V:1:1000"], life_face=[True, False], deck=["V:2:2000"] * 3),
+               player(1, OPP), turn_seat=1)
+    attack_unblocked(st, 1, "leader", "leader")
+    _drain(st)
+    assert st.player(0).hand == [] and st.player(0).deck[-1] == "V:5:5000::Ace"
+    st.player(1).leader_rested = False
+    attack_unblocked(st, 1, "leader", "leader")
+    _drain(st)
+    assert st.player(0).hand == ["V:1:1000"]  # a face-down card still goes to the hand
+
+
+def test_st13_003_luffy_leader_refill_life():
+    st = match(player(0, "ST13-003", leader_don=2, life=[], hand=["V:1:1000", "V:5:5000::Ace"], trash=["V:5:5000::Sabo", "V:4:4000"]),
+               player(1, OPP))
+    act(st, 0, {"type": "activate_main", "source_iid": "leader"})
+    _to_choice(st)
+    choose(st, 0, "hand:0:V:1:1000")
+    _to_choice(st)
+    assert _options(st) == ["hand:0:V:5:5000::Ace", "trash:0:V:5:5000::Sabo"]
+    choose(st, 0, "hand:0:V:5:5000::Ace")
+    _to_choice(st)
+    choose(st, 0, "trash:0:V:5:5000::Sabo")
+    assert _life(st) == (["V:5:5000::Sabo", "V:5:5000::Ace"], [True, True])
+    # With Life left, the cost can be paid but nothing is added.
+    st = match(player(0, "ST13-003", leader_don=2, life=["V:1:1000"], hand=["V:1:1000", "V:5:5000::Ace"]), player(1, OPP))
+    act(st, 0, {"type": "activate_main", "source_iid": "leader"})
+    _to_choice(st)
+    choose(st, 0, "hand:0:V:1:1000")
+    _drain(st)
+    assert st.player(0).life == ["V:1:1000"] and st.player(0).hand == ["V:5:5000::Ace"]
+
+
+def _life_to_deck_top(st, pick_index):
+    act(st, 0, {"type": "select_search", "index": pick_index})
+    assert not any(a["type"] == "skip_search" for a in legal_actions(st, 0, catalog))
+    while st.pending_search is not None:
+        act(st, 0, {"type": "order_search_bottom", "index": len(st.pending_search.revealed) - 1})
+
+
+def test_st13_004_newgate():
+    st = match(player(0, LEADER, don_active=6, hand=["ST13-004"], life=["V:1:1000", "V:3:3000"], life_face=[True, False],
+                      deck=["V:9:9000", "V:8:8000"]), player(1, OPP))
+    play(st, 0, "ST13-004")
+    assert st.pending_search.revealed == ["V:9:9000", "V:1:1000", "V:3:3000"]
+    _life_to_deck_top(st, 0)
+    # The deck top went to Life, came back to the deck top; the rest keep their face.
+    assert st.player(0).deck[0] == "V:9:9000" and _life(st) == (["V:3:3000", "V:1:1000"], [False, True])
+
+
+def test_st13_016_yamato():
+    st = match(player(0, LEADER, don_active=5, hand=["ST13-016"], life=["V:1:1000", "V:2:2000", "V:3:3000"],
+                      life_face=[True, False, False], deck=["V:9:9000"]), player(1, OPP))
+    play(st, 0, "ST13-016")
+    _life_to_deck_top(st, 1)
+    assert st.player(0).deck[:2] == ["V:2:2000", "V:9:9000"] and _life(st) == (["V:3:3000", "V:1:1000"], [False, True])
+    assert "rush" in keywords(st, 0, st.player(0).characters[0].iid)
+
+
+def test_st13_007_010_014_brothers_play_from_life():
+    for cid, name in (("ST13-007", "Sabo"), ("ST13-010", "Portgas.D.Ace"), ("ST13-014", "Monkey.D.Luffy")):
+        top = f"V:5:5000::{name}"
+        st = match(player(0, LEADER, life=[top, "V:1:1000"], characters=[ch("s", cid)]), player(1, OPP))
+        _activate(st, "s")
+        _to_choice(st)
+        choose(st, 0, "s")
+        _to_choice(st)
+        choose(st, 0, f"life:0:{top}")
+        _to_choice(st)
+        choose(st, 0, "leader")
+        assert [c.card_id for c in st.player(0).characters] == [top] and st.player(0).life == ["V:1:1000"], cid
+        st.turn_seat = 1
+        assert power(st, 0, "leader") == 7000, cid
+        # Wrong cost: not played, stays on top of the Life, and no power.
+        st = match(player(0, LEADER, life=[f"V:4:4000::{name}", "V:1:1000"], characters=[ch("s", cid)]), player(1, OPP))
+        _activate(st, "s")
+        _drain(st)
+        assert st.player(0).life[0] == f"V:4:4000::{name}" and not st.player(0).characters and power(st, 0, "leader") == 5000
+
+
+def test_st13_010_ace_play_from_life():
+    # Covered with ST13-007 and ST13-014 in test_st13_007_010_014_brothers_play_from_life.
+    test_st13_007_010_014_brothers_play_from_life()
+
+
+def test_st13_014_luffy_play_from_life():
+    test_st13_007_010_014_brothers_play_from_life()
+
+
+def test_st13_009_shanks():
+    def run(opp_hand):
+        st = match(player(0, LEADER, don_active=7, hand=["ST13-009"], life=["V:1:1000", "V:2:2000", "V:3:3000"],
+                          life_face=[False, True, False]), player(1, OPP, hand=["V:1:1000"] * opp_hand))
+        play(st, 0, "ST13-009")
+        _to_choice(st)
+        assert _options(st) == ["life:1"]  # only the face-up card can be turned
+        choose(st, 0, "life:1")
+        _drain(st)
+        return st
+
+    st = run(7)
+    assert st.player(0).life_face == [False, False, False] and len(st.player(1).life) == 3
+    st = run(6)
+    assert len(st.player(1).life) == 4
+    # No face-up Life card: the cost cannot be paid.
+    st = match(player(0, LEADER, don_active=7, hand=["ST13-009"]), player(1, OPP, hand=["V:1:1000"] * 7))
+    play(st, 0, "ST13-009")
+    _drain(st)
+    assert len(st.player(1).life) == 4
 
 
 # ================================================================ ST-14

@@ -170,8 +170,9 @@ def on_match(op):
     return dict(op, if_declared_cost_match=True)
 
 
-CARDS.update(dict(unsupported(["OP11-040"], "Start-of-turn effect resolves in the Refresh Phase before the draw (Q&A); the engine's turn_start "
-                                            "fires after the DON!! Phase, which changes which cards are drawn and the DON!! count.")))
+CARDS["OP11-040"] = {"abilities": [{"timing": "turn_start", "pre_draw": True, "optional": True, "require_don_field_gte": 8, "ops": [
+    search(5, "Straw Hat Crew", to_top_or_bottom=True)]}],
+    "notes": "Q&A: resolves in the Refresh Phase, before the draw; the 8 DON!! are counted before the DON!! Phase."}
 CARDS["OP11-041"] = {"abilities": [
     {"timing": "your_turn", "once": True, "on_life_leave": True, "on_life_leave_from": "either", "require_hand_lte": 7, "ops": [
         {"op": "draw", "count": 1}]},

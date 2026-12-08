@@ -439,5 +439,11 @@ CARDS["OP17-119"] = {"abilities": [
     {"timing": "opponent_turn", "ops": [{"op": "buff_self", "amount": 3000}]},
     {"timing": "on_play", "ops": [ko_opp(count=5, total_cost_lte=4)]},
 ]}
-CARDS.update(unsupported(["OP17-118"],
-    "Needs a hand Counter that checks 'only Characters without a Counter' and playing up to 2 cards with different names and a total cost of 9 or less; not in the engine yet."))
+CARDS["OP17-118"] = {"abilities": [
+    {"timing": "hand_cost", "require_own_chars_all_no_counter": True, "ops": [
+        {"op": "hand_counter", "amount": 2000, "card_type": "character", "self_only": True}]},
+    {"timing": "on_play", "ops": [
+        {"op": "draw", "count": 1},
+        {"op": "play_from_hand", "count": 2, "optional": True, "card_type": "character_or_stage", "from_zone": "hand",
+         "trait_contains": "Rocks Pirates", "different_names": True, "total_cost_lte": 9, "cost_lte": 9}]}],
+    "notes": "Q&A: no Counter with 0 Characters; only the Character area counts; playing just 1 card is allowed."}
