@@ -993,6 +993,22 @@ def _fire_self_rested(state: MatchState, seat: int, source_iid: str, catalog: Ca
         _run_pending_effect(state, pending, catalog)
 
 
+def _fire_rested_by_opp_char(state: MatchState, seat: int, source_iid: str, catalog: CatalogFn) -> None:
+    """「When this Character becomes rested by your opponent's Character's effect」(OP14-070)."""
+    if state.status != "playing":
+        return
+    inst = next((c for c in state.player(seat).characters if c.iid == source_iid), None)
+    if not inst:
+        return
+    timing = "your_turn" if state.turn_seat == seat else "opponent_turn"
+    pending = resolve_ability(
+        state, seat, inst.card_id, source_iid, timing, catalog(inst.card_id), None, allow_llm=False, catalog=catalog,
+        trigger_on="rested_by_opp_char",
+    )
+    if pending and pending.ops:
+        _run_pending_effect(state, pending, catalog)
+
+
 def _fire_flagged_board_abilities(
     state: MatchState,
     seat: int,
@@ -1267,8 +1283,14 @@ def has_continuous_protection(
     iid: str,
     kind: str,
     catalog: CatalogFn,
+    *,
+    source: tuple[str, str] | None = None,
 ) -> bool:
-    """Live-evaluate continuous cannot_be_ko / cannot_be_rested auras on a Character."""
+    """Live-evaluate continuous cannot_be_ko / cannot_be_rested auras on a Character.
+
+    ``source`` = (card_id, source_iid) of the effect doing it, for source-gated protection
+    such as 「cannot be K.O.'d by effects of your opponent's Characters with 5000 base power or less」(OP14-003).
+    """
     from battle.effect_library import get_abilities, ability_is_runnable
 
     player = state.player(seat)
@@ -1292,8 +1314,10 @@ def has_continuous_protection(
                 continue
             if ability.get("on_opp_blocker") or ability.get("on_opp_blocker_or_event"):
                 continue
-            ops = ability.get("ops") or []
-            if not any(str(o.get("op") or "") == kind for o in ops):
+            ops = [o for o in (ability.get("ops") or []) if str(o.get("op") or "") == kind]
+            ops = [o for o in ops if o.get("opp_effect_base_power_lte") is None or _source_char_base_power_lte(
+                state, seat, source, int(o["opp_effect_base_power_lte"]), catalog)]
+            if not ops:
                 continue
             if not _ability_board_conditions_ok(
                 state, seat, ability, catalog, don_attached=int(inst.don_attached or 0), source_iid=iid
@@ -1303,6 +1327,28 @@ def has_continuous_protection(
     return _field_protection_aura(state, seat, inst, kind, catalog)
 
 
+def _source_char_base_power_lte(
+    state: MatchState, seat: int, source: tuple[str, str] | None, limit: int, catalog: CatalogFn
+) -> bool:
+    """True when the effect comes from an opponent's Character whose base power is ``limit`` or less."""
+    if not source:
+        return False
+    cid, src_iid = source
+    info = catalog(cid) if cid else {}
+    if "CHARACTER" not in str(info.get("card_type") or info.get("card_type_en") or "").upper():
+        return False
+    foe_seat = state.other(seat)
+    inst = next((c for c in state.player(foe_seat).characters if c.iid == src_iid), None)
+    if inst is not None and inst.base_power_override is not None:
+        base = int(inst.base_power_override)
+    elif inst is not None:
+        cont = _continuous_base_power(state, foe_seat, inst, catalog)
+        base = int(cont if cont is not None else printed_power(info))
+    else:
+        base = int(printed_power(info))
+    return base <= limit
+
+
 def _field_protection_aura(state: MatchState, seat: int, inst: CardInst, kind: str, catalog: CatalogFn) -> bool:
     """「All of your … Characters cannot be …」printed on another card of yours (EB04-057)."""
     from battle.effect_library import ability_is_runnable, get_abilities
@@ -1310,6 +1356,18 @@ def _field_protection_aura(state: MatchState, seat: int, inst: CardInst, kind: s
 
     player = state.player(seat)
     my_turn = state.turn_seat == seat
+    if kind in {"cannot_be_removed", "cannot_be_ko"}:
+        # 「All of your opponent's Characters cannot be removed from the field by your effects」(OP14-079):
+        # printed on the remover's Leader; callers only ask for removals by the opponent.
+        foe = state.player(state.other(seat))
+        foe_timing = "opponent_turn" if my_turn else "your_turn"
+        for ability in get_abilities(foe.leader_card_id, foe_timing):
+            if not ability_is_runnable(ability):
+                continue
+            if any(str(o.get("op") or "") == "opp_chars_cannot_be_removed" for o in (ability.get("ops") or [])) and (
+                _ability_board_conditions_ok(state, foe.seat, ability, catalog, don_attached=int(foe.leader_don or 0), source_iid="leader")
+            ):
+                return True
     timing = "your_turn" if my_turn else "opponent_turn"
     sources: list[tuple[str, str, int]] = [("leader", player.leader_card_id, int(player.leader_don or 0))]
     sources.extend((c.iid, c.card_id, int(c.don_attached or 0)) for c in player.characters if c.iid != inst.iid)
@@ -1401,6 +1459,9 @@ def _clear_turn_duration_effects(state: MatchState) -> None:
             ]
             ch.keywords_until_end = [
                 e for e in (ch.keywords_until_end or []) if int(e.get("expire_seat", -1)) != ending_seat
+            ]
+            ch.cost_until_end = [
+                e for e in (ch.cost_until_end or []) if int(e.get("expire_seat", -1)) != ending_seat
             ]
             # power_override lasts until start of your next turn — cleared in _begin_turn only.
             # taunt is continuous from card text — leave flag; legal_actions re-checks abilities.
@@ -2498,6 +2559,17 @@ def _ability_board_conditions_ok(
                 break
         if not has:
             return False
+    for key, seats in (
+        ("require_field_char_cost_0_or_gte", (seat, state.other(seat))),
+        ("require_opp_char_cost_0_or_gte", (state.other(seat),)),
+    ):
+        # 「If there is a Character with a cost of 0 or with a cost of 8 or more」(OP14-090/094/098/120).
+        if ability.get(key) is None:
+            continue
+        gte = int(ability[key])
+        costs = [effective_character_cost(state, s, c, catalog) for s in seats for c in state.player(s).characters]
+        if not any(v == 0 or v >= gte for v in costs):
+            return False
     if ability.get("require_field_char_base_power_gte") is not None:
         gte = int(ability["require_field_char_base_power_gte"])
         has = False
@@ -2914,6 +2986,7 @@ def effective_character_cost(
 
     info = catalog(inst.card_id)
     base = printed_cost(info) + int(getattr(inst, "cost_mod", 0) or 0)
+    base += sum(int(e.get("amount") or 0) for e in (getattr(inst, "cost_until_end", None) or []))
     base += static_opp_cost_aura(state, owner_seat, catalog)
     # Continuous self +cost (plain or scaled by trash) + board all-trait auras (e.g. OP14-086).
     player = state.player(owner_seat)
@@ -3187,6 +3260,11 @@ def _remove_character(player: PlayerState, iid: str, *, to_trash: bool = True) -
     inst = next((c for c in player.characters if c.iid == iid), None)
     if not inst:
         return None
+    left = getattr(player, "_left_don", None)
+    if not isinstance(left, dict):
+        left = {}
+        player._left_don = left  # type: ignore[attr-defined]
+    left[str(inst.iid)] = int(inst.don_attached or 0)
     _return_attached_don(player, inst.don_attached)
     inst.don_attached = 0
     player.characters = [c for c in player.characters if c.iid != iid]

@@ -57,6 +57,7 @@ ALLOWED_OPS = frozenset(
         "set_base_power_from_attacker",
         "set_base_power",
         "swap_base_power",
+        "opp_chars_cannot_be_removed",
         "set_power_equal_opponent_leader",
         "continuous_base_from_own_leader_printed",
         "ko",
@@ -245,6 +246,8 @@ _ABILITY_GATE_INTS = (
     ("require_field_chars_cost_gte", 0, 10),
     ("require_field_chars_cost_count_gte", 0, 10),
     ("require_field_char_cost_gte", 0, 12),
+    ("require_field_char_cost_0_or_gte", 1, 12),
+    ("require_opp_char_cost_0_or_gte", 1, 12),
     ("require_own_char_cost_gte", 0, 12),
     ("require_own_trigger_chars_gte", 0, 10),
     ("require_opp_chars_count_gte", 0, 10),
@@ -500,7 +503,7 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["require_opp_leader_attribute"] = str(raw.get("require_opp_leader_attribute"))[:40]
     if raw.get("trigger_on"):
         ton = str(raw.get("trigger_on") or "").strip().lower()
-        if ton in {"self_rested", "board"}:
+        if ton in {"self_rested", "board", "rested_by_opp_char"}:
             out["trigger_on"] = ton
 
 
@@ -1234,6 +1237,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         op["optional"] = bool(raw.get("optional", False))
         if raw.get("include_leader"):
             op["include_leader"] = True
+        if raw.get("with_leader"):
+            op["with_leader"] = True
         if raw.get("summary"):
             op["summary"] = str(raw.get("summary"))[:160]
     if kind == "continuous_base_from_own_leader_printed":
@@ -1659,6 +1664,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["summary"] = str(raw.get("summary"))[:160]
     if kind == "attach_don":
         op["count"] = max(1, min(5, int(raw.get("count") or 1)))
+        if raw.get("each"):
+            op["each"] = True
         if raw.get("as_rested"):
             op["as_rested"] = True
         if raw.get("as_cost"):
@@ -2006,6 +2013,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if raw.get("all"):
             op["all"] = True
             op["count"] = max(1, min(10, int(raw.get("count") or 10)))
+        if raw.get("until_hand_size") is not None:
+            op["until_hand_size"] = max(0, min(20, int(raw.get("until_hand_size") or 0)))
         if raw.get("any_number"):
             op["any_number"] = True
             op["count"] = max(1, min(20, int(raw.get("count") or 20)))
@@ -2875,6 +2884,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["color"] = str(raw.get("color")).strip().lower()[:20]
         if raw.get("all"):
             op["all"] = True
+        if str(raw.get("duration") or "") in {"turn", "until_opp_turn_end"}:
+            op["duration"] = str(raw.get("duration"))
         if raw.get("optional") is not None:
             op["optional"] = bool(raw.get("optional"))
         if raw.get("count") is not None:

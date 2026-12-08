@@ -6452,6 +6452,33 @@ def _don_room(player: PlayerState) -> int:
     return max(0, cap - int(player.don_given or 0))
 
 
+def _removal_blocked(state: MatchState, owner_seat: int, inst: Any, catalog: CatalogFn) -> bool:
+    """An opponent's effect may not remove this Character (flag, own aura, or OP14-079 style Leader)."""
+    if getattr(inst, "cannot_be_removed", False):
+        return True
+    from battle.engine import has_continuous_protection
+
+    return has_continuous_protection(state, owner_seat, inst.iid, "cannot_be_removed", catalog)
+
+
+def _note_left_don(state: MatchState, inst: Any) -> None:
+    """Remember DON!! given to a Character as it leaves, for 「[DON!! xN] [On K.O.]」(OP14-051)."""
+    left = getattr(state, "_left_don", None)
+    if not isinstance(left, dict):
+        left = {}
+        state._left_don = left  # type: ignore[attr-defined]
+    left[str(inst.iid)] = int(inst.don_attached or 0)
+
+
+def _op_board_gate_keys() -> frozenset[str]:
+    from battle.effect_schema import _ABILITY_GATE_INTS
+
+    return frozenset(k for k, _lo, _hi in _ABILITY_GATE_INTS)
+
+
+_OP_BOARD_GATE_KEYS = _op_board_gate_keys()
+
+
 def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: Callable[[str], dict[str, Any]]) -> list[dict[str, Any]]:
     logs: list[dict[str, Any]] = []
     player = state.player(seat)
@@ -6539,6 +6566,12 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             op.get("require_no_own_char_cost_gte") is not None
             or op.get("require_opp_field_char_base_power_gte") is not None
         ):
+            from battle.engine import _ability_board_conditions_ok
+
+            if not _ability_board_conditions_ok(state, seat, op, catalog):
+                continue
+        if any(op.get(k) is not None for k in _OP_BOARD_GATE_KEYS):
+            # Any numeric board gate kept on an op by the schema (e.g. require_field_char_cost_gte, OP14-020).
             from battle.engine import _ability_board_conditions_ok
 
             if not _ability_board_conditions_ok(state, seat, op, catalog):
@@ -7182,6 +7215,13 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         from battle.engine import _fire_self_rested
 
                         _fire_self_rested(state, state.other(seat), pick.iid, catalog)
+
+                        if 'CHARACTER' in str(card_type_of(catalog(str(op.get('card_id') or ''))) or '').upper():
+
+                            from battle.engine import _fire_rested_by_opp_char
+
+
+                            _fire_rested_by_opp_char(state, state.other(seat), pick.iid, catalog)
                     except Exception:
                         pass
                 continue
@@ -7345,6 +7385,13 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                             from battle.engine import _fire_self_rested
 
                             _fire_self_rested(state, state.other(seat), pick.iid, catalog)
+
+                            if 'CHARACTER' in str(card_type_of(catalog(str(op.get('card_id') or ''))) or '').upper():
+
+                                from battle.engine import _fire_rested_by_opp_char
+
+
+                                _fire_rested_by_opp_char(state, state.other(seat), pick.iid, catalog)
                         except Exception:
                             pass
                         if op.get("also_skip_untap"):
@@ -7371,6 +7418,13 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         from battle.engine import _fire_self_rested
 
                         _fire_self_rested(state, state.other(seat), pick.iid, catalog)
+
+                        if 'CHARACTER' in str(card_type_of(catalog(str(op.get('card_id') or ''))) or '').upper():
+
+                            from battle.engine import _fire_rested_by_opp_char
+
+
+                            _fire_rested_by_opp_char(state, state.other(seat), pick.iid, catalog)
                     except Exception:
                         pass
                 continue
@@ -7740,7 +7794,10 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     try:
                         from battle.engine import has_continuous_protection
 
-                        if has_continuous_protection(state, owner_seat, hit.iid, "cannot_be_ko", catalog) and by_opp:
+                        if has_continuous_protection(
+                            state, owner_seat, hit.iid, "cannot_be_ko", catalog,
+                            source=(str(op.get("card_id") or ""), str(op.get("source_iid") or "")),
+                        ) and by_opp:
                             continue
                         if has_continuous_protection(state, owner_seat, hit.iid, "cannot_be_removed", catalog) and by_opp:
                             continue
@@ -7765,6 +7822,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         continue
                     if hit.don_attached:
                         owner.don_rested += hit.don_attached
+                        _note_left_don(state, hit)
                         hit.don_attached = 0
                     owner.characters = [c for c in owner.characters if c.iid != hit.iid]
                     owner.trash.append(hit.card_id)
@@ -7928,7 +7986,10 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     from battle.engine import has_continuous_protection
 
                     protected = by_opp and (
-                        has_continuous_protection(state, owner_seat, hit.iid, "cannot_be_ko", catalog)
+                        has_continuous_protection(
+                            state, owner_seat, hit.iid, "cannot_be_ko", catalog,
+                            source=(str(op.get("card_id") or ""), str(op.get("source_iid") or "")),
+                        )
                         or has_continuous_protection(state, owner_seat, hit.iid, "cannot_be_removed", catalog)
                     )
                 except Exception:
@@ -7988,6 +8049,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         hit_cost = _printed_cost(catalog(hit.card_id))
                 if hit.don_attached:
                     owner.don_rested += hit.don_attached
+                    _note_left_don(state, hit)
                     hit.don_attached = 0
                 owner.characters = [c for c in owner.characters if c.iid != hit.iid]
                 owner.trash.append(hit.card_id)
@@ -8172,6 +8234,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 hit = min(candidates, key=_pow)
                 if hit.don_attached:
                     foe.don_rested += hit.don_attached
+                    _note_left_don(state, hit)
                     hit.don_attached = 0
                 foe.characters = [c for c in foe.characters if c.iid != hit.iid]
                 foe.trash.append(hit.card_id)
@@ -8253,6 +8316,69 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     "amount": inst.base_power_override,
                 }
             )
+        elif kind == "swap_base_power":
+            # 「Select 2 … Swap the base power of the selected … with each other」(OP14-001/009/017).
+            # with_leader: your Leader is one of the two (OP14-009); pick only the Character.
+            from battle.engine import _continuous_leader_base_power
+
+            tk = str(op.get("target_kind") or "own_character")
+            side_seat = state.other(seat) if tk.startswith("opponent") else seat
+            side = state.player(side_seat)
+            picked = [str(x) for x in (op.get("picked") or [])]
+            target = str(op.get("target_iid") or "")
+            if target:
+                picked.append(target)
+            need = 1 if op.get("with_leader") else 2
+            if len(picked) < need:
+                filt = {k: v for k, v in op.items() if k not in {"target_kind", "count", "picked", "target_iid", "include_leader"}}
+                options = [x for x in _choice_options(state, seat, tk, catalog, filters=filt) if x not in picked and x != "leader"]
+                if len(options) + len(picked) < need:
+                    continue
+                state.pending_choice = PendingChoice(
+                    seat=seat,
+                    card_id=str(op.get("card_id") or ""),
+                    source_iid=str(op.get("source_iid") or ""),
+                    target_kind=tk,
+                    options=options,
+                    remaining_ops=[dict(op, picked=picked, target_iid=None), *queue],
+                    optional=bool(op.get("optional", False)) and not picked,
+                    summary=str(op.get("summary") or "Choose a card to swap base power"),
+                    purpose=purpose_from_op(op),
+                )
+                logs.append({"key": "play.log.choice_offer", "name": player.username})
+                return logs
+
+            def _base_of(iid: str, owner_seat: int) -> int:
+                owner_p = state.player(owner_seat)
+                if iid == "leader":
+                    lead = _continuous_leader_base_power(state, owner_seat, catalog)
+                    return int(lead or _printed_power(catalog(owner_p.leader_card_id)))
+                inst = next((c for c in owner_p.characters if c.iid == iid), None)
+                if inst is None:
+                    return 0
+                if inst.base_power_override is not None:
+                    return int(inst.base_power_override)
+                from battle.engine import _continuous_base_power
+
+                cont = _continuous_base_power(state, owner_seat, inst, catalog)
+                return int(cont if cont is not None else _printed_power(catalog(inst.card_id)))
+
+            pair = (["leader"] + picked[:1]) if op.get("with_leader") else picked[:2]
+            if any(x != "leader" and not any(c.iid == x for c in side.characters) for x in pair):
+                continue
+            a, b = pair
+            pa, pb = _base_of(a, side_seat), _base_of(b, side_seat)
+            if str(op.get("duration") or "turn") == "battle" and state.attack is not None:
+                for iid, delta in ((a, pb - pa), (b, pa - pb)):
+                    state.attack.counter_buffs[iid] = int(state.attack.counter_buffs.get(iid, 0)) + delta
+            else:
+                for iid, val in ((a, pb), (b, pa)):
+                    if iid == "leader":
+                        side.leader_power_mod = int(side.leader_power_mod or 0) + (val - _base_of("leader", side_seat))
+                    else:
+                        inst = next(c for c in side.characters if c.iid == iid)
+                        inst.base_power_override = int(val)
+            logs.append({"key": "play.log.effect_applied", "summary": "swap_base_power"})
         elif kind == "set_base_power":
             source = str(op.get("source_iid") or "")
             need = int(op.get("require_don_attached_gte") or 0)
@@ -8877,7 +9003,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     if not hit:
                         continue
                     owner_seat = owner.seat
-                    if getattr(hit, "cannot_be_removed", False) and owner_seat != seat:
+                    if owner_seat != seat and _removal_blocked(state, owner_seat, hit, catalog):
                         logs.append({"key": "play.log.effect_unsupported", "id": "cannot_be_removed"})
                         break
                     if op.get("negate_this_turn") or op.get("negate_effects"):
@@ -8901,6 +9027,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         break
                     if hit.don_attached:
                         owner.don_rested += hit.don_attached
+                        _note_left_don(state, hit)
                         hit.don_attached = 0
                     owner.characters = [c for c in owner.characters if c.iid != hit.iid]
                     owner.hand.append(hit.card_id)
@@ -8993,7 +9120,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 hit = next((c for c in owner.characters if c.iid == target), None)
                 if hit:
                     owner_seat = owner.seat
-                    if getattr(hit, "cannot_be_removed", False) and owner_seat != seat:
+                    if owner_seat != seat and _removal_blocked(state, owner_seat, hit, catalog):
                         logs.append({"key": "play.log.effect_unsupported", "id": "cannot_be_removed"})
                         if as_cost:
                             return logs
@@ -9018,6 +9145,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                             break
                     if hit.don_attached:
                         owner.don_rested += hit.don_attached
+                        _note_left_don(state, hit)
                         hit.don_attached = 0
                     owner.characters = [c for c in owner.characters if c.iid != hit.iid]
                     owner.trash.append(hit.card_id)
@@ -9065,6 +9193,23 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 op["require_opp_chars_count_lte"]
             ):
                 continue
+            if op.get("all") and not op.get("target_iid") and not trait and not op.get("card_type"):
+                # 「Trash all cards from your hand」(OP14-048): no choice to make.
+                moved = list(hand_owner.hand)
+                hand_owner.hand.clear()
+                hand_owner.trash.extend(moved)
+                for cid in moved:
+                    logs.append({"key": "play.log.trashes", "name": hand_owner.username, "id": cid})
+                player._last_trash_hand_count = len(moved)  # type: ignore[attr-defined]
+                continue
+            if op.get("until_hand_size") is not None and not op.get("_continue_trash") and not op.get("target_iid"):
+                # 「Trash cards from your hand until you have N cards」(OP14-054).
+                extra = len(hand_owner.hand) - int(op["until_hand_size"])
+                if extra <= 0:
+                    continue
+                op = dict(op, count=extra, optional=False)
+                op.pop("until_hand_size", None)
+                n = extra
             if op.get("face_down") and hand_owner is foe:
                 # "Trash N cards from your opponent's hand": you pick face-down (OP17-075 Q&A),
                 # so the pick is blind; model it as random cards from the hidden hand.
@@ -10179,6 +10324,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 if hit:
                     if hit.don_attached:
                         player.don_rested += hit.don_attached
+                        _note_left_don(state, hit)
                         hit.don_attached = 0
                     player.characters = [c for c in player.characters if c.iid != hit.iid]
                     if pos == "top":
@@ -10389,7 +10535,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         continue
                     if name_needle and not _card_matches_name_contains(info, name_needle):
                         continue
-                    ch.cost_mod += amt
+                    if _duration_is_until_opp_end(op.get("duration")):
+                        # 「… until the end of your opponent's next End Phase」(OP14-082 / OP14-098).
+                        ch.cost_until_end.append({"amount": amt, "expire_seat": _opp_end_expire_seat(seat)})
+                    else:
+                        ch.cost_mod += amt
                 logs.append({"key": "play.log.effect_applied", "summary": f"grant_cost:{amt}"})
             else:
                 target = str(op.get("target_iid") or "")
@@ -10811,6 +10961,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 continue
             if hit.don_attached:
                 owner_field.don_rested += hit.don_attached
+                _note_left_don(state, hit)
                 hit.don_attached = 0
             owner_field.characters = [c for c in owner_field.characters if c.iid != hit.iid]
             while len(life_owner.life_face) < len(life_owner.life):
@@ -11133,6 +11284,18 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             from_owner_side = str(op.get("from_owner") or op.get("owner") or "self").strip().lower()
             don_src = foe if from_owner_side == "opponent" else player
             tk = str(op.get("target_kind") or "self")
+            if op.get("each") and take_from_rested_pool:
+                # 「Give your Leader and all of your Characters up to 1 rested DON!! card each」(OP14-105).
+                for tgt in ["leader", *[c.iid for c in player.characters]]:
+                    if int(player.don_rested or 0) <= 0:
+                        break
+                    player.don_rested -= 1
+                    if tgt == "leader":
+                        player.leader_don += 1
+                    else:
+                        next(c for c in player.characters if c.iid == tgt).don_attached += 1
+                logs.append({"key": "play.log.effect_applied", "summary": "attach_don:each"})
+                continue
             if tk == "any_leader_or_character":
                 # 「Give up to 1 rested DON!! card to its owner's Leader or 1 of their Characters」
                 # (OP15-010 Q&A): either player's DON!!, always to that same player's side;
@@ -12064,7 +12227,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                             if _ok_char(state.other(seat), c):
                                 victims.append((foe, c))
                     for owner, hit in victims:
-                        if getattr(hit, "cannot_be_removed", False) and owner.seat != seat:
+                        if owner.seat != seat and _removal_blocked(state, owner.seat, hit, catalog):
                             continue
                         from battle.leave_replace import try_replace_leave
 
@@ -12083,6 +12246,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                             continue
                         if hit.don_attached:
                             owner.don_rested += hit.don_attached
+                            _note_left_don(state, hit)
                             hit.don_attached = 0
                         owner.characters = [c for c in owner.characters if c.iid != hit.iid]
                         owner.deck.append(hit.card_id)
@@ -12189,7 +12353,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         hit = next((c for c in owner.characters if c.iid == target), None)
                         if not hit:
                             continue
-                        if getattr(hit, "cannot_be_removed", False) and owner.seat != seat:
+                        if owner.seat != seat and _removal_blocked(state, owner.seat, hit, catalog):
                             logs.append({"key": "play.log.effect_unsupported", "id": "cannot_be_removed"})
                             placed = True
                             break
@@ -12211,6 +12375,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                             break
                         if hit.don_attached:
                             owner.don_rested += hit.don_attached
+                            _note_left_don(state, hit)
                             hit.don_attached = 0
                         owner.characters = [c for c in owner.characters if c.iid != hit.iid]
                         owner.deck.append(hit.card_id)

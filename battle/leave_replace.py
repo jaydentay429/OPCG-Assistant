@@ -125,6 +125,15 @@ def _rest_one_own_card(
     return True
 
 
+def _after_return_don_cost(state, seat: int, op: dict[str, Any], catalog) -> None:
+    """DON!! returned as a replacement cost still counts as returned (OP14-068 Trebol)."""
+    if str(op.get("cost") or "") != "return_don" or catalog is None:
+        return
+    from battle.engine import _fire_don_returned
+
+    _fire_don_returned(state, seat, max(1, int(op.get("don_count") or op.get("count") or 1)), catalog)
+
+
 def _pay_replace_cost(
     owner,
     op: dict[str, Any],
@@ -680,6 +689,7 @@ def finish_optional_replace(
         foe = state.player(state.other(pr.owner_seat))
         paid = _pay_replace_cost(owner, pr.op, src, catalog=catalog, foe=foe, target_iid=target_iid)
         if paid:
+            _after_return_don_cost(state, pr.owner_seat, pr.op, catalog)
             if pr.once:
                 if src is not None:
                     src.once_used = True
@@ -1061,6 +1071,7 @@ def try_replace_leave(
                 if not _pay_replace_cost(owner, op, src_inst, catalog=catalog, foe=foe):
                     continue
                 _mark_once(src_inst, once)
+                _after_return_don_cost(state, owner_seat, op, catalog)
                 if str(op.get("cost") or "") == "ko_self" and src_inst is not None:
                     try:
                         from battle.effects import _victim_on_ko_ops, apply_ops

@@ -1667,6 +1667,14 @@ def resolve_ability(
             if inst_neg and inst_neg.effects_negated:
                 return None
 
+    def _left_don(iid: str) -> int:
+        """DON!! that was given to a Character that has just left the field (its [On K.O.])."""
+        for holder in (state, player):
+            left = getattr(holder, "_left_don", None)
+            if isinstance(left, dict) and iid in left:
+                return int(left[iid] or 0)
+        return 0
+
     def _leader_trait_ok(ability: dict[str, Any]) -> bool:
         trait = str(ability.get("require_leader_trait") or "").strip()
         if not trait or catalog is None:
@@ -1690,7 +1698,7 @@ def resolve_ability(
                 don = int(state.player(seat).leader_don or 0)
             else:
                 inst = next((c for c in state.player(seat).characters if c.iid == source_iid), None)
-                don = int(inst.don_attached or 0) if inst else 0
+                don = int(inst.don_attached or 0) if inst else _left_don(source_iid)
             return _ability_board_conditions_ok(
                 state, seat, ability, catalog, don_attached=don, source_iid=source_iid
             )
@@ -1705,7 +1713,9 @@ def resolve_ability(
         if source_iid == "leader":
             return player.leader_don >= need
         inst = next((c for c in player.characters if c.iid == source_iid), None)
-        return bool(inst and inst.don_attached >= need)
+        if inst is None:
+            return _left_don(source_iid) >= need
+        return inst.don_attached >= need
 
     def _once_ok(ability: dict[str, Any]) -> bool:
         if not ability.get("once"):
@@ -1727,6 +1737,8 @@ def resolve_ability(
         want = str(ability.get("trigger_on") or "").strip().lower()
         if trigger_on == "self_rested":
             return want == "self_rested"
+        if trigger_on == "rested_by_opp_char":
+            return want == "rested_by_opp_char"
         if trigger_on == "opp_blocker":
             return bool(ability.get("on_opp_blocker") or ability.get("on_opp_blocker_or_event"))
         if trigger_on == "opp_blocker_or_event":
@@ -1758,7 +1770,7 @@ def resolve_ability(
             isinstance(o, dict) and o.get("on_opp_ko") for o in (ability.get("ops") or [])
         ):
             return False
-        return want != "self_rested"
+        return want not in {"self_rested", "rested_by_opp_char"}
 
     # 1) Curated library / overrides — scan ALL abilities for this timing.
     # lookup_runnable_ability only returns the first; cards like OP15-119 pair a

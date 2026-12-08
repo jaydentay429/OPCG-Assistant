@@ -54,6 +54,8 @@ class CardInst:
     taunt: bool = False
     # This-turn cost modification (e.g. −10 cost from OP14-079).
     cost_mod: int = 0
+    # Cost changes lasting until a seat's End Phase. Entries: {amount: int, expire_seat: int}
+    cost_until_end: list[dict[str, Any]] = field(default_factory=list)
     # Attributes granted this turn / permanently (e.g. Slash from OP15-093).
     turn_attributes: list[str] = field(default_factory=list)
     granted_attributes: list[str] = field(default_factory=list)
