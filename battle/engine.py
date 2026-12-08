@@ -1700,6 +1700,76 @@ def _character_denied_rest(player: PlayerState, iid: str) -> bool:
     return bool(inst is not None and getattr(inst, "cannot_be_rested", False))
 
 
+def _battle_end_vs_char(state: MatchState, battled: tuple[int, str, int, str] | None, catalog: CatalogFn) -> None:
+    """「At the end of a battle in which this Character battles your opponent's Character」(ST08-013) and
+    「If this Character battles your opponent's Character」(ST02-010): abilities flagged on_battle_end_vs_char
+    run for each Character still on the field after a Character-vs-Character battle. Ops with
+    target "battled_opponent" point at the other Character of that battle."""
+    if not battled or state.status != "playing":
+        return
+    from battle.effect_library import ability_is_runnable, get_abilities
+    from battle.state import PendingEffect, new_iid
+
+    a_seat, a_iid, d_seat, d_iid = battled
+    for seat, iid, o_seat, o_iid in ((a_seat, a_iid, d_seat, d_iid), (d_seat, d_iid, a_seat, a_iid)):
+        if state.status != "playing":
+            return
+        player = state.player(seat)
+        inst = next((c for c in player.characters if c.iid == iid), None)
+        if inst is None:
+            continue
+        for ab in get_abilities(inst.card_id):
+            if not ab.get("on_battle_end_vs_char") or not ability_is_runnable(ab):
+                continue
+            timing = str(ab.get("timing") or "")
+            if timing == "your_turn" and state.turn_seat != seat:
+                continue
+            if timing == "opponent_turn" and state.turn_seat == seat:
+                continue
+            tag = f"{inst.iid}|battle_end_vs_char"
+            if ab.get("once") and tag in (player.once_tags_used or []):
+                continue
+            if not _ability_board_conditions_ok(state, seat, ab, catalog, don_attached=int(inst.don_attached or 0),
+                                                source_iid=inst.iid):
+                continue
+            ops = []
+            for o in ab.get("ops") or []:
+                if not isinstance(o, dict):
+                    continue
+                oo = dict(o)
+                oo.setdefault("source_iid", inst.iid)
+                oo.setdefault("card_id", inst.card_id)
+                oo = _retarget_battled(oo, o_iid, inst.iid)
+                ops.append(oo)
+            if ab.get("once"):
+                player.once_tags_used = [*(player.once_tags_used or []), tag]
+            pending = PendingEffect(
+                effect_id=new_iid("fx"),
+                seat=seat,
+                card_id=inst.card_id,
+                source_iid=inst.iid,
+                summary=str(ab.get("summary") or "battle_end_vs_char")[:240],
+                ops=ops,
+                uncertain=False,
+            )
+            _run_pending_effect(state, pending, catalog)
+            break
+
+
+def _retarget_battled(op: dict, o_iid: str, s_iid: str) -> dict:
+    if op.get("target") in {"battled_opponent", "battled_self"}:
+        own = op.get("target") == "battled_self"
+        op = {k: v for k, v in op.items() if k != "target"}
+        op["target_iid"] = s_iid if own else o_iid
+        op["target_kind"] = "own_character" if own else "opponent_character"
+    if op.get("op") == "choose_one":
+        op["options"] = [
+            {**opt, "ops": [_retarget_battled(dict(x), o_iid, s_iid) for x in (opt.get("ops") or []) if isinstance(x, dict)]}
+            for opt in (op.get("options") or [])
+        ]
+    return op
+
+
 def _battle_end_bottom_opp(state: MatchState, catalog: CatalogFn) -> None:
     """「[Your Turn] At the end of a battle in which this Character battles your opponent's Character
     with a cost of N or less, place that Character at the bottom of the owner's deck」(OP04-047).
@@ -2653,6 +2723,29 @@ def _ability_board_conditions_ok(
         from battle.effects import card_attr_blob
 
         if str(ability["require_opp_attacker_attribute"]).lower() not in card_attr_blob(catalog(a_inst.card_id)).lower():
+            return False
+    if ability.get("require_battling_char_attribute"):
+        # 「When this Character battles <Strike> attribute Characters」(ST05-010): the other side of the
+        # current battle is a Character with that attribute.
+        atk = state.attack
+        if not atk or not source_iid:
+            return False
+        a_iid = str(atk.attacker_iid or "")
+        d_iid = str(atk.blocker_iid or atk.target_iid or "")
+        if source_iid == a_iid and int(atk.attacker_seat) == seat:
+            other_seat, other_iid = state.other(seat), d_iid
+        elif source_iid == d_iid and int(atk.attacker_seat) != seat:
+            other_seat, other_iid = int(atk.attacker_seat), a_iid
+        else:
+            return False
+        if not other_iid or other_iid == "leader":
+            return False
+        o_inst = next((c for c in state.player(other_seat).characters if c.iid == other_iid), None)
+        if o_inst is None:
+            return False
+        from battle.effects import card_attr_blob as _attr_blob
+
+        if str(ability["require_battling_char_attribute"]).lower() not in _attr_blob(catalog(o_inst.card_id)).lower():
             return False
     if ability.get("require_own_chars_all_trait"):
         # 「when you only have Characters with a type including "GERMA"」(OP11-043 / OP11-046).
@@ -4174,15 +4267,23 @@ def fire_on_opp_ko(
     catalog: CatalogFn,
 ) -> None:
     """When a Character is KO'd, fire the other seat's on_opp_ko watchers (e.g. EB04-044)."""
+    if state.status != "playing":
+        return
+    watcher_seat = state.other(victim_owner_seat)
+    # 「If your opponent's Character has been K.O.'d during this turn」(OP16-100).
+    state.player(watcher_seat).opp_char_koed_this_turn = True
+    _fire_ko_watchers(state, watcher_seat, catalog, ("on_opp_ko", "on_any_ko"))
+    # ST08-001: 「When a Character is K.O.'d」 also watches your own Characters.
+    _fire_ko_watchers(state, victim_owner_seat, catalog, ("on_any_ko",))
+
+
+def _fire_ko_watchers(state: MatchState, watcher_seat: int, catalog: CatalogFn, flags: tuple[str, ...]) -> None:
     from battle.effect_library import ability_is_runnable, get_abilities
     from battle.state import PendingEffect, new_iid
 
     if state.status != "playing":
         return
-    watcher_seat = state.other(victim_owner_seat)
     watcher = state.player(watcher_seat)
-    # 「If your opponent's Character has been K.O.'d during this turn」(OP16-100).
-    watcher.opp_char_koed_this_turn = True
     my_turn = state.turn_seat == watcher_seat
     sources: list[tuple[str, str, CardInst | None]] = [
         (c.card_id, c.iid, c) for c in list(watcher.characters)
@@ -4193,7 +4294,7 @@ def fire_on_opp_ko(
             return
         for ab in get_abilities(card_id):
             ops_raw = [o for o in (ab.get("ops") or []) if isinstance(o, dict)]
-            flagged = bool(ab.get("on_opp_ko")) or any(o.get("on_opp_ko") for o in ops_raw)
+            flagged = any(bool(ab.get(f)) for f in flags) or any(o.get("on_opp_ko") for o in ops_raw if "on_opp_ko" in flags)
             if not flagged:
                 continue
             if not ability_is_runnable(ab):
@@ -4221,7 +4322,7 @@ def fire_on_opp_ko(
             ):
                 continue
             ops = []
-            ability_flag = bool(ab.get("on_opp_ko"))
+            ability_flag = any(bool(ab.get(f)) for f in flags)
             for o in ops_raw:
                 if o.get("on_opp_ko") or ability_flag:
                     oo = dict(o)
@@ -6126,6 +6227,11 @@ def _resolve_attack(state: MatchState, catalog: CatalogFn) -> dict[str, Any]:
 
     hits = 2 if double and target_iid == "leader" else 1
     success = atk_power >= def_power
+    battled = (
+        (int(atk_seat), str(attack.attacker_iid), int(def_seat), str(target_iid))
+        if attack.attacker_iid != "leader" and target_iid != "leader"
+        else None
+    )
 
     if attack.attacker_iid == "leader" and (
         attack.target_iid != "leader" or (attack.blocker_iid and attack.blocker_iid != "leader")
@@ -6191,6 +6297,7 @@ def _resolve_attack(state: MatchState, catalog: CatalogFn) -> dict[str, Any]:
 
     _battle_end_bottom_opp(state, catalog)
     _battle_end_self_bottom(state, catalog)
+    _battle_end_vs_char(state, battled, catalog)
     _clear_battle_deny_blocker(state)
     state.attack = None
     if state.status == "playing":

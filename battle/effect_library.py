@@ -674,7 +674,7 @@ def static_power_abilities(card_id: str, info: dict[str, Any] | None = None) -> 
                 continue
             # Event watchers on your_turn (opponent's Blocker, …) are one-shot, not continuous (OP15-119).
             if any(ability.get(k) for k in ("on_opp_blocker", "on_opp_blocker_or_event", "on_own_play_character",
-                                             "on_opp_play_character", "on_life_leave", "on_opp_ko", "trigger_on")):
+                                             "on_opp_play_character", "on_life_leave", "on_opp_ko", "on_any_ko", "on_battle_end_vs_char", "trigger_on")):
                 continue
             if any(o.get("per_revealed_cost") for o in (ability.get("ops") or [])):
                 continue
@@ -1780,6 +1780,8 @@ def resolve_ability(
         ):
             return False
         if ability.get("on_own_trait_leave_or_ko") or ability.get("on_char_leave_by_own_effect"):
+            return False
+        if ability.get("on_any_ko") or ability.get("on_battle_end_vs_char"):
             return False
         if ability.get("on_opp_ko") or any(
             isinstance(o, dict) and o.get("on_opp_ko") for o in (ability.get("ops") or [])

@@ -328,6 +328,8 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["require_life_lte_opponent"] = True
     if raw.get("require_other_chars_trait"):
         out["require_other_chars_trait"] = str(raw.get("require_other_chars_trait"))[:40]
+    if raw.get("require_battling_char_attribute"):
+        out["require_battling_char_attribute"] = str(raw.get("require_battling_char_attribute"))[:40]
     if raw.get("require_opp_attacker_attribute"):
         out["require_opp_attacker_attribute"] = str(raw.get("require_opp_attacker_attribute"))[:40]
     if raw.get("require_own_chars_all_trait"):
@@ -533,6 +535,10 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["cannot_play_by_effect_from_hand"] = True
     if raw.get("on_opp_ko"):
         out["on_opp_ko"] = True
+    if raw.get("on_any_ko"):
+        out["on_any_ko"] = True
+    if raw.get("on_battle_end_vs_char"):
+        out["on_battle_end_vs_char"] = True
     if raw.get("on_life_damage"):
         out["on_life_damage"] = True
     if raw.get("require_leader_multicolor"):
@@ -578,7 +584,7 @@ def normalize_ability(raw: dict[str, Any] | None) -> dict[str, Any] | None:
     ops_in = raw.get("ops")
     if not isinstance(ops_in, list):
         ops_in = []
-    ops = [o for o in (sanitize_op(x) for x in ops_in) if o]
+    ops = [o for o in (_sanitize_keep_battled(x) for x in ops_in) if o]
     if status == "unsupported" and not ops:
         ops = [{"op": "unsupported"}]
     conf = raw.get("confidence")
@@ -666,6 +672,14 @@ def normalize_ability(raw: dict[str, Any] | None) -> dict[str, Any] | None:
     return out
 
 
+def _sanitize_keep_battled(raw: Any) -> dict[str, Any] | None:
+    op = sanitize_op(raw)
+    if op and isinstance(raw, dict) and raw.get("target") in {"battled_opponent", "battled_self"}:
+        # The Characters of the battle (ST08-013); the engine fills in their iids.
+        op["target"] = raw["target"]
+    return op
+
+
 def sanitize_op(raw: Any) -> dict[str, Any] | None:
     if not isinstance(raw, dict):
         return None
@@ -676,6 +690,9 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
     if raw.get("if_revealed"):
         # Runs only if the last reveal_deck_top matched (OP17-039).
         op["if_revealed"] = True
+    if raw.get("same_target_as_buffed"):
+        # 「If that card is a Character, that Character …」(ST05-017): the card the previous buff chose.
+        op["same_target_as_buffed"] = True
     if kind == "battle_end_bottom_opp":
         op["cost_lte"] = max(0, min(10, int(raw.get("cost_lte") or 0)))
     if kind == "reveal_opp_hand_pick" and str(raw.get("card_type") or "") in {"character", "event", "stage"}:
@@ -1352,6 +1369,9 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["as_cost"] = True
         if raw.get("exclude_self"):
             op["exclude_self"] = True
+        if kind == "ko" and raw.get("require_blocker"):
+            # 「K.O. 1 of your opponent's [Blocker] Characters」(ST01-016).
+            op["require_blocker"] = True
         if kind == "return_to_hand" and raw.get("active_only"):
             op["active_only"] = True
         if kind == "return_to_hand" and raw.get("cost_gte") is not None:
@@ -3573,7 +3593,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
 def sanitize_ops_list(ops: list[Any], *, max_ops: int = 8) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for raw in ops:
-        op = sanitize_op(raw)
+        op = _sanitize_keep_battled(raw)
         if op:
             out.append(op)
         if len(out) >= max_ops:

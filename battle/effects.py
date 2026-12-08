@@ -6726,6 +6726,13 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             continue
         if op.get("if_played") and int(getattr(player, "_last_play_from_hand_count", 0) or 0) <= 0:
             continue
+        if op.get("same_target_as_buffed") and not op.get("target_iid"):
+            prior = str(getattr(player, "_last_buff_target_iid", "") or "")
+            if not prior or prior.startswith("leader") or not any(c.iid == prior for c in player.characters):
+                continue
+            op = dict(op)
+            op.pop("same_target_as_buffed", None)
+            op["target_iid"] = prior
         if op.get("same_target_as_negated") and not op.get("target_iid"):
             last_neg = str(getattr(player, "_last_negate_target_iid", "") or "")
             if not last_neg:
@@ -7998,7 +8005,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             filters = {
                 k: op[k]
                 for k in ("cost_lte", "cost_eq", "base_cost_lte", "base_cost_gte", "power_lte", "base_power_lte", "trait_contains",
-                          "cost_eq_don_attached", "require_trigger")
+                          "cost_eq_don_attached", "require_trigger", "require_blocker")
                 if op.get(k) is not None
             }
             tk = str(op.get("target_kind") or "opponent_character")
@@ -12906,11 +12913,14 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 kind == "cannot_be_ko" and not op.get("battle_only") and str(op.get("duration") or "") == "battle"
             )
 
+            duration_turn = str(op.get("duration") or "") == "turn"
+
             def _mark(
                 inst: CardInst,
                 mark_until_opp_end: bool = mark_until_opp_end,
                 any_source: bool = any_source,
                 during_battle: bool = during_battle,
+                duration_turn: bool = duration_turn,
             ) -> None:
                 info = catalog(inst.card_id)
                 if traits and not any(_info_has_trait(info, t) for t in traits):
@@ -12943,6 +12953,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 if op.get("battle_only"):
                     shields = list(getattr(inst, "battle_ko_shields", None) or [])
                     expire = _opp_end_expire_seat(seat) if _duration_is_until_opp_end(str(op.get("duration") or "")) else seat
+                    if duration_turn:
+                        # 「during this turn」 on the opponent's turn ends with that turn (ST06-016).
+                        expire = int(state.turn_seat)
                     shields.append({"expire_seat": expire})
                     inst.battle_ko_shields = shields
                     logs.append(
