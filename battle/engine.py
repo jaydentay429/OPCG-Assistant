@@ -1420,6 +1420,12 @@ def has_continuous_protection(
                 state, seat, source, int(o["opp_effect_base_power_lte"]), catalog)]
             ops = [o for o in ops if not o.get("source_char_lacks_attribute") or _source_char_lacks_attribute(
                 source, str(o["source_char_lacks_attribute"]), catalog)]
+            if any(o.get("all") for o in ops):
+                # 「your Characters with a cost of 3 or less other than [X] …」(OP07-033): the filter applies to this card too.
+                from battle.effects import _choice_options
+
+                ops = [o for o in ops if not o.get("all") or str(o.get("target_kind") or "") == "own_character" and iid in _choice_options(
+                    state, seat, "own_character", catalog, filters=o)]
             if not ops:
                 continue
             if not _ability_board_conditions_ok(
@@ -1506,6 +1512,13 @@ def _field_protection_aura(state: MatchState, seat: int, inst: CardInst, kind: s
     return False
 
 
+def _until_end_expires(entry: dict[str, Any], ending_seat: int, state: MatchState) -> bool:
+    """An until-End-Phase entry ends at its seat's End Phase (not before expire_turn_gte, OP07-018)."""
+    if int(entry.get("expire_seat", -1)) != ending_seat:
+        return False
+    return int(state.turn_number) >= int(entry.get("expire_turn_gte") or 0)
+
+
 def _clear_turn_duration_effects(state: MatchState) -> None:
     """6-6-1-2 / 6-6-1-3: clear this-turn power mods and battle buffs."""
     ending_seat = state.turn_seat
@@ -1541,9 +1554,7 @@ def _clear_turn_duration_effects(state: MatchState) -> None:
             p.deny_attack_until_opp_end_iids.clear()
             p.deny_attack_leader_until_opp_end = False
             p.deny_rest_until_opp_end_iids.clear()
-        p.leader_power_until_end = [
-            e for e in (p.leader_power_until_end or []) if int(e.get("expire_seat", -1)) != ending_seat
-        ]
+        p.leader_power_until_end = [e for e in (p.leader_power_until_end or []) if not _until_end_expires(e, ending_seat, state)]
         p.leader_keywords_until_end = [
             e for e in (p.leader_keywords_until_end or []) if int(e.get("expire_seat", -1)) != ending_seat
         ]
@@ -1580,9 +1591,7 @@ def _clear_turn_duration_effects(state: MatchState) -> None:
             ch.cost_mod = 0
             ch.turn_keywords.clear()
             ch.turn_attributes.clear()
-            ch.power_until_end = [
-                e for e in (ch.power_until_end or []) if int(e.get("expire_seat", -1)) != ending_seat
-            ]
+            ch.power_until_end = [e for e in (ch.power_until_end or []) if not _until_end_expires(e, ending_seat, state)]
             ch.keywords_until_end = [
                 e for e in (ch.keywords_until_end or []) if int(e.get("expire_seat", -1)) != ending_seat
             ]
@@ -3816,31 +3825,34 @@ def _fire_removed_by_own_effect(state: MatchState, remover_seat: int, catalog: C
         return
     me = state.player(remover_seat)
     my_turn = state.turn_seat == remover_seat
-    for c in list(me.characters):
-        for ab in get_abilities(c.card_id):
+    # The Leader can watch too (OP07-038).
+    sources = [("leader", me.leader_card_id, bool(me.leader_once_used), int(me.leader_don or 0))]
+    sources.extend((c.iid, c.card_id, bool(c.once_used), int(c.don_attached or 0)) for c in me.characters)
+    for src_iid, src_cid, used, don in sources:
+        if src_iid != "leader" and not any(x.iid == src_iid for x in me.characters):
+            continue
+        for ab in get_abilities(src_cid):
             if not ab.get("on_char_removed_by_own_effect") or not ability_is_runnable(ab):
                 continue
             timing = str(ab.get("timing") or "")
             if (timing == "your_turn" and not my_turn) or (timing == "opponent_turn" and my_turn):
                 continue
-            if ab.get("once") and c.once_used:
+            if ab.get("once") and used:
                 continue
-            if not _ability_board_conditions_ok(
-                state, remover_seat, ab, catalog, don_attached=int(c.don_attached or 0), source_iid=c.iid
-            ):
+            if not _ability_board_conditions_ok(state, remover_seat, ab, catalog, don_attached=don, source_iid=src_iid):
                 continue
-            ops = [dict(o, source_iid=o.get("source_iid") or c.iid, card_id=o.get("card_id") or c.card_id)
+            ops = [dict(o, source_iid=o.get("source_iid") or src_iid, card_id=o.get("card_id") or src_cid)
                    for o in (ab.get("ops") or []) if isinstance(o, dict)]
             if not ops:
                 continue
             pending = PendingEffect(
                 effect_id=new_iid("fx"),
                 seat=remover_seat,
-                card_id=c.card_id,
-                source_iid=c.iid,
+                card_id=src_cid,
+                source_iid=src_iid,
                 summary=str(ab.get("summary") or "on_char_removed_by_own_effect")[:240],
                 ops=ops,
-                uncertain=ability_needs_confirm(ab, catalog(c.card_id) or {}),
+                uncertain=ability_needs_confirm(ab, catalog(src_cid) or {}),
                 once=bool(ab.get("once")),
             )
             _run_pending_effect(state, pending, catalog)

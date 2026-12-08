@@ -750,6 +750,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
     if kind == "active_don" and raw.get("summary"):
         op["summary"] = str(raw.get("summary"))[:160]
     if kind == "draw":
+        if str(raw.get("owner") or "") == "opponent":
+            op["owner"] = "opponent"
         if raw.get("require_leader_trait"):
             op["require_leader_trait"] = str(raw.get("require_leader_trait"))[:80]
         if raw.get("require_life_lte") is not None:
@@ -1122,7 +1124,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                     except (TypeError, ValueError):
                         pass
             dur = str(raw.get("duration") or "").strip().lower()
-            if dur in {"turn", "battle", "permanent", "until_opp_turn_end", "next_turn"}:
+            if dur in {"turn", "battle", "permanent", "until_opp_turn_end", "next_turn", "until_own_next_turn_end"}:
                 op["duration"] = dur
             if raw.get("per_target_don_attached"):
                 op["per_target_don_attached"] = True
@@ -1193,7 +1195,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             if raw.get("per_revealed_cost"):
                 op["per_revealed_cost"] = True
             dur = str(raw.get("duration") or "").strip().lower()
-            if dur in {"turn", "battle", "permanent", "until_opp_turn_end", "next_turn"}:
+            if dur in {"turn", "battle", "permanent", "until_opp_turn_end", "next_turn", "until_own_next_turn_end"}:
                 op["duration"] = dur
             if raw.get("if_revealed_power_gte") is not None:
                 try:
@@ -1256,6 +1258,11 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             dur = str(raw.get("duration") or "").strip().lower()
             if dur in {"turn", "battle", "permanent", "until_opp_turn_end"}:
                 op["duration"] = dur
+            if raw.get("reset_power_mod"):
+                # 「Set the power of … to 0」(OP07-002): earlier boosts no longer count.
+                op["reset_power_mod"] = True
+            if str(raw.get("target_kind") or "") == "opponent_character":
+                op["count"] = 1
         if raw.get("summary"):
             op["summary"] = str(raw.get("summary"))[:160]
     if kind == "swap_base_power":
@@ -1899,7 +1906,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if raw.get("vs_leader_only") or raw.get("vs_leader"):
             op["vs_leader_only"] = True
         dur = str(raw.get("duration") or "").strip().lower()
-        if dur in {"turn", "battle", "permanent", "until_opp_turn_end", "next_turn"}:
+        if dur in {"turn", "battle", "permanent", "until_opp_turn_end", "next_turn", "until_own_next_turn_end"}:
             op["duration"] = dur
         if raw.get("summary"):
             op["summary"] = str(raw.get("summary"))[:160]
@@ -2145,6 +2152,9 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         op["optional"] = bool(raw.get("optional", True))
         if raw.get("trait_contains"):
             op["trait_contains"] = str(raw.get("trait_contains"))[:80]
+        if raw.get("count") is not None:
+            # 「Give up to 2 total of your currently given DON!! cards to 1 of your Characters」(OP07-001).
+            op["count"] = max(1, min(5, int(raw.get("count") or 1)))
     if kind == "replace_battle_ko":
         op["duration"] = "turn"
         if raw.get("summary"):
@@ -2510,7 +2520,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if raw.get("summary"):
             op["summary"] = str(raw.get("summary"))[:160]
         dur = str(raw.get("duration") or "").strip().lower()
-        if dur in {"turn", "battle", "permanent", "until_opp_turn_end", "next_turn"}:
+        if dur in {"turn", "battle", "permanent", "until_opp_turn_end", "next_turn", "until_own_next_turn_end"}:
             op["duration"] = dur
     if kind in {"static_reduce_opp_cost", "hand_cost_reduce"}:
         try:
@@ -2755,6 +2765,12 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["summary"] = str(raw.get("summary"))[:160]
         if raw.get("power_eq") is not None:
             op["power_eq"] = max(0, min(20000, int(raw.get("power_eq") or 0)))
+        if raw.get("any_number"):
+            # 「place any number of … cards from your trash at the bottom of your deck」(OP07-091).
+            op["any_number"] = True
+        if raw.get("pick"):
+            # You choose which card(s) (OP07-093 Q&A).
+            op["pick"] = True
 
     if kind == "cannot_attack":
         tk = str(raw.get("target_kind") or "self").strip()
