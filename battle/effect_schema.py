@@ -166,6 +166,7 @@ TARGET_KINDS = frozenset(
         "own_character",
         "own_character_or_leader",
         "own_leader_or_stage",
+        "any_leader_or_character",
         "any_character",
         "leader",
         "hand_card",
@@ -1012,7 +1013,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                         op[key] = max(lo, min(hi, int(raw.get(key) or 0)))
                     except (TypeError, ValueError):
                         pass
-            for key, lo, hi in (("power_lte", 0, 20000), ("power_gte", 0, 20000), ("base_power_lte", 0, 20000)):
+            for key, lo, hi in (("power_lte", 0, 20000), ("power_gte", 0, 20000), ("base_power_lte", 0, 20000), ("don_attached_gte", 0, 10)):
                 if raw.get(key) is not None:
                     try:
                         op[key] = max(lo, min(hi, int(raw.get(key) or 0)))
@@ -1069,6 +1070,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             dur = str(raw.get("duration") or "").strip().lower()
             if dur in {"turn", "battle", "permanent", "until_opp_turn_end", "next_turn"}:
                 op["duration"] = dur
+            if raw.get("per_target_don_attached"):
+                op["per_target_don_attached"] = True
             for key, lo, hi in (
                 ("per_rested_don", 1, 10),
                 ("per_don_attached", 1, 10),
@@ -1316,6 +1319,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             if kind == "trash" and raw.get("all"):
                 op["all"] = True
         if kind == "ko":
+            if raw.get("cost_eq_don_attached"):
+                op["cost_eq_don_attached"] = True
             if raw.get("count") is not None:
                 try:
                     op["count"] = max(1, min(5, int(raw.get("count") or 1)))
@@ -3206,6 +3211,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         op["require_leader_name"] = str(raw.get("require_leader_name"))[:120]
     if raw.get("require_played_this_turn") and "require_played_this_turn" not in op:
         op["require_played_this_turn"] = True
+    if raw.get("require_deck_lte") is not None and "require_deck_lte" not in op:
+        op["require_deck_lte"] = max(0, min(60, int(raw.get("require_deck_lte") or 0)))
     if raw.get("require_rested_own_chars_gte") is not None and "require_rested_own_chars_gte" not in op:
         try:
             op["require_rested_own_chars_gte"] = max(

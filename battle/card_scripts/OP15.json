@@ -1,0 +1,1830 @@
+{
+ "set": "OP-15",
+ "source": "Official card text (en.onepiece-cardgame.com card list). Each reviewed card has a runtime test in battle/tests/scripts/.",
+ "cards": {
+  "OP15-001": {
+   "fingerprint": "a9f87e5de1aba14c",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "opponent_turn",
+     "require_don_attached_gte": 1,
+     "require_only_own_chars_trait": "East Blue",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": -2000,
+       "target_kind": "opponent_character",
+       "all": true,
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "once": true,
+     "ops": [
+      {
+       "op": "rest_opponent_character",
+       "count": 1,
+       "optional": true,
+       "don_attached_gte": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-002": {
+   "fingerprint": "e28da73ec866ee2a",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 20,
+       "any_number": true,
+       "optional": true,
+       "as_cost": true,
+       "card_type": "event_or_stage",
+       "owner": "self"
+      },
+      {
+       "op": "buff",
+       "amount": 1000,
+       "target_kind": "leader",
+       "optional": false,
+       "duration": "battle",
+       "per_trash_cards": 1
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_opponent_attack",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 20,
+       "any_number": true,
+       "optional": true,
+       "as_cost": true,
+       "card_type": "event_or_stage",
+       "owner": "self"
+      },
+      {
+       "op": "buff",
+       "amount": 1000,
+       "target_kind": "leader",
+       "optional": false,
+       "duration": "battle",
+       "per_trash_cards": 1
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "once": true,
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1,
+       "require_event_activated_cost_gte": 3
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: Events used via [Trigger] do not count for the draw."
+  },
+  "OP15-003": {
+   "fingerprint": "7277b6fadf40f628",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "ko",
+       "target": "self",
+       "cost": "trash_hand",
+       "count": 1,
+       "optional": true,
+       "hand_card_type": "character",
+       "power_lte": 6000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "ko",
+       "target": "self",
+       "cost": "trash_hand",
+       "count": 1,
+       "optional": true,
+       "hand_card_type": "character",
+       "power_lte": 6000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "from_rested": true,
+       "from_owner": "opponent",
+       "target_kind": "opponent_character"
+      },
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_rested": true,
+       "target_kind": "any_leader_or_character"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-004": {
+   "fingerprint": "08cd16d776199a71",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_power_lte": 0,
+     "ops": [
+      {
+       "op": "buff",
+       "amount": -3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-005": {
+   "fingerprint": "0ba79b7a16a225d3",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "require_opp_given_don_gte": 1,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 2000,
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-006": {
+   "fingerprint": "c6e842fe4f8264fa",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_trash_events_gte": 4,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 2000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_trash_events_gte": 4,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 2000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-007": {
+   "fingerprint": "e2c609152d51e934",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "East Blue",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "cost_lte": 5,
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-008": {
+   "fingerprint": "2f91ec3dd294e897",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 3,
+       "optional": true,
+       "from_rested": true,
+       "from_owner": "opponent",
+       "target_kind": "opponent_character"
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "once": true,
+     "require_played_this_turn": true,
+     "ops": [
+      {
+       "op": "buff",
+       "amount": -1000,
+       "target_kind": "opponent_character",
+       "all": true,
+       "optional": false,
+       "duration": "turn",
+       "per_target_don_attached": true
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Each opponent Character gets −1000 per DON!! given to it."
+  },
+  "OP15-009": {
+   "fingerprint": "04c9fb73ac56cea0",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_remove",
+       "target": "own_filtered",
+       "cost": "self_power_minus",
+       "amount": -2000,
+       "apply_to": "leader",
+       "base_power_lte": 7000,
+       "optional": true
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_remove",
+       "target": "own_filtered",
+       "cost": "self_power_minus",
+       "amount": -2000,
+       "apply_to": "leader",
+       "base_power_lte": 7000,
+       "optional": true
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-010": {
+   "fingerprint": "4aa965545b0474e8",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_rested": true,
+       "target_kind": "any_leader_or_character"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-011": {
+   "fingerprint": "6c95fbb572028006",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "opponent_turn",
+     "require_leader_trait": "East Blue",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent"
+      },
+      {
+       "op": "buff_self",
+       "amount": 2000
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "require_leader_trait": "East Blue",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "base_power_lte": 6000
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-012": {
+   "fingerprint": "2793b677809dd9ec",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_rested": true,
+       "target_kind": "any_leader_or_character"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-013": {
+   "fingerprint": "a2549a6344814f87",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "hand_cost",
+     "require_leader_power_lte": 0,
+     "ops": [
+      {
+       "op": "hand_cost_reduce",
+       "amount": -2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-014": {
+   "fingerprint": "282c46596f9eaf95",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "ko",
+       "target": "self",
+       "cost": "trash_hand",
+       "count": 1,
+       "optional": true,
+       "hand_card_type": "event"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "ko",
+       "target": "self",
+       "cost": "trash_hand",
+       "count": 1,
+       "optional": true,
+       "hand_card_type": "event"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "event",
+       "cost_lte": 3,
+       "trait_contains": "Dressrosa",
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-015": {
+   "fingerprint": "552de0055427110b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_rested": true,
+       "from_owner": "opponent",
+       "target_kind": "opponent_character"
+      },
+      {
+       "op": "buff",
+       "amount": -1000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn",
+       "don_attached_gte": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-016": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "OP15-017": {
+   "fingerprint": "cce24aea40ac8946",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "from_rested": true,
+       "from_owner": "opponent",
+       "target_kind": "opponent_character"
+      },
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_rested": true,
+       "target_kind": "any_leader_or_character"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-018": {
+   "fingerprint": "4c8b4f40636d2f57",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "power_lte": 3000,
+       "don_attached_gte": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-019": {
+   "fingerprint": "f3f30c8aebf5c11f",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "buff",
+       "amount": 1000,
+       "target_kind": "leader",
+       "optional": false,
+       "duration": "until_opp_turn_end"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": -4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-020": {
+   "fingerprint": "5d4ee33faabcac22",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 3000,
+       "target_kind": "leader",
+       "optional": false,
+       "duration": "turn"
+      },
+      {
+       "op": "buff",
+       "amount": -8000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "until_opp_turn_end"
+      },
+      {
+       "op": "trash_hand",
+       "count": 2,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "power_lte": 0
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: with 1 card in hand you may trash it, but the K.O. does not happen."
+  },
+  "OP15-021": {
+   "fingerprint": "b7a23165337bd46e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "hand_cost",
+     "require_trash_events_gte": 4,
+     "ops": [
+      {
+       "op": "hand_cost_reduce",
+       "amount": -3
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": -3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": -3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-022": {
+   "fingerprint": "9e6d27c21432f89d",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "ops": [
+      {
+       "op": "rule_deckout_end_of_turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "once": true,
+     "ops": [
+      {
+       "op": "trash_deck_top",
+       "count": 4
+      },
+      {
+       "op": "set_character_active",
+       "count": 1,
+       "target_kind": "own_character",
+       "optional": true,
+       "require_deck_lte": 0
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-023": {
+   "fingerprint": "ff989e155bcd9075",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "skip_untap",
+       "count": 2,
+       "target_kind": "opponent_character_rested",
+       "optional": true,
+       "include_leader": true,
+       "include_don": true,
+       "include_stage": true
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "from_rested": true,
+       "from_owner": "opponent",
+       "target_kind": "opponent_character"
+      },
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_rested": false,
+       "target_kind": "any_leader_or_character",
+       "from_cost_area": true
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Errata (2026-03-13): the DON!! given may be active or rested."
+  },
+  "OP15-024": {
+   "fingerprint": "11d044e0c84bef87",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "opponent_turn",
+     "ops": [
+      {
+       "op": "cannot_be_rested",
+       "target_kind": "self",
+       "optional": false
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 7,
+       "target_kind": "opponent_leader_or_character",
+       "include_leader": true
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Engine: rest-immunity also covers opponent Events (printed: only Leader/Character effects)."
+  },
+  "OP15-025": {
+   "fingerprint": "1752698152d50b5f",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 2,
+       "optional": true,
+       "from_owner": "opponent",
+       "target_kind": "opponent_character",
+       "from_cost_area": true
+      },
+      {
+       "op": "skip_untap",
+       "count": 1,
+       "target_kind": "opponent_character_rested",
+       "don_attached_gte": 3,
+       "optional": true,
+       "at_end_of_turn": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-026": {
+   "fingerprint": "422f8f3bc889a567",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "East Blue"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_owner": "opponent",
+       "target_kind": "opponent_character",
+       "from_rested": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-027": {
+   "fingerprint": "e926ae7181d56877",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "rest_opponent_character",
+       "count": 1,
+       "optional": true,
+       "don_attached_gte": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-028": {
+   "fingerprint": "c7c6cd1674594577",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "East Blue",
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_owner": "opponent",
+       "target_kind": "opponent_character",
+       "from_cost_area": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-029": {
+   "fingerprint": "8aa3a6290e5a868f",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "deny_rest",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 5,
+       "duration": "until_opp_turn_end"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-030": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "OP15-031": {
+   "fingerprint": "a90c7df943946439",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_rested",
+       "cost_eq_don_attached": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-032": {
+   "fingerprint": "6ed8a883449d9d48",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_active",
+       "include_leader": true,
+       "include_don": true,
+       "include_stage": true
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "require_leader_trait": "Straw Hat Crew",
+     "ops": [
+      {
+       "op": "trash",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "set_character_active",
+       "count": 1,
+       "target_kind": "own_character",
+       "optional": true,
+       "base_cost_lte": 8
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-033": {
+   "fingerprint": "b93fcb31d1743b8b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "set_character_active",
+       "target_kind": "leader",
+       "optional": false,
+       "require_leader_trait": "Fish-Man"
+      },
+      {
+       "op": "life_to_hand",
+       "count": 1,
+       "position": "top",
+       "optional": false,
+       "owner": "self"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-034": {
+   "fingerprint": "7fa31ce8c7d4d658",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "name_contains": "Brook",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-035": {
+   "fingerprint": "f03c9dd8583cfa9e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_remove",
+       "target": "own_filtered",
+       "cost": "rest_own",
+       "rest_count": 2,
+       "base_power_lte": 7000,
+       "optional": true
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_remove",
+       "target": "own_filtered",
+       "cost": "rest_own",
+       "rest_count": 2,
+       "base_power_lte": 7000,
+       "optional": true
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-036": {
+   "fingerprint": "00671a91d5376a6b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_rested",
+       "cost_lte": 4
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "when_attacking",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_rested",
+       "cost_lte": 4
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-037": {
+   "fingerprint": "1b94ffad1ed77c67",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "exclude_name": "The Outcome Will Tell Us Who's Strong and Who's Weak",
+       "trait_contains": "East Blue"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-038": {
+   "fingerprint": "59ef21938e418e38",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "skip_untap",
+       "count": 1,
+       "target_kind": "opponent_character_rested",
+       "cost_lte": 8,
+       "don_attached_gte": 2,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle",
+       "name_contains": "Krieg"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-039": {
+   "fingerprint": "edf5d29a93e9c529",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "cannot_attack",
+       "target_kind": "leader"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "cannot_attack",
+       "target_kind": "leader"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_character",
+       "target_kind": "leader",
+       "as_cost": true,
+       "optional": false
+      },
+      {
+       "op": "return_to_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": false,
+       "target_kind": "own_character",
+       "trait_contains": "Dressrosa"
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "cost_eq": 3,
+       "trait_contains": "Dressrosa",
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: the returned cost-3 Dressrosa Character may be played again."
+  },
+  "OP15-040": {
+   "fingerprint": "69dfc7b79d6024e6",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "Dressrosa"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-041": {
+   "fingerprint": "76103d74cbe20a1b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_to_bottom",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "target_kind": "own_character"
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-042": {
+   "fingerprint": "12b42a5d281eefe7",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "require_leader_name": "Rebecca",
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "add_from_trash",
+       "count": 1,
+       "optional": true,
+       "self_card": true,
+       "destination": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-043": {
+   "fingerprint": "a41c3caee20117d3",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "name_contains": "Bobby Funk",
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-044": {
+   "fingerprint": "9336beb38d45b5ba",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "card_type": "event",
+       "trait_contains": "Dressrosa"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-045": {
+   "fingerprint": "58f8762b9a6904cb",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self",
+       "card_type": "event"
+      },
+      {
+       "op": "draw",
+       "count": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-046": {
+   "fingerprint": "3a5e5cfe2e904617",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "Dressrosa",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "event",
+       "from_zone": "hand",
+       "trait_contains": "Dressrosa"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-047": {
+   "fingerprint": "06fdf02556691725",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blockerless",
+       "target_kind": "own_character",
+       "count": 1,
+       "optional": true,
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-048": {
+   "fingerprint": "1ba9514901d85160",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self",
+       "card_type": "event"
+      },
+      {
+       "op": "draw",
+       "count": 2
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "require_opponent_turn": true,
+     "ops": [
+      {
+       "op": "opponent_hand_to_bottom",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-049": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "OP15-050": {
+   "fingerprint": "4dcf1ef8622c9ae1",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_own_name_on_field": "Kelly Funk",
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_own_name_on_field": "Kelly Funk",
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-051": {
+   "fingerprint": "5124f08ede980697",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "opponent_turn",
+     "require_leader_trait": "Dressrosa",
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-052": {
+   "fingerprint": "23aa997e76c73c8d",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_remove",
+       "target": "own_filtered",
+       "cost": "return_own_to_bottom",
+       "base_power_lte": 7000,
+       "optional": true
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_remove",
+       "target": "own_filtered",
+       "cost": "return_own_to_bottom",
+       "base_power_lte": 7000,
+       "optional": true
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-053": {
+   "fingerprint": "da1b4ce427975058",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "Dressrosa"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-054": {
+   "fingerprint": "0469afae2a573f50",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_name": "Lucy",
+     "ops": [
+      {
+       "op": "choose_one",
+       "optional": true,
+       "options": [
+        {
+         "id": "draw",
+         "label": "Draw 2, trash 1, then play a cost 4 or less Dressrosa Character",
+         "ops": [
+          {
+           "op": "draw",
+           "count": 2
+          },
+          {
+           "op": "trash_hand",
+           "count": 1,
+           "optional": false,
+           "owner": "self"
+          },
+          {
+           "op": "play_from_hand",
+           "count": 1,
+           "optional": true,
+           "card_type": "character",
+           "cost_lte": 4,
+           "trait_contains": "Dressrosa",
+           "from_zone": "hand"
+          }
+         ]
+        },
+        {
+         "id": "stage",
+         "label": "Return up to 1 Stage to its owner's hand",
+         "ops": [
+          {
+           "op": "return_to_hand",
+           "count": 1,
+           "optional": true,
+           "target_kind": "any_stage",
+           "card_type": "stage"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-055": {
+   "fingerprint": "cc632281cb49c3e5",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "choose_one",
+       "optional": true,
+       "options": [
+        {
+         "id": "draw",
+         "label": "Draw 2 cards",
+         "ops": [
+          {
+           "op": "draw",
+           "count": 2
+          }
+         ]
+        },
+        {
+         "id": "blocker",
+         "label": "A Dressrosa Character gains Blocker",
+         "ops": [
+          {
+           "op": "grant_keyword",
+           "keyword": "blocker",
+           "target_kind": "own_character",
+           "trait_contains": "Dressrosa",
+           "count": 1,
+           "optional": true,
+           "duration": "until_opp_turn_end"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-056": {
+   "fingerprint": "cf4d72ff8ff403f0",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 2
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "double_attack",
+       "target_kind": "leader",
+       "require_leader_name": "Lucy",
+       "duration": "turn",
+       "optional": false
+      },
+      {
+       "op": "buff",
+       "amount": 3000,
+       "target_kind": "leader",
+       "require_leader_name": "Lucy",
+       "duration": "turn",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP15-057": {
+   "fingerprint": "d505a9b643a33ab8",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "Dressrosa",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_opponent_attack",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_character",
+       "target_kind": "self",
+       "as_cost": true
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self",
+       "card_type": "event_or_stage"
+      },
+      {
+       "op": "buff",
+       "amount": 2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  }
+ }
+}

@@ -441,11 +441,16 @@ def _begin_turn(state: MatchState, seat: int, catalog: CatalogFn) -> None:
     is_first_turn = player.turns_completed == 0
     is_first_player_turn_one = is_first_turn and seat == state.first_seat
     if not is_first_player_turn_one:
-        if not player.deck:
+        from battle.rules.checkpoints import deckout_deferred
+
+        if not player.deck and deckout_deferred(state, seat):
+            player.deck_zero_this_turn = True
+        elif not player.deck:
             mark_pending_defeat(state, seat, "play.log.decks_out", name=player.username)
             rule_process(state)
             return
-        player.hand.append(player.deck.pop(0))
+        else:
+            player.hand.append(player.deck.pop(0))
         if not player.deck:
             mark_pending_defeat(state, seat, "play.log.decks_out", name=player.username)
     # DON!! (6-4-1 / 6-4-2 / 6-4-3)
@@ -1379,7 +1384,17 @@ def _character_denied_attack(player: PlayerState, iid: str) -> bool:
 
 
 def _leader_denied_attack(player: PlayerState) -> bool:
-    return bool(player.deny_attack_leader or player.deny_attack_leader_until_opp_end)
+    if player.deny_attack_leader or player.deny_attack_leader_until_opp_end:
+        return True
+    # Printed 「This Leader cannot attack.」(OP15-039).
+    from battle.effect_library import get_abilities
+
+    return any(
+        isinstance(o, dict) and o.get("op") == "cannot_attack" and str(o.get("target_kind") or "") == "leader"
+        for ab in get_abilities(player.leader_card_id or "")
+        if ab.get("timing") in {"your_turn", "opponent_turn"}
+        for o in (ab.get("ops") or [])
+    )
 
 
 def _character_denied_rest(player: PlayerState, iid: str) -> bool:
@@ -1488,6 +1503,9 @@ def _continue_end_phase(state: MatchState, catalog: CatalogFn) -> dict[str, Any]
         if step == "cleanup":
             _clear_turn_duration_effects(state)
             rule_process(state)
+            from battle.rules.checkpoints import end_of_turn_deckout
+
+            end_of_turn_deckout(state)
             if state.status != "playing":
                 return {"ok": True}
             ending = state.player(state.turn_seat)
@@ -2080,7 +2098,10 @@ def _ability_board_conditions_ok(
             # Fallback: any matching source card_id on ability summary is not available;
             # require at least one summoning-sick character when source unknown is too loose.
             return False
-        if not src.summoning_sick:
+        if int(getattr(src, "played_turn", -1)) >= 0:
+            if int(src.played_turn) != int(state.turn_number or 0):
+                return False
+        elif not src.summoning_sick:
             return False
     if ability.get("require_activated_this_turn"):
         # Once-per-turn activate already happened this turn.
@@ -4563,6 +4584,7 @@ def _play_card(
             summoning_sick=not rush_full,
             keywords=keywords,
             rested=enter_rested,
+            played_turn=int(state.turn_number or 0),
         )
         if replace_at is not None:
             player.characters.insert(min(replace_at, len(player.characters)), inst)
@@ -6002,6 +6024,7 @@ def _effect_play_from_hand_token(
         rested=bool(as_rested),
         summoning_sick=not rush_full,
         keywords=keywords,
+        played_turn=int(state.turn_number or 0),
     )
     if replace_at is not None:
         player.characters.insert(min(replace_at, len(player.characters)), inst)

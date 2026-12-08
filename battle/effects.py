@@ -6637,12 +6637,19 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             lead = catalog(player.leader_card_id)
             if not _info_has_trait(lead, str(op["require_leader_trait"])):
                 continue
+        if op.get("require_deck_lte") is not None and len(player.deck) > int(op["require_deck_lte"]):
+            continue
         if op.get("require_played_this_turn"):
             src_iid = str(op.get("source_iid") or "")
             src = None
             if src_iid and src_iid != "leader":
                 src = next((c for c in player.characters if c.iid == src_iid), None)
-            if src is None or not getattr(src, "summoning_sick", False):
+            if src is None:
+                continue
+            if int(getattr(src, "played_turn", -1)) >= 0:
+                if int(src.played_turn) != int(state.turn_number or 0):
+                    continue
+            elif not getattr(src, "summoning_sick", False):
                 continue
         if op.get("require_leader_name"):
             lead = catalog(player.leader_card_id)
@@ -7617,7 +7624,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     target = prior
             filters = {
                 k: op[k]
-                for k in ("cost_lte", "cost_eq", "base_cost_lte", "power_lte", "base_power_lte", "trait_contains")
+                for k in ("cost_lte", "cost_eq", "base_cost_lte", "power_lte", "base_power_lte", "trait_contains",
+                          "cost_eq_don_attached")
                 if op.get(k) is not None
             }
             tk = str(op.get("target_kind") or "opponent_character")
@@ -8488,9 +8496,10 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 amount = amount * stacks
             elif op.get("per_don_attached") is not None:
                 step = max(1, int(op.get("per_don_attached") or 1))
-                src_inst = next((c for c in player.characters if c.iid == source), None)
+                src_iid = str(op.get("source_iid") or "")
+                src_inst = next((c for c in player.characters if c.iid == src_iid), None)
                 attached = int(src_inst.don_attached or 0) if src_inst else 0
-                if source in {"", "leader"} or source == "leader":
+                if src_iid in {"", "leader"}:
                     attached = int(player.leader_don or 0)
                 stacks = attached // step
                 if stacks <= 0:
@@ -8548,6 +8557,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     "power_lte",
                     "power_gte",
                     "base_power_lte",
+                    "don_attached_gte",
                     "trait_contains",
                     "trait_all",
                     "trait_any",
@@ -8579,10 +8589,16 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                             inst = next((c for c in owner.characters if c.iid == tid), None)
                             if not inst:
                                 continue
+                            each = amount
+                            if op.get("per_target_don_attached"):
+                                # 「−1000 for every DON!! card given to that Character」(OP15-008).
+                                each = amount * int(inst.don_attached or 0)
+                                if each == 0:
+                                    break
                             _apply_timed_power_mod(
-                                owner, amount=amount, duration=duration, controller_seat=seat, on_leader=False, inst=inst
+                                owner, amount=each, duration=duration, controller_seat=seat, on_leader=False, inst=inst
                             )
-                            logs.append({"key": "play.log.gains_power", "id": inst.card_id, "amount": f"{amount:+d}"})
+                            logs.append({"key": "play.log.gains_power", "id": inst.card_id, "amount": f"{each:+d}"})
                             break
                 continue
             if not target:
@@ -8594,6 +8610,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     "power_lte",
                     "power_gte",
                     "base_power_lte",
+                    "don_attached_gte",
                     "trait_contains",
                     "trait_all",
                     "trait_any",
@@ -11054,6 +11071,60 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             from_owner_side = str(op.get("from_owner") or op.get("owner") or "self").strip().lower()
             don_src = foe if from_owner_side == "opponent" else player
             tk = str(op.get("target_kind") or "self")
+            if tk == "any_leader_or_character":
+                # 「Give up to 1 rested DON!! card to its owner's Leader or 1 of their Characters」
+                # (OP15-010 Q&A): either player's DON!!, always to that same player's side;
+                # the activating player chooses.
+                def _pool(pp: PlayerState) -> int:
+                    if take_from_cost_area:
+                        return int(pp.don_active or 0) + int(pp.don_rested or 0)
+                    return int(pp.don_rested or 0)
+
+                target = str(op.get("target_iid") or "")
+                if not target:
+                    options = []
+                    for pp in state.players:
+                        if _pool(pp) <= 0:
+                            continue
+                        options.append(f"leader-{pp.seat}")
+                        options.extend(c.iid for c in pp.characters)
+                    if not options:
+                        if op.get("as_cost"):
+                            return logs
+                        continue
+                    if not state.pending_choice:
+                        state.pending_choice = PendingChoice(
+                            seat=seat,
+                            card_id=str(op.get("card_id") or ""),
+                            source_iid=str(op.get("source_iid") or ""),
+                            target_kind="any_leader_or_character",
+                            options=options,
+                            remaining_ops=[dict(op), *queue],
+                            optional=bool(op.get("optional", True)),
+                            summary=str(op.get("summary") or "Give 1 DON!! to its owner's Leader or Character"),
+                            purpose=purpose_from_op(op),
+                        )
+                        logs.append({"key": "play.log.choice_offer", "name": player.username})
+                        return logs
+                    continue
+                side = None
+                for pp in state.players:
+                    if target == f"leader-{pp.seat}" or any(c.iid == target for c in pp.characters):
+                        side = pp
+                if side is None or _pool(side) <= 0:
+                    if op.get("as_cost"):
+                        return logs
+                    continue
+                if int(side.don_rested or 0) > 0:
+                    side.don_rested -= 1
+                else:
+                    side.don_active -= 1
+                if target.startswith("leader-"):
+                    side.leader_don += 1
+                else:
+                    next(c for c in side.characters if c.iid == target).don_attached += 1
+                logs.append({"key": "play.log.attach_don", "name": player.username, "n": 1})
+                continue
             to_opponent = tk.startswith("opponent")
             board = foe if to_opponent else player
             if take_from_rested_pool:
@@ -12628,6 +12699,14 @@ def _choice_options(state: MatchState, seat: int, target_kind: str, catalog: Cat
             base = 0
         if filters.get("base_power_lte") is not None and base > int(filters["base_power_lte"]):
             continue
+        if filters.get("don_attached_gte") is not None and int(getattr(c, "don_attached", 0) or 0) < int(filters["don_attached_gte"]):
+            continue
+        if filters.get("cost_eq_don_attached") and catalog is not None:
+            # 「a cost equal to the number of DON!! cards given to it」(OP15-031).
+            from battle.engine import effective_character_cost
+
+            if effective_character_cost(state, owner, c, catalog) != int(getattr(c, "don_attached", 0) or 0):
+                continue
         if filters.get("base_power_eq") is not None and base != int(filters["base_power_eq"]):
             continue
         if filters.get("require_blocker"):
@@ -12640,6 +12719,15 @@ def _choice_options(state: MatchState, seat: int, target_kind: str, catalog: Cat
             ):
                 continue
         live = base + int(getattr(c, "power_mod", 0) or 0) + int(getattr(c, "don_attached", 0) or 0) * 1000
+        if catalog is not None and (filters.get("power_lte") is not None or filters.get("power_gte") is not None):
+            # Real current power: timed mods (until the opponent's End Phase), auras, and
+            # DON!! counting only on its owner's turn (OP15-020: K.O. 0 power or less).
+            try:
+                from battle.engine import inst_power
+
+                live = inst_power(state, owner, c.iid, catalog)
+            except Exception:
+                pass
         if filters.get("power_lte") is not None and live > int(filters["power_lte"]):
             continue
         if filters.get("power_gte") is not None and live < int(filters["power_gte"]):

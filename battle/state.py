@@ -22,6 +22,8 @@ class CardInst:
     power_until_end: list[dict[str, Any]] = field(default_factory=list)
     don_attached: int = 0
     summoning_sick: bool = True
+    # Turn number this Character entered the field (-1 = unknown / set up by a test).
+    played_turn: int = -1
     keywords: list[str] = field(default_factory=list)
     # Keywords granted "during this turn" (cleared at turn end).
     turn_keywords: list[str] = field(default_factory=list)
@@ -121,6 +123,8 @@ class PlayerState:
     # True after a card left opponent Life this turn (P-120 hand-cost etc.).
     opp_life_left_this_turn: bool = False
     opp_char_koed_this_turn: bool = False
+    # OP15-022: deck hit 0 this turn under a 「lose at end of turn」 rule.
+    deck_zero_this_turn: bool = False
     # This-turn: may trash 1 hand card instead of battle-KO for own Characters.
     replace_battle_ko: bool = False
     # This-turn: cannot add Life cards to hand via own effects / battle damage take.
