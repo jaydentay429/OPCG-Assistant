@@ -120,6 +120,9 @@ def effective_counter(state: MatchState, seat: int, card_id: str, catalog: Catal
                         continue
                     if op.get("require_no_counter") and base > 0:
                         continue
+                    if op.get("trait_contains") and not _info_has_trait(info, str(op["trait_contains"])):
+                        # 「All of your {Land of Wano} type Character cards without a Counter」(EB01-001).
+                        continue
                     amt = int(op.get("amount") or 0)
                     if op.get("add"):
                         best = max(best, base + amt)

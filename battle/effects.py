@@ -8607,13 +8607,16 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 ok = _printed_cost(catalog(top) or {}) <= int(op["cost_lte"])
             if ok and op.get("card_type"):
                 ok = card_type_of(catalog(top) or {}) == str(op["card_type"])
+            if ok and op.get("cost_gte") is not None:
+                # 「If the revealed card has a cost of 4 or more」(EB01-029).
+                ok = _printed_cost(catalog(top) or {}) >= int(op["cost_gte"])
             if ok and op.get("power_gte") is not None:
                 # 「a Character card with 6000 power or more」(OP04-011): printed power.
                 ok = _printed_power(catalog(top) or {}) >= int(op["power_gte"])
             player._last_reveal_match = ok  # type: ignore[attr-defined]
             logs.append({"key": "play.log.reveals", "name": player.username, "id": top})
-            if op.get("then_bottom"):
-                # 「Then, place the revealed card at the bottom of your deck」(OP04-011).
+            if op.get("then_bottom") or (op.get("then_bottom_if_match") and ok):
+                # 「Then, place the revealed card at the bottom of your deck」(OP04-011); EB01-029 Q&A: only on a match.
                 player.deck.append(player.deck.pop(0))
         elif kind == "set_base_power_from_opponent_leader":
             source = str(op.get("source_iid") or "")
@@ -13065,6 +13068,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 or op.get("cost_eq") is not None
                 or op.get("power_lte") is not None
                 or op.get("base_power_lte") is not None
+                or op.get("base_power_eq") is not None
                 or op.get("base_cost_lte") is not None
                 or op.get("all")
             )
@@ -13190,6 +13194,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         filters["power_lte"] = op["power_lte"]
                     if op.get("base_power_lte") is not None:
                         filters["base_power_lte"] = op["base_power_lte"]
+                    if op.get("base_power_eq") is not None:
+                        # 「1 of your Characters with 1000 base power」(EB01-011).
+                        filters["base_power_eq"] = op["base_power_eq"]
                     if op.get("trait_contains"):
                         filters["trait_contains"] = op["trait_contains"]
                     if op.get("name_contains"):

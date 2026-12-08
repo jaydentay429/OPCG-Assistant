@@ -690,6 +690,10 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["power_gte"] = max(0, min(20000, int(raw.get("power_gte") or 0)))
         if raw.get("then_bottom"):
             op["then_bottom"] = True
+        if raw.get("then_bottom_if_match"):
+            op["then_bottom_if_match"] = True
+        if raw.get("cost_gte") is not None:
+            op["cost_gte"] = max(0, min(10, int(raw.get("cost_gte") or 0)))
     purpose = str(raw.get("purpose") or "").strip().lower()
     if purpose in {
         "ko",
@@ -2732,6 +2736,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             ("power_lte", 0, 20000),
             ("base_power_lte", 0, 20000),
             ("base_power_gte", 0, 20000),
+            ("base_power_eq", 0, 20000),
         ):
             if raw.get(key) is not None:
                 try:
@@ -3387,6 +3392,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                     op[key] = max(lo, min(hi, int(raw.get(key) or 0)))
                 except (TypeError, ValueError):
                     pass
+        if raw.get("trait_contains"):
+            op["trait_contains"] = str(raw.get("trait_contains"))[:80]
         ctype = str(raw.get("card_type") or "character").strip().lower()
         if ctype in {"character", "event", "stage"}:
             op["card_type"] = ctype
