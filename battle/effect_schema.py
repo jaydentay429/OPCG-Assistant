@@ -620,6 +620,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         op["if_revealed"] = True
     if kind == "reveal_deck_top":
         op["trait_contains"] = str(raw.get("trait_contains") or "")[:80]
+        if raw.get("cost_lte") is not None:
+            op["cost_lte"] = max(0, min(10, int(raw.get("cost_lte") or 0)))
     purpose = str(raw.get("purpose") or "").strip().lower()
     if purpose in {
         "ko",
@@ -1908,6 +1910,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["name_contains"] = str(raw.get("name_contains"))[:60]
         if raw.get("trait_contains"):
             op["trait_contains"] = str(raw.get("trait_contains"))[:40]
+        if raw.get("same_target_as_prior"):
+            op["same_target_as_prior"] = True
         dur = str(raw.get("duration") or "turn").strip().lower()
         if dur in {"turn", "permanent", "battle", "until_opp_turn_end", "next_turn"}:
             op["duration"] = dur
@@ -2743,8 +2747,10 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if raw.get("summary"):
             op["summary"] = str(raw.get("summary"))[:160]
         dest = str(raw.get("destination") or "hand").strip().lower()
-        if dest in {"hand", "life"}:
+        if dest in {"hand", "life", "deck_bottom"}:
             op["destination"] = dest
+        if str(raw.get("owner") or "") == "opponent":
+            op["owner"] = "opponent"
         face = str(raw.get("face") or "").strip().lower()
         if face in {"up", "down"}:
             op["face"] = face

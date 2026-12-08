@@ -2021,6 +2021,9 @@ def _leader_don_deck_size(leader_card_id: str) -> int:
     return cap
 
 
+_OWN_POWER_GATE_ACTIVE: set[tuple[Any, ...]] = set()
+
+
 def _card_name_has(info: dict[str, Any], needle: str) -> bool:
     from battle import card_scripts
 
@@ -2250,8 +2253,9 @@ def _ability_board_conditions_ok(
         need = int(ability["require_opp_char_power_gte"])
         if not any(inst_power(state, state.other(seat), c.iid, catalog) >= need for c in foe.characters):
             return False
-    if ability.get("require_own_char_power_gte") is not None:
+    if ability.get("require_own_char_power_gte") is not None and not ability.get("require_own_name_contains"):
         # "If you have a Character with N power or more [and a type including X]" (OP16-005).
+        # With a name (OP15-080 「[Gecko Moria] with 10000 power」) the later check covers Leader too.
         need_pow = int(ability["require_own_char_power_gte"])
         want_trait = str(ability.get("require_chars_trait") or "").strip()
         if not any(
@@ -2708,23 +2712,31 @@ def _ability_board_conditions_ok(
         name_opts = [x for x in names.split("|") if x] if names else []
         trait = str(ability.get("require_chars_trait") or "")
         ok = False
-        # 「場上有力量值N以上的『Name』」— Leader or Character.
-        lead_info = catalog(player.leader_card_id)
-        if (not name_opts or any(_card_name_has(lead_info, n) for n in name_opts)) and (
-            not trait or _info_has_trait(lead_info, trait)
-        ):
-            if inst_power(state, seat, "leader", catalog) >= need:
-                ok = True
-        if not ok:
-            for c in player.characters:
-                cinfo = catalog(c.card_id)
-                if name_opts and not any(_card_name_has(cinfo, n) for n in name_opts):
-                    continue
-                if trait and not _info_has_trait(cinfo, trait):
-                    continue
-                if inst_power(state, seat, c.iid, catalog) >= need:
+        # Power of the named card can loop back into this gate (OP15-080 Oars ↔ Moria): a nested check counts as unmet.
+        guard_key = (seat, names, need, trait)
+        if guard_key in _OWN_POWER_GATE_ACTIVE:
+            return False
+        _OWN_POWER_GATE_ACTIVE.add(guard_key)
+        try:
+            # 「場上有力量值N以上的『Name』」— Leader or Character.
+            lead_info = catalog(player.leader_card_id)
+            if (not name_opts or any(_card_name_has(lead_info, n) for n in name_opts)) and (
+                not trait or _info_has_trait(lead_info, trait)
+            ):
+                if inst_power(state, seat, "leader", catalog) >= need:
                     ok = True
-                    break
+            if not ok:
+                for c in player.characters:
+                    cinfo = catalog(c.card_id)
+                    if name_opts and not any(_card_name_has(cinfo, n) for n in name_opts):
+                        continue
+                    if trait and not _info_has_trait(cinfo, trait):
+                        continue
+                    if inst_power(state, seat, c.iid, catalog) >= need:
+                        ok = True
+                        break
+        finally:
+            _OWN_POWER_GATE_ACTIVE.discard(guard_key)
         if not ok:
             return False
     if ability.get("require_own_char_base_power_gte") is not None:
@@ -5468,9 +5480,14 @@ def _resolve_trigger(state: MatchState, seat: int, accept: bool, catalog: Catalo
         # Park in trash first so 「使這張卡片登場」can find self_card (10-1-5-3
         # default destination is trash unless the effect plays the card).
         state.add_log("play.log.trigger_yes", name=player.username, id=card_id)
-        player.trash.append(card_id)
         from battle import card_scripts as _cs_mod
 
+        # Script mode: the card is not in the trash while its [Trigger] resolves (Q&A OP15-079 / OP15-097), except
+        # when the effect plays this card itself (self_card), which finds it there.
+        park_late = bool(_cs_mod.scripts_mode() and pending.ops and not any(
+            isinstance(o, dict) and o.get("self_card") for o in pending.ops))
+        if not park_late:
+            player.trash.append(card_id)
         if pending.ops and _cs_mod.scripts_mode():
             # "[Trigger] If your Leader ...": the card is still revealed and trashed,
             # but nothing happens when the script's gate fails.
@@ -5489,6 +5506,8 @@ def _resolve_trigger(state: MatchState, seat: int, accept: bool, catalog: Catalo
             logs = apply_ops(state, seat, stamped, catalog)
             for line in logs:
                 state.add_log(line)
+        if park_late:
+            player.trash.append(card_id)
         if state.status == "playing" and not _pending_interactive(state):
             _fire_trigger_activation_watchers(state, seat, catalog)
     else:
@@ -5802,6 +5821,8 @@ def _resolve_choice(state: MatchState, seat: int, target_iid: str | None, catalo
 
             m = re.match(r"^trash:(\d+):(.+)$", str(target_iid))
             player = state.player(controller)
+            if str(then_op.get("owner") or "self") == "opponent":
+                player = state.player(state.other(controller))
             if m:
                 idx = int(m.group(1))
                 cid = m.group(2)
@@ -5813,7 +5834,7 @@ def _resolve_choice(state: MatchState, seat: int, target_iid: str | None, catalo
                     moved_cid = cid
                 if moved_cid:
                     dest = _deliver_trash_card(player, moved_cid, then_op)
-                    key = "play.log.add_life" if dest == "life" else "play.log.draws"
+                    key = {"life": "play.log.add_life", "deck": "play.log.return_bottom"}.get(dest, "play.log.draws")
                     logs.append({"key": key, "name": player.username, "n": 1})
             if remaining:
                 logs.extend(apply_ops(state, controller, remaining, catalog))

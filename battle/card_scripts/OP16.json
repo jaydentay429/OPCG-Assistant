@@ -3429,7 +3429,6 @@
    "abilities": [
     {
      "timing": "on_play",
-     "require_don_field_gte": 10,
      "ops": [
       {
        "op": "play_from_hand",
@@ -3437,7 +3436,8 @@
        "optional": true,
        "card_type": "character",
        "name_contains": "Marshall.D.Teach",
-       "from_zone": "hand"
+       "from_zone": "hand",
+       "require_don_field_gte": 10
       },
       {
        "op": "life_to_hand",
@@ -3467,7 +3467,7 @@
      "status": "verified"
     }
    ],
-   "notes": "Uncertain: whether the 「Then」 Life part also needs 10 DON!!; scripted as needing it."
+   "notes": "The 「Then」 Life part does not depend on the 10 DON!! condition."
   },
   "OP16-117": {
    "fingerprint": "cccb1e0d10587cda",

@@ -439,11 +439,12 @@ CARDS["OP16-115"] = {"abilities": [
                                    "include_leader": True, "include_characters": True, "duration": "turn"}]},
 ]}
 CARDS["OP16-116"] = {"abilities": [
-    {"timing": "on_play", "require_don_field_gte": 10, "ops": [
-        {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "name_contains": "Marshall.D.Teach", "from_zone": "hand"},
+    {"timing": "on_play", "ops": [
+        {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "name_contains": "Marshall.D.Teach", "from_zone": "hand",
+         "require_don_field_gte": 10},
         {"op": "life_to_hand", "count": 1, "owner": "opponent", "hand_owner": "life_owner", "position": "top", "optional": True}]},
     {"timing": "trigger", "ops": draw_trash(2, 1)},
-], "notes": "Uncertain: whether the 「Then」 Life part also needs 10 DON!!; scripted as needing it."}
+], "notes": "The 「Then」 Life part does not depend on the 10 DON!! condition."}
 CARDS["OP16-117"] = {"abilities": [
     {"timing": "on_play", "optional": True, "ops": [
         dict(trash_hand_cost(), require_trigger=True),

@@ -58,7 +58,7 @@ CARDS["OP15-008"] = {"abilities": [
          "per_target_don_attached": True}]},
 ], "notes": "Each opponent Character gets −1000 per DON!! given to it."}
 CARDS["OP15-009"] = {"abilities": both_turns(ops=[
-    {"op": "replace_leave", "trigger": "opp_remove", "target": "own_filtered", "cost": "self_power_minus", "amount": -2000,
+    {"op": "replace_leave", "trigger": "opp_effect", "target": "own_filtered", "cost": "self_power_minus", "amount": -2000,
      "apply_to": "leader", "base_power_lte": 7000, "optional": True}])}
 CARDS["OP15-010"] = {"abilities": [{"timing": "activate_main", "once": True, "ops": [give_rested_don_any()]}]}
 CARDS["OP15-011"] = {"abilities": [
@@ -156,7 +156,7 @@ CARDS["OP15-033"] = {"abilities": [{"timing": "on_play", "ops": [
 CARDS["OP15-034"] = {"abilities": [{"timing": "on_play", "ops": [
     {"op": "buff", "amount": 2000, "count": 1, "optional": True, "target_kind": "own_leader_or_character", "name_contains": "Brook", "duration": "turn"}]}]}
 CARDS["OP15-035"] = {"abilities": both_turns(ops=[
-    {"op": "replace_leave", "trigger": "opp_remove", "target": "own_filtered", "cost": "rest_own", "rest_count": 2,
+    {"op": "replace_leave", "trigger": "opp_effect", "target": "own_filtered", "cost": "rest_own", "rest_count": 2,
      "base_power_lte": 7000, "optional": True}])}
 CARDS["OP15-036"] = {"abilities": [{"timing": t, "ops": [ko_opp(target_kind="opponent_character_rested", cost_lte=4)]}
                                    for t in ("on_play", "when_attacking")]}
@@ -220,7 +220,7 @@ CARDS["OP15-049"] = {}
 CARDS["OP15-050"] = {"abilities": both_turns(require_own_name_on_field="Kelly Funk", ops=[{"op": "buff_self", "amount": 3000}])}
 CARDS["OP15-051"] = {"abilities": [{"timing": "opponent_turn", "require_leader_trait": DR, "ops": [{"op": "buff_self", "amount": 3000}]}]}
 CARDS["OP15-052"] = {"abilities": both_turns(ops=[
-    {"op": "replace_leave", "trigger": "opp_remove", "target": "own_filtered", "cost": "return_own_to_bottom", "base_power_lte": 7000,
+    {"op": "replace_leave", "trigger": "opp_effect", "target": "own_filtered", "cost": "return_own_to_bottom", "base_power_lte": 7000,
      "optional": True}])}
 CARDS["OP15-053"] = {"abilities": [
     *both_turns(require_don_attached_gte=1, ops=[{"op": "grant_keyword", "keyword": "blocker", "target_kind": "self", "duration": "permanent"}]),
@@ -256,3 +256,293 @@ CARDS["OP15-057"] = {"abilities": [
         dict(trash_hand_cost(), card_type="event_or_stage"),
         buff_battle(2000)]},
 ]}
+
+
+# ---------------------------------------------------------------- purple 058-078
+SKY = "Sky Island"
+ENEL_BUFF = buff_battle(2000, name_contains="Enel")
+
+
+def don_minus_draw(n=1):
+    return {"timing": "on_play", "optional": True, "ops": [don_minus(n), {"op": "draw", "count": 1}]}
+
+
+def six_or_less(**ab):
+    return dict(ab, require_don_field_lte=6)
+
+
+CARDS["OP15-058"] = {"abilities": [
+    {"timing": "your_turn", "ops": [{"op": "rule_don_deck_size", "count": 6}]},
+    {"timing": "activate_main", "once": True, "require_turn_gte": 2, "ops": [
+        gain_don(1), gain_don(4, rested=True),
+        {"op": "attach_don", "count": 4, "from_rested": True, "optional": True, "target_kind": "own_character"}]},
+], "notes": "Q&A: only 6 DON!! needed; the DON!! deck stays 6 even if the Leader's effect is negated."}
+CARDS["OP15-059"] = {"abilities": [{"timing": "on_opponent_attack", "optional": True, "ops": [
+    {"op": "rest_character", "target_kind": "self", "as_cost": True},
+    {"op": "choose_one", "chooser": "opponent", "optional": False, "options": [
+        {"id": "return_don", "label": "Return 1 active DON!! to your DON!! deck", "ops": [
+            {"op": "return_don", "count": 1, "owner": "opponent", "active_only": True}]},
+        {"id": "minus", "label": "Take −2000 power", "ops": [debuff_opp(2000, tk="opponent_leader_or_character")]},
+    ]}]}],
+    "notes": "Opponent picks. Q&A: with no active DON!! they cannot return one, so the −2000 applies."}
+CARDS["OP15-060"] = {"abilities": [
+    *both_turns(require_don_field_lte=6, ops=[
+        {"op": "cannot_be_removed", "target_kind": "self", "optional": False}, {"op": "buff_self", "amount": 2000}]),
+    {"timing": "activate_main", "optional": True, "ops": [
+        don_minus(1), {"op": "grant_keyword", "keyword": "blocker", "target_kind": "self", "duration": "until_opp_turn_end"},
+        {"op": "trash_hand", "count": 1, "optional": False, "owner": "self"}]},
+]}
+CARDS["OP15-061"] = {"abilities": [don_minus_draw(), six_or_less(timing="when_attacking", ops=[debuff_opp(1000)])]}
+CARDS["OP15-062"] = {}
+CARDS["OP15-063"] = {"abilities": [don_minus_draw(), six_or_less(timing="on_ko", ops=[ko_opp(power_lte=2000)])]}
+CARDS["OP15-064"] = {"abilities": [{"timing": "activate_main", "optional": True, "require_own_name_all": "Satori;Hotori", "ops": [
+    don_minus(2), {"op": "rest_character", "target_kind": "self", "as_cost": True}, rest_opp_char(target_kind="opponent_character", power_lte=5000)]}],
+    "notes": "Q&A: a Leader treated as having all names satisfies [Satori]/[Hotori]."}
+CARDS["OP15-065"] = {"abilities": [{"timing": "on_play", "ops": [
+    {"op": "reveal_deck_top", "cost_lte": 2}, dict(gain_don(1, rested=True), if_revealed=True)]}]}
+CARDS["OP15-066"] = {"abilities": [don_minus_draw(), six_or_less(timing="when_attacking", ops=[
+    {"op": "look_deck", "count": 2, "position": "top_or_bottom"}])], "notes": "Q&A: both cards go to the same place (not 1 top and 1 bottom)."}
+CARDS["OP15-067"] = {"abilities": [
+    *both_turns(require_don_field_lte=6, ops=[{"op": "grant_keyword", "keyword": "rush", "target_kind": "self", "duration": "permanent"}]),
+    don_minus_draw()]}
+CARDS["OP15-068"] = {"abilities": both_turns(require_don_field_lte=6, ops=[
+    {"op": "grant_keyword", "keyword": "blocker", "target_kind": "self", "duration": "permanent"}])}
+CARDS["OP15-069"] = {"abilities": both_turns(ops=[
+    {"op": "replace_leave", "trigger": "opp_effect", "target": "own_filtered", "cost": "return_don", "don_count": 1, "base_power_lte": 7000,
+     "optional": True}])}
+
+
+def warrior_aura(kw, name):
+    grant = [{"op": "grant_keyword", "keyword": kw, "target_kind": "self", "duration": "permanent"},
+             {"op": "grant_keyword", "keyword": kw, "target_kind": "own_character", "name_contains": name, "all": True,
+              "duration": "permanent", "optional": False}]
+    base = [{"op": "set_base_power", "target_kind": "self", "amount": 6000, "optional": False},
+            {"op": "set_base_power", "target_kind": "own_character", "all": True, "name_contains": name, "include_leader": True,
+             "amount": 6000, "optional": False}]
+    return [{"timing": "your_turn", "ops": grant}, {"timing": "opponent_turn", "ops": grant + base}]
+
+
+CARDS["OP15-070"] = {"abilities": warrior_aura("blockerless", "Shura")}
+CARDS["OP15-071"] = {"abilities": warrior_aura("double_attack", "Ohm")}
+CARDS["OP15-072"] = {"abilities": [{"timing": "activate_main", "optional": True, "require_own_name_all": "Kotori;Satori", "ops": [
+    don_minus(2), {"op": "rest_character", "target_kind": "self", "as_cost": True}, debuff_opp(3000)]}]}
+CARDS["OP15-073"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_play", "ops": [
+    {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "cost_eq": 1, "name_contains": "Heavenly Warriors",
+     "trait_contains": "Vassals", "name_or_trait": True, "from_zone": "hand"}]}]}
+CARDS["OP15-074"] = {"abilities": [
+    {"timing": "on_play", "optional": True, "ops": [
+        don_minus(1), {"op": "draw", "count": 1, "require_leader_name": "Enel"},
+        {"op": "grant_cost", "amount": 2, "count": 1, "optional": True, "target_kind": "own_character", "duration": "until_opp_turn_end"}]},
+    {"timing": "counter_event", "ops": [ENEL_BUFF]},
+]}
+CARDS["OP15-075"] = {"abilities": [
+    {"timing": "on_play", "optional": True, "ops": [
+        don_minus(1), buff_battle(1000, duration="turn", require_leader_name="Enel"), ko_opp(power_lte=3000)]},
+    {"timing": "counter_event", "ops": [ENEL_BUFF]},
+]}
+CARDS["OP15-076"] = {"abilities": [
+    {"timing": "on_play", "optional": True, "ops": [
+        don_minus(1), {"op": "draw", "count": 1, "require_leader_name": "Enel"}, debuff_opp(1000)]},
+    {"timing": "counter_event", "ops": [ENEL_BUFF]},
+]}
+CARDS["OP15-077"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
+    don_minus(1), {"op": "draw", "count": 1},
+    {"op": "skip_untap", "count": 1, "target_kind": "opponent_character_rested", "power_lte": 6000, "optional": True}]}]}
+CARDS["OP15-078"] = {"abilities": [
+    {"timing": "on_play", "optional": True, "ops": [
+        don_minus(2), {"op": "draw", "count": 1}, rest_opp_char(target_kind="opponent_character", power_lte=5000)]},
+    {"timing": "counter_event", "ops": [buff_battle(1000), {"op": "draw", "count": 1, "require_don_field_lte": 6}]},
+]}
+
+# ---------------------------------------------------------------- black 079-097
+TBP = "Thriller Bark Pirates"
+SHC = "Straw Hat Crew"
+
+
+def mill(n, **kw):
+    return {"op": "trash_deck_top", "count": n, **kw}
+
+
+def play_from_trash(**kw):
+    return {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "from_zone": "trash", **kw}
+
+
+def add_trash(**kw):
+    return {"op": "add_from_trash", "count": 1, "optional": True, **kw}
+
+
+CARDS["OP15-079"] = {"abilities": [
+    {"timing": "on_ko", "ops": [add_trash(trait_contains=TBP)]},
+    {"timing": "trigger", "ops": [add_trash(trait_contains=TBP)]},
+], "notes": "Q&A: the [On K.O.] can add this card itself; via [Trigger] it is not in the trash yet."}
+CARDS["OP15-080"] = {"abilities": [
+    *both_turns(require_own_char_power_gte=10000, require_own_name_contains="Gecko Moria", require_no_other_name="Oars",
+                ops=[{"op": "buff_self", "amount": 7000}]),
+    {"timing": "on_ko", "optional": True, "require_trash_gte": 3, "ops": [
+        {"op": "trash_to_bottom", "count": 3, "owner": "self", "card_type": "any", "as_cost": True}, self_replay_from_trash()]},
+], "notes": "Engine picks the 3 oldest trash cards for the cost (no manual pick). Q&A: if this card is among them it cannot be played."}
+CARDS["OP15-081"] = {"abilities": [{"timing": "on_play", "require_leader_trait": SHC, "ops": [mill(5)]}]}
+CARDS["OP15-082"] = {"abilities": [
+    {"timing": "on_play", "ops": [mill(3)]},
+    {"timing": "on_ko", "ops": [add_trash(card_type="character", cost_lte=8)]},
+]}
+CARDS["OP15-083"] = {"abilities": [
+    {"timing": "on_play", "ops": [mill(3)]},
+    {"timing": "activate_main", "optional": True, "ops": [
+        trash_self_cost(),
+        {"op": "attach_don", "count": 1, "optional": True, "from_rested": True, "target_kind": "own_leader_or_character", "require_trash_gte": 15}]},
+], "notes": "Q&A: this Character counts toward the 15 once trashed as the cost."}
+CARDS["OP15-084"] = {"abilities": [
+    {"timing": "on_play", "require_leader_trait": TBP, "ops": [mill(5)]},
+    {"timing": "on_ko", "require_hand_lte": 6, "ops": [{"op": "draw", "count": 1}]},
+]}
+CARDS["OP15-085"] = {"abilities": [
+    {"timing": "on_play", "ops": [mill(3)]},
+    {"timing": "activate_main", "optional": True, "ops": [
+        trash_self_cost(), add_trash(card_type="character", trait_contains=SHC, exclude_name="Tony Tony.Chopper", require_leader_trait=SHC)]},
+]}
+CARDS["OP15-086"] = {"abilities": [{"timing": "on_play", "require_leader_trait": SHC, "ops": [
+    play_from_trash(trait_contains=SHC, cost_lte=7),
+    {"op": "grant_keyword", "keyword": "rush", "target_kind": "own_character", "duration": "turn", "optional": False, "effect_played_only": True}]}]}
+CARDS["OP15-087"] = {"abilities": [
+    *both_turns(require_trash_gte=10, ops=[{"op": "grant_keyword", "keyword": "blocker", "target_kind": "self", "duration": "permanent"}]),
+    {"timing": "on_play", "ops": [{"op": "draw", "count": 2}, {"op": "trash_hand", "count": 2, "owner": "self", "optional": False}]},
+]}
+CARDS["OP15-088"] = {"abilities": [
+    *both_turns(ops=[{"op": "grant_cost", "amount": 6, "target_kind": "self", "optional": False}]),
+    {"timing": "on_play", "optional": True, "ops": [mill(3, as_cost=True), play_from_trash(trait_contains=SHC, cost_lte=2)]},
+], "notes": "Q&A: a card trashed by the cost can be the one played."}
+CARDS["OP15-089"] = {}
+CARDS["OP15-090"] = {"abilities": both_turns(ops=[
+    {"op": "replace_leave", "trigger": "opp_effect", "target": "own_filtered", "cost": "trash_hand", "count": 1, "base_power_lte": 7000,
+     "optional": True}]),
+    "notes": "Q&A: protects this Character too; one payment saves every Character removed at the same time."}
+CARDS["OP15-091"] = {"abilities": [{"timing": "on_play", "ops": [add_trash(owner="opponent", destination="deck_bottom")]}]}
+CARDS["OP15-092"] = {"abilities": [
+    *both_turns(require_trash_gte=10, ops=[
+        {"op": "set_base_power", "target_kind": "self", "amount": 9000, "optional": False},
+        {"op": "grant_cost", "amount": 10, "target_kind": "self", "optional": False}]),
+    {"timing": "opponent_turn", "require_trash_gte": 20, "ops": [{"op": "set_base_power", "target_kind": "leader", "amount": 7000, "optional": False}]},
+    *both_turns(require_trash_gte=30, ops=[{"op": "buff_self", "amount": 1000}]),
+]}
+CARDS["OP15-093"] = {"abilities": [{"timing": "activate_main", "optional": True, "ops": [
+    trash_self_cost(),
+    {"op": "grant_keyword", "keyword": "rush_character", "target_kind": "own_character", "name_contains": "Monkey.D.Luffy", "count": 1,
+     "optional": True, "duration": "turn", "require_trash_gte": 15},
+    {"op": "grant_attribute", "attribute": "Slash", "target_kind": "own_character", "same_target_as_prior": True, "duration": "turn",
+     "optional": False}]}],
+    "notes": "Q&A: this Character counts toward the 15 once trashed as the cost."}
+CARDS["OP15-094"] = {"keywords": ["blocker"], "abilities": both_turns(ops=[
+    {"op": "replace_leave", "trigger": "opp_effect", "target": "own_filtered", "cost": "trash_self", "trait_contains": SHC, "exclude_self": True,
+     "optional": True}]),
+    "notes": "Q&A: one trash saves every protected Character removed at the same time."}
+CARDS["OP15-095"] = {"abilities": [
+    {"timing": "on_play", "optional": True, "ops": [
+        rest_don_cost(1), buff_battle(3000, duration="turn", trait_contains=SHC, require_trash_gte=15)]},
+    {"timing": "counter_event", "require_trash_gte": 15, "ops": [buff_battle(4000)]},
+], "notes": "Q&A: this Event counts as being in the trash while it resolves (14 + itself = 15)."}
+CARDS["OP15-096"] = {"abilities": [
+    {"timing": "on_play", "optional": True, "ops": [rest_don_cost(1), mill(5, require_leader_trait=SHC)]},
+    {"timing": "counter_event", "optional": True, "ops": [trash_hand_cost(), buff_battle(3000)]},
+]}
+CARDS["OP15-097"] = {"abilities": [
+    {"timing": "on_play", "require_trash_gte": 10, "ops": [
+        {"op": "deny_attack", "count": 1, "optional": True, "target_kind": "opponent_character", "base_cost_lte": 5, "duration": "until_opp_turn_end"}]},
+    {"timing": "trigger", "require_trash_gte": 10, "ops": [
+        {"op": "deny_attack", "count": 1, "optional": True, "target_kind": "opponent_character", "base_cost_lte": 5, "duration": "until_opp_turn_end"}]},
+], "notes": "Q&A: from hand this Event counts itself (9 + itself); via [Trigger] it does not."}
+
+# ---------------------------------------------------------------- yellow 098-119 (+ purple OP15-118)
+SKY = "Sky Island"
+SW = "Shandian Warrior"
+LIFE_TOP_TO_HAND_COST = {"op": "life_to_hand", "count": 1, "position": "top", "as_cost": True, "owner": "self", "optional": True}
+ADD_LIFE = {"op": "add_life", "count": 1, "optional": True, "position": "top"}
+
+
+def life_replace(**kw):
+    return both_turns(ops=[{"op": "replace_leave", "target": "own_filtered", "cost": "life_to_hand", "life_position": "top", "optional": True, **kw}])
+
+
+def reveal_life_buff():
+    return {"op": "buff_self", "amount": 1000, "per_revealed_cost": True, "duration": "turn"}
+
+
+CARDS["OP15-098"] = {"abilities": life_replace(trigger="opp_remove", trait_contains=SKY, base_power_gte=6000),
+                     "notes": "「by your opponent」 covers battle too. Q&A: one Life card saves every Character removed at the same time."}
+CARDS["OP15-099"] = {"abilities": [
+    {"timing": "on_play", "optional": True, "ops": [
+        trash_hand_cost("Supernovas"), {"op": "grant_keyword", "keyword": "rush", "target_kind": "self", "duration": "turn"}]},
+    {"timing": "activate_main", "optional": True, "ops": [
+        {"op": "flip_life", "face": "down", "position": "top", "as_cost": True, "optional": True},
+        {"op": "attach_don", "count": 1, "optional": True, "from_rested": True, "target_kind": "own_leader_or_character"}]},
+], "notes": "Q&A: cannot pay with a top Life card that is already face-down, or with 0 Life."}
+CARDS["OP15-100"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
+    LIFE_TOP_TO_HAND_COST, trash_self_cost(), ko_opp(cost_lte=6)]}],
+    "notes": "Q&A: with 0 Life the cost cannot be paid, so nothing is K.O.'d."}
+CARDS["OP15-101"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
+    trash_hand_cost(), search(5, SW, max_add=2, name_contains="Mont Blanc Noland", name_or_trait=True)]}]}
+CARDS["OP15-102"] = {"abilities": [
+    {"timing": "hand_cost", "require_own_char_power_gte": 7000, "require_chars_trait": SKY, "ops": [{"op": "hand_cost_reduce", "amount": -3}]},
+    {"timing": "on_play", "ops": [{"op": "rest_opponent_character", "count": 1, "optional": True, "cost_lte_opp_life": True}]},
+]}
+CARDS["OP15-103"] = {"abilities": [{"timing": "trigger", "ops": [{"op": "draw", "count": 1}, self_replay_from_trash(require_life_lte=2)]}],
+                     "notes": "Q&A: with 3 Life including this card it can be played (it has left the Life area)."}
+CARDS["OP15-104"] = {"abilities": [
+    {"timing": "on_play", "require_life_less_than_opponent": True, "ops": [
+        {"op": "draw", "count": 2}, {"op": "trash_hand", "count": 2, "owner": "self", "optional": False}]},
+    {"timing": "trigger", "ops": [{"op": "draw", "count": 2}, {"op": "trash_hand", "count": 1, "owner": "self", "optional": False}]},
+]}
+CARDS["OP15-105"] = {"abilities": life_replace(trigger="opp_effect", base_power_lte=7000),
+                     "notes": "Q&A: protects this Character too; one Life card saves every Character removed at the same time."}
+CARDS["OP15-106"] = {"abilities": [{"timing": "trigger", "ops": [
+    {"op": "draw", "count": 1},
+    {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character_or_stage", "color": "yellow", "cost_lte": 2, "from_zone": "hand"}]}]}
+CARDS["OP15-107"] = {}
+CARDS["OP15-108"] = {"abilities": [{"timing": "on_play", "ops": [search(3, SKY)]}]}
+CARDS["OP15-109"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
+    LIFE_TOP_TO_HAND_COST, dict(ADD_LIFE, require_leader_trait=SHC),
+    {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "trait_contains": SKY, "cost_lte": 5, "from_zone": "hand"}]}],
+    "notes": "Q&A: with 0 Life the cost cannot be paid, so neither part happens."}
+CARDS["OP15-110"] = {"abilities": [{"timing": "on_ko", "require_leader_trait": SW, "ops": [ADD_LIFE]}]}
+CARDS["OP15-111"] = {"abilities": [{"timing": "when_attacking", "require_don_attached_gte": 1, "ops": [
+    {"op": "grant_keyword", "keyword": "rush", "target_kind": "own_character", "name_contains": "Kalgara", "count": 1, "optional": True,
+     "duration": "turn"}]}]}
+CARDS["OP15-112"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_play", "ops": [
+    {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "trait_contains": SW, "cost_lte": 3, "from_zone": "hand"}]}]}
+CARDS["OP15-113"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [trash_hand_cost(), ADD_LIFE]}],
+                     "notes": "Q&A: with an empty hand the cost cannot be paid."}
+CARDS["OP15-114"] = {"abilities": [
+    {"timing": "on_play", "optional": True, "ops": [
+        {"op": "flip_life", "face": "up", "position": "top", "as_cost": True, "optional": True},
+        {"op": "buff", "amount": -2000, "target_kind": "opponent_character", "all": True, "optional": False, "duration": "turn"},
+        {"op": "ko", "target_kind": "opponent_character", "all": True, "optional": False, "power_lte": 0}]},
+    {"timing": "activate_main", "once": True, "ops": [
+        {"op": "attach_don", "count": 1, "optional": True, "from_rested": True, "target_kind": "own_leader_or_character", "trait_contains": SKY}]},
+], "notes": "Q&A: cannot pay with a top Life card that is already face-up, or with 0 Life."}
+CARDS["OP15-115"] = {"abilities": [
+    {"timing": "on_play", "ops": [ko_opp(cost_lte=4), {"op": "life_to_hand", "count": 1, "position": "top", "owner": "self", "optional": False}]},
+    {"timing": "trigger", "ops": [ko_opp(cost_lte=4)]},
+]}
+CARDS["OP15-116"] = {"abilities": [
+    {"timing": "on_play", "require_leader_trait": SHC, "ops": [
+        {"op": "trash_life", "count": 1, "position": "top", "owner": "self", "optional": False}, ADD_LIFE,
+        {"op": "trash_hand", "count": 1, "owner": "self", "optional": False}]},
+    {"timing": "counter_event", "ops": [{"op": "buff", "amount": 4000, "target_kind": "leader", "duration": "battle", "optional": False}]},
+], "notes": "Q&A: without a {Straw Hat Crew} Leader the whole [Main] does nothing; with one it works even at 0 Life / 0 hand."}
+CARDS["OP15-117"] = {"abilities": [
+    {"timing": "on_play", "ops": [
+        {"op": "draw", "count": 1},
+        {"op": "attach_don", "count": 1, "optional": True, "from_rested": True, "target_kind": "own_leader_or_character", "trait_contains": SKY}]},
+    {"timing": "trigger", "require_leader_trait": SKY, "ops": [{"op": "draw", "count": 2}]},
+]}
+CARDS["OP15-118"] = {"abilities": [
+    *both_turns(require_don_field_lte=6, ops=[
+        {"op": "cannot_be_removed", "target_kind": "self", "optional": False}, {"op": "buff_self", "amount": 2000}]),
+    {"timing": "on_play", "optional": True, "ops": [
+        don_minus(1), search(5, reveal_adds=False), {"op": "trash_hand", "count": 1, "owner": "self", "optional": False}]},
+]}
+CARDS["OP15-119"] = {"abilities": [
+    *both_turns(require_don_field_gte=6, ops=[{"op": "grant_keyword", "keyword": "rush", "target_kind": "self", "duration": "permanent"}]),
+    {"timing": "on_opp_event", "ops": [reveal_life_buff()]},
+    {"timing": "your_turn", "on_opp_blocker": True, "ops": [reveal_life_buff()]},
+], "notes": "Q&A: counts Events activated from hand or by an [On Play]; not [Trigger]s, nor a [Main] used through another card. 0 Life: nothing."}

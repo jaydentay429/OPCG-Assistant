@@ -254,7 +254,7 @@ def test_op16_116_zehahaha():
     st = match(player(0, LEADER, don_active=9, don_given=9, hand=["OP16-119"]), player(1, OPP))
     play(st, 0, "OP16-116")
     _drain(st)
-    assert _cids(st, 0) == [] and len(st.player(1).life) == 4
+    assert _cids(st, 0) == [] and len(st.player(1).life) == 3  # no Teach, but the Life part still happens
     st = match(player(0, LEADER), player(1, OPP), turn_seat=1)
     take_trigger(st, 0, "OP16-116")
     _drain(st)

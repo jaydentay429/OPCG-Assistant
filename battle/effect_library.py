@@ -672,6 +672,12 @@ def static_power_abilities(card_id: str, info: dict[str, Any] | None = None) -> 
             # Only self power buffs
             if not any(o.get("op") == "buff_self" for o in (ability.get("ops") or [])):
                 continue
+            # Event watchers on your_turn (opponent's Blocker, …) are one-shot, not continuous (OP15-119).
+            if any(ability.get(k) for k in ("on_opp_blocker", "on_opp_blocker_or_event", "on_own_play_character",
+                                             "on_opp_play_character", "on_life_leave", "on_opp_ko")):
+                continue
+            if any(o.get("per_revealed_cost") for o in (ability.get("ops") or [])):
+                continue
             key = (
                 ability.get("timing"),
                 ability.get("require_don_attached_gte"),

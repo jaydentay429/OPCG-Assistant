@@ -1361,6 +1361,9 @@ def _place_cid_on_life(player, cid: str, *, top: bool = True, face_up: bool = Fa
 
 def _deliver_trash_card(player, cid: str, op: dict[str, Any]) -> str:
     dest = str(op.get("destination") or "hand").strip().lower()
+    if dest == "deck_bottom":
+        player.deck.append(cid)
+        return "deck"
     if dest == "life":
         face_up = str(op.get("face") or "down").strip().lower() == "up"
         top = str(op.get("position") or "top").strip().lower() != "bottom"
@@ -1618,6 +1621,13 @@ def _merge_continuous_self_keyword_grants(
 
                 victim = catalog(inst.card_id) if catalog else info
                 if not _op_traits_ok(victim or {}, o):
+                    return None
+            name_needle = str(o.get("name_contains") or "").strip()
+            if name_needle and tk not in {"", "self"}:
+                # 「All of your [Shura] cards gain …」(OP15-070): only that name.
+                victim = catalog(inst.card_id) if catalog else info
+                opts = [x.strip() for x in name_needle.split("|") if x.strip()]
+                if not any(_card_has_name(victim or {}, x) for x in opts):
                     return None
             return kw
 
@@ -5611,7 +5621,7 @@ def _hand_card_matches_play_op(info: dict[str, Any], op: dict[str, Any]) -> bool
         if not (name_hit or attr_hit):
             return False
     elif not op.get("trait_or_attribute"):
-        if needle_name and not name_hit:
+        if needle_name and not name_hit and not (op.get("name_or_trait") and (op.get("trait_contains") or op.get("trait_any"))):
             return False
         if attr_opts and not attr_hit:
             return False
@@ -6506,6 +6516,16 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             continue
         if op.get("if_trashed") and int(getattr(player, "_last_trash_hand_count", 0) or 0) <= 0:
             continue
+        if op.get("effect_played_only") and not op.get("target_iid"):
+            # 「The Character played with this effect …」(OP15-086): target the card the previous op played.
+            if int(getattr(player, "_last_play_from_hand_count", 0) or 0) <= 0:
+                continue
+            iids = list(getattr(player, "_last_effect_played_iids", None) or [])
+            if not iids or not any(c.iid == iids[-1] for c in player.characters):
+                continue
+            op = dict(op)
+            op.pop("effect_played_only", None)
+            op["target_iid"] = iids[-1]
         if op.get("if_returned") and int(getattr(player, "_last_return_to_hand_count", 0) or 0) <= 0:
             continue
         if op.get("if_played") and int(getattr(player, "_last_play_from_hand_count", 0) or 0) <= 0:
@@ -8161,6 +8181,15 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             ):
                 continue
             amount = int(op.get("amount") or 0)
+            if op.get("per_revealed_cost"):
+                # 「Reveal up to 1 card from the top of your Life … +1000 per 1 cost on the revealed card」(OP15-119).
+                if not player.life:
+                    continue
+                top_cid = player.life[0]
+                logs.append({"key": "play.log.reveals", "name": player.username, "id": top_cid})
+                amount *= max(0, _printed_cost(catalog(top_cid)))
+                if amount == 0:
+                    continue
             source = str(op.get("source_iid") or "")
             duration = str(op.get("duration") or "").strip().lower()
             inst = next((c for c in player.characters if c.iid == source), None)
@@ -8182,7 +8211,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             from battle.engine import _info_has_trait
 
             want = str(op.get("trait_contains") or "")
-            player._last_reveal_match = bool(not want or _info_has_trait(catalog(top) or {}, want))  # type: ignore[attr-defined]
+            ok = bool(not want or _info_has_trait(catalog(top) or {}, want))
+            if ok and op.get("cost_lte") is not None:
+                # 「If the revealed card has a cost of N or less」(OP15-065); no printed cost = 0.
+                ok = _printed_cost(catalog(top) or {}) <= int(op["cost_lte"])
+            player._last_reveal_match = ok  # type: ignore[attr-defined]
             logs.append({"key": "play.log.reveals", "name": player.username, "id": top})
         elif kind == "set_base_power_from_opponent_leader":
             source = str(op.get("source_iid") or "")
@@ -9977,6 +10010,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
         elif kind == "add_from_trash":
             if op.get("require_trash_gte") is not None and len(player.trash) < int(op["require_trash_gte"]):
                 continue
+            t_owner = foe if str(op.get("owner") or "self") == "opponent" else player
             n = max(1, min(5, int(op.get("count") or 1)))
             if op.get("self_card"):
                 cid = str(op.get("card_id") or "")
@@ -10001,7 +10035,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             power_lte = op.get("power_lte")
             # Indexed tokens so the player can choose when optional / multi-pick.
             cand_tokens: list[str] = []
-            for idx, cid in enumerate(list(player.trash)):
+            for idx, cid in enumerate(list(t_owner.trash)):
                 info = catalog(cid)
                 if excl and _card_excluded_by_name(info, excl):
                     continue
@@ -10061,6 +10095,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     "destination",
                     "face",
                     "position",
+                    "owner",
                 ):
                     if op.get(k) is not None:
                         then[k] = op[k]
@@ -10092,13 +10127,13 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     continue
                 idx = int(mtok.group(1))
                 cid = mtok.group(2)
-                if idx < 0 or idx >= len(player.trash) or player.trash[idx] != cid:
+                if idx < 0 or idx >= len(t_owner.trash) or t_owner.trash[idx] != cid:
                     try:
-                        idx = player.trash.index(cid)
+                        idx = t_owner.trash.index(cid)
                     except ValueError:
                         continue
-                player.trash.pop(idx)
-                dest = _deliver_trash_card(player, cid, op)
+                t_owner.trash.pop(idx)
+                dest = _deliver_trash_card(t_owner, cid, op)
                 moved += 1
             if moved:
                 key = "play.log.add_life" if dest == "life" else "play.log.draws"
@@ -10774,12 +10809,17 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 if as_cost:
                     return logs
                 continue
-            # Ensure life_face length
+            # Ensure life_face length (Life is face-down unless flipped).
             while len(player.life_face) < len(player.life):
-                player.life_face.append(True)
+                player.life_face.append(False)
             if len(player.life_face) > len(player.life):
                 player.life_face = player.life_face[: len(player.life)]
             chosen = str(op.get("target_iid") or "")
+            if as_cost and pos in {"top", "bottom"}:
+                # Q&A OP15-099/114: a card already face-down/face-up cannot be "turned" to pay the cost.
+                fidx = 0 if pos == "top" else len(player.life) - 1
+                if bool(player.life_face[fidx]) == (face == "up"):
+                    return logs
             # 「可將…翻成…：效果」— ask pay vs skip even when position is fixed (top/bottom).
             if (
                 as_cost
@@ -11673,6 +11713,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 inst = next((c for c in player.characters if c.iid == iid), None)
                 if not inst:
                     continue
+                setattr(player, "_last_grant_target_iid", inst.iid)
                 if _duration_is_until_opp_end(duration):
                     existing = {str(e.get("keyword") or "") for e in inst.keywords_until_end}
                     if kw not in existing:
@@ -11699,6 +11740,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             canon = attr_alias_keys(attr)[0]
             source = str(op.get("source_iid") or "")
             target = str(op.get("target_iid") or "")
+            if op.get("same_target_as_prior") and not target:
+                # 「…gains [Rush: Character] and the <Slash> attribute」(OP15-093): same Character as the keyword grant.
+                target = str(getattr(player, "_last_grant_target_iid", "") or "")
+                if not target:
+                    continue
             tk = str(op.get("target_kind") or "self")
             duration = str(op.get("duration") or "turn").strip().lower()
             count = max(1, min(5, int(op.get("count") or 1)))
