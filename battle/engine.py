@@ -547,6 +547,27 @@ def _record_event_activated(state: MatchState, seat: int, event_card_id: str, ca
     player.event_activated_costs = costs
 
 
+def _event_after_effects(state: MatchState, seat: int, cid: str, catalog: CatalogFn, *, start: int = 0) -> None:
+    """After an Event resolves: armed draws, own 「when you activate an Event」 watchers, then the opponent's.
+
+    In scripts mode a step that cannot run yet (the Event or a watcher paused on a choice) is stashed
+    and resumed by ``_finish_cleared_interactive``.
+    """
+    steps = (
+        lambda: _fire_armed_draw_on_event(state, seat, cid, catalog),
+        lambda: _fire_board_timing(state, seat, "on_event", catalog),
+        lambda: _fire_opp_activation_watchers(state, seat, catalog, kind="event"),
+    )
+    for i in range(start, len(steps)):
+        if state.status != "playing":
+            return
+        if _pending_interactive(state):
+            if _cs_scripts_mode():
+                state.deferred_event_tail = {"seat": seat, "cid": cid, "step": i}
+            return
+        steps[i]()
+
+
 def _fire_armed_draw_on_event(
     state: MatchState,
     seat: int,
@@ -1377,7 +1398,7 @@ def has_continuous_protection(
     inst = next((c for c in player.characters if c.iid == iid), None)
     if not inst:
         return False
-    if kind == "cannot_be_ko" and getattr(inst, "cannot_be_ko", False):
+    if kind == "cannot_be_ko" and (getattr(inst, "cannot_be_ko", False) or getattr(inst, "effect_ko_shields", None)):
         return True
     if kind == "cannot_be_rested" and getattr(inst, "cannot_be_rested", False):
         return True
@@ -1509,6 +1530,7 @@ def _clear_turn_duration_effects(state: MatchState) -> None:
         p.untap_on_char_battle = False
         p.leader_battled_opp_char = False
         p.cannot_draw_by_effect = False
+        p.cannot_active_don_by_character = False
         p.draw_on_event_rules = []
         p.event_activated_costs = []
         p.cannot_attack_char_base_cost_lte = None
@@ -1543,6 +1565,10 @@ def _clear_turn_duration_effects(state: MatchState) -> None:
                 for e in (getattr(ch, "battle_ko_shields", None) or [])
                 if int(e.get("expire_seat", -1)) != ending_seat
             ]
+            if getattr(ch, "effect_ko_shields", None):
+                ch.effect_ko_shields = [
+                    e for e in ch.effect_ko_shields if int(e.get("expire_seat", -1)) != ending_seat
+                ]
             ch.effects_negated = False
             ch.effects_negated_until_end = [
                 e for e in (ch.effects_negated_until_end or []) if int(e.get("expire_seat", -1)) != ending_seat
@@ -1662,10 +1688,14 @@ def _continue_end_phase(state: MatchState, catalog: CatalogFn) -> dict[str, Any]
             return {"ok": True}
         step = state.end_phase_step or "your_end"
         if step == "your_end":
-            # 6-6-1-1: turn player's 【我方的回合结束时】
+            # 6-6-1-1: turn player's 【我方的回合结束时】. Move on first, so a pause on the last
+            # source does not fire the step again (remaining sources resume via board_timing_resume).
+            state.end_phase_step = "your_end_queued"
             if _fire_board_timing(state, state.turn_seat, rule_timings.END_OF_YOUR_TURN, catalog):
                 state.touch()
                 return {"ok": True}
+            continue
+        if step == "your_end_queued":
             # Event/Character ops queued with at_end_of_turn (e.g. P-058, OP13-066).
             ending = state.player(state.turn_seat)
             queued = list(getattr(ending, "pending_end_of_turn_ops", None) or [])
@@ -1684,10 +1714,10 @@ def _continue_end_phase(state: MatchState, catalog: CatalogFn) -> dict[str, Any]
             continue
         if step == "opp_end":
             # then non-turn player's 【对方的回合结束时】
+            state.end_phase_step = "cleanup"
             if _fire_board_timing(state, state.other(state.turn_seat), rule_timings.END_OF_OPPONENT_TURN, catalog):
                 state.touch()
                 return {"ok": True}
-            state.end_phase_step = "cleanup"
             continue
         if step == "cleanup":
             _clear_turn_duration_effects(state)
@@ -2384,6 +2414,11 @@ def _ability_board_conditions_ok(
         return False
     if ability.get("require_chars_lte") is not None and len(player.characters) > int(ability["require_chars_lte"]):
         return False
+    if ability.get("require_no_own_name"):
+        # 「If you don't have [Rock]」(OP10-008).
+        nm = str(ability["require_no_own_name"])
+        if any(_card_name_has(catalog(c.card_id), nm) for c in player.characters):
+            return False
     if ability.get("require_no_other_name"):
         name = str(ability.get("require_no_other_name") or "").strip()
         if name:
@@ -5012,14 +5047,7 @@ def _play_card(
         pending = _resolve_event_play_ability(state, seat, cid, info, catalog)
         if pending and pending.ops:
             _run_pending_effect(state, pending, catalog)
-        if state.status == "playing" and not _pending_interactive(state):
-            _fire_armed_draw_on_event(state, seat, cid, catalog)
-        if state.status == "playing" and not _pending_interactive(state):
-            _fire_board_timing(state, seat, "on_event", catalog)
-        if state.status == "playing" and not _pending_interactive(state):
-            _fire_opp_activation_watchers(state, seat, catalog, kind="event")
-        elif state.status == "playing" and _cs_scripts_mode():
-            state.deferred_opp_event_seat = seat
+        _event_after_effects(state, seat, cid, catalog)
     state.touch()
     return {"ok": True}
 
@@ -5374,6 +5402,12 @@ def _finish_cleared_interactive(state: MatchState, catalog: CatalogFn) -> None:
     """Shared post-choice / post-effect progress (combat enter + trigger tail + board resume)."""
     if state.status != "playing" or _pending_interactive(state):
         return
+    if state.deferred_event_tail is not None:
+        tail = state.deferred_event_tail
+        state.deferred_event_tail = None
+        _event_after_effects(state, int(tail["seat"]), str(tail["cid"]), catalog, start=int(tail.get("step") or 0))
+        if state.status != "playing" or _pending_interactive(state):
+            return
     if state.deferred_opp_event_seat is not None:
         ev_seat = state.deferred_opp_event_seat
         state.deferred_opp_event_seat = None
@@ -5588,15 +5622,10 @@ def _play_counter(
             )
             if pending and pending.ops and not bonus:
                 _run_pending_effect(state, pending, catalog)
-    if state.status == "playing" and not _pending_interactive(state):
-        if card_type_of(info) == "event":
-            _fire_armed_draw_on_event(state, seat, cid, catalog)
-        if state.status == "playing" and not _pending_interactive(state) and card_type_of(info) == "event":
-            _fire_board_timing(state, seat, "on_event", catalog)
-        if state.status == "playing" and not _pending_interactive(state):
-            _fire_opp_activation_watchers(state, seat, catalog, kind="event")
-    elif state.status == "playing" and card_type_of(info) == "event" and _cs_scripts_mode():
-        state.deferred_opp_event_seat = seat
+    if card_type_of(info) == "event":
+        _event_after_effects(state, seat, cid, catalog)
+    elif state.status == "playing" and not _pending_interactive(state):
+        _fire_opp_activation_watchers(state, seat, catalog, kind="event")
     state.touch()
     return {"ok": True}
 
@@ -6380,9 +6409,23 @@ def _effect_play_from_hand_token(
     Token: hand:{idx}:{card_id} or trash:{idx}:{card_id}.
     """
     player = state.player(seat)
-    m = re.match(r"^(hand|trash|deck):(\d+):(.+)$", str(token))
+    m = re.match(r"^(hand|trash|deck|life):(\d+):(.+)$", str(token))
     if not m:
         return {"ok": False, "error": "Bad hand/trash token."}
+    if m.group(1) == "life":
+        # 「Reveal 1 card from the top of your Life cards … you may play that card」(OP10-022).
+        lidx, lcid = int(m.group(2)), m.group(3)
+        if lidx >= len(player.life) or player.life[lidx] != lcid:
+            return {"ok": False, "error": "Card no longer in life."}
+        player.life.pop(lidx)
+        faces = list(getattr(player, "life_face", None) or [])
+        if lidx < len(faces):
+            faces.pop(lidx)
+            player.life_face = faces
+        player.hand.append(lcid)
+        token = f"hand:{len(player.hand) - 1}:{lcid}"
+        m = re.match(r"^(hand|trash|deck):(\d+):(.+)$", token)
+        assert m is not None
     zone = m.group(1)
     idx = int(m.group(2))
     cid = m.group(3)
@@ -6432,14 +6475,7 @@ def _effect_play_from_hand_token(
             )
         if pending and pending.ops:
             _run_pending_effect(state, pending, catalog)
-        if state.status == "playing" and not _pending_interactive(state):
-            _fire_armed_draw_on_event(state, seat, cid, catalog)
-        if state.status == "playing" and not _pending_interactive(state):
-            _fire_board_timing(state, seat, "on_event", catalog)
-        if state.status == "playing" and not _pending_interactive(state):
-            _fire_opp_activation_watchers(state, seat, catalog, kind="event")
-        elif state.status == "playing" and _cs_scripts_mode():
-            state.deferred_opp_event_seat = seat
+        _event_after_effects(state, seat, cid, catalog)
         return {"ok": True, "logs": logs}
     if ctype != "character":
         return {"ok": False, "error": "Only characters/stages/events supported for play_from_hand."}

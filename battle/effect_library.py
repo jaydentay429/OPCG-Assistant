@@ -1776,7 +1776,7 @@ def resolve_ability(
             isinstance(o, dict) and o.get("on_opp_ko") for o in (ability.get("ops") or [])
         ):
             return False
-        return want not in {"self_rested", "rested_by_opp_char", "rested_by_opp_effect", "opp_char_returned_to_hand"}
+        return want not in {"self_rested", "rested_by_opp_char", "rested_by_opp_effect", "opp_char_returned_to_hand", "char_rested_by_own_effect"}
 
     # 1) Curated library / overrides — scan ALL abilities for this timing.
     # lookup_runnable_ability only returns the first; cards like OP15-119 pair a

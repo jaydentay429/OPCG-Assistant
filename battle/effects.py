@@ -1501,6 +1501,11 @@ def live_keywords(
 ) -> list[str]:
     """Innate + this-turn grants + permanent grants (ignores stale false summon keywords)."""
     innate = detect_keywords(info)
+    if inst is not None and _cs.scripts_mode() and (
+        getattr(inst, "effects_negated", False) or getattr(inst, "effects_negated_until_end", None)
+    ):
+        # A negated Character loses its own printed keywords ([Blocker], [Rush] …); grants from other effects stay.
+        innate = []
     turn = list((inst.turn_keywords if inst else None) or [])
     until = [
         str(e.get("keyword") or "")
@@ -6493,10 +6498,17 @@ def _note_left_don(state: MatchState, inst: Any) -> None:
 def _opp_returned_watcher_ops(state: MatchState, seat: int, catalog: Callable[[str], dict[str, Any]]) -> list[dict[str, Any]]:
     """「[Your Turn] [Once Per Turn] When your opponent's Character is returned to the owner's hand
     by your effect」(EB02-023): queue the watcher's ops after the current effect's ops."""
+    return _board_watcher_ops(state, seat, catalog, "opp_char_returned_to_hand", your_turn_only=True)
+
+
+def _board_watcher_ops(
+    state: MatchState, seat: int, catalog: Callable[[str], dict[str, Any]], trigger_on: str, *, your_turn_only: bool = False
+) -> list[dict[str, Any]]:
+    """Ops of the seat's board abilities tagged ``trigger_on`` (once-per-turn tracked per source)."""
     from battle.effect_library import ability_is_runnable, get_abilities
 
     player = state.player(seat)
-    if state.turn_seat != seat:
+    if your_turn_only and state.turn_seat != seat:
         return []
     used = getattr(player, "_opp_returned_used", None)
     if not isinstance(used, set):
@@ -6507,9 +6519,13 @@ def _opp_returned_watcher_ops(state: MatchState, seat: int, catalog: Callable[[s
     sources = [("leader", player.leader_card_id)] + [(c.iid, c.card_id) for c in player.characters]
     for src_iid, cid in sources:
         for ab in get_abilities(cid):
-            if str(ab.get("trigger_on") or "") != "opp_char_returned_to_hand" or not ability_is_runnable(ab):
+            if str(ab.get("trigger_on") or "") != trigger_on or not ability_is_runnable(ab):
                 continue
-            key = (turn, src_iid)
+            from battle.engine import _ability_board_conditions_ok
+
+            if not _ability_board_conditions_ok(state, seat, ab, catalog, source_iid=src_iid):
+                continue
+            key = (turn, src_iid, trigger_on)
             if ab.get("once") and key in used:
                 continue
             if ab.get("once"):
@@ -6561,8 +6577,23 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             return True
         return False
 
-    while queue:
+    rest_snap: set[str] | None = None
+    _rest_kinds = {"rest_character", "rest_opponent_character", "rest_opponent_char_or_don"}
+
+    def _rested_iids() -> set[str]:
+        return {c.iid for p in (player, foe) for c in p.characters if c.rested}
+
+    while queue or rest_snap is not None:
+        if rest_snap is not None:
+            # 「If a Character is rested by your effect」(OP10-036): watchers run after this effect's ops.
+            if _rested_iids() - rest_snap:
+                queue.extend(_board_watcher_ops(state, seat, catalog, "char_rested_by_own_effect", your_turn_only=True))
+            rest_snap = None
+            if not queue:
+                break
         op = queue.pop(0)
+        if _cs.scripts_mode() and str(op.get("op") or "") in _rest_kinds and not op.get("as_cost"):
+            rest_snap = _rested_iids()
         as_seat = op.get("_as_seat")
         if as_seat is not None and int(as_seat) != int(seat):
             nested = dict(op)
@@ -6635,6 +6666,14 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 continue
         if op.get("if_declared_cost_match") and not getattr(player, "_declare_cost_match", False):
             continue
+        if op.get("require_source_don_gte") is not None:
+            # 「[DON!! x1] … DON!! −1: …」 re-checked after the cost (OP10-069 Q&A).
+            src_iid = str(op.get("source_iid") or "")
+            have = int(player.leader_don or 0) if src_iid == "leader" else next(
+                (int(c.don_attached or 0) for c in player.characters if c.iid == src_iid), 0
+            )
+            if have < int(op["require_source_don_gte"]):
+                continue
         if op.get("require_opp_hand_gte") is not None and len(foe.hand) < int(op["require_opp_hand_gte"]):
             continue
         if op.get("require_opp_hand_lte") is not None and len(foe.hand) > int(op["require_opp_hand_lte"]):
@@ -7017,6 +7056,13 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             else:
                 n = max(1, int(op.get("count") or 1))
             take = min(n, player.don_rested)
+            if getattr(player, "cannot_active_don_by_character", False):
+                src_iid = str(op.get("source_iid") or "")
+                if src_iid and (
+                    any(c.iid == src_iid for c in player.characters)
+                    or card_type_of(catalog(str(op.get("card_id") or "")) or {}) == "character"
+                ):
+                    take = 0
             player.don_rested -= take
             player.don_active += take
             if take:
@@ -9730,6 +9776,10 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             if "character_or_don" in tk or tk.endswith("_or_don") or "_or_don_" in tk:
                 include_don = True
             cands = [c for c in foe.characters if (c.rested if need_rested else True)]
+            if tk == "opponent_don_rested":
+                # 「up to 1 of your opponent's rested DON!! cards will not become active」(OP10-033).
+                cands = []
+                include_don = True
             if cost_lte is not None:
                 cands = [
                     c
@@ -10119,6 +10169,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             )
         elif kind == "negate_effects":
             tk = str(op.get("target_kind") or "opponent_leader_or_character")
+            if tk == "opponent_leader":
+                tk = "leader"
             target = str(op.get("target_iid") or "")
             duration = str(op.get("duration") or "turn")
             optional = bool(op.get("optional", True))
@@ -10290,6 +10342,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     if trait not in traits:
                         ok = False
                 if ok and name_n and not _card_matches_name_contains(info, name_n):
+                    ok = False
+                if ok and op.get("power_eq") is not None and _printed_power(info) != int(op["power_eq"]):
+                    # 「1 [Kin'emon] with 0 power from your trash」(OP10-026).
                     ok = False
                 if ok and (cost_gte is not None or cost_lte is not None or cost_eq is not None):
                     try:
@@ -10828,11 +10883,15 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                             ok_lead = False
                         if ok_lead:
                             options.append("leader")
+                    color_needle = str(op.get("color") or "").strip().lower()
                     for ch in player.characters:
                         info = catalog(ch.card_id)
                         if trait and not _info_has_trait(info, trait):
                             continue
                         if name_needle and not _card_matches_name_contains(info, name_needle):
+                            continue
+                        if color_needle and not any(a.lower() in _card_color_blob(info) for a in _color_aliases(color_needle)):
+                            # 「1 of your black Characters」(OP10-093).
                             continue
                         options.append(ch.iid)
                     if not options:
@@ -11846,6 +11905,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             count = max(1, int(op.get("count") or 1))
             if op.get("all"):
                 count = 20
+            if not target and _cs.scripts_mode():
+                # A declined pick leaves no prior target for 「That Character gains …」(OP10-099).
+                player._last_set_active_iid = ""  # type: ignore[attr-defined]
             if not target:
                 if tk == "self" and source:
                     target = source
@@ -11865,7 +11927,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
 
                     options = []
                     for c in player.characters:
-                        if not c.rested:
+                        if not c.rested and not op.get("include_active"):
+                            # include_active: an active Character may be chosen (OP10-099 Q&A).
                             continue
                         info = catalog(c.card_id)
                         trait = str(op.get("trait_contains") or "").strip()
@@ -12029,7 +12092,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             if op.get("same_target_as_prior") and not target:
                 prior = str(
                     getattr(player, "_last_set_active_iid", "")
-                    or getattr(player, "_last_buff_target_iid", "")
+                    or ("" if op.get("prior_set_active") else getattr(player, "_last_buff_target_iid", ""))
                     or ""
                 )
                 if not prior:
@@ -12290,7 +12353,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             tk = str(op.get("target_kind") or "self")
             from battle.engine import _info_has_trait
 
-            def _mark(inst: CardInst) -> None:
+            mark_until_opp_end = kind == "cannot_be_ko" and _duration_is_until_opp_end(str(op.get("duration") or ""))
+
+            def _mark(inst: CardInst, mark_until_opp_end: bool = mark_until_opp_end) -> None:
                 info = catalog(inst.card_id)
                 if traits and not any(_info_has_trait(info, t) for t in traits):
                     return
@@ -12323,6 +12388,13 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                             "summary": "cannot_battle_ko",
                         }
                     )
+                    return
+                if mark_until_opp_end:
+                    # 「… cannot be K.O.'d by your opponent's effects until the end of your opponent's next turn」(OP10-070).
+                    shields = list(getattr(inst, "effect_ko_shields", None) or [])
+                    shields.append({"expire_seat": _opp_end_expire_seat(seat)})
+                    inst.effect_ko_shields = shields
+                    logs.append({"key": "play.log.effect_applied", "id": inst.card_id, "summary": "cannot_be_ko"})
                     return
                 if kind == "cannot_be_rested":
                     inst.cannot_be_rested = True
@@ -12470,6 +12542,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             # 1) Field Character/Stage → owner's deck bottom
             # 2) Legacy: cards from hand → your deck bottom
             target = str(op.get("target_iid") or "")
+            if not target and str(op.get("target_kind") or "") == "self":
+                target = str(op.get("source_iid") or "")
             field_mode = bool(
                 op.get("target_kind")
                 or op.get("cost_lte") is not None
@@ -13061,6 +13135,13 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     if not _hand_card_matches_play_op(info, op) or _effect_ban(info):
                         continue
                     options.append(f"trash:{i}:{cid}")
+            if zone == "life_top" and hand_owner.life:
+                # Reveal the top Life card; a card not played stays on top face-down (OP10-022 Q&A).
+                cid = hand_owner.life[0]
+                logs.append({"key": "play.log.reveals", "name": player.username, "id": cid})
+                info = catalog(cid)
+                if _hand_card_matches_play_op(info, op) and not _effect_ban(info):
+                    options.append(f"life:0:{cid}")
             if zone == "deck_top" and hand_owner.deck:
                 # 「reveal 1 card from the top of your deck … you may play that card」: a card not played stays on top.
                 cid = hand_owner.deck[0]

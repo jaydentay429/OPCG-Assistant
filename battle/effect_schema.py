@@ -358,6 +358,8 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
             pass
     if raw.get("require_no_other_name"):
         out["require_no_other_name"] = str(raw.get("require_no_other_name"))[:80]
+    if raw.get("require_no_own_name"):
+        out["require_no_own_name"] = str(raw.get("require_no_own_name"))[:80]
     if raw.get("require_no_other_base_cost_eq") is not None:
         try:
             out["require_no_other_base_cost_eq"] = max(
@@ -527,7 +529,7 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["require_opp_leader_attribute"] = str(raw.get("require_opp_leader_attribute"))[:40]
     if raw.get("trigger_on"):
         ton = str(raw.get("trigger_on") or "").strip().lower()
-        if ton in {"self_rested", "board", "rested_by_opp_char", "rested_by_opp_effect", "opp_char_returned_to_hand"}:
+        if ton in {"self_rested", "board", "rested_by_opp_char", "rested_by_opp_effect", "opp_char_returned_to_hand", "char_rested_by_own_effect"}:
             out["trigger_on"] = ton
 
 
@@ -1633,6 +1635,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                     pass
         if raw.get("same_name_as_trashed"):
             op["same_name_as_trashed"] = True
+        if raw.get("if_played"):
+            op["if_played"] = True
         if raw.get("name_contains"):
             op["name_contains"] = str(raw.get("name_contains"))[:160]
         if raw.get("exclude_name"):
@@ -1674,7 +1678,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if raw.get("trait_or_attribute"):
             op["trait_or_attribute"] = True
         zone = str(raw.get("from_zone") or "hand").strip().lower()
-        if zone in {"hand", "trash", "hand_or_trash", "deck", "life", "deck_top"}:
+        if zone in {"hand", "trash", "hand_or_trash", "deck", "life", "deck_top", "life_top"}:
             op["from_zone"] = zone
         if raw.get("require_trigger"):
             op["require_trigger"] = True
@@ -1769,6 +1773,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["summary"] = str(raw.get("summary"))[:160]
     if kind == "set_character_active":
         op["count"] = max(1, min(5, int(raw.get("count") or 1)))
+        if raw.get("include_active"):
+            op["include_active"] = True
         tk = str(raw.get("target_kind") or "own_character").strip()
         if tk in TARGET_KINDS or tk in {"self", "leader", "own_leader_or_character"}:
             op["target_kind"] = tk
@@ -1825,6 +1831,10 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if raw.get("summary"):
             op["summary"] = str(raw.get("summary"))[:160]
     if kind == "cannot_be_ko" or kind == "cannot_be_removed" or kind == "cannot_be_rested":
+        if str(raw.get("duration") or "") == "until_opp_turn_end":
+            op["duration"] = "until_opp_turn_end"
+        if raw.get("base_power_lte") is not None:
+            op["base_power_lte"] = max(0, min(20000, int(raw.get("base_power_lte") or 0)))
         tk = str(raw.get("target_kind") or "self").strip()
         if tk in TARGET_KINDS or tk in {"self", "own_character", "own_characters", "opponent_character", "opponent_characters"}:
             op["target_kind"] = tk
@@ -1950,6 +1960,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["effect_played_only"] = True
         if raw.get("same_target_as_prior"):
             op["same_target_as_prior"] = True
+        if raw.get("prior_set_active"):
+            op["prior_set_active"] = True
         if raw.get("color"):
             op["color"] = str(raw.get("color")).strip().lower()[:20]
         if raw.get("summary"):
@@ -2197,7 +2209,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if trigger in {"any_leave", "leave", "any"}:
             op["any_leave"] = True
             op["trigger"] = trigger
-        elif trigger not in {"ko", "opp_remove", "opp_effect", "opp_effect_ko", "ko_or_opp_effect"}:
+        elif trigger not in {"ko", "opp_remove", "opp_effect", "opp_effect_ko", "ko_or_opp_effect", "battle_ko"}:
             op["trigger"] = "ko"
         else:
             op["trigger"] = trigger
@@ -2224,6 +2236,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             "return_other_to_bottom",
             "return_own_to_bottom",
             "self_power_minus",
+            "none",
         }:
             cost = "trash_life"
         op["cost"] = cost
@@ -2724,6 +2737,9 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                 pass
         if raw.get("summary"):
             op["summary"] = str(raw.get("summary"))[:160]
+        if raw.get("power_eq") is not None:
+            op["power_eq"] = max(0, min(20000, int(raw.get("power_eq") or 0)))
+
     if kind == "cannot_attack":
         tk = str(raw.get("target_kind") or "self").strip()
         if tk in TARGET_KINDS or tk in {"self", "leader", "own_leader", "own_character", "own_characters"}:
@@ -3299,6 +3315,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         except (TypeError, ValueError):
             pass
     # Common op-level gates (「之後，若…」).
+    if raw.get("require_source_don_gte") is not None:
+        op["require_source_don_gte"] = max(0, min(10, int(raw.get("require_source_don_gte") or 0)))
     for _sk in ("require_only_own_chars_trait", "require_own_chars_all_trait"):
         if raw.get(_sk) and _sk not in op:
             op[_sk] = str(raw.get(_sk))[:40]

@@ -160,6 +160,9 @@ def _pay_replace_cost(
 ) -> bool:
     cost = str(op.get("cost") or "trash_life")
     pos = str(op.get("life_position") or "top")
+    if cost == "none":
+        # 「Once per turn, this Character cannot be K.O.'d by your opponent's effects」(OP10-118).
+        return True
     if cost == "trash_hand" and op.get("also_rest_self"):
         # 「rest this Character and trash 1 card from your hand instead」(OP12-048).
         if src_inst is None or src_inst.rested:
@@ -987,6 +990,10 @@ def try_replace_leave(
                 elif trigger == "ko_or_opp_effect":
                     # 「would be K.O.'d or would be removed from the field by your opponent's effect」(OP13-046).
                     if not by_ko and not (by_opponent and by_effect):
+                        continue
+                elif trigger == "battle_ko":
+                    # 「If this Character would be K.O.'d in battle」(OP10-034).
+                    if not by_ko or by_effect:
                         continue
                 elif trigger == "opp_effect_ko":
                     # 「would be K.O.'d by your opponent's effect」(EB04-043): effect K.O. only.

@@ -40,6 +40,8 @@ class CardInst:
     # Battle-only K.O. shields that last until expire_seat's End Phase.
     # Entries: {expire_seat: int}
     battle_ko_shields: list[dict[str, Any]] = field(default_factory=list)
+    # cannot be K.O.'d by opponent's effects until an End Phase (OP10-070).
+    effect_ko_shields: list[dict[str, Any]] = field(default_factory=list)
     # Continuous / this-turn: cannot be rested by opponent effects.
     cannot_be_rested: bool = False
     # Broader: cannot leave field by opponent effects (bounce/bottom/trash/KO).
@@ -175,6 +177,8 @@ class PlayerState:
     # OP12-020: this turn the Leader battled an opponent's Character (attacked one, or was blocked by one).
     leader_battled_opp_char: bool = False
     cannot_draw_by_effect: bool = False
+    # OP10-030: this turn, Character effects cannot set DON!! active (Leader/Stage/Event effects still can).
+    cannot_active_don_by_character: bool = False
     # Armed by Activate: Main — when you activate an Event this turn matching cost_gte, draw.
     # Entries: {cost_gte: int, count: int, source_iid?: str}
     draw_on_event_rules: list[dict[str, Any]] = field(default_factory=list)
@@ -373,6 +377,9 @@ class MatchState:
     trigger_resume: dict[str, Any] | None = None
     # Seat whose Event paused on a choice: opponent "when your opponent activates an Event" watchers fire after it (OP11-012).
     deferred_opp_event_seat: int | None = None
+    # Event paused on a choice (scripts mode): the rest of its after-effects run once it clears.
+    # Shape: {"seat": int, "cid": str, "step": int} (0 armed draw, 1 own on_event watchers, 2 opponent watchers).
+    deferred_event_tail: dict[str, Any] | None = None
     # Last search add disclosure for the opponent (restricted → ids; else count only).
     # Shape: {"seat": int, "n": int, "ids": list[str]}
     public_search_adds: dict[str, Any] | None = None
