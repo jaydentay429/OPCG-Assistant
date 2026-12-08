@@ -6752,6 +6752,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             continue
         if op.get("require_trash_gte") is not None and len(player.trash) < int(op["require_trash_gte"]):
             continue
+        if kind == "deal_life_damage":
+            player._last_life_damage_dealt = 0
+        if op.get("if_damage_dealt") and not int(getattr(player, "_last_life_damage_dealt", 0) or 0):
+            # 「If … deal 1 damage. Then, …」(OP06-116): the follow-up needs the damage to have happened.
+            continue
         if op.get("require_opp_life_lte") is not None and len(foe.life) > int(op["require_opp_life_lte"]):
             continue
         if op.get("require_opp_life_gte") is not None and len(foe.life) < int(op["require_opp_life_gte"]):
@@ -7926,6 +7931,10 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         _queue_remaining_own_card_rests()
                         break
         elif kind == "ko":
+            if op.get("tally") and not op.get("_tally_started"):
+                # 「K.O. any number of … for every Character K.O.'d」(OP06-095): count from here.
+                player._ko_tally_base = len(player.characters)  # type: ignore[attr-defined]
+                op = dict(op, _tally_started=True)
             # 「若有執行此動作時」after optional trash_hand — only KO if hand trash paid.
             if op.get("if_trash_hand") or op.get("require_trash_hand_gte") is not None:
                 need = int(op.get("require_trash_hand_gte") or (1 if op.get("if_trash_hand") else 0))
@@ -8899,6 +8908,17 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             logs.append({"key": "play.log.effect_applied", "summary": "extra_turn"})
         elif kind == "buff":
             amount = int(op.get("amount") or 0)
+            if op.get("per_last_trashed") or op.get("per_last_ko"):
+                # 「+1000 for every card trashed」(OP06-014) / 「for every Character K.O.'d」(OP06-095).
+                if op.get("per_last_trashed"):
+                    times = int(getattr(player, "_last_trash_hand_count", 0) or 0)
+                else:
+                    times = int(getattr(player, "_ko_tally_base", 0) or 0) - len(player.characters)
+                    player._ko_tally_base = 0  # type: ignore[attr-defined]
+                if times <= 0:
+                    continue
+                amount *= times
+                op = dict(op, amount=amount, per_last_trashed=False, per_last_ko=False)
             target = str(op.get("target_iid") or "")
             optional = bool(op.get("optional", False))
             per_choose = bool(op.get("per_choose"))
@@ -9635,6 +9655,13 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             choose_seat = state.other(seat) if hand_owner is foe else seat
             opp_chooses = hand_owner is foe or str(op.get("chooser") or "").lower() == "opponent"
             token = str(op.get("target_iid") or "")
+            if not token and str(op.get("chooser") or "") == "random" and eligible_idxs:
+                import random
+
+                # 「Trash 1 card from your opponent's hand」(OP06-097): picked face-down, so at random.
+                pick = random.choice(list(eligible_idxs))
+                token = f"hand:{pick}:{hand_owner.hand[pick]}"
+                op = dict(op, target_iid=token)
             # Hand owner (or explicit chooser) picks which cards — never auto-pick when
             # there is discretion (optional cost, multi-pick, or more eligible than needed).
             if not token.startswith("hand:"):
@@ -9789,6 +9816,19 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             logs.append({"key": "play.log.effect_applied", "summary": "replace_battle_ko"})
         elif kind == "play_characters_rested":
             logs.append({"key": "play.log.effect_applied", "summary": "play_characters_rested"})
+        elif kind == "opp_hand_reshuffle":
+            # 「Your opponent returns all cards in their hand to their deck and shuffles their deck. Then, draws 5」(OP06-047).
+            import random
+
+            foe.deck.extend(foe.hand)
+            foe.hand = []
+            random.shuffle(foe.deck)
+            n = max(0, min(10, int(op.get("draw") or 0)))
+            for _ in range(n):
+                if not foe.deck:
+                    break
+                foe.hand.append(foe.deck.pop(0))
+            logs.append({"key": "play.log.effect_applied", "summary": "opp_hand_reshuffle"})
         elif kind == "cannot_attack_leader":
             player.cannot_attack_opp_leader = True
             logs.append({"key": "play.log.effect_applied", "summary": "cannot_attack_leader"})
@@ -13044,6 +13084,14 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     if op.get("as_cost"):
                         return logs
                     continue
+                # "Place up to N Characters ... at the bottom" (OP06-058): ask again for the rest.
+                left_bottom = int(op.get("count") or 1) - 1
+                if left_bottom > 0 and not op.get("as_cost") and tk != "self":
+                    cont = dict(op)
+                    cont["count"] = left_bottom
+                    cont["optional"] = True
+                    cont.pop("target_iid", None)
+                    queue.insert(0, cont)
             else:
                 n = max(1, min(5, int(op.get("count") or 1)))
                 moved = 0
@@ -13112,6 +13160,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             while len(victim.life_face) < len(victim.life):
                 victim.life_face.append(False)
             if dealt:
+                player._last_life_damage_dealt = dealt
                 logs.append({"key": "play.log.life_taken", "name": victim.username, "left": len(victim.life)})
         elif kind == "choose_target":
             if state.pending_choice:
@@ -13315,6 +13364,10 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
         elif kind == "play_from_hand":
             if state.pending_choice:
                 continue
+            if op.get("rested_if_prior_played"):
+                # 「Play 1 card and play the other card rested」(OP06-086): a lone card is played active (Q&A).
+                prior = int(getattr(player, "_last_play_from_hand_count", 0) or 0)
+                op = dict(op, as_rested=prior > 0, rested_if_prior_played=False)
             setattr(player, "_last_play_from_hand_count", 0)
             want_type = str(op.get("card_type") or "character").lower()
             zone = str(op.get("from_zone") or "hand").lower()

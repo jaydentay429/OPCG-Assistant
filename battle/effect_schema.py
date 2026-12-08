@@ -93,6 +93,7 @@ ALLOWED_OPS = frozenset(
         "allow_attack_active",
         "replace_battle_ko",
         "move_given_don",
+        "opp_hand_reshuffle",
         "win_game",
         "arm_untap_on_char_battle",
         "arm_draw_on_event",
@@ -392,6 +393,8 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["require_leader_battled_opp_char"] = True
     if raw.get("require_self_active"):
         out["require_self_active"] = True
+    if raw.get("require_leader_active"):
+        out["require_leader_active"] = True
     if raw.get("require_hand_only_chars_no_counter"):
         out["require_hand_only_chars_no_counter"] = True
     if raw.get("on_char_leave_by_own_effect"):
@@ -1128,6 +1131,10 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                 op["duration"] = dur
             if raw.get("per_target_don_attached"):
                 op["per_target_don_attached"] = True
+            for flag in ("per_last_trashed", "per_last_ko"):
+                # 「for every card trashed」(OP06-014) / 「for every Character K.O.'d」(OP06-095).
+                if raw.get(flag):
+                    op[flag] = True
             for key, lo, hi in (
                 ("per_rested_don", 1, 10),
                 ("per_don_attached", 1, 10),
@@ -1389,6 +1396,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             if kind == "trash" and raw.get("all"):
                 op["all"] = True
         if kind == "ko":
+            if raw.get("tally"):
+                op["tally"] = True
             if raw.get("cost_eq_don_attached"):
                 op["cost_eq_don_attached"] = True
             if raw.get("cost_lte_own_life"):
@@ -1611,6 +1620,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["summary"] = str(raw.get("summary"))[:160]
     if kind == "play_from_hand":
         op["count"] = max(1, min(5, int(raw.get("count") or 1)))
+        if raw.get("rested_if_prior_played"):
+            op["rested_if_prior_played"] = True
         ctype = str(raw.get("card_type") or "character").strip().lower()
         if ctype not in {"character", "event", "stage", "character_or_stage"}:
             ctype = "character"
@@ -2145,8 +2156,10 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                 except (TypeError, ValueError):
                     pass
         chooser = str(raw.get("chooser") or "").strip().lower()
-        if chooser in {"self", "opponent"}:
+        if chooser in {"self", "opponent", "random"}:
             op["chooser"] = chooser
+    if kind == "opp_hand_reshuffle":
+        op["draw"] = max(0, min(10, int(raw.get("draw") or 5)))
     if kind == "move_given_don":
         # 「Give up to 1 of your currently given DON!! cards to 1 of your {X} type Characters」(EB02-009).
         op["optional"] = bool(raw.get("optional", True))
@@ -3064,6 +3077,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["summary"] = str(raw.get("summary"))[:160]
     if kind == "life_to_hand":
         op["count"] = max(1, min(5, int(raw.get("count") or 1)))
+        if raw.get("if_damage_dealt"):
+            op["if_damage_dealt"] = True
         if raw.get("all"):
             op["all"] = True
         pos = str(raw.get("position") or "top").strip().lower()

@@ -1512,6 +1512,24 @@ def _field_protection_aura(state: MatchState, seat: int, inst: CardInst, kind: s
     return False
 
 
+def _static_attack_active(state: MatchState, seat: int, iid: str, catalog: CatalogFn) -> bool:
+    """「This Character can also attack your opponent's active Characters」printed as a [Your Turn] aura (OP06-110)."""
+    from battle.effect_library import ability_is_runnable, get_abilities
+
+    player = state.player(seat)
+    inst = next((c for c in player.characters if c.iid == iid), None)
+    if inst is None or state.turn_seat != seat or effects_negated_now(state, seat, iid, catalog):
+        return False
+    for ab in get_abilities(inst.card_id, "your_turn"):
+        if not ability_is_runnable(ab):
+            continue
+        if not any(o.get("op") == "allow_attack_active" and o.get("target_kind") == "self" for o in ab.get("ops") or []):
+            continue
+        if _ability_board_conditions_ok(state, seat, ab, catalog, don_attached=int(inst.don_attached or 0), source_iid=iid):
+            return True
+    return False
+
+
 def _until_end_expires(entry: dict[str, Any], ending_seat: int, state: MatchState) -> bool:
     """An until-End-Phase entry ends at its seat's End Phase (not before expire_turn_gte, OP07-018)."""
     if int(entry.get("expire_seat", -1)) != ending_seat:
@@ -2680,6 +2698,9 @@ def _ability_board_conditions_ok(
         if n < need_n:
             return False
     if ability.get("require_leader_battled_opp_char") and not player.leader_battled_opp_char:
+        return False
+    if ability.get("require_leader_active") and player.leader_rested:
+        # 「If your Leader … is active」(OP06-088).
         return False
     if ability.get("require_self_active") and source_iid:
         # 「If this Character is active」(OP12-024).
@@ -4374,8 +4395,12 @@ def _character_cannot_attack(
 
     entry = get_card_entry(ch.card_id)
     foe = state.player(state.other(seat))
+    # A negated Character loses its own printed「cannot attack」(OP06-083 Q&A).
+    negated = effects_negated_now(state, seat, ch.iid, catalog)
     for ability in entry.get("abilities") or []:
         if not any(o.get("op") == "cannot_attack" for o in (ability.get("ops") or [])):
+            continue
+        if negated and not ability.get("negated_when_hand_trashed"):
             continue
         # Negated this turn (e.g. OP14-056 after hand trash).
         if ability.get("negated_when_hand_trashed") and ch.effects_negated:
@@ -4744,7 +4769,7 @@ def legal_actions(state: MatchState, seat: int, catalog: CatalogFn) -> list[dict
 
         def _char_targets_for(attacker_iid: str) -> list[str]:
             out = list(rested_targets)
-            if attacker_iid in player.attack_active_iids:
+            if attacker_iid in player.attack_active_iids or _static_attack_active(state, seat, attacker_iid, catalog):
                 out.extend(active_targets)
             lim = player.cannot_attack_char_base_cost_lte
             if lim is not None and (attacker_iid == "leader" or not _cs_scripts_mode()):
