@@ -647,6 +647,491 @@
      "status": "verified"
     }
    ]
+  },
+  "OP16-022": {
+   "fingerprint": "a16cf88b8b697d9a",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "require_only_own_chars_trait": "Impel Down",
+     "ops": [
+      {
+       "op": "active_don",
+       "count": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP16-024": {
+   "fingerprint": "1dbff8d8a16682c1",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "on_ko_by_opponent_effect": true,
+     "ops": [
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_active"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Not an [On K.O.]: only when K.O.'d by the opponent's effect, never in battle."
+  },
+  "OP16-025": {
+   "fingerprint": "96f4c348dfc93102",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "require_own_name_on_field": "Antlerkov",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "cost_lte": 2,
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP16-026": {
+   "fingerprint": "066ea363343b9095",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "Impel Down"
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "cost_lte": 2,
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP16-027": {
+   "fingerprint": "4969d21c2d46920f",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 2000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 2000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "OP16-029": {
+   "fingerprint": "71514ba952f991b2",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "require_own_name_on_field": "Bunkov",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "cost_lte": 2,
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP16-030": {
+   "fingerprint": "0ab634b5a5853e16",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "skip_untap",
+       "target_kind": "opponent_character_rested",
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "end_of_your_turn",
+     "ops": [
+      {
+       "op": "set_character_active",
+       "target_kind": "own_character",
+       "all": true,
+       "color": "green",
+       "cost_lte": 5,
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP16-031": {
+   "fingerprint": "7d5f0cf28a33728f",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "name_contains": "Prisoner of Impel Down",
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP16-032": {
+   "fingerprint": "58210fd8dc97b9e4",
+   "status": "reviewed",
+   "keywords": [
+    "blockerless"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "deny_rest",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "exclude_name": "Monkey.D.Luffy",
+       "duration": "until_opp_turn_end"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP16-033": {
+   "fingerprint": "2a5a95db94a7e371",
+   "status": "reviewed",
+   "keywords": [
+    "blockerless"
+   ],
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "ko",
+       "optional": true,
+       "target": "self",
+       "cost": "rest_own",
+       "rest_count": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP16-034": {
+   "fingerprint": "f1f20d088727b5fa",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 1000,
+       "per_distinct_own_char_names": 1
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "Impel Down"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP16-035": {
+   "fingerprint": "534ecea60e8be2d5",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_active",
+       "include_leader": true,
+       "include_stage": true,
+       "include_don": true
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "attach_don",
+       "count": 3,
+       "from_rested": true,
+       "optional": true,
+       "target_kind": "leader"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP16-036": {
+   "fingerprint": "fe48c6419b7e3713",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 4,
+       "target_kind": "opponent_character_active"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "when_attacking",
+     "ops": [
+      {
+       "op": "set_base_power",
+       "target_kind": "self",
+       "amount_from": "opponent_leader_power",
+       "duration": "turn",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP16-037": {
+   "fingerprint": "ff92e28e347a73e7",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "Impel Down",
+     "ops": [
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 5,
+       "target_kind": "opponent_character_active"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP16-038": {
+   "fingerprint": "7e19a8703c614a68",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "require_own_distinct_names_gte": 5,
+     "require_chars_trait": "Impel Down",
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 6,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "set_character_active",
+       "target_kind": "leader",
+       "optional": false
+      },
+      {
+       "op": "set_character_active",
+       "target_kind": "own_character",
+       "all": true,
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 3000,
+       "target_kind": "leader",
+       "duration": "battle",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP16-039": {
+   "fingerprint": "ca61b9eb6af2e10e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "double_attack",
+       "target_kind": "own_leader_or_character",
+       "count": 1,
+       "optional": true,
+       "name_contains": "Monkey.D.Luffy",
+       "duration": "turn"
+      },
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 3,
+       "require_leader_trait": "Impel Down",
+       "target_kind": "opponent_character_active"
+      },
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 3,
+       "require_leader_trait": "Impel Down",
+       "target_kind": "opponent_character_active"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "rest_character",
+       "target_kind": "opponent_leader",
+       "target_iid": "leader",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP16-040": {
+   "fingerprint": "b4447d9fb5699025",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_own_name_all": "Monkey.D.Luffy;Mr.3(Galdino)",
+     "ops": [
+      {
+       "op": "skip_untap",
+       "target_kind": "opponent_character_rested",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 6
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 3000,
+       "target_kind": "leader",
+       "duration": "battle",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   }
  }
 }

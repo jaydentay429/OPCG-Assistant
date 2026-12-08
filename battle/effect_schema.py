@@ -464,6 +464,8 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
             pass
     if raw.get("on_ko_caused_by_battle"):
         out["on_ko_caused_by_battle"] = True
+    if raw.get("on_ko_by_opponent_effect"):
+        out["on_ko_by_opponent_effect"] = True
     if raw.get("characters_enter_rested"):
         out["characters_enter_rested"] = True
     if raw.get("on_opp_play_character"):

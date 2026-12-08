@@ -85,3 +85,65 @@ CARDS["OP16-021"] = {"abilities": [
         {"op": "trash", "target_kind": "self", "as_cost": True, "optional": True},
         {"op": "attach_don", "count": 1, "from_rested": True, "optional": True, "target_kind": "own_leader_or_character"}]},
 ]}
+
+# ---------------------------------------------------------------- green 022-040
+IMPEL = "Impel Down"
+
+
+def play_cost2_from_hand():
+    return {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "cost_lte": 2, "from_zone": "hand"}
+
+
+CARDS["OP16-022"] = {"abilities": [{"timing": "activate_main", "once": True, "require_only_own_chars_trait": IMPEL, "ops": [
+    {"op": "active_don", "count": 2}]}]}
+CARDS["OP16-024"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_ko", "on_ko_by_opponent_effect": True, "ops": [rest_opp_char()]}],
+                     "notes": "Not an [On K.O.]: only when K.O.'d by the opponent's effect, never in battle."}
+CARDS["OP16-025"] = {"abilities": [{"timing": "when_attacking", "require_own_name_on_field": "Antlerkov", "ops": [play_cost2_from_hand()]}]}
+CARDS["OP16-026"] = {"abilities": [{"timing": "on_play", "ops": [search(3, IMPEL), play_cost2_from_hand()]}]}
+CARDS["OP16-027"] = {"abilities": don_x_buff(1, 2000)}
+CARDS["OP16-029"] = {"abilities": [{"timing": "when_attacking", "require_own_name_on_field": "Bunkov", "ops": [play_cost2_from_hand()]}]}
+CARDS["OP16-030"] = {"abilities": [
+    {"timing": "on_play", "ops": [{"op": "skip_untap", "target_kind": "opponent_character_rested", "count": 1, "optional": True}]},
+    {"timing": "end_of_your_turn", "ops": [
+        {"op": "set_character_active", "target_kind": "own_character", "all": True, "color": "green", "cost_lte": 5, "optional": False}]},
+]}
+CARDS["OP16-031"] = {"abilities": [{"timing": "on_ko", "ops": [
+    {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "name_contains": "Prisoner of Impel Down", "from_zone": "hand"}]}]}
+CARDS["OP16-032"] = {"keywords": ["blockerless"], "abilities": [{"timing": "on_play", "ops": [
+    {"op": "deny_rest", "count": 1, "optional": True, "target_kind": "opponent_character", "exclude_name": "Monkey.D.Luffy", "duration": "until_opp_turn_end"}]}]}
+CARDS["OP16-033"] = {"keywords": ["blockerless"], "abilities": [{"timing": "your_turn", "ops": [
+    {"op": "replace_leave", "trigger": "ko", "optional": True, "target": "self", "cost": "rest_own", "rest_count": 2}]}]}
+CARDS["OP16-034"] = {"abilities": [
+    {"timing": "your_turn", "require_don_attached_gte": 1, "ops": [{"op": "buff_self", "amount": 1000, "per_distinct_own_char_names": 1}]},
+    {"timing": "on_play", "ops": [search(3, IMPEL)]},
+]}
+CARDS["OP16-035"] = {"abilities": [{"timing": "on_play", "ops": [
+    {"op": "rest_character", "count": 1, "optional": True, "target_kind": "opponent_character_active", "include_leader": True, "include_stage": True, "include_don": True},
+    # "Then, you may trash 1 card from your hand. If you do, …": skipping the trash ends the effect.
+    trash_hand_cost(),
+    {"op": "attach_don", "count": 3, "from_rested": True, "optional": True, "target_kind": "leader"}]}]}
+CARDS["OP16-036"] = {"abilities": [
+    {"timing": "on_play", "ops": [rest_opp_char(cost_lte=4)]},
+    {"timing": "when_attacking", "ops": [
+        {"op": "set_base_power", "target_kind": "self", "amount_from": "opponent_leader_power", "duration": "turn", "optional": False}]},
+]}
+CARDS["OP16-037"] = {"abilities": [{"timing": "on_play", "require_leader_trait": IMPEL, "ops": [rest_opp_char(cost_lte=5)]}]}
+CARDS["OP16-038"] = {"abilities": [
+    {"timing": "on_play", "optional": True, "require_own_distinct_names_gte": 5, "require_chars_trait": IMPEL, "ops": [
+        rest_don_cost(6),
+        {"op": "set_character_active", "target_kind": "leader", "optional": False},
+        {"op": "set_character_active", "target_kind": "own_character", "all": True, "optional": False}]},
+    {"timing": "counter_event", "ops": [{"op": "buff", "amount": 3000, "target_kind": "leader", "duration": "battle", "optional": False}]},
+]}
+CARDS["OP16-039"] = {"abilities": [
+    {"timing": "on_play", "ops": [
+        {"op": "grant_keyword", "keyword": "double_attack", "target_kind": "own_leader_or_character", "count": 1, "optional": True,
+         "name_contains": "Monkey.D.Luffy", "duration": "turn"},
+        rest_opp_char(cost_lte=3, require_leader_trait=IMPEL), rest_opp_char(cost_lte=3, require_leader_trait=IMPEL)]},
+    {"timing": "trigger", "ops": [{"op": "rest_character", "target_kind": "opponent_leader", "target_iid": "leader", "optional": False}]},
+]}
+CARDS["OP16-040"] = {"abilities": [
+    {"timing": "on_play", "require_own_name_all": "Monkey.D.Luffy;Mr.3(Galdino)", "ops": [
+        {"op": "skip_untap", "target_kind": "opponent_character_rested", "count": 1, "optional": True, "cost_lte": 6}]},
+    {"timing": "counter_event", "ops": [{"op": "buff", "amount": 3000, "target_kind": "leader", "duration": "battle", "optional": False}]},
+]}

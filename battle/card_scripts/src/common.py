@@ -61,3 +61,9 @@ def gain_don(n=1, rested=False, optional=True):
 def unsupported(cards, why):
     for cid in cards:
         yield cid, {"status": "unsupported", "notes": why}
+
+
+def rest_opp_char(count=1, **kw):
+    """Rest up to N of the opponent's active Characters."""
+    kw.setdefault("target_kind", "opponent_character_active")
+    return {"op": "rest_character", "count": count, "optional": True, **kw}

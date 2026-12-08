@@ -1391,8 +1391,13 @@ def _apply_negate_to_target(foe, target: str, duration: str | None, controller_s
     return True
 
 
-def _victim_on_ko_ops(state, owner_seat: int, ko_cid: str, ko_iid: str, catalog) -> list[dict[str, Any]]:
-    """Ops for the KO'd card's [On K.O.] (gates already applied by resolve_ability)."""
+def _victim_on_ko_ops(
+    state, owner_seat: int, ko_cid: str, ko_iid: str, catalog, *, by_opponent_effect: bool = False
+) -> list[dict[str, Any]]:
+    """Ops for the KO'd card's [On K.O.] (gates already applied by resolve_ability).
+
+    ``by_opponent_effect`` also runs "When this Character is K.O.'d by your opponent's effect" (OP16-024).
+    """
     try:
         from battle.effect_library import resolve_ability
 
@@ -1400,12 +1405,20 @@ def _victim_on_ko_ops(state, owner_seat: int, ko_cid: str, ko_iid: str, catalog)
         pending = resolve_ability(
             state, owner_seat, ko_cid, ko_iid, "on_ko", info, None, allow_llm=False, catalog=catalog
         )
+        ops = list(pending.ops) if pending and pending.ops else []
+        if by_opponent_effect:
+            extra = resolve_ability(
+                state, owner_seat, ko_cid, ko_iid, "on_ko", info, None, allow_llm=False, catalog=catalog,
+                trigger_on="ko_by_opponent_effect",
+            )
+            if extra and extra.ops:
+                ops.extend(extra.ops)
     except Exception:
         return []
-    if not pending or not pending.ops:
+    if not ops:
         return []
     out: list[dict[str, Any]] = []
-    for o in pending.ops:
+    for o in ops:
         if not isinstance(o, dict) or str(o.get("op") or "") == "unsupported":
             continue
         oo = dict(o)
@@ -7733,7 +7746,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         fire_on_opp_ko(state, owner_seat, catalog)
                     except Exception:
                         pass
-                    on_ko_ops.extend(_victim_on_ko_ops(state, owner_seat, hit.card_id, hit.iid, catalog))
+                    on_ko_ops.extend(
+                        _victim_on_ko_ops(
+                            state, owner_seat, hit.card_id, hit.iid, catalog, by_opponent_effect=owner_seat != seat
+                        )
+                    )
                 if on_ko_ops:
                     queue[0:0] = on_ko_ops
                 continue
@@ -7952,7 +7969,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     fire_on_opp_ko(state, owner_seat, catalog)
                 except Exception:
                     pass
-                victim_ops = _victim_on_ko_ops(state, owner_seat, hit.card_id, hit.iid, catalog)
+                victim_ops = _victim_on_ko_ops(
+                    state, owner_seat, hit.card_id, hit.iid, catalog, by_opponent_effect=owner_seat != seat
+                )
                 # Queue another pick while count/budget remain (total-power multi KO).
                 rem_count = max(0, int(op.get("count") or 1) - 1)
                 if rem_count > 0 and op.get("total_power_lte") is not None:

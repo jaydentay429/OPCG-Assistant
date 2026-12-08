@@ -1714,6 +1714,9 @@ def resolve_ability(
         return bool(stage is None or not stage.once_used)
 
     def _trigger_on_ok(ability: dict[str, Any]) -> bool:
+        # "When this Character is K.O.'d by your opponent's effect" is not an [On K.O.].
+        if ability.get("on_ko_by_opponent_effect") or trigger_on == "ko_by_opponent_effect":
+            return bool(ability.get("on_ko_by_opponent_effect")) and trigger_on == "ko_by_opponent_effect"
         # self_rested abilities only fire when trigger_on="self_rested" is passed.
         want = str(ability.get("trigger_on") or "").strip().lower()
         if trigger_on == "self_rested":
