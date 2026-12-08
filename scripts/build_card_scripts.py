@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -17,6 +18,26 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from battle import card_scripts as cs
+
+_INCLUDING = re.compile(r'types? includ(?:ing|es) "([^"]+)"', re.IGNORECASE)
+
+
+def _mark_including(node, names: set[str]):
+    """「type including "X"」 is a substring match: prefix those trait values with ``~``."""
+    if isinstance(node, list):
+        return [_mark_including(x, names) for x in node]
+    if not isinstance(node, dict):
+        return node
+    out = {}
+    for k, v in node.items():
+        if "trait" in k and isinstance(v, str):
+            v = "|".join(("~" + p) if p.strip().lower() in names else p for p in v.split("|"))
+        elif "trait" in k and isinstance(v, list):
+            v = [("~" + p) if isinstance(p, str) and p.strip().lower() in names else p for p in v]
+        else:
+            v = _mark_including(v, names)
+        out[k] = v
+    return out
 
 
 def main(name: str) -> None:
@@ -35,6 +56,9 @@ def main(name: str) -> None:
         for key in ("keywords", "also_named", "abilities", "max_copies", "notes", "deck_ban_cost_gte"):
             if entry.get(key):
                 row[key] = entry[key]
+        names = {m.lower() for m in _INCLUDING.findall(str(cards[cid].get("effect_en") or ""))}
+        if names and row.get("abilities"):
+            row["abilities"] = _mark_including(row["abilities"], names)
         for ability in row.get("abilities", []):
             ability.setdefault("status", "verified")
         out["cards"][cid] = row

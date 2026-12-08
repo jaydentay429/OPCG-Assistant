@@ -717,7 +717,7 @@
    "abilities": [
     {
      "timing": "on_play",
-     "require_leader_trait": "Whitebeard Pirates",
+     "require_leader_trait": "~Whitebeard Pirates",
      "ops": [
       {
        "op": "search_deck",
@@ -1226,7 +1226,7 @@
        "optional": true,
        "card_type": "character",
        "from_zone": "trash",
-       "trait_contains": "CP",
+       "trait_contains": "~CP",
        "cost_lte": 5,
        "exclude_name": "Blueno"
       }

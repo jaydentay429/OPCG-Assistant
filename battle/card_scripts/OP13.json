@@ -1236,7 +1236,7 @@
        "optional": true,
        "from_rested": true,
        "target_kind": "own_leader_or_character",
-       "trait_contains": "Whitebeard Pirates"
+       "trait_contains": "~Whitebeard Pirates"
       }
      ],
      "status": "verified"
@@ -1287,7 +1287,7 @@
        "target": "self",
        "cost": "trash_hand",
        "count": 1,
-       "hand_trait_contains": "Whitebeard Pirates"
+       "hand_trait_contains": "~Whitebeard Pirates"
       }
      ],
      "timing": "your_turn",
@@ -1303,7 +1303,7 @@
        "target": "self",
        "cost": "trash_hand",
        "count": 1,
-       "hand_trait_contains": "Whitebeard Pirates"
+       "hand_trait_contains": "~Whitebeard Pirates"
       }
      ],
      "timing": "opponent_turn",
@@ -1322,7 +1322,7 @@
        "trigger": "opp_effect_ko",
        "optional": true,
        "target": "own_filtered",
-       "trait_contains": "Whitebeard Pirates",
+       "trait_contains": "~Whitebeard Pirates",
        "cost": "trash_self"
       }
      ],
@@ -1336,7 +1336,7 @@
        "trigger": "opp_effect_ko",
        "optional": true,
        "target": "own_filtered",
-       "trait_contains": "Whitebeard Pirates",
+       "trait_contains": "~Whitebeard Pirates",
        "cost": "trash_self"
       }
      ],
@@ -1429,7 +1429,7 @@
       {
        "op": "trash",
        "target_kind": "own_character",
-       "trait_contains": "Whitebeard Pirates",
+       "trait_contains": "~Whitebeard Pirates",
        "as_cost": true,
        "optional": true
       },
@@ -1487,7 +1487,7 @@
        "amount": 1000,
        "all": true,
        "target_kind": "own_character",
-       "trait_contains": "Whitebeard Pirates",
+       "trait_contains": "~Whitebeard Pirates",
        "optional": false,
        "duration": "turn"
       }
@@ -1502,7 +1502,7 @@
    "abilities": [
     {
      "timing": "when_attacking",
-     "require_leader_trait": "Whitebeard Pirates",
+     "require_leader_trait": "~Whitebeard Pirates",
      "ops": [
       {
        "op": "draw",
@@ -1641,7 +1641,7 @@
        "trigger": "opp_effect_ko",
        "optional": true,
        "target": "own_filtered",
-       "trait_contains": "Roger Pirates",
+       "trait_contains": "~Roger Pirates",
        "cost": "trash_self"
       }
      ],
@@ -1655,7 +1655,7 @@
        "trigger": "opp_effect_ko",
        "optional": true,
        "target": "own_filtered",
-       "trait_contains": "Roger Pirates",
+       "trait_contains": "~Roger Pirates",
        "cost": "trash_self"
       }
      ],
@@ -1754,7 +1754,7 @@
        "all": true,
        "target_kind": "own_character",
        "include_leader": true,
-       "exclude_trait": "Roger Pirates",
+       "exclude_trait": "~Roger Pirates",
        "optional": false,
        "duration": "turn"
       }
@@ -1769,7 +1769,7 @@
        "all": true,
        "target_kind": "own_character",
        "include_leader": true,
-       "exclude_trait": "Roger Pirates",
+       "exclude_trait": "~Roger Pirates",
        "optional": false,
        "duration": "turn"
       }
@@ -1823,7 +1823,7 @@
        "destination": "hand",
        "reveal_adds": true,
        "exclude_name": "Shanks",
-       "trait_contains": "Roger Pirates"
+       "trait_contains": "~Roger Pirates"
       }
      ],
      "status": "verified"
@@ -1865,7 +1865,7 @@
    "abilities": [
     {
      "timing": "on_play",
-     "require_leader_trait": "Roger Pirates",
+     "require_leader_trait": "~Roger Pirates",
      "ops": [
       {
        "op": "draw",
@@ -1916,7 +1916,7 @@
     },
     {
      "timing": "on_play",
-     "require_leader_trait": "Roger Pirates",
+     "require_leader_trait": "~Roger Pirates",
      "ops": [
       {
        "op": "gain_don",
@@ -1985,7 +1985,7 @@
    "abilities": [
     {
      "timing": "on_play",
-     "require_leader_trait": "Roger Pirates",
+     "require_leader_trait": "~Roger Pirates",
      "require_given_don_gte": 1,
      "ops": [
       {
@@ -2171,7 +2171,7 @@
    "abilities": [
     {
      "once": true,
-     "on_own_trait_leave_or_ko": "Roger Pirates",
+     "on_own_trait_leave_or_ko": "~Roger Pirates",
      "victim_by_opp_effect_only": true,
      "ops": [
       {
@@ -2186,7 +2186,7 @@
     },
     {
      "once": true,
-     "on_own_trait_leave_or_ko": "Roger Pirates",
+     "on_own_trait_leave_or_ko": "~Roger Pirates",
      "victim_by_opp_effect_only": true,
      "ops": [
       {

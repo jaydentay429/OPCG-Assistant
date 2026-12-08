@@ -1043,7 +1043,7 @@
        "as_cost": true,
        "optional": true,
        "owner": "self",
-       "trait_contains": "Whitebeard Pirates"
+       "trait_contains": "~Whitebeard Pirates"
       },
       {
        "op": "return_to_hand",
@@ -1051,7 +1051,7 @@
        "optional": true,
        "target_kind": "opponent_character",
        "cost_lte": 4,
-       "require_leader_trait": "Whitebeard Pirates"
+       "require_leader_trait": "~Whitebeard Pirates"
       }
      ],
      "status": "verified"
@@ -1111,7 +1111,7 @@
    "abilities": [
     {
      "timing": "on_play",
-     "require_leader_trait": "Whitebeard Pirates",
+     "require_leader_trait": "~Whitebeard Pirates",
      "require_life_lte": 2,
      "ops": [
       {
@@ -1142,7 +1142,7 @@
        "as_cost": true,
        "optional": true,
        "owner": "self",
-       "trait_contains": "Whitebeard Pirates"
+       "trait_contains": "~Whitebeard Pirates"
       },
       {
        "op": "buff_self",
@@ -1256,7 +1256,7 @@
      "ops": [
       {
        "op": "reveal_deck_top",
-       "trait_contains": "Whitebeard Pirates"
+       "trait_contains": "~Whitebeard Pirates"
       },
       {
        "op": "grant_keyword",
@@ -1342,7 +1342,7 @@
        "card_type": "character",
        "cost_lte": 4,
        "to_top_or_bottom": true,
-       "trait_contains": "Whitebeard Pirates"
+       "trait_contains": "~Whitebeard Pirates"
       }
      ],
      "status": "verified"
@@ -1355,7 +1355,7 @@
    "abilities": [
     {
      "timing": "on_play",
-     "require_leader_trait": "Whitebeard Pirates",
+     "require_leader_trait": "~Whitebeard Pirates",
      "ops": [
       {
        "op": "search_deck",
@@ -1367,7 +1367,7 @@
        "name_contains": "Monkey.D.Luffy",
        "name_or_trait": true,
        "to_top_or_bottom": true,
-       "trait_contains": "Whitebeard Pirates"
+       "trait_contains": "~Whitebeard Pirates"
       }
      ],
      "status": "verified"
@@ -1409,7 +1409,7 @@
        "card_type": "character",
        "cost_lte": 3,
        "to_top_or_bottom": true,
-       "trait_contains": "Whitebeard Pirates"
+       "trait_contains": "~Whitebeard Pirates"
       }
      ],
      "status": "verified"
@@ -1430,7 +1430,7 @@
        "as_cost": true,
        "optional": true,
        "owner": "self",
-       "trait_contains": "Whitebeard Pirates"
+       "trait_contains": "~Whitebeard Pirates"
       },
       {
        "op": "return_to_bottom",
@@ -1451,7 +1451,7 @@
     {
      "timing": "your_turn",
      "once": true,
-     "on_own_trait_leave_or_ko": "Whitebeard Pirates",
+     "on_own_trait_leave_or_ko": "~Whitebeard Pirates",
      "on_any_leave": true,
      "victim_by_effect_only": true,
      "ops": [
@@ -2156,7 +2156,7 @@
        "count": 3,
        "owner": "self",
        "card_type": "any",
-       "trait_contains": "CP",
+       "trait_contains": "~CP",
        "as_cost": true
       },
       {

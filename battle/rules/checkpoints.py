@@ -62,6 +62,18 @@ def deckout_deferred(state: MatchState, seat: int) -> bool:
     )
 
 
+def deckout_wins(state: MatchState, seat: int) -> bool:
+    """Leader rule 「When your deck is reduced to 0, you win the game instead of losing」(OP03-040)."""
+    from battle.effect_library import get_abilities
+
+    lead = state.player(seat).leader_card_id
+    return bool(lead) and any(
+        isinstance(o, dict) and o.get("op") == "rule_deckout_win"
+        for ab in get_abilities(lead)
+        for o in (ab.get("ops") or [])
+    )
+
+
 def end_of_turn_deckout(state: MatchState) -> None:
     """「You lose at the end of the turn in which your deck becomes 0 cards」(even if refilled)."""
     for seat, player in enumerate(state.players):
@@ -85,6 +97,9 @@ def rule_process(state: MatchState) -> None:
             pending = state.pending_search
             if pending and pending.seat == seat and (pending.revealed or pending.bottom_order):
                 continue
+            if deckout_wins(state, seat):
+                set_loser(state, state.other(seat), "play.log.decks_out_win", name=player.username)
+                return
             if deckout_deferred(state, seat):
                 player.deck_zero_this_turn = True
                 continue
@@ -92,6 +107,9 @@ def rule_process(state: MatchState) -> None:
     flags = getattr(state, "pending_defeats", None) or {}
     for seat in list(flags.keys()):
         info = flags.get(seat) or {}
+        if str(info.get("key") or "") == "play.log.decks_out" and deckout_wins(state, int(seat)):
+            set_loser(state, state.other(int(seat)), "play.log.decks_out_win", name=state.player(int(seat)).username)
+            return
         if str(info.get("key") or "") == "play.log.decks_out" and deckout_deferred(state, int(seat)):
             # OP15-022: no loss at 0 cards; the loss comes at the end of this turn.
             state.player(int(seat)).deck_zero_this_turn = True

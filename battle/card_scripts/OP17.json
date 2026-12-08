@@ -86,7 +86,7 @@
        "target_kind": "own_character",
        "count": 1,
        "optional": true,
-       "trait_contains": "Land of Wano|Whitebeard Pirates",
+       "trait_contains": "Land of Wano|~Whitebeard Pirates",
        "duration": "turn"
       }
      ],
@@ -140,7 +140,7 @@
        "count": 1,
        "optional": true,
        "card_type": "character",
-       "trait_contains": "Land of Wano|Whitebeard Pirates",
+       "trait_contains": "Land of Wano|~Whitebeard Pirates",
        "power_lte": 6000,
        "from_zone": "hand"
       }
@@ -260,7 +260,7 @@
        "count": 1,
        "optional": true,
        "cost_eq": 1,
-       "trait_contains": "Whitebeard Pirates",
+       "trait_contains": "~Whitebeard Pirates",
        "from_zone": "hand"
       }
      ],
@@ -366,7 +366,7 @@
        "as_cost": true,
        "optional": true,
        "owner": "self",
-       "trait_contains": "Whitebeard Pirates"
+       "trait_contains": "~Whitebeard Pirates"
       },
       {
        "op": "play_from_hand",
@@ -420,7 +420,7 @@
        "optional": true,
        "target_kind": "own_leader_or_character",
        "duration": "battle",
-       "trait_contains": "Whitebeard Pirates"
+       "trait_contains": "~Whitebeard Pirates"
       },
       {
        "op": "buff",
@@ -490,7 +490,7 @@
        "order_bottom": true,
        "destination": "hand",
        "reveal_adds": true,
-       "trait_contains": "Whitebeard Pirates"
+       "trait_contains": "~Whitebeard Pirates"
       }
      ],
      "status": "verified"
@@ -575,7 +575,7 @@
        "trigger": "opp_effect",
        "optional": true,
        "target": "own_filtered",
-       "trait_contains": "Red-Haired Pirates",
+       "trait_contains": "~Red-Haired Pirates",
        "cost": "rest_own"
       }
      ],
@@ -866,7 +866,7 @@
        "target_kind": "own_character",
        "count": 1,
        "optional": true,
-       "trait_contains": "Red-Haired Pirates"
+       "trait_contains": "~Red-Haired Pirates"
       }
      ],
      "status": "verified"
@@ -887,7 +887,7 @@
        "order_bottom": true,
        "destination": "hand",
        "reveal_adds": true,
-       "trait_contains": "Red-Haired Pirates"
+       "trait_contains": "~Red-Haired Pirates"
       }
      ],
      "status": "verified"
@@ -908,7 +908,7 @@
        "order_bottom": true,
        "destination": "hand",
        "reveal_adds": true,
-       "trait_contains": "Red-Haired Pirates"
+       "trait_contains": "~Red-Haired Pirates"
       }
      ],
      "status": "verified"
@@ -1028,7 +1028,7 @@
        "order_bottom": true,
        "destination": "hand",
        "reveal_adds": true,
-       "trait_contains": "Red-Haired Pirates"
+       "trait_contains": "~Red-Haired Pirates"
       }
      ],
      "status": "verified"
@@ -1130,7 +1130,7 @@
       },
       {
        "op": "reveal_deck_top",
-       "trait_contains": "Rocks Pirates"
+       "trait_contains": "~Rocks Pirates"
       },
       {
        "op": "draw",
@@ -1160,7 +1160,7 @@
      "timing": "on_own_leader_battle",
      "once": true,
      "optional": true,
-     "require_leader_trait": "Rocks Pirates",
+     "require_leader_trait": "~Rocks Pirates",
      "ops": [
       {
        "op": "trash_hand",
@@ -1225,7 +1225,7 @@
       {
        "op": "reveal_hand",
        "count": 3,
-       "trait_contains": "Rocks Pirates",
+       "trait_contains": "~Rocks Pirates",
        "as_cost": true,
        "optional": true
       },
@@ -1282,7 +1282,7 @@
     {
      "timing": "opponent_turn",
      "while_rested": true,
-     "require_leader_trait": "Rocks Pirates",
+     "require_leader_trait": "~Rocks Pirates",
      "ops": [
       {
        "op": "taunt"
@@ -1401,7 +1401,7 @@
        "as_cost": true,
        "optional": true,
        "owner": "self",
-       "trait_contains": "Rocks Pirates"
+       "trait_contains": "~Rocks Pirates"
       },
       {
        "op": "buff",
@@ -1425,7 +1425,7 @@
        "as_cost": true,
        "optional": true,
        "owner": "self",
-       "trait_contains": "Rocks Pirates"
+       "trait_contains": "~Rocks Pirates"
       },
       {
        "op": "buff",
@@ -1661,7 +1661,7 @@
        "optional": true,
        "target_kind": "own_leader_or_character",
        "duration": "battle",
-       "trait_contains": "Rocks Pirates"
+       "trait_contains": "~Rocks Pirates"
       }
      ],
      "status": "verified"
@@ -1702,7 +1702,7 @@
        "optional": true,
        "target_kind": "own_leader_or_character",
        "duration": "battle",
-       "trait_contains": "Rocks Pirates"
+       "trait_contains": "~Rocks Pirates"
       }
      ],
      "status": "verified"
@@ -1736,7 +1736,7 @@
        "optional": true,
        "target_kind": "own_leader_or_character",
        "duration": "battle",
-       "trait_contains": "Rocks Pirates"
+       "trait_contains": "~Rocks Pirates"
       }
      ],
      "status": "verified"

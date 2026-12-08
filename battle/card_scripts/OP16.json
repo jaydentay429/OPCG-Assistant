@@ -19,7 +19,7 @@
        "duration": "turn",
        "name_or_trait": true,
        "name_contains": "Monkey.D.Luffy",
-       "trait_contains": "Whitebeard Pirates",
+       "trait_contains": "~Whitebeard Pirates",
        "power_gte": 8000
       }
      ],
@@ -110,7 +110,7 @@
     {
      "timing": "hand_cost",
      "require_own_char_power_gte": 8000,
-     "require_chars_trait": "Whitebeard Pirates",
+     "require_chars_trait": "~Whitebeard Pirates",
      "ops": [
       {
        "op": "hand_cost_reduce",
@@ -463,7 +463,7 @@
    "abilities": [
     {
      "require_no_own_char_cost_gte": 8,
-     "require_chars_trait": "Whitebeard Pirates",
+     "require_chars_trait": "~Whitebeard Pirates",
      "ops": [
       {
        "op": "buff_self",
@@ -475,7 +475,7 @@
     },
     {
      "require_no_own_char_cost_gte": 8,
-     "require_chars_trait": "Whitebeard Pirates",
+     "require_chars_trait": "~Whitebeard Pirates",
      "ops": [
       {
        "op": "buff_self",
@@ -522,7 +522,7 @@
        "count": 1,
        "optional": true,
        "card_type": "character",
-       "trait_contains": "Whitebeard Pirates",
+       "trait_contains": "~Whitebeard Pirates",
        "power_eq": 8000,
        "from_zone": "hand"
       },
@@ -531,7 +531,7 @@
        "count": 1,
        "optional": true,
        "card_type": "character",
-       "trait_contains": "Whitebeard Pirates",
+       "trait_contains": "~Whitebeard Pirates",
        "power_eq": 8000,
        "from_zone": "hand"
       }
@@ -3538,7 +3538,7 @@
        "destination": "hand",
        "reveal_adds": true,
        "name_contains": "Monkey.D.Luffy",
-       "trait_contains": "Whitebeard Pirates",
+       "trait_contains": "~Whitebeard Pirates",
        "name_or_trait": true
       }
      ],
@@ -3555,7 +3555,7 @@
        "destination": "hand",
        "reveal_adds": true,
        "name_contains": "Monkey.D.Luffy",
-       "trait_contains": "Whitebeard Pirates",
+       "trait_contains": "~Whitebeard Pirates",
        "name_or_trait": true
       }
      ],

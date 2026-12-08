@@ -2272,7 +2272,7 @@
        "destination": "hand",
        "reveal_adds": true,
        "exclude_name": "GERMA 66",
-       "trait_contains": "GERMA"
+       "trait_contains": "~GERMA"
       }
      ],
      "status": "verified"
@@ -2312,7 +2312,7 @@
        "order_bottom": true,
        "destination": "hand",
        "reveal_adds": true,
-       "trait_contains": "GERMA"
+       "trait_contains": "~GERMA"
       }
      ],
      "status": "verified"

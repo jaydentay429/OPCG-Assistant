@@ -1694,7 +1694,7 @@
    "abilities": [
     {
      "timing": "on_play",
-     "require_leader_trait": "GERMA",
+     "require_leader_trait": "~GERMA",
      "ops": [
       {
        "op": "search_deck",
@@ -1703,7 +1703,7 @@
        "order_bottom": true,
        "destination": "hand",
        "reveal_adds": true,
-       "trait_contains": "GERMA"
+       "trait_contains": "~GERMA"
       }
      ],
      "status": "verified"

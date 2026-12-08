@@ -1188,7 +1188,7 @@
    "abilities": [
     {
      "on_own_char_ko": true,
-     "on_own_trait_ko": "Baroque Works",
+     "on_own_trait_ko": "~Baroque Works",
      "require_victim_base_power_gte": 3000,
      "ops": [
       {
@@ -1207,7 +1207,7 @@
     },
     {
      "on_own_char_ko": true,
-     "on_own_trait_ko": "Baroque Works",
+     "on_own_trait_ko": "~Baroque Works",
      "require_victim_base_power_gte": 3000,
      "ops": [
       {
@@ -1372,7 +1372,7 @@
        "amount": 7000,
        "optional": false,
        "duration": "turn",
-       "require_leader_trait": "Baroque Works"
+       "require_leader_trait": "~Baroque Works"
       }
      ],
      "status": "verified"
@@ -1391,7 +1391,7 @@
        "keyword": "blockerless",
        "target_kind": "leader",
        "duration": "turn",
-       "require_leader_trait": "Cross Guild|Baroque Works"
+       "require_leader_trait": "Cross Guild|~Baroque Works"
       }
      ],
      "status": "verified"
@@ -1413,7 +1413,7 @@
        "count": 1,
        "optional": true,
        "card_type": "character",
-       "trait_contains": "Baroque Works",
+       "trait_contains": "~Baroque Works",
        "cost_lte": 5,
        "from_zone": "hand"
       }
@@ -1433,7 +1433,7 @@
        "op": "search_deck",
        "top_n": 5,
        "max_add": 1,
-       "trait_contains": "Baroque Works",
+       "trait_contains": "~Baroque Works",
        "order_bottom": true,
        "destination": "hand",
        "reveal_adds": true
@@ -1467,7 +1467,7 @@
        "target_kind": "opponent_character",
        "cost_lte": 7,
        "duration": "until_opp_turn_end",
-       "require_leader_trait": "Baroque Works"
+       "require_leader_trait": "~Baroque Works"
       }
      ],
      "status": "verified"
@@ -1564,7 +1564,7 @@
        "count": 1,
        "optional": true,
        "card_type": "character",
-       "trait_contains": "Baroque Works",
+       "trait_contains": "~Baroque Works",
        "cost_lte": 3,
        "from_zone": "hand"
       }
@@ -1651,7 +1651,7 @@
        "trigger": "opp_effect",
        "optional": true,
        "target": "own_filtered",
-       "trait_contains": "Baroque Works",
+       "trait_contains": "~Baroque Works",
        "cost": "trash_hand"
       }
      ],
@@ -1737,7 +1737,7 @@
        "as_cost": true,
        "exclude_self": true,
        "target_kind": "own_character",
-       "trait_contains": "Baroque Works"
+       "trait_contains": "~Baroque Works"
       },
       {
        "op": "trash_hand",
@@ -1858,7 +1858,7 @@
        "count": 1,
        "as_cost": true,
        "owner": "self",
-       "trait_contains": "Baroque Works"
+       "trait_contains": "~Baroque Works"
       },
       {
        "op": "draw",
@@ -2543,7 +2543,7 @@
       {
        "op": "trash_hand",
        "count": 1,
-       "trait_contains": "CP",
+       "trait_contains": "~CP",
        "as_cost": true,
        "optional": true,
        "owner": "self"
@@ -3303,14 +3303,14 @@
        "optional": true,
        "face": "up",
        "position": "top_or_bottom",
-       "trait_contains": "CP"
+       "trait_contains": "~CP"
       }
      ],
      "status": "verified"
     },
     {
      "timing": "trigger",
-     "require_leader_trait": "CP",
+     "require_leader_trait": "~CP",
      "ops": [
       {
        "op": "draw",
@@ -3345,14 +3345,14 @@
        "optional": true,
        "face": "up",
        "position": "top_or_bottom",
-       "trait_contains": "CP"
+       "trait_contains": "~CP"
       }
      ],
      "status": "verified"
     },
     {
      "timing": "trigger",
-     "require_leader_trait": "CP",
+     "require_leader_trait": "~CP",
      "ops": [
       {
        "op": "draw",
@@ -3382,14 +3382,14 @@
        "optional": true,
        "face": "up",
        "position": "top_or_bottom",
-       "trait_contains": "CP"
+       "trait_contains": "~CP"
       }
      ],
      "status": "verified"
     },
     {
      "timing": "trigger",
-     "require_leader_trait": "CP",
+     "require_leader_trait": "~CP",
      "ops": [
       {
        "op": "choose_one",
@@ -3453,7 +3453,7 @@
     },
     {
      "timing": "trigger",
-     "require_leader_trait": "CP",
+     "require_leader_trait": "~CP",
      "ops": [
       {
        "op": "draw",
@@ -3499,7 +3499,7 @@
    "abilities": [
     {
      "timing": "trigger",
-     "require_leader_trait": "CP",
+     "require_leader_trait": "~CP",
      "ops": [
       {
        "op": "return_to_bottom",
@@ -3527,7 +3527,7 @@
        "as_cost": true,
        "optional": true,
        "owner": "self",
-       "trait_contains": "CP"
+       "trait_contains": "~CP"
       },
       {
        "op": "draw",
@@ -3565,7 +3565,7 @@
    "abilities": [
     {
      "timing": "trigger",
-     "require_leader_trait": "CP",
+     "require_leader_trait": "~CP",
      "ops": [
       {
        "op": "choose_one",
@@ -3615,7 +3615,7 @@
        "op": "search_deck",
        "top_n": 4,
        "max_add": 1,
-       "trait_contains": "CP",
+       "trait_contains": "~CP",
        "exclude_name": "Blueno",
        "order_bottom": true,
        "destination": "hand",
@@ -3689,7 +3689,7 @@
     },
     {
      "timing": "trigger",
-     "require_leader_trait": "CP",
+     "require_leader_trait": "~CP",
      "ops": [
       {
        "op": "draw",
@@ -3723,7 +3723,7 @@
     },
     {
      "timing": "trigger",
-     "require_leader_trait": "CP",
+     "require_leader_trait": "~CP",
      "ops": [
       {
        "op": "return_to_bottom",
@@ -3756,7 +3756,7 @@
     },
     {
      "timing": "trigger",
-     "require_leader_trait": "CP",
+     "require_leader_trait": "~CP",
      "ops": [
       {
        "op": "draw",
@@ -3802,7 +3802,7 @@
     },
     {
      "timing": "trigger",
-     "require_leader_trait": "CP",
+     "require_leader_trait": "~CP",
      "ops": [
       {
        "op": "rest_character",

@@ -19,7 +19,7 @@ from harness import (
     take_trigger,
 )
 
-YELLOW_OPP = "OP03-099"  # yellow Leader: can play Ten Finger Pistol (K.O. cost 5 or less)
+YELLOW_OPP = "OP15-098"  # yellow Leader: can play Ten Finger Pistol (K.O. cost 5 or less)
 BLUE_OPP = "OP18-041"  # blue Leader: can play Mr.9 (return cost 2 or less to hand)
 
 

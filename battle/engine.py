@@ -1432,7 +1432,11 @@ def has_continuous_protection(
     inst = next((c for c in player.characters if c.iid == iid), None)
     if not inst:
         return False
-    if kind == "cannot_be_ko" and (getattr(inst, "cannot_be_ko", False) or getattr(inst, "effect_ko_shields", None)):
+    # 「This Character cannot be K.O.'d by effects」(OP03-088): your own effects too, so it is checked apart.
+    any_source_only = kind == "cannot_be_ko_any_source"
+    if any_source_only:
+        kind = "cannot_be_ko"
+    elif kind == "cannot_be_ko" and (getattr(inst, "cannot_be_ko", False) or getattr(inst, "effect_ko_shields", None)):
         return True
     if kind == "cannot_be_rested" and getattr(inst, "cannot_be_rested", False):
         return True
@@ -1450,6 +1454,8 @@ def has_continuous_protection(
             if ability.get("on_opp_blocker") or ability.get("on_opp_blocker_or_event"):
                 continue
             ops = [o for o in (ability.get("ops") or []) if str(o.get("op") or "") == kind and not o.get("battle_only")]
+            if any_source_only:
+                ops = [o for o in ops if o.get("any_source") and str(o.get("target_kind") or "") == "self"]
             ops = [o for o in ops if o.get("opp_effect_base_power_lte") is None or _source_char_base_power_lte(
                 state, seat, source, int(o["opp_effect_base_power_lte"]), catalog)]
             ops = [o for o in ops if not o.get("source_char_lacks_attribute") or _source_char_lacks_attribute(
@@ -1467,6 +1473,8 @@ def has_continuous_protection(
             ):
                 continue
             return True
+    if any_source_only:
+        return False
     return _field_protection_aura(state, seat, inst, kind, catalog)
 
 
@@ -4130,7 +4138,12 @@ def fire_on_opp_ko(
                     ops.append(oo)
             if not ops:
                 continue
-            if once:
+            if once and ab.get("optional"):
+                # Declining (or not paying) keeps it for a later K.O. this turn (OP03-076 Q&A):
+                # mark it used only once the cost is paid.
+                at = max((i + 1 for i, o in enumerate(ops) if o.get("as_cost")), default=0)
+                ops.insert(at, {"op": "mark_on_opp_ko_used", "source_iid": source_iid, "card_id": card_id})
+            elif once:
                 if inst is None:
                     watcher.leader_on_opp_ko_used = True
                 else:
@@ -4302,8 +4315,7 @@ def _info_has_color(info: dict[str, Any], needle: str) -> bool:
     return bool(expanded & blob)
 
 
-def _info_has_trait(info: dict[str, Any], trait: str) -> bool:
-    opts = [t.strip() for t in str(trait or "").split("|") if t.strip()] or [str(trait or "").strip()]
+def _trait_values(info: dict[str, Any]) -> list[str]:
     raw: list[Any] = []
     for key in ("traits", "traits_en", "trait", "trait_en"):
         v = info.get(key)
@@ -4311,10 +4323,40 @@ def _info_has_trait(info: dict[str, Any], trait: str) -> bool:
             raw.extend(v)
         elif v:
             raw.append(v)
-    traits = " ".join(str(x or "") for x in raw).lower()
+    return [str(x or "").strip().lower() for x in raw if str(x or "").strip()]
+
+
+def trait_keys_hit(info: dict[str, Any], opt: str, keys: Any = None) -> bool:
+    """Does the card have type ``opt`` (or one of its alias ``keys``)?
+
+    Scripts mode follows the comprehensive rules: ``{Navy}`` names the whole
+    type, so it does not match "Former Navy" / "Neo Navy" (OP03-089 Q&A).
+    A leading ``~`` marks the card text's 「type including "X"」, which is a
+    substring match.  Legacy (parsed-text) mode keeps the old substring match.
+    """
+    opt = str(opt or "").strip()
+    substring = opt.startswith("~")
+    if substring:
+        opt = opt[1:].strip()
+    if not opt:
+        return True
+    if keys is None:
+        keys = (opt,)
+    keys = [str(k).lstrip("~").strip().lower() for k in keys if str(k).strip()]
+    vals = _trait_values(info)
+    if substring or not _cs_scripts_mode():
+        blob = " ".join(vals)
+        return any(k in blob for k in keys)
+    return any(k in vals for k in keys)
+
+
+def _info_has_trait(info: dict[str, Any], trait: str) -> bool:
+    opts = [t.strip() for t in str(trait or "").split("|") if t.strip()] or [str(trait or "").strip()]
     for opt in opts:
-        keys = _trait_aliases(opt)
-        if any(k.lower() in traits for k in keys):
+        sub = opt.startswith("~")
+        base = opt[1:].strip() if sub else opt
+        keys = _trait_aliases(base)
+        if trait_keys_hit(info, ("~" if sub else "") + base, keys):
             return True
     return False
 
@@ -4474,6 +4516,18 @@ def _activate_spec_legal(
         if not ok:
             return False
     return True
+
+
+def _no_leader_attack_on_play_turn(state: MatchState, seat: int, ch: CardInst, catalog: CatalogFn) -> bool:
+    from battle.effect_library import get_card_entry
+
+    if effects_negated_now(state, seat, ch.iid, catalog):
+        return False
+    return any(
+        isinstance(o, dict) and o.get("op") == "cannot_attack_leader_on_play_turn"
+        for ab in (get_card_entry(ch.card_id).get("abilities") or [])
+        for o in (ab.get("ops") or [])
+    )
 
 
 def _character_cannot_attack(
@@ -4909,6 +4963,9 @@ def legal_actions(state: MatchState, seat: int, catalog: CatalogFn) -> list[dict
                     for t in taunt_tgts:
                         actions.append({"type": "attack", "attacker_iid": ch.iid, "target_iid": t})
                 continue
+            if can_leader and ch.summoning_sick and _no_leader_attack_on_play_turn(state, seat, ch, catalog):
+                # 「This Character cannot attack a Leader on the turn in which it is played」(OP03-004).
+                can_leader = False
             if can_leader:
                 if not getattr(player, "cannot_attack_opp_leader", False):
                     actions.append({"type": "attack", "attacker_iid": ch.iid, "target_iid": "leader"})
@@ -5752,12 +5809,6 @@ def _declare_attack(
                     _run_pending_effect(state, pending, catalog)
             finally:
                 state._attack_target_iid = None
-    if attacker_iid == "leader":
-        if _fire_board_timing(state, seat, "on_own_leader_battle", catalog):
-            if state.status != "playing":
-                return {"ok": True}
-            if _pending_interactive(state):
-                return {"ok": True}
     power = inst_power(state, seat, attacker_iid, catalog)
     blockerless = bool(
         attacker_info
@@ -5776,6 +5827,17 @@ def _declare_attack(
         declared_power=power,
         combat_phase="counter" if blockerless else "block",
     )
+    # 「When this Leader attacks」(OP03-001): after [When Attacking]; the attack exists so an
+    # interactive prompt here resumes into Block/Counter like a [When Attacking] prompt does.
+    if attacker_iid == "leader":
+        if _fire_board_timing(state, seat, "on_own_leader_battle", catalog):
+            if state.status != "playing":
+                return {"ok": True}
+            if _pending_interactive(state):
+                state.touch()
+                return {"ok": True}
+        if state.attack is not None:
+            state.attack.declared_power = inst_power(state, seat, attacker_iid, catalog)
     # Keep phase=main while When Attacking is interactive; then 【对方攻击时】 → Block/Counter.
     _try_enter_combat_steps(state, catalog)
     if state.status != "playing":
@@ -6120,6 +6182,90 @@ def _deal_one_life_damage(
         fire_on_life_damage(state, seat, catalog)
     except Exception:
         pass
+    hooks = _deal_damage_hooks(state, seat, catalog)
+    if hooks:
+        resume = {"seat": seat, "card_id": card_id, "banish": banish, "remaining_hits": int(remaining_hits or 0)}
+        if _run_damage_hooks(state, hooks, resume, catalog):
+            return True
+    return _finish_life_damage_card(state, seat, card_id, catalog, banish=banish, remaining_hits=remaining_hits)
+
+
+def _deal_damage_hooks(state: MatchState, dmg_seat: int, catalog: CatalogFn) -> list[dict[str, Any]]:
+    """Attacker-side 「When this Character's attack deals damage to your opponent's Life」/「When you deal damage
+    to your opponent's Life」watchers (OP03-040/041/043/047/051). Q&A: they resolve before that Life card's
+    [Trigger], and fire once per attack even with [Double Attack] (OP03-043)."""
+    from battle.effect_library import ability_is_runnable, get_abilities
+
+    atk = state.attack
+    if atk is None or not atk.attacker_iid:
+        return []
+    atk_seat = int(atk.attacker_seat)
+    if atk_seat == dmg_seat:
+        return []
+    p = state.player(atk_seat)
+    done = getattr(p, "_dmg_hooks_done", None)
+    if not isinstance(done, set):
+        done = set()
+        p._dmg_hooks_done = done  # type: ignore[attr-defined]
+    sources = [("leader", p.leader_card_id, int(p.leader_don or 0))]
+    sources.extend((c.iid, c.card_id, int(c.don_attached or 0)) for c in p.characters)
+    out: list[dict[str, Any]] = []
+    for src, cid, don in sources:
+        if effects_negated_now(state, atk_seat, src, catalog):
+            continue
+        for ab in get_abilities(cid, "your_turn"):
+            ton = str(ab.get("trigger_on") or "")
+            if ton not in {"own_attack_dealt_damage", "you_dealt_damage"} or not ability_is_runnable(ab):
+                continue
+            if ton == "own_attack_dealt_damage" and atk.attacker_iid != src:
+                continue
+            key = (int(state.turn_number or 0), str(atk.attacker_iid), src, ton)
+            if key in done:
+                continue
+            if not _ability_board_conditions_ok(state, atk_seat, ab, catalog, don_attached=don, source_iid=src):
+                continue
+            done.add(key)
+            ops = [dict(o, source_iid=src, card_id=cid) for o in (ab.get("ops") or []) if isinstance(o, dict)]
+            out.append({"seat": atk_seat, "src": src, "card_id": cid, "ops": ops, "optional": bool(ab.get("optional"))})
+    return out
+
+
+def _run_damage_hooks(state: MatchState, hooks: list[dict[str, Any]], resume: dict[str, Any], catalog: CatalogFn) -> bool:
+    """Run damage hooks in order; an optional one asks its controller first. True if paused."""
+    from battle.effects import apply_ops
+
+    for i, hook in enumerate(hooks):
+        if hook.get("optional"):
+            state.pending_choice = PendingChoice(
+                seat=int(hook["seat"]),
+                card_id=str(hook["card_id"]),
+                source_iid=str(hook["src"]),
+                target_kind="self",
+                options=[str(hook["src"])],
+                remaining_ops=[{"op": "_deal_damage_hook", "hook": hook, "rest": hooks[i + 1:], "resume": resume}],
+                optional=True,
+                summary="Use this effect?",
+                purpose="deal_damage_hook",
+            )
+            state.add_log({"key": "play.log.choice_offer", "name": state.player(int(hook["seat"])).username})
+            state.touch()
+            return True
+        for line in apply_ops(state, int(hook["seat"]), list(hook["ops"]), catalog):
+            state.add_log(line)
+    return False
+
+
+def _finish_life_damage_card(
+    state: MatchState,
+    seat: int,
+    card_id: str,
+    catalog: CatalogFn,
+    *,
+    banish: bool,
+    remaining_hits: int,
+) -> bool:
+    """The damaged Life card goes to the trash ([Banish]), offers its [Trigger], or goes to the hand."""
+    player = state.player(seat)
     if banish:
         player.trash.append(card_id)
         state.add_log("play.log.life_banish", name=player.username, left=len(player.life))
@@ -6395,6 +6541,38 @@ def _resolve_choice(state: MatchState, seat: int, target_iid: str | None, catalo
                     state, dmg_seat, catalog, hits=remaining, banish=banish
                 )
                 if paused:
+                    state.touch()
+                    return {"ok": True}
+        state.touch()
+        if state.status == "playing" and not _pending_interactive(state):
+            _finish_cleared_interactive(state, catalog)
+        return {"ok": True}
+    if pending.purpose == "deal_damage_hook":
+        if target_iid is not None and target_iid not in pending.options:
+            return {"ok": False, "error": "Invalid choice target."}
+        from battle.effects import apply_ops as _apply_hook_ops
+
+        data = (pending.remaining_ops or [{}])[0]
+        hook = dict(data.get("hook") or {})
+        resume = dict(data.get("resume") or {})
+        state.pending_choice = None
+        if target_iid is not None:
+            for line in _apply_hook_ops(state, int(hook.get("seat", seat)), list(hook.get("ops") or []), catalog):
+                state.add_log(line)
+        dmg_seat = int(resume.get("seat", 0))
+        remaining = int(resume.get("remaining_hits") or 0)
+        banish = bool(resume.get("banish"))
+        if state.status == "playing" and _run_damage_hooks(state, list(data.get("rest") or []), resume, catalog):
+            return {"ok": True}
+        if state.status == "playing":
+            paused = _finish_life_damage_card(
+                state, dmg_seat, str(resume.get("card_id") or ""), catalog, banish=banish, remaining_hits=remaining
+            )
+            if paused:
+                state.touch()
+                return {"ok": True}
+            if remaining > 0 and state.status == "playing":
+                if _deal_leader_damage_batch(state, dmg_seat, catalog, hits=remaining, banish=banish):
                     state.touch()
                     return {"ok": True}
         state.touch()
@@ -6898,6 +7076,10 @@ def _resolve_search(state: MatchState, seat: int, picks: list[int], catalog: Cat
                 )
             else:
                 state.add_log({"key": "play.log.searches", "name": player.username, "n": len(selected)})
+        elif str(pending.destination or "hand") == "trash":
+            # 「Look at 5 cards … and trash up to 2 cards」(OP03-083): picks go to the trash.
+            player.trash.extend(selected)
+            state.add_log({"key": "play.log.trashes_many", "name": player.username, "n": len(selected)})
         elif str(pending.destination or "hand") == "life":
             from battle.effects import _place_cid_on_life
 

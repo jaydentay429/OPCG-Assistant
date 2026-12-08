@@ -1158,7 +1158,7 @@
        "reveal_adds": true,
        "trait_any": [
         "Land of Wano",
-        "Whitebeard Pirates"
+        "~Whitebeard Pirates"
        ]
       },
       {
@@ -1221,7 +1221,7 @@
        "from_zone": "hand",
        "trait_any": [
         "Cross Guild",
-        "Baroque Works"
+        "~Baroque Works"
        ],
        "cost_lte": 5
       }
@@ -1419,7 +1419,7 @@
        "reveal_adds": true,
        "trait_any": [
         "Cross Guild",
-        "Baroque Works"
+        "~Baroque Works"
        ],
        "exclude_name": "Mr.3(Galdino)"
       }

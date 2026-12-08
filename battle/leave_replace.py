@@ -33,9 +33,10 @@ def _has_trait(info: dict[str, Any], trait: str) -> bool:
         "超新星": ("supernovas", "超新星"),
         "film": ("film", "FILM"),
     }
-    keys = aliases.get(needle, (trait,))
-    blob = _trait_blob(info)
-    return any(k.lower() in blob for k in keys)
+    from battle.engine import trait_keys_hit
+
+    keys = aliases.get(needle.lstrip("~").strip(), (trait,))
+    return trait_keys_hit(info, trait, keys)
 
 
 def _printed_cost(info: dict[str, Any]) -> int:

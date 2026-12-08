@@ -1174,7 +1174,7 @@
     {
      "timing": "on_opponent_attack",
      "once": true,
-     "require_own_chars_all_trait": "GERMA",
+     "require_own_chars_all_trait": "~GERMA",
      "ops": [
       {
        "op": "buff",
@@ -1237,7 +1237,7 @@
    ],
    "abilities": [
     {
-     "require_own_chars_all_trait": "GERMA",
+     "require_own_chars_all_trait": "~GERMA",
      "ops": [
       {
        "op": "cannot_be_ko",
@@ -1254,7 +1254,7 @@
      "status": "verified"
     },
     {
-     "require_own_chars_all_trait": "GERMA",
+     "require_own_chars_all_trait": "~GERMA",
      "ops": [
       {
        "op": "cannot_be_ko",
@@ -1288,7 +1288,7 @@
        "destination": "hand",
        "reveal_adds": true,
        "trash_rest": true,
-       "trait_contains": "GERMA"
+       "trait_contains": "~GERMA"
       }
      ],
      "status": "verified"

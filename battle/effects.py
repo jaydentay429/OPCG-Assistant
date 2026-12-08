@@ -1433,20 +1433,33 @@ def _victim_on_ko_ops(
     return out
 
 
+def _trait_op_value(op: dict[str, Any]) -> str:
+    """``trait_contains`` (whole type) or ``trait_includes`` (substring, ``~``)."""
+    tc = str(op.get("trait_contains") or "").strip()
+    if tc:
+        return tc
+    ti = str(op.get("trait_includes") or "").strip()
+    return ("~" + ti.lstrip("~")) if ti else ""
+
+
+def _trait_op_hit(info: dict[str, Any], trait: str) -> bool:
+    from battle.engine import _info_has_trait
+
+    return _info_has_trait(info, trait)
+
+
 def _trash_to_bottom_matches(owner, op: dict[str, Any], catalog) -> list[tuple[int, str]]:
     """(index, card id) of trash cards that a trash_to_bottom op may pick."""
     want = str(op.get("card_type") or "any").lower()
-    trait = str(op.get("trait_contains") or op.get("trait_includes") or "").lower()
+    trait = _trait_op_value(op)
     out: list[tuple[int, str]] = []
     for i, cid in enumerate(owner.trash):
         info = catalog(cid) or {}
         ct = card_type_of(info)
         if want not in {"any", ""} and ct != want:
             continue
-        if trait:
-            traits = " ".join(str(x or "") for x in (info.get("traits") or []) + (info.get("traits_en") or [])).lower()
-            if trait not in traits:
-                continue
+        if trait and not _trait_op_hit(info, trait):
+            continue
         pc = _printed_cost(info)
         if op.get("cost_gte") is not None and pc < int(op["cost_gte"]):
             continue
@@ -5699,7 +5712,6 @@ def _hand_card_matches_play_op(info: dict[str, Any], op: dict[str, Any]) -> bool
     if trait_any:
         needle_trait = "|".join([needle_trait] + trait_any) if needle_trait else "|".join(trait_any)
     if needle_trait:
-        traits = _card_trait_blob(info)
         aliases = {
             "impel down": ("impel down", "推進城", "推进城", "インペルダウン"),
             "推進城": ("impel down", "推進城", "推进城", "インペルダウン"),
@@ -5725,8 +5737,10 @@ def _hand_card_matches_play_op(info: dict[str, Any], op: dict[str, Any]) -> bool
         trait_opts = [x.strip() for x in needle_trait.split("|") if x.strip()]
 
         def _trait_hit(opt: str) -> bool:
-            keys = aliases.get(opt, (opt,))
-            return any(k.lower() in traits for k in keys)
+            from battle.engine import trait_keys_hit
+
+            keys = aliases.get(opt.lstrip("~").strip(), (opt,))
+            return trait_keys_hit(info, opt, keys)
 
         trait_hit = any(_trait_hit(opt) for opt in trait_opts)
         if op.get("trait_or_attribute") and (needle_trait or attr_opts):
@@ -8065,6 +8079,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                             continue
                         if any(e.get("any_source") for e in (getattr(hit, "effect_ko_shields", None) or [])):
                             continue
+                        if has_continuous_protection(state, owner_seat, hit.iid, "cannot_be_ko_any_source", catalog):
+                            continue
                     except Exception:
                         if getattr(hit, "cannot_be_ko", False) and by_opp:
                             continue
@@ -8262,6 +8278,10 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     )
                 if any(e.get("any_source") for e in (getattr(hit, "effect_ko_shields", None) or [])):
                     protected = True
+                from battle.engine import has_continuous_protection as _hcp
+
+                if _hcp(state, owner_seat, hit.iid, "cannot_be_ko_any_source", catalog):
+                    protected = True
                 if protected:
                     logs.append({"key": "play.log.effect_unsupported", "id": "cannot_be_ko"})
                     if op.get("as_cost"):
@@ -8390,7 +8410,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             tk = str(op.get("target_kind") or "opponent_character")
             filters = {
                 k: op[k]
-                for k in ("cost_lte", "cost_eq", "cost_gte")
+                for k in ("cost_lte", "cost_eq", "cost_gte", "require_no_effect")
                 if op.get(k) is not None
             }
             while remaining > 0:
@@ -9495,7 +9515,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 target = src
             if not target and tk and tk != "self":
                 filters: dict[str, Any] = {}
-                for key in ("cost_lte", "cost_eq", "cost_gte", "power_lte", "base_power_lte", "base_power_eq"):
+                for key in ("cost_lte", "cost_eq", "cost_gte", "power_lte", "power_gte", "base_power_lte", "base_power_eq"):
                     if op.get(key) is not None:
                         filters[key] = op[key]
                 if op.get("trait_contains"):
@@ -9504,6 +9524,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     filters["name_contains"] = op["name_contains"]
                 if op.get("exclude_name"):
                     filters["exclude_name"] = op["exclude_name"]
+                if op.get("color"):
+                    filters["color"] = op["color"]
                 options = _choice_options(state, seat, tk, catalog, filters or None)
                 if op.get("exclude_self"):
                     src = str(op.get("source_iid") or "")
@@ -10609,7 +10631,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         logs.append({"key": "play.log.return_bottom", "name": owner.username, "n": 1})
                     continue
             want = str(op.get("card_type") or "any").lower()
-            trait = str(op.get("trait_contains") or op.get("trait_includes") or "").lower()
+            trait = _trait_op_value(op)
             name_n = str(op.get("name_contains") or "").strip()
             cost_gte = op.get("cost_gte")
             cost_lte = op.get("cost_lte")
@@ -10622,13 +10644,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 is_event = "event" in cat or cat in {"event", "events"}
                 is_char = "character" in cat
                 ok = want == "any" or (want == "event" and is_event) or (want == "character" and is_char)
-                if ok and trait:
-                    traits = " ".join(
-                        str(x or "") for x in (info.get("traits") or []) + (info.get("traits_en") or [])
-                    ).lower()
-                    # trait_includes: substring match (e.g. "CP")
-                    if trait not in traits:
-                        ok = False
+                # trait_includes: substring match (e.g. "CP")
+                if ok and trait and not _trait_op_hit(info, trait):
+                    ok = False
                 if ok and name_n and not _card_matches_name_contains(info, name_n):
                     ok = False
                 if ok and op.get("power_eq") is not None and _printed_power(info) != int(op["power_eq"]):
@@ -11410,6 +11428,14 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     pass
             elif as_cost:
                 return logs
+        elif kind == "mark_on_opp_ko_used":
+            src = str(op.get("source_iid") or "")
+            if src == "leader":
+                player.leader_on_opp_ko_used = True
+            else:
+                hit = next((c for c in player.characters if c.iid == src), None)
+                if hit is not None:
+                    hit.on_opp_ko_used = True
         elif kind == "trash_life":
             pos = str(op.get("position") or "top")
             as_cost = bool(op.get("as_cost"))
@@ -11426,6 +11452,28 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 if as_cost:
                     return logs
                 continue
+            # 「trash 1 card from the top or bottom of your Life cards」(OP03-100, OP03-109).
+            if pos == "top_or_bottom":
+                tgt = str(op.get("target_iid") or "")
+                if tgt not in {"life:top", "life:bottom"}:
+                    if len(life_owner.life) == 1:
+                        tgt = "life:top"
+                    else:
+                        state.pending_choice = PendingChoice(
+                            seat=seat,
+                            card_id=str(op.get("card_id") or ""),
+                            source_iid=str(op.get("source_iid") or ""),
+                            target_kind="life_position",
+                            options=["life:top", "life:bottom"],
+                            remaining_ops=[dict(op), *queue],
+                            optional=bool(op.get("optional", True)) and not as_cost,
+                            summary=str(op.get("summary") or "Choose Life card (top or bottom)"),
+                            option_labels={"life:top": "Life top", "life:bottom": "Life bottom"},
+                            purpose=purpose_from_op(op),
+                        )
+                        logs.append({"key": "play.log.choice_offer", "name": player.username})
+                        return logs
+                pos = "bottom" if tgt == "life:bottom" else "top"
             moved = 0
             for _ in range(n):
                 if not life_owner.life:
@@ -13431,7 +13479,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 # trash_rest overrides bottom ordering (paper: 其餘放到廢棄區).
                 order_bottom=False if trash_rest else bool(op.get("order_bottom", True)),
                 exclude_name=str(op.get("exclude_name") or (exclude_needles[0] if exclude_needles else "")),
-                destination=destination if destination in {"hand", "play", "life"} else "hand",
+                destination=destination if destination in {"hand", "play", "life", "trash"} else "hand",
                 face=str(op.get("face") or "down"),
                 trash_rest=trash_rest,
                 reveal_adds=reveal_adds,
@@ -13734,6 +13782,9 @@ def _choice_options(state: MatchState, seat: int, target_kind: str, catalog: Cat
         if filters.get("base_cost_lte") is not None and printed > int(filters["base_cost_lte"]):
             continue
         if filters.get("base_cost_eq") is not None and printed != int(filters["base_cost_eq"]):
+            continue
+        want_color = str(filters.get("color") or "").strip()
+        if want_color and catalog and not any(a.lower() in _card_color_blob(info) for a in _color_aliases(want_color)):
             continue
         needle_trait = str(filters.get("trait_contains") or "").strip()
         # 「{X} type Characters or Characters with a [Trigger]」(OP05-002); a negated one has no [Trigger] (Q&A).

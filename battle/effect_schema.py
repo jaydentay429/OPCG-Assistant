@@ -146,6 +146,8 @@ ALLOWED_OPS = frozenset(
         "hand_counter",
         "rule_don_deck_size",
         "rule_deckout_end_of_turn",
+        "rule_deckout_win",
+        "cannot_attack_leader_on_play_turn",
         "rule_ban_events_cost_gte",
         "unsupported",
     }
@@ -545,7 +547,8 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["require_opp_leader_attribute"] = str(raw.get("require_opp_leader_attribute"))[:40]
     if raw.get("trigger_on"):
         ton = str(raw.get("trigger_on") or "").strip().lower()
-        if ton in {"self_rested", "board", "rested_by_opp_char", "rested_by_opp_effect", "opp_char_returned_to_hand", "char_rested_by_own_effect", "drew_by_effect", "life_to_own_hand"}:
+        if ton in {"self_rested", "board", "rested_by_opp_char", "rested_by_opp_effect", "opp_char_returned_to_hand", "char_rested_by_own_effect", "drew_by_effect", "life_to_own_hand",
+                   "own_attack_dealt_damage", "you_dealt_damage"}:
             out["trigger_on"] = ton
 
 
@@ -1574,7 +1577,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             except (TypeError, ValueError):
                 pass
         dest = str(raw.get("destination") or "hand").strip().lower()
-        if dest in {"hand", "play", "life"}:
+        if dest in {"hand", "play", "life", "trash"}:
             op["destination"] = dest
         else:
             op["destination"] = "hand"
@@ -2536,6 +2539,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         op["optional"] = bool(raw.get("optional", True))
         if raw.get("all"):
             op["all"] = True
+        if raw.get("require_no_effect"):
+            op["require_no_effect"] = True
         for key, lo, hi in (("cost_lte", 0, 10), ("cost_eq", 0, 10)):
             if raw.get(key) is not None:
                 try:
@@ -3215,7 +3220,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             if not isinstance(opt, dict):
                 continue
             branch_ops = sanitize_ops_list(list(opt.get("ops") or []), max_ops=6)
-            if not branch_ops:
+            # An explicit empty option is 「do nothing」 for a 「you may」 step (OP03-047).
+            if not branch_ops and not (isinstance(opt.get("ops"), list) and not opt.get("ops")):
                 continue
             entry = {
                     "id": str(opt.get("id") or f"opt{i}")[:20],

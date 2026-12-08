@@ -1253,7 +1253,7 @@
      "ops": [
       {
        "op": "reveal_deck_top",
-       "trait_contains": "Whitebeard Pirates"
+       "trait_contains": "~Whitebeard Pirates"
       },
       {
        "op": "draw",
@@ -2315,7 +2315,7 @@
        "op": "ko",
        "count": 1,
        "target_kind": "own_character",
-       "trait_contains": "Baroque Works",
+       "trait_contains": "~Baroque Works",
        "as_cost": true,
        "optional": true
       },
@@ -2490,14 +2490,14 @@
    "abilities": [
     {
      "timing": "on_play",
-     "require_leader_trait": "Baroque Works",
+     "require_leader_trait": "~Baroque Works",
      "ops": [
       {
        "op": "play_from_hand",
        "count": 1,
        "optional": true,
        "card_type": "character",
-       "trait_contains": "Baroque Works",
+       "trait_contains": "~Baroque Works",
        "cost_lte": 4,
        "from_zone": "trash"
       },
@@ -2506,7 +2506,7 @@
        "count": 1,
        "optional": true,
        "card_type": "character",
-       "trait_contains": "Baroque Works",
+       "trait_contains": "~Baroque Works",
        "cost_eq": 1,
        "from_zone": "trash"
       }
@@ -2552,7 +2552,7 @@
        "op": "grant_cost",
        "amount": 2,
        "target_kind": "all_own",
-       "trait_contains": "Baroque Works",
+       "trait_contains": "~Baroque Works",
        "all": true,
        "optional": false
       }
@@ -2571,7 +2571,7 @@
        "op": "grant_cost",
        "amount": 2,
        "target_kind": "all_own",
-       "trait_contains": "Baroque Works",
+       "trait_contains": "~Baroque Works",
        "all": true,
        "optional": false
       }
@@ -2587,7 +2587,7 @@
    "abilities": [
     {
      "timing": "on_play",
-     "require_leader_trait": "Baroque Works",
+     "require_leader_trait": "~Baroque Works",
      "ops": [
       {
        "op": "search_deck",
@@ -2598,7 +2598,7 @@
        "reveal_adds": true,
        "exclude_name": "Miss.Valentine(Mikita)",
        "trash_rest": true,
-       "trait_contains": "Baroque Works"
+       "trait_contains": "~Baroque Works"
       }
      ],
      "status": "verified"
@@ -2611,7 +2611,7 @@
    "abilities": [
     {
      "timing": "on_ko",
-     "require_leader_trait": "Baroque Works",
+     "require_leader_trait": "~Baroque Works",
      "ops": [
       {
        "op": "draw",
@@ -2723,7 +2723,7 @@
        "count": 1,
        "optional": true,
        "card_type": "character",
-       "trait_contains": "Baroque Works",
+       "trait_contains": "~Baroque Works",
        "cost_lte": 5,
        "exclude_name": "Mr.2.Bon.Kurei(Bentham)",
        "from_zone": "hand_or_trash"
@@ -2769,7 +2769,7 @@
        "count": 1,
        "optional": true,
        "card_type": "character",
-       "trait_contains": "Baroque Works",
+       "trait_contains": "~Baroque Works",
        "cost_lte": 8
       }
      ],
@@ -2902,7 +2902,7 @@
        "op": "grant_cost",
        "amount": 3,
        "target_kind": "all_own",
-       "trait_contains": "Baroque Works",
+       "trait_contains": "~Baroque Works",
        "all": true,
        "optional": false,
        "duration": "until_opp_turn_end"
@@ -2941,7 +2941,7 @@
        "reveal_adds": true,
        "exclude_name": "Disappointed?",
        "trash_rest": true,
-       "trait_contains": "Baroque Works"
+       "trait_contains": "~Baroque Works"
       }
      ],
      "status": "verified"
@@ -2958,7 +2958,7 @@
        "reveal_adds": true,
        "exclude_name": "Disappointed?",
        "trash_rest": true,
-       "trait_contains": "Baroque Works"
+       "trait_contains": "~Baroque Works"
       }
      ],
      "status": "verified"

@@ -1637,7 +1637,7 @@
        "count": 1,
        "optional": true,
        "position": "top",
-       "require_leader_trait": "Baroque Works"
+       "require_leader_trait": "~Baroque Works"
       }
      ],
      "status": "verified"
@@ -1776,7 +1776,7 @@
    "abilities": [
     {
      "timing": "on_play",
-     "require_leader_trait": "Baroque Works",
+     "require_leader_trait": "~Baroque Works",
      "ops": [
       {
        "op": "deny_attack",
@@ -1825,7 +1825,7 @@
        "order_bottom": true,
        "destination": "hand",
        "reveal_adds": true,
-       "trait_contains": "Baroque Works"
+       "trait_contains": "~Baroque Works"
       }
      ],
      "status": "verified"
@@ -2064,7 +2064,7 @@
       {
        "op": "trash",
        "target_kind": "own_character",
-       "trait_contains": "Baroque Works",
+       "trait_contains": "~Baroque Works",
        "exclude_self": true,
        "as_cost": true,
        "optional": false
@@ -2421,7 +2421,7 @@
        "cost_lte": 2,
        "exclude_name": "Stussy",
        "trash_rest": true,
-       "trait_contains": "CP"
+       "trait_contains": "~CP"
       }
      ],
      "status": "verified"

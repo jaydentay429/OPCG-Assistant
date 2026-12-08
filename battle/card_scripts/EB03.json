@@ -1108,7 +1108,7 @@
     {
      "timing": "on_play",
      "optional": true,
-     "require_only_own_chars_trait": "GERMA",
+     "require_only_own_chars_trait": "~GERMA",
      "require_chars_gte": 1,
      "ops": [
       {
@@ -1286,7 +1286,7 @@
        "op": "trash_to_bottom",
        "count": 2,
        "owner": "self",
-       "trait_contains": "CP",
+       "trait_contains": "~CP",
        "as_cost": true
       },
       {

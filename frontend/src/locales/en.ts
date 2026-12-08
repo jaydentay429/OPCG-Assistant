@@ -957,6 +957,7 @@ const dict: Record<string, string> = {
   "play.log.sets_life": "{name} sets {n} Life",
   "play.log.starts_turn1": "{name} starts turn 1",
   "play.log.decks_out": "{name} decks out",
+  "play.log.decks_out_win": "{name}'s deck is empty: {name} wins by card effect",
   "play.log.concedes": "{name} concedes",
   "play.log.battle_cancelled": "Battle cancelled (attacker or target left the field)",
   "play.log.first_turn_no_attack": "{name}'s first turn — no attacks",

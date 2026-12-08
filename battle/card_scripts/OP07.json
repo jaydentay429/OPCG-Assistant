@@ -2129,7 +2129,7 @@
        "count": 2,
        "owner": "self",
        "card_type": "any",
-       "trait_contains": "CP",
+       "trait_contains": "~CP",
        "as_cost": true
       },
       {
@@ -2383,7 +2383,7 @@
        "count": 2,
        "owner": "self",
        "card_type": "any",
-       "trait_contains": "CP",
+       "trait_contains": "~CP",
        "as_cost": true
       },
       {
@@ -2453,7 +2453,7 @@
        "count": 1,
        "optional": true,
        "target_kind": "own_character",
-       "trait_contains": "CP",
+       "trait_contains": "~CP",
        "require_trash_gte": 10
       }
      ],

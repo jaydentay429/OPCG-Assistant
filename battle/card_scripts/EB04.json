@@ -1513,7 +1513,7 @@
    "abilities": [
     {
      "once": true,
-     "require_leader_trait": "Navy",
+     "require_leader_trait": "~Navy",
      "ops": [
       {
        "op": "replace_leave",
@@ -1529,7 +1529,7 @@
     },
     {
      "once": true,
-     "require_leader_trait": "Navy",
+     "require_leader_trait": "~Navy",
      "ops": [
       {
        "op": "replace_leave",
@@ -1643,7 +1643,7 @@
    "status": "reviewed",
    "abilities": [
     {
-     "require_leader_trait": "CP",
+     "require_leader_trait": "~CP",
      "ops": [
       {
        "op": "buff_self",
@@ -1662,7 +1662,7 @@
      "status": "verified"
     },
     {
-     "require_leader_trait": "CP",
+     "require_leader_trait": "~CP",
      "ops": [
       {
        "op": "buff_self",

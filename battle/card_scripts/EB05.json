@@ -1353,7 +1353,7 @@
    "abilities": [
     {
      "timing": "on_play",
-     "require_leader_trait": "Baroque Works",
+     "require_leader_trait": "~Baroque Works",
      "require_opp_char_cost_eq": 0,
      "ops": [
       {
@@ -1380,7 +1380,7 @@
        "count": 1,
        "optional": true,
        "target_kind": "own_character",
-       "trait_contains": "Baroque Works"
+       "trait_contains": "~Baroque Works"
       }
      ],
      "status": "verified"
@@ -1396,7 +1396,7 @@
        "destination": "hand",
        "reveal_adds": true,
        "trash_rest": true,
-       "trait_contains": "Baroque Works"
+       "trait_contains": "~Baroque Works"
       }
      ],
      "status": "verified"
@@ -1537,7 +1537,7 @@
        "op": "ko",
        "count": 1,
        "target_kind": "own_character",
-       "trait_contains": "Baroque Works",
+       "trait_contains": "~Baroque Works",
        "as_cost": true,
        "optional": false
       },

@@ -957,6 +957,7 @@ const dict: Record<string, string> = {
   "play.log.sets_life": "{name} 設置 {n} 點生命",
   "play.log.starts_turn1": "{name} 開始第 1 回合",
   "play.log.decks_out": "{name} 卡組耗盡",
+  "play.log.decks_out_win": "{name} 卡組耗盡，按卡牌效果獲勝",
   "play.log.concedes": "{name} 認輸",
   "play.log.battle_cancelled": "戰鬥取消（攻擊方或被攻擊對象已離場）",
   "play.log.first_turn_no_attack": "{name} 的第一回合 — 不可攻擊",
