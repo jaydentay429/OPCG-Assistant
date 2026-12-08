@@ -85,6 +85,8 @@ def test_every_printed_timing_is_scripted(cid):
     text = re.sub(r"(?:with|without|and) an? \[(?:Trigger|When Attacking|On Play)\]", "", text)
     # "when your opponent activates an Event or [Trigger]" (OP11-102) watches the opponent's Trigger.
     text = re.sub(r"activates an Event or \[Trigger\]", "", text)
+    # "When a [Trigger] activates" (OP05-109) watches any Trigger.
+    text = re.sub(r"[Ww]hen a \[Trigger\] activates", "", text)
     # "Your [On Play] effects are negated" (OP09-081) names other cards' effects.
     text = re.sub(r"\[On Play\] effects are negated", "", text)
     for tag, timing in _TAG_TIMINGS.items():

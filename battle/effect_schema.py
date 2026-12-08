@@ -101,6 +101,8 @@ ALLOWED_OPS = frozenset(
         "rest_opponent_char_or_don",
         "cannot_take_life",
         "skip_untap",
+        "prevent_refresh",
+        "trash_to_deck_shuffle",
         "reorder_life",
         "negate_effects",
         "negate_on_play",
@@ -541,7 +543,7 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["require_opp_leader_attribute"] = str(raw.get("require_opp_leader_attribute"))[:40]
     if raw.get("trigger_on"):
         ton = str(raw.get("trigger_on") or "").strip().lower()
-        if ton in {"self_rested", "board", "rested_by_opp_char", "rested_by_opp_effect", "opp_char_returned_to_hand", "char_rested_by_own_effect"}:
+        if ton in {"self_rested", "board", "rested_by_opp_char", "rested_by_opp_effect", "opp_char_returned_to_hand", "char_rested_by_own_effect", "drew_by_effect", "life_to_own_hand"}:
             out["trigger_on"] = ton
 
 
@@ -1090,6 +1092,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                 op["trait_contains"] = str(raw.get("trait_contains"))[:80]
             if raw.get("require_trigger"):
                 op["require_trigger"] = True
+            if raw.get("trait_or_trigger"):
+                op["trait_or_trigger"] = True
             if raw.get("trait_includes"):
                 op["trait_includes"] = str(raw.get("trait_includes"))[:40]
             trait_any = raw.get("trait_any")
@@ -2314,7 +2318,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                 op["rest_trait_contains"] = str(raw.get("rest_trait_contains"))[:40]
         if cost == "self_power_minus":
             apply_to = str(raw.get("apply_to") or "").strip().lower()
-            if apply_to in {"self", "leader", "source"}:
+            if apply_to in {"self", "leader", "source", "target"}:
                 op["apply_to"] = apply_to
         if cost == "flip_life":
             face = str(raw.get("face") or "up").strip().lower()
@@ -2326,6 +2330,11 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["trait_contains"] = str(raw.get("trait_contains"))[:40]
         if raw.get("rest_trait_contains"):
             op["rest_trait_contains"] = str(raw.get("rest_trait_contains"))[:40]
+        if raw.get("rest_exclude_name"):
+            op["rest_exclude_name"] = str(raw.get("rest_exclude_name"))[:40]
+        for key in ("rest_cost_gte", "power_gte"):
+            if raw.get(key) is not None:
+                op[key] = max(0, min(20000, int(raw.get(key) or 0)))
         if raw.get("name_contains"):
             op["name_contains"] = str(raw.get("name_contains"))[:80]
         if raw.get("rest_name_contains"):
@@ -2418,6 +2427,17 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         op["duration"] = "turn"
         if raw.get("summary"):
             op["summary"] = str(raw.get("summary"))[:160]
+    if kind == "trash_to_deck_shuffle":
+        op["count"] = max(1, min(60, int(raw.get("count") or 1)))
+        if raw.get("as_cost"):
+            op["as_cost"] = True
+        op["optional"] = bool(raw.get("optional", False))
+    if kind == "prevent_refresh":
+        tk = str(raw.get("target_kind") or "any_character").strip()
+        op["target_kind"] = tk if tk in {"any_character", "own_character", "opponent_character"} else "any_character"
+        if raw.get("cost_lte") is not None:
+            op["cost_lte"] = max(0, min(10, int(raw.get("cost_lte") or 0)))
+        op["optional"] = False
     if kind == "skip_untap":
         op["count"] = max(1, min(5, int(raw.get("count") or 1)))
         if raw.get("same_target_as_prior"):

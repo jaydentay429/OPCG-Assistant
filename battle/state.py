@@ -382,6 +382,9 @@ class MatchState:
     # Event paused on a choice (scripts mode): the rest of its after-effects run once it clears.
     # Shape: {"seat": int, "cid": str, "step": int} (0 armed draw, 1 own on_event watchers, 2 opponent watchers).
     deferred_event_tail: dict[str, Any] | None = None
+    # 「When a [Trigger] activates」watchers waiting for the Trigger's own choices (OP05-109).
+    # Shape: {"seat": int, "pre_iids": list[str]}
+    deferred_trigger_watchers: dict[str, Any] | None = None
     deferred_don_returned: dict[str, Any] | None = None
     # Last search add disclosure for the opponent (restricted → ids; else count only).
     # Shape: {"seat": int, "n": int, "ids": list[str]}
@@ -396,6 +399,8 @@ class MatchState:
     mulligan_seat: int | None = None
     # End phase pipeline (6-6): your_end → opp_end → cleanup
     end_phase_step: str | None = None
+    # 「Take an extra turn after this one」(OP05-119): seat that takes the next turn again
+    pending_extra_turn_seat: int | None = None
     # Seats that meet defeat conditions pending Ch.9 rule processing
     pending_defeats: dict[int, dict[str, Any]] = field(default_factory=dict)
     rng_seed: int = 0

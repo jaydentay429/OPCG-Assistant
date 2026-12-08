@@ -389,3 +389,18 @@ def test_op06_079_kingdom_of_germa():
     _pick(st, ["hand:0:V:1:1000"])
     _search_pick(st)
     assert st.player(0).hand == ["V:1:1000:GERMA 66"] and st.player(0).stages[0].rested
+
+
+def test_op06_059_trigger_all_to_one_end():
+    st = match(player(0, LEADER, deck=["V:2:2000", "V:3:3000", *DECK]), player(1, OPP))
+    take_trigger(st, 0, "OP06-059")
+    _drain(st)
+    for _ in range(20):
+        if st.pending_search is None:
+            break
+        if st.pending_search.phase == "choose_dest":
+            act(st, 0, {"type": "select_choice", "target_iid": "deck:bottom"})
+        else:
+            act(st, 0, next(a for a in legal_actions(st, 0, catalog) if a["type"] in {"skip_search", "order_search_bottom"}))
+    deck = st.player(0).deck
+    assert len(deck) == 12 and {"V:2:2000", "V:3:3000"} <= set(deck[-5:])

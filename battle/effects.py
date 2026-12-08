@@ -6637,6 +6637,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 return logs
             continue
         kind = str(op.get("op") or "")
+        if op.get("cost_lte_opp_life") and kind in {"ko", "trash", "return_to_hand", "return_to_bottom"}:
+            # 「a cost equal to or less than the number of your opponent's Life cards」(OP05-102), read at resolution.
+            op = dict(op)
+            cap = len(foe.life)
+            op["cost_lte"] = min(int(op["cost_lte"]), cap) if op.get("cost_lte") is not None else cap
         stage_need = op.get("require_own_stage_cost_gte")
         if stage_need is not None:
             need = int(stage_need)
@@ -6978,6 +6983,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 drawn += 1
             if drawn:
                 logs.append({"key": "play.log.draws", "name": player.username, "n": drawn})
+                # 「[Your Turn] When you draw a card outside of your Draw Phase」(OP05-053).
+                queue.extend(_board_watcher_ops(state, seat, catalog, "drew_by_effect", your_turn_only=True))
         elif kind == "opp_rest_don_at_main_start":
             foe.rest_don_at_main_start = int(getattr(foe, "rest_don_at_main_start", 0) or 0) + max(1, int(op.get("count") or 1))
             logs.append({"key": "play.log.effect_applied", "summary": "opp_rest_don_at_main_start"})
@@ -8468,6 +8475,20 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 logs.append({"key": "play.log.trashes", "name": player.username, "n": moved})
             elif optional:
                 continue
+        elif kind == "trash_to_deck_shuffle":
+            # 「You may return 20 cards from your trash to your deck and shuffle it」(OP05-080).
+            import random
+
+            n = max(1, int(op.get("count") or 1))
+            if len(player.trash) < n:
+                if op.get("as_cost"):
+                    return logs
+                continue
+            moved_cards = player.trash[:n]
+            player.trash = player.trash[n:]
+            player.deck.extend(moved_cards)
+            random.shuffle(player.deck)
+            logs.append({"key": "play.log.effect_applied", "summary": f"trash_to_deck:{n}"})
         elif kind == "shuffle_deck":
             import random
 
@@ -8902,6 +8923,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     player.don_given = max(0, int(player.don_given or 0) - take_rest)
                 logs.append({"key": "play.log.return_don", "name": player.username, "n": diff})
             logs.append({"key": "play.log.effect_applied", "summary": "equalize_don_to_opponent"})
+        elif kind == "prevent_refresh":
+            # Continuous (OP05-040): read in the Refresh Phase by engine._static_refresh_locked.
+            continue
         elif kind == "extra_turn":
             # Semantic + soft engine marker: grant an additional own turn after this one.
             setattr(state, "pending_extra_turn_seat", seat)
@@ -9027,6 +9051,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     "include_stage",
                     "include_leader_if_name",
                     "require_trigger",
+                    "trait_or_trigger",
                     "require_no_effect",
                     "exclude_iids",
                     "attr_contains",
@@ -9085,6 +9110,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     "include_stage",
                     "include_leader_if_name",
                     "require_trigger",
+                    "trait_or_trigger",
                     "require_no_effect",
                     "exclude_iids",
                     "attr_contains",
@@ -11336,6 +11362,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             setattr(player, "_last_life_to_hand_count", moved)
             if moved:
                 logs.append({"key": "play.log.draws", "name": hand_owner.username, "n": moved})
+                if hand_owner is player and life_owner is player:
+                    # 「When a card is added to your hand from your Life」(OP05-107).
+                    queue.extend(_board_watcher_ops(state, seat, catalog, "life_to_own_hand", your_turn_only=True))
                 try:
                     from battle.engine import fire_life_leave
 
@@ -13653,7 +13682,10 @@ def _choice_options(state: MatchState, seat: int, target_kind: str, catalog: Cat
         if filters.get("base_cost_lte") is not None and printed > int(filters["base_cost_lte"]):
             continue
         needle_trait = str(filters.get("trait_contains") or "").strip()
-        if needle_trait and catalog and not _info_has_trait(info, needle_trait):
+        # 「{X} type Characters or Characters with a [Trigger]」(OP05-002); a negated one has no [Trigger] (Q&A).
+        trig_alt = bool(filters.get("trait_or_trigger")) and card_has_trigger(info) and not (
+            c.effects_negated or c.effects_negated_until_end)
+        if needle_trait and catalog and not _info_has_trait(info, needle_trait) and not trig_alt:
             continue
         if catalog and (filters.get("trait_all") or filters.get("trait_any")):
             from battle.engine import _op_traits_ok

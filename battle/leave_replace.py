@@ -149,6 +149,13 @@ def _after_return_don_cost(state, seat: int, op: dict[str, Any], catalog, card_i
     _fire_don_returned(state, seat, max(1, int(op.get("don_count") or op.get("count") or 1)), catalog)
 
 
+def _pay_src(op: dict[str, Any], src_inst: CardInst | None, victim: CardInst | None) -> CardInst | None:
+    """``apply_to: target`` (OP05-001): the −power goes on the Character that would be K.O.'d."""
+    if str(op.get("cost") or "") == "self_power_minus" and str(op.get("apply_to") or "") == "target" and victim is not None:
+        return victim
+    return src_inst
+
+
 def _pay_replace_cost(
     owner,
     op: dict[str, Any],
@@ -310,6 +317,8 @@ def _pay_replace_cost(
                 return False
             if src_inst is not None and pick.iid == src_inst.iid:
                 return False
+            if not _rest_other_extra_ok(pick, catalog, op):
+                return False
             if trait_opts:
                 info = (catalog(pick.card_id) if catalog else {}) or {}
                 if not any(_has_trait(info, t) for t in trait_opts):
@@ -328,6 +337,8 @@ def _pay_replace_cost(
                 info = (catalog(c.card_id) if catalog else {}) or {}
                 if not any(_has_trait(info, t) for t in trait_opts):
                     continue
+            if not _rest_other_extra_ok(c, catalog, op):
+                continue
             c.rested = True
             rested += 1
         return rested >= n
@@ -556,8 +567,28 @@ def _rest_other_choice_options(owner, foe, src_inst: CardInst | None, catalog: C
             info = catalog(c.card_id) or {}
             if not any(_has_trait(info, t) for t in trait_opts):
                 continue
+        if not _rest_other_extra_ok(c, catalog, op):
+            continue
         out.append(c.iid)
     return out
+
+
+def _rest_other_extra_ok(c: CardInst, catalog: CatalogFn | None, op: dict[str, Any]) -> bool:
+    """「rest 1 of your Characters with a cost of 3 or more other than [Pica]」(OP05-032)."""
+    if not catalog:
+        return True
+    info = catalog(c.card_id) or {}
+    excl = str(op.get("rest_exclude_name") or "").strip().lower()
+    if excl and excl in _info_name_blob(info, c.card_id):
+        return False
+    if op.get("rest_cost_gte") is not None:
+        try:
+            cost = int(info.get("cost") or 0) + int(getattr(c, "cost_mod", 0) or 0)
+        except (TypeError, ValueError):
+            cost = 0
+        if cost < int(op["rest_cost_gte"]):
+            return False
+    return True
 
 
 def _trash_hand_choice_options(owner, catalog: CatalogFn, op: dict[str, Any]) -> list[str]:
@@ -719,7 +750,7 @@ def finish_optional_replace(
     paid = False
     if accept and victim is not None:
         foe = state.player(state.other(pr.owner_seat))
-        paid = _pay_replace_cost(owner, pr.op, src, catalog=catalog, foe=foe, target_iid=target_iid)
+        paid = _pay_replace_cost(owner, pr.op, _pay_src(pr.op, src, victim), catalog=catalog, foe=foe, target_iid=target_iid)
         if paid:
             _after_return_don_cost(state, pr.owner_seat, pr.op, catalog, pr.card_id)
             if pr.once:
@@ -1057,6 +1088,12 @@ def try_replace_leave(
                     if op.get("base_power_gte") is not None:
                         if _victim_base_power(victim, vinfo) < int(op["base_power_gte"]):
                             continue
+                    if op.get("power_gte") is not None:
+                        # Current power (OP05-001 Q&A: Counter boosts count).
+                        from battle.engine import inst_power
+
+                        if inst_power(state, owner_seat, victim.iid, catalog) < int(op["power_gte"]):
+                            continue
                     if op.get("base_power_lte") is not None:
                         if _victim_base_power(victim, vinfo) > int(op["base_power_lte"]):
                             continue
@@ -1102,7 +1139,7 @@ def try_replace_leave(
                     continue
                 cost = str(op.get("cost") or "trash_life")
                 if bool(op.get("optional", True)):
-                    if cost != "to_life" and not _replace_cost_payable(owner, op, src_inst, catalog, foe):
+                    if cost != "to_life" and not _replace_cost_payable(owner, op, _pay_src(op, src_inst, victim), catalog, foe):
                         continue
                     if _begin_optional_replace(
                         state,
@@ -1135,7 +1172,7 @@ def try_replace_leave(
                         id=victim.card_id,
                     )
                     return True
-                if not _pay_replace_cost(owner, op, src_inst, catalog=catalog, foe=foe):
+                if not _pay_replace_cost(owner, op, _pay_src(op, src_inst, victim), catalog=catalog, foe=foe):
                     continue
                 _mark_once(src_inst, once)
                 _after_return_don_cost(state, owner_seat, op, catalog, card_id)

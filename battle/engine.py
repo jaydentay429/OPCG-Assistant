@@ -415,6 +415,39 @@ def _clear_once_per_turn_flags(player: PlayerState) -> None:
         stg.once_used = False
 
 
+def _static_refresh_locked(state: MatchState, seat: int, catalog: CatalogFn) -> set[str]:
+    """Characters of ``seat`` that a continuous effect keeps rested in this Refresh Phase.
+
+    OP05-040 Birdcage: 「all Characters with a cost of 5 or less do not become active in your and your
+    opponent's Refresh Phases」 (op ``prevent_refresh`` on a static your_turn/opponent_turn ability).
+    """
+    from battle.effect_library import get_abilities
+
+    locked: set[str] = set()
+    for owner_seat in (0, 1):
+        owner = state.player(owner_seat)
+        sources = [(s.iid, s.card_id) for s in owner.stages] + [(c.iid, c.card_id) for c in owner.characters]
+        for src_iid, cid in sources:
+            if effects_negated_now(state, owner_seat, src_iid, catalog):
+                continue
+            for ab in get_abilities(cid):
+                ops = [o for o in (ab.get("ops") or []) if isinstance(o, dict) and o.get("op") == "prevent_refresh"]
+                if not ops or not _ability_board_conditions_ok(state, owner_seat, ab, catalog, source_iid=src_iid):
+                    continue
+                for op in ops:
+                    who = str(op.get("target_kind") or "any_character")
+                    if who.startswith("own") and owner_seat != seat:
+                        continue
+                    if who.startswith("opponent") and owner_seat == seat:
+                        continue
+                    for c in state.player(seat).characters:
+                        cost = effective_character_cost(state, seat, c, catalog)
+                        if op.get("cost_lte") is not None and cost > int(op["cost_lte"]):
+                            continue
+                        locked.add(c.iid)
+    return locked
+
+
 def _begin_turn(state: MatchState, seat: int, catalog: CatalogFn) -> None:
     player = state.player(seat)
     # New turn: Once Per Turn + hand-trash flags reset for both seats.
@@ -439,6 +472,7 @@ def _begin_turn(state: MatchState, seat: int, catalog: CatalogFn) -> None:
     player.leader_power_mod = 0
     skip = set(player.skip_untap_iids)
     player.skip_untap_iids.clear()
+    skip |= _static_refresh_locked(state, seat, catalog)
     for ch in player.characters:
         if ch.iid in skip:
             # Remains rested for this refresh.
@@ -1760,6 +1794,11 @@ def _continue_end_phase(state: MatchState, catalog: CatalogFn) -> dict[str, Any]
             ending = state.player(state.turn_seat)
             ending.turns_completed += 1
             nxt = state.other(state.turn_seat)
+            extra = getattr(state, "pending_extra_turn_seat", None)
+            if extra is not None and int(extra) == state.turn_seat:
+                # Extra turn (OP05-119): the same player takes the next turn.
+                state.pending_extra_turn_seat = None
+                nxt = state.turn_seat
             if nxt == state.first_seat:
                 state.turn_number += 1
             state.turn_seat = nxt
@@ -3283,6 +3322,8 @@ def static_opp_cost_aura(state: MatchState, owner_seat: int, catalog: CatalogFn)
             if op.get("op") == "static_reduce_opp_cost":
                 total += int(op.get("amount") or 0)
     for ch in player.characters:
+        if effects_negated_now(state, controller, ch.iid, catalog):
+            continue
         for ability in static_cost_abilities(ch.card_id, catalog(ch.card_id)):
             if not _ability_board_conditions_ok(
                 state, controller, ability, catalog, don_attached=int(ch.don_attached or 0)
@@ -4576,6 +4617,8 @@ def legal_actions(state: MatchState, seat: int, catalog: CatalogFn) -> list[dict
                 if _blocker_denied(state, state.attack.attacker_seat, ch, catalog):
                     continue
                 actions.append({"type": "block", "blocker_iid": ch.iid})
+        if attacked_iid != "leader" and _leader_can_block(state, seat, catalog):
+            actions.append({"type": "block", "blocker_iid": "leader"})
         return actions
     if state.phase == "counter" and state.attack and state.attack.attacker_seat != seat:
         actions.append({"type": "pass_counter"})
@@ -5552,6 +5595,12 @@ def _finish_cleared_interactive(state: MatchState, catalog: CatalogFn) -> None:
         _fire_don_returned(state, int(ret["seat"]), int(ret["n"]), catalog)
         if state.status != "playing" or _pending_interactive(state):
             return
+    if state.deferred_trigger_watchers is not None:
+        tw = state.deferred_trigger_watchers
+        state.deferred_trigger_watchers = None
+        _fire_trigger_activation_watchers(state, int(tw["seat"]), catalog, set(tw.get("pre_iids") or []))
+        if state.status != "playing" or _pending_interactive(state):
+            return
     if state.deferred_opp_event_seat is not None:
         ev_seat = state.deferred_opp_event_seat
         state.deferred_opp_event_seat = None
@@ -5684,10 +5733,42 @@ def _declare_attack(
     return {"ok": True}
 
 
+def _leader_can_block(state: MatchState, seat: int, catalog: CatalogFn) -> bool:
+    """A Leader printed with [Blocker] (OP05-022) may block while active."""
+    player = state.player(seat)
+    if player.leader_rested or not state.attack:
+        return False
+    if not has_blocker(catalog(player.leader_card_id), None, state=state, owner_seat=seat, catalog=catalog):
+        return False
+    if effects_negated_now(state, seat, "leader", catalog):
+        return False
+    pseudo = CardInst(iid="leader", card_id=player.leader_card_id)
+    return not _blocker_denied(state, state.attack.attacker_seat, pseudo, catalog)
+
+
 def _choose_block(state: MatchState, seat: int, blocker_iid: str | None, catalog: CatalogFn) -> dict[str, Any]:
     if not state.attack:
         return {"ok": False, "error": "No attack."}
-    if blocker_iid:
+    if blocker_iid == "leader":
+        # Leader with [Blocker] (OP05-022): rests and becomes the attack target; losing deals damage (Q&A).
+        player = state.player(seat)
+        if state.attack.target_iid == "leader" or not _leader_can_block(state, seat, catalog):
+            return {"ok": False, "error": "Invalid blocker."}
+        player.leader_rested = True
+        state.attack.blocker_iid = "leader"
+        state.attack.target_iid = "leader"
+        state.add_log("play.log.blocks", name=player.username, id=player.leader_card_id)
+        info = catalog(player.leader_card_id)
+        pending = resolve_ability(
+            state, seat, player.leader_card_id, "leader", rule_timings.ON_BLOCK, info, None, allow_llm=False, catalog=catalog
+        )
+        if pending and pending.ops:
+            _run_pending_effect(state, pending, catalog)
+        _fire_flagged_board_abilities(
+            state, state.attack.attacker_seat if state.attack else state.other(seat), catalog,
+            timings=("your_turn", "opponent_turn"), trigger_on="opp_blocker",
+        )
+    elif blocker_iid:
         player = state.player(seat)
         inst = next((c for c in player.characters if c.iid == blocker_iid), None)
         if not inst:
@@ -6090,6 +6171,8 @@ def _resolve_trigger(state: MatchState, seat: int, accept: bool, catalog: Catalo
                 player.trash.append(card_id)
         if state.status == "playing" and not _pending_interactive(state):
             _fire_trigger_activation_watchers(state, seat, catalog, pre_iids)
+        elif state.status == "playing":
+            state.deferred_trigger_watchers = {"seat": seat, "pre_iids": sorted(pre_iids)}
     else:
         player.hand.append(card_id)
         state.add_log("play.log.trigger_no", name=player.username, id=card_id)

@@ -1689,9 +1689,13 @@
      "timing": "trigger",
      "ops": [
       {
-       "op": "look_deck",
-       "count": 5,
-       "position": "top_or_bottom"
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 0,
+       "order_bottom": false,
+       "destination": "hand",
+       "reveal_adds": false,
+       "to_top_or_bottom": true
       }
      ],
      "status": "verified"

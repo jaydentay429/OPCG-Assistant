@@ -263,7 +263,7 @@ CARDS["OP06-058"] = {"abilities": [
 ]}
 CARDS["OP06-059"] = {"abilities": [
     {"timing": "counter_event", "ops": [buff_turn(1000), draw(1)]},
-    {"timing": "trigger", "ops": [{"op": "look_deck", "count": 5, "position": "top_or_bottom"}]},
+    {"timing": "trigger", "ops": [search(5, max_add=0, to_top_or_bottom=True, reveal_adds=False, order_bottom=False)]},
 ]}
 CARDS["OP06-119"] = {"abilities": [{"timing": "on_play", "ops": [
     search(1, card_type="character", cost_lte=9, exclude_name="Sanji", destination="play", reveal_adds=False)]}]}
