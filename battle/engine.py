@@ -3090,6 +3090,10 @@ def _ability_board_conditions_ok(
                 continue
             if opts and not any(_info_has_trait(catalog(c.card_id), t) for t in opts):
                 continue
+            # ST16-005: 「If you have a rested [Uta]」.
+            rname = str(ability.get("require_rested_own_chars_name") or "").strip()
+            if rname and not _card_name_has(catalog(c.card_id), rname):
+                continue
             rested += 1
         if rested < int(ability["require_rested_own_chars_gte"]):
             return False

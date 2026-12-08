@@ -9699,7 +9699,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     logs.append({"key": "play.log.trashes", "name": foe.username, "id": cid})
                 continue
 
-            def _hand_ok(cid: str) -> bool:
+            trash_color = str(op.get("color") or "").strip().lower()
+
+            def _hand_ok(cid: str, want_color: str = trash_color) -> bool:
                 info = catalog(cid)
                 if require_trigger and not card_has_trigger(info):
                     return False
@@ -9740,7 +9742,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         return False
                     if key.endswith("_eq") and val != need:
                         return False
-                return True
+                # ST19-001: 「trash 1 black {Navy} type card」.
+                return not (want_color and not any(a.lower() in _card_color_blob(info) for a in _color_aliases(want_color)))
 
             if not str(op.get("target_iid") or "").startswith("hand:") and not op.get("_continue_trash"):
                 setattr(player, "_last_trash_hand_count", 0)

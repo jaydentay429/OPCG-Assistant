@@ -399,6 +399,8 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["require_no_own_name_on_field"] = str(raw.get("require_no_own_name_on_field"))[:60]
     if raw.get("require_rested_own_chars_trait"):
         out["require_rested_own_chars_trait"] = str(raw.get("require_rested_own_chars_trait"))[:40]
+    if raw.get("require_rested_own_chars_name"):
+        out["require_rested_own_chars_name"] = str(raw.get("require_rested_own_chars_name"))[:60]
     if raw.get("require_your_turn"):
         out["require_your_turn"] = True
     if raw.get("require_leader_battled_opp_char"):
@@ -2172,6 +2174,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["count"] = max(1, min(20, int(raw.get("count") or 20)))
         if raw.get("require_trigger"):
             op["require_trigger"] = True
+        if raw.get("color"):
+            op["color"] = str(raw.get("color")).strip().lower()[:20]
         if raw.get("trait_contains"):
             op["trait_contains"] = str(raw.get("trait_contains"))[:40]
         if raw.get("name_contains"):
