@@ -8932,6 +8932,16 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 op["require_opp_chars_count_lte"]
             ):
                 continue
+            if op.get("face_down") and hand_owner is foe:
+                # "Trash N cards from your opponent's hand": you pick face-down (OP17-075 Q&A),
+                # so the pick is blind; model it as random cards from the hidden hand.
+                import random
+
+                for _ in range(min(n, len(foe.hand))):
+                    cid = foe.hand.pop(random.randrange(len(foe.hand)))
+                    foe.trash.append(cid)
+                    logs.append({"key": "play.log.trashes", "name": foe.username, "id": cid})
+                continue
 
             def _hand_ok(cid: str) -> bool:
                 info = catalog(cid)

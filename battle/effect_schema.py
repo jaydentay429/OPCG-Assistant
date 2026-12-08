@@ -1970,6 +1970,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
     if kind == "trash_hand":
         op["count"] = max(1, min(10, int(raw.get("count") or 1)))
         op["optional"] = bool(raw.get("optional", True))
+        if raw.get("face_down"):
+            op["face_down"] = True
         if raw.get("as_cost"):
             op["as_cost"] = True
         if raw.get("all"):
