@@ -509,6 +509,609 @@
      "status": "verified"
     }
    ]
+  },
+  "OP17-020": {
+   "fingerprint": "61574829c8e61845",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "ops": [
+      {
+       "op": "choose_one",
+       "as_cost": true,
+       "optional": true,
+       "options": [
+        {
+         "id": "trash",
+         "label": "Trash 1 card from your hand",
+         "require_hand_gte": 1,
+         "ops": [
+          {
+           "op": "trash_hand",
+           "count": 1,
+           "as_cost": true,
+           "optional": true,
+           "owner": "self"
+          }
+         ]
+        },
+        {
+         "id": "don",
+         "label": "Rest 1 of your DON!! cards",
+         "require_don_active_gte": 1,
+         "ops": [
+          {
+           "op": "rest_don",
+           "count": 1,
+           "as_cost": true,
+           "owner": "self"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "op": "skip_untap",
+       "target_kind": "opponent_character_rested",
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-021": {
+   "fingerprint": "7b935403af50b549",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_effect",
+       "optional": true,
+       "target": "own_filtered",
+       "trait_contains": "Red-Haired Pirates",
+       "cost": "rest_own"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-022": {
+   "fingerprint": "ac777de96d5e1fe1",
+   "status": "reviewed",
+   "keywords": [
+    "rush"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "active_don",
+       "count": 2
+      },
+      {
+       "op": "rest_character",
+       "all": true,
+       "target_kind": "opponent_character",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-023": {
+   "fingerprint": "c99483941175dd9a",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "ko",
+       "optional": true,
+       "target": "own_filtered",
+       "trait_contains": "East Blue|Straw Hat Crew",
+       "cost": "rest_self"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-024": {
+   "fingerprint": "7a5761adafb5dce9",
+   "status": "reviewed",
+   "keywords": [
+    "banish"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_active"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-025": {
+   "fingerprint": "91abe9a74bb4846d",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_rested",
+       "cost_lte": 6
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "once": true,
+     "require_leader_name": "Shanks",
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 1,
+       "from_rested": true,
+       "optional": true,
+       "target_kind": "leader"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-026": {
+   "fingerprint": "9bf15413a7b4a787",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "require_leader_trait": "Red-Haired Pirates",
+     "ops": [
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 2,
+       "target_kind": "opponent_character_active"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-027": {
+   "fingerprint": "9b0366c9abd5825a",
+   "status": "reviewed",
+   "keywords": [
+    "rush_character"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "Red-Haired Pirates",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_active"
+      },
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_active"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-028": {
+   "fingerprint": "b3664d263d497705",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_rested",
+       "cost_lte": 6
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-029": {
+   "fingerprint": "a0f327498011d7e3",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "active_don",
+       "count": 1
+      },
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 2,
+       "target_kind": "opponent_character_active"
+      },
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 2,
+       "target_kind": "opponent_character_active"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-030": {
+   "fingerprint": "66c612f863549356",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "once": true,
+     "require_hand_lte": 5,
+     "ops": [
+      {
+       "op": "active_don",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-031": {
+   "fingerprint": "0e9a3bde51276bb2",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 8,
+       "target_kind": "opponent_character_active"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "end_of_your_turn",
+     "ops": [
+      {
+       "op": "set_character_active",
+       "target_kind": "own_character",
+       "count": 1,
+       "optional": true,
+       "trait_contains": "Red-Haired Pirates"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-032": {
+   "fingerprint": "077b506efcdd48cb",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "Red-Haired Pirates"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-033": {
+   "fingerprint": "6423e5f5b906e860",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "Red-Haired Pirates"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_opponent_attack",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_leader_or_character"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-034": {
+   "fingerprint": "35cf97ec7d504feb",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "require_opp_leader_power_gte": 6000,
+     "ops": [
+      {
+       "op": "active_don",
+       "count": 1
+      },
+      {
+       "op": "set_base_power",
+       "target_kind": "leader",
+       "amount": 6000,
+       "duration": "until_opp_turn_end",
+       "optional": false,
+       "require_leader_trait": "Red-Haired Pirates"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-036": {
+   "fingerprint": "c4319559c462284e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 6,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_active"
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_rested",
+       "cost_lte": 6
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_rested",
+       "cost_lte": 6
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle",
+       "name_contains": "Shanks"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-037": {
+   "fingerprint": "71331409d0dbdfdb",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "Red-Haired Pirates"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "optional": true,
+     "require_own_active_cards_gte": 1,
+     "ops": [
+      {
+       "op": "rest_character",
+       "target_kind": "own_character",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "include_leader": true,
+       "include_don": true,
+       "include_stage": true
+      },
+      {
+       "op": "buff",
+       "amount": 3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-038": {
+   "fingerprint": "b04f955af164d8ec",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "require_own_active_cards_gte": 4,
+     "ops": [
+      {
+       "op": "rest_character",
+       "target_kind": "own_character",
+       "count": 4,
+       "as_cost": true,
+       "optional": true,
+       "include_leader": true,
+       "include_don": true,
+       "include_stage": true
+      },
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_active"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "buff",
+       "amount": 3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   }
  }
 }

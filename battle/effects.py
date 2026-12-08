@@ -6421,6 +6421,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
     player = state.player(seat)
     foe = state.player(state.other(seat))
     queue = list(ops)
+    # The confirmed effect being resolved is still on state.pending_effect; only a new one pauses.
+    outer_pending_effect = getattr(state, "pending_effect", None)
 
     def _halt_for_replace(leave_kind: str, extra: list[dict[str, Any]] | None = None) -> bool:
         from battle.leave_replace import stash_replace_resume
@@ -6439,7 +6441,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             if queue:
                 state.pending_choice.remaining_ops = list(state.pending_choice.remaining_ops or []) + list(queue)
             return True
-        if state.pending_search or getattr(state, "pending_effect", None):
+        pe = getattr(state, "pending_effect", None)
+        if state.pending_search or (pe is not None and pe is not outer_pending_effect):
             return True
         return False
 
@@ -12562,6 +12565,10 @@ def _choice_options(state: MatchState, seat: int, target_kind: str, catalog: Cat
                 else:
                     lead_info = catalog(player.leader_card_id)
                 lead_ok = _info_has_trait(lead_info or {}, needle_trait)
+            needle_lead_name = str(filters.get("name_contains") or "").strip()
+            if lead_ok and needle_lead_name and catalog:
+                lead_info = catalog(foe.leader_card_id if kind.startswith("opponent") else player.leader_card_id)
+                lead_ok = _card_matches_name_contains(lead_info or {}, needle_lead_name)
             if lead_ok:
                 lead_seat = state.other(seat) if kind.startswith("opponent") else seat
                 try:

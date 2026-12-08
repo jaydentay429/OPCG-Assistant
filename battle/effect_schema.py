@@ -197,6 +197,8 @@ _ABILITY_GATE_INTS = (
     ("require_own_char_base_power_gte", 0, 20000),
     ("require_no_own_char_base_power_gte", 0, 20000),
     ("require_own_chars_all_cost_gte", 0, 30),
+    ("require_opp_leader_power_gte", 0, 30000),
+    ("require_own_active_cards_gte", 0, 30),
     ("require_opp_char_base_power_gte", 0, 20000),
     ("require_opp_field_char_base_power_gte", 0, 20000),
     ("require_victim_base_power_gte", 0, 20000),

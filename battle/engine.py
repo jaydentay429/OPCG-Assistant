@@ -2226,6 +2226,17 @@ def _ability_board_conditions_ok(
         need = int(ability["require_opp_char_power_gte"])
         if not any(inst_power(state, state.other(seat), c.iid, catalog) >= need for c in foe.characters):
             return False
+    if ability.get("require_own_active_cards_gte") is not None:
+        # "You may rest N of your cards" cost: Leader, Characters, Stages and DON!! that are active.
+        active = (0 if player.leader_rested else 1) + sum(1 for c in player.characters if not c.rested)
+        active += sum(1 for s in (player.stages or []) if not getattr(s, "rested", False))
+        active += int(player.don_active or 0)
+        if active < int(ability["require_own_active_cards_gte"]):
+            return False
+    if ability.get("require_opp_leader_power_gte") is not None:
+        # "If your opponent's Leader has N power or more" (OP17-034).
+        if inst_power(state, state.other(seat), "leader", catalog) < int(ability["require_opp_leader_power_gte"]):
+            return False
     if ability.get("require_own_chars_all_cost_gte") is not None:
         # "If you only have Characters with a cost of N or more" (OP18-087).
         need_cost = int(ability["require_own_chars_all_cost_gte"])
