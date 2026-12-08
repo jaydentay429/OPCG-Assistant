@@ -125,8 +125,23 @@ def _rest_one_own_card(
     return True
 
 
-def _after_return_don_cost(state, seat: int, op: dict[str, Any], catalog) -> None:
-    """DON!! returned as a replacement cost still counts as returned (OP14-068 Trebol)."""
+def _after_return_don_cost(state, seat: int, op: dict[str, Any], catalog, card_id: str = "") -> None:
+    """DON!! returned as a replacement cost still counts as returned (OP14-068 Trebol).
+
+    A hand card trashed as a replacement cost is trashed by that card's effect (Q&A OP12-040 / OP12-053).
+    """
+    if str(op.get("cost") or "") == "trash_hand" and catalog is not None and card_id:
+        from battle.card_scripts import scripts_mode
+
+        if scripts_mode():
+            from battle.engine import fire_hand_trash_by_effect
+
+            owner = state.player(seat)
+            owner.hand_trashed_by_effect_this_turn = True
+            owner._last_trash_hand_count = max(1, int(op.get("count") or 1))
+            fire_hand_trash_by_effect(state, seat, catalog, effect_card_id=card_id, by_own_effect=True,
+                                      trashed_count=owner._last_trash_hand_count)
+        return
     if str(op.get("cost") or "") != "return_don" or catalog is None:
         return
     from battle.engine import _fire_don_returned
@@ -145,6 +160,15 @@ def _pay_replace_cost(
 ) -> bool:
     cost = str(op.get("cost") or "trash_life")
     pos = str(op.get("life_position") or "top")
+    if cost == "trash_hand" and op.get("also_rest_self"):
+        # 「rest this Character and trash 1 card from your hand instead」(OP12-048).
+        if src_inst is None or src_inst.rested:
+            return False
+        inner = {k: v for k, v in op.items() if k != "also_rest_self"}
+        if not _pay_replace_cost(owner, inner, src_inst, catalog=catalog, foe=foe, target_iid=target_iid):
+            return False
+        src_inst.rested = True
+        return True
     if cost == "trash_self":
         if src_inst is None:
             return False
@@ -622,6 +646,8 @@ def _begin_optional_replace(
         options = [src_inst.iid]
     elif cost == "trash_hand":
         options = _trash_hand_choice_options(owner, catalog, op)
+        if op.get("also_rest_self") and (src_inst is None or src_inst.rested):
+            options = []
         target_kind = "hand_card"
     elif cost == "return_own_to_bottom":
         excl = str(op.get("exclude_name") or "").strip().lower()
@@ -692,7 +718,7 @@ def finish_optional_replace(
         foe = state.player(state.other(pr.owner_seat))
         paid = _pay_replace_cost(owner, pr.op, src, catalog=catalog, foe=foe, target_iid=target_iid)
         if paid:
-            _after_return_don_cost(state, pr.owner_seat, pr.op, catalog)
+            _after_return_don_cost(state, pr.owner_seat, pr.op, catalog, pr.card_id)
             if pr.once:
                 if src is not None:
                     src.once_used = True
@@ -1014,6 +1040,11 @@ def try_replace_leave(
                     if op.get("base_cost_gte") is not None:
                         if _victim_base_cost(victim, vinfo) < int(op["base_cost_gte"]):
                             continue
+                    if op.get("cost_lte") is not None:
+                        from battle.engine import effective_character_cost
+
+                        if effective_character_cost(state, owner_seat, victim, catalog) > int(op["cost_lte"]):
+                            continue
                     if op.get("attr_contains"):
                         attrs = " ".join(
                             str(x or "")
@@ -1078,7 +1109,7 @@ def try_replace_leave(
                 if not _pay_replace_cost(owner, op, src_inst, catalog=catalog, foe=foe):
                     continue
                 _mark_once(src_inst, once)
-                _after_return_don_cost(state, owner_seat, op, catalog)
+                _after_return_don_cost(state, owner_seat, op, catalog, card_id)
                 if str(op.get("cost") or "") == "ko_self" and src_inst is not None:
                     try:
                         from battle.effects import _victim_on_ko_ops, apply_ops

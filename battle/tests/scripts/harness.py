@@ -43,7 +43,9 @@ def catalog(cid: str) -> dict[str, Any]:
         power = int(parts[2]) if len(parts) > 2 else 1000
         traits = parts[3].split("|") if len(parts) > 3 and parts[3] else []
         name = parts[4] if len(parts) > 4 else f"Filler{cost}-{power}"
+        attrs = parts[5].split("|") if len(parts) > 5 and parts[5] else []
         return {
+            "attributes_en": attrs,
             "card_id": cid,
             "name": name,
             "name_en": name,

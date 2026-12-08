@@ -5579,6 +5579,13 @@ def _parse_play_from_hand(chunk: str) -> dict[str, Any] | None:
     return out
 
 
+def _no_effect_play_from_hand(card_id: str) -> bool:
+    """「This card in your hand cannot be played by effects」(OP12-036)."""
+    from battle.effect_library import get_abilities
+
+    return any(ab.get("cannot_play_by_effect_from_hand") for ab in get_abilities(card_id))
+
+
 def _hand_card_matches_play_op(info: dict[str, Any], op: dict[str, Any]) -> bool:
     want_type = str(op.get("card_type") or "character").lower()
     ctype = card_type_of(info)
@@ -6808,6 +6815,10 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                               "card_id": op.get("card_id"), "source_iid": op.get("source_iid")}, *queue]
             else:
                 n = max(1, int(op.get("count") or 1))
+            if getattr(player, "cannot_draw_by_effect", False):
+                # 「you cannot draw cards using your own effects during this turn」(OP12-099).
+                logs.append({"key": "play.log.effect_applied", "summary": "draw_blocked"})
+                continue
             drawn = 0
             for _ in range(n):
                 if not player.deck:
@@ -6824,6 +6835,36 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 need = int(op["require_opp_char_base_power_gte"])
                 if not any(int(getattr(c, "power", 0) or 0) >= need or int((catalog(c.card_id) or {}).get("power") or 0) >= need for c in foe.characters):
                     continue
+            if str(op.get("owner") or "self") == "opponent":
+                # 「your opponent may add 1 DON!! card from their DON!! deck」(OP12-075): the opponent decides.
+                n = min(max(1, int(op.get("count") or 1)), _don_room(foe))
+                if n <= 0:
+                    continue
+                if str(op.get("target_iid") or "") != "yes":
+                    if not state.pending_choice:
+                        state.pending_choice = PendingChoice(
+                            seat=foe.seat,
+                            card_id=str(op.get("card_id") or ""),
+                            source_iid=str(op.get("source_iid") or ""),
+                            target_kind="don_choice",
+                            options=["yes"],
+                            remaining_ops=[dict(op), *queue],
+                            optional=True,
+                            summary="Add 1 DON!! card from your DON!! deck? / 是否從咚!!卡組加1張咚!!？",
+                            option_labels={"yes": "Add 1 active DON!! / 加1張活動狀態的咚!!"},
+                            purpose="general",
+                            controller_seat=seat,
+                        )
+                        logs.append({"key": "play.log.choice_offer", "name": foe.username})
+                        return logs
+                    continue
+                foe.don_given += n
+                if op.get("as_rested"):
+                    foe.don_rested += n
+                else:
+                    foe.don_active += n
+                logs.append({"key": "play.log.gains_don", "name": foe.username, "n": n})
+                continue
             n = max(1, int(op.get("count") or 1))
             room = _don_room(player)
             n = min(n, room)
@@ -7492,6 +7533,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     "cost_lte",
                     "cost_eq",
                     "cost_gte",
+                    "base_cost_lte",
                     "power_lte",
                     "base_power_lte",
                     "include_leader",
@@ -9307,7 +9349,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             if not any_number and len(eligible_idxs) < n:
                 if as_cost:
                     return logs
-                continue
+                if not _cs.scripts_mode() or not eligible_idxs or optional:
+                    continue
+                # A mandatory 「trash N cards from your hand」 trashes as many as possible (Q&A OP12-046).
+                n = len(eligible_idxs)
+                op["count"] = n
             if any_number:
                 n = min(n, len(eligible_idxs)) if eligible_idxs else 0
                 if n == 0 and as_cost and not optional:
@@ -9427,7 +9473,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         hand_owner.trash.append(cid)
                         trashed += 1
                         logs.append({"key": "play.log.trashes", "name": hand_owner.username, "id": cid})
-                setattr(player, "_last_trash_hand_count", trashed)
+                prev_n = int(getattr(player, "_last_trash_hand_count", 0) or 0) if op.get("_continue_trash") else 0
+                setattr(player, "_last_trash_hand_count", prev_n + trashed)
             if as_cost and not any_number and token.startswith("hand:") and trashed < 1:
                 return logs
             if as_cost and not any_number and not token.startswith("hand:") and trashed < n:
@@ -10166,6 +10213,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             # Soft lock: Character effects cannot set DON!! active this turn.
             setattr(player, "cannot_active_don_by_character", True)
             logs.append({"key": "play.log.effect_applied", "summary": "cannot_active_don_by_character"})
+        elif kind == "trigger_card_to_hand":
+            # 「... and add this card to your hand」 on a [Trigger]: engine._resolve_trigger moves the card.
+            continue
         elif kind == "cannot_draw_by_effect":
             setattr(player, "cannot_draw_by_effect", True)
             logs.append({"key": "play.log.effect_applied", "summary": "cannot_draw_by_effect"})
@@ -11048,6 +11098,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 owner_field = foe if hit else None
             if not hit or owner_field is None:
                 continue
+            if str(op.get("owner") or "") == "card_owner":
+                # 「to the top or bottom of the owner's Life cards」(OP12-117).
+                life_owner = owner_field
             if hit.don_attached:
                 owner_field.don_rested += hit.don_attached
                 _note_left_don(state, hit)
@@ -11458,7 +11511,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             else:
                 room = _don_room(don_src)
                 n = min(want, room)
-            if n <= 0:
+            if n <= 0 or (op.get("as_cost") and take_from_active and n < want):
+                # A cost of "give N active DON!!" cannot be paid with fewer (Q&A OP12-016).
                 if op.get("as_cost"):
                     return logs
                 continue
@@ -11634,6 +11688,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     inst.don_attached += n
                 else:
                     don_src.don_rested += n
+            player._last_attach_target_iid = "leader" if target.startswith("leader") else target
             logs.append({"key": "play.log.attach_don", "name": player.username, "n": n})
             # 「最多各2張…在最多2張」— re-queue remaining targets after one attach.
             try:
@@ -12204,6 +12259,13 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 entry["target_iid"] = target
             if op.get("when_leader_attacks"):
                 entry["when_leader_attacks"] = True
+            if op.get("when_given_card_attacks") or op.get("when_buffed_card_attacks"):
+                # 「when the card given these DON!! cards attacks」(OP12-016) / 「if the selected card attacks」(OP12-077).
+                attr_name = "_last_attach_target_iid" if op.get("when_given_card_attacks") else "_last_buff_target_iid"
+                given_to = str(getattr(player, attr_name, "") or "")
+                if not given_to:
+                    continue
+                entry["when_attacker_iid"] = given_to
             if op.get("base_cost_lte") is not None:
                 entry["base_cost_lte"] = int(op["base_cost_lte"])
             if op.get("base_cost_gte") is not None:
@@ -12613,7 +12675,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             take = min(top_n, len(player.deck))
             revealed = [player.deck.pop(0) for _ in range(take)]
 
-            def _matches(card_id: str) -> bool:
+            event_ignores_cost = bool(op.get("event_ignores_cost") and op.get("or_event"))
+
+            def _matches(card_id: str, event_ignores_cost: bool = event_ignores_cost) -> bool:
                 info = catalog(card_id)
                 attrs = card_attr_blob(info).lower()
                 if exclude_needles and any(_card_has_name(info, n) for n in exclude_needles):
@@ -12668,11 +12732,13 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         return False
                 if not color_ok:
                     return False
-                if cost_eq is not None and _printed_cost(info) != int(cost_eq):
+                # 「red Event or Character card with a cost of 3 or more」(OP12-017): cost gates only the Character branch.
+                cost_free = bool(event_ignores_cost and is_event)
+                if not cost_free and cost_eq is not None and _printed_cost(info) != int(cost_eq):
                     return False
-                if cost_lte is not None and _printed_cost(info) > int(cost_lte):
+                if not cost_free and cost_lte is not None and _printed_cost(info) > int(cost_lte):
                     return False
-                if cost_gte is not None and _printed_cost(info) < int(cost_gte):
+                if not cost_free and cost_gte is not None and _printed_cost(info) < int(cost_gte):
                     return False
                 # Power gates apply to non-Event cards (Events usually have no power).
                 if not is_event:
@@ -12838,7 +12904,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             if zone in {"hand", "hand_or_trash"}:
                 for i, cid in enumerate(hand_owner.hand):
                     info = catalog(cid)
-                    if not _hand_card_matches_play_op(info, op) or _effect_ban(info):
+                    if not _hand_card_matches_play_op(info, op) or _effect_ban(info) or _no_effect_play_from_hand(cid):
                         continue
                     options.append(f"hand:{i}:{cid}")
             if zone in {"trash", "hand_or_trash"}:
@@ -12847,6 +12913,13 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     if not _hand_card_matches_play_op(info, op) or _effect_ban(info):
                         continue
                     options.append(f"trash:{i}:{cid}")
+            if zone == "deck_top" and hand_owner.deck:
+                # 「reveal 1 card from the top of your deck … you may play that card」: a card not played stays on top.
+                cid = hand_owner.deck[0]
+                logs.append({"key": "play.log.reveals", "name": player.username, "id": cid})
+                info = catalog(cid)
+                if _hand_card_matches_play_op(info, op) and not _effect_ban(info):
+                    options.append(f"deck:0:{cid}")
             if not options:
                 continue
             summary = str(op.get("summary") or ("Play a Character (choose replace)" if board_full else "Play a Character"))

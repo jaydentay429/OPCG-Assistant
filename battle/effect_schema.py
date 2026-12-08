@@ -107,6 +107,7 @@ ALLOWED_OPS = frozenset(
         "cannot_attack",
         "cannot_active_don_by_character",
         "cannot_draw_by_effect",
+        "trigger_card_to_hand",
         "taunt",
         "activate_timing",
         "add_from_trash",
@@ -252,6 +253,7 @@ _ABILITY_GATE_INTS = (
     ("require_field_char_cost_0_or_gte", 1, 12),
     ("require_opp_char_cost_0_or_gte", 1, 12),
     ("require_own_char_cost_gte", 0, 12),
+    ("require_own_char_cost_count_gte", 0, 10),
     ("require_own_trigger_chars_gte", 0, 10),
     ("require_opp_chars_count_gte", 0, 10),
     ("require_chars_cost_sum_gte", 0, 50),
@@ -372,6 +374,10 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["require_rested_own_chars_trait"] = str(raw.get("require_rested_own_chars_trait"))[:40]
     if raw.get("require_your_turn"):
         out["require_your_turn"] = True
+    if raw.get("require_leader_battled_opp_char"):
+        out["require_leader_battled_opp_char"] = True
+    if raw.get("require_self_active"):
+        out["require_self_active"] = True
     if raw.get("require_hand_only_chars_no_counter"):
         out["require_hand_only_chars_no_counter"] = True
     if raw.get("on_char_leave_by_own_effect"):
@@ -912,6 +918,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["summary"] = str(raw.get("summary"))[:160]
     if kind == "gain_don" and raw.get("as_rested"):
         op["as_rested"] = True
+    if kind == "gain_don" and str(raw.get("owner") or "") == "opponent":
+        op["owner"] = "opponent"
     if kind == "gain_don" and raw.get("optional") is not None:
         op["optional"] = bool(raw.get("optional"))
     if kind == "gain_don" and raw.get("at_end_of_turn"):
@@ -1289,6 +1297,11 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                         op[key] = max(lo, min(hi, int(raw.get(key) or 0)))
                     except (TypeError, ValueError):
                         pass
+            if kind == "rest_character" and raw.get("base_cost_lte") is not None:
+                try:
+                    op["base_cost_lte"] = max(0, min(10, int(raw.get("base_cost_lte") or 0)))
+                except (TypeError, ValueError):
+                    pass
             for key, lo, hi in (
                 ("power_lte", 0, 20000),
                 ("power_gte", 0, 20000),
@@ -1520,6 +1533,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             ctype = str(raw.get("card_type") or "").strip().lower()
             if ctype in {"character", "event", "stage", "any"}:
                 op["card_type"] = ctype
+        if raw.get("event_ignores_cost"):
+            op["event_ignores_cost"] = True
         if raw.get("or_event"):
             op["or_event"] = True
         if raw.get("type_or_trait"):
@@ -1650,7 +1665,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if raw.get("trait_or_attribute"):
             op["trait_or_attribute"] = True
         zone = str(raw.get("from_zone") or "hand").strip().lower()
-        if zone in {"hand", "trash", "hand_or_trash", "deck", "life"}:
+        if zone in {"hand", "trash", "hand_or_trash", "deck", "life", "deck_top"}:
             op["from_zone"] = zone
         if raw.get("require_trigger"):
             op["require_trigger"] = True
@@ -1835,6 +1850,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                     pass
         if raw.get("battle_only"):
             op["battle_only"] = True
+        if raw.get("attacker_attribute"):
+            op["attacker_attribute"] = str(raw.get("attacker_attribute"))[:40]
         if raw.get("opp_effect_base_power_lte") is not None:
             try:
                 op["opp_effect_base_power_lte"] = max(0, min(20000, int(raw.get("opp_effect_base_power_lte") or 0)))
@@ -1959,6 +1976,10 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
     if kind == "deny_blocker":
         dur = str(raw.get("duration") or "battle").strip().lower()
         op["duration"] = dur if dur in {"battle", "turn"} else "battle"
+        if raw.get("when_given_card_attacks"):
+            op["when_given_card_attacks"] = True
+        if raw.get("when_buffed_card_attacks"):
+            op["when_buffed_card_attacks"] = True
         if raw.get("when_leader_attacks"):
             op["when_leader_attacks"] = True
         if raw.get("optional") is not None:
@@ -2197,6 +2218,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                 op["don_count"] = 1
             if raw.get("also_rest_self"):
                 op["also_rest_self"] = True
+        if cost == "trash_hand" and raw.get("also_rest_self"):
+            op["also_rest_self"] = True
         if cost == "trash_hand":
             try:
                 op["count"] = max(1, min(10, int(raw.get("count") or raw.get("trash_count") or 1)))
@@ -2290,6 +2313,11 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                         op[key] = max(lo, min(hi, int(raw.get(key) or 0)))
                     except (TypeError, ValueError):
                         pass
+        if raw.get("cost_lte") is not None:
+            try:
+                op["cost_lte"] = max(0, min(10, int(raw.get("cost_lte") or 0)))
+            except (TypeError, ValueError):
+                pass
         if raw.get("base_cost_lte") is not None:
             try:
                 op["base_cost_lte"] = max(0, min(10, int(raw.get("base_cost_lte") or 0)))
@@ -2493,9 +2521,9 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
     if kind == "place_on_life":
         op["count"] = max(1, min(3, int(raw.get("count") or 1)))
         owner = str(raw.get("owner") or "opponent").strip().lower()
-        if owner in {"controller", "card_owner", "owner"}:
+        if owner in {"controller", "owner"}:
             owner = "self"
-        op["owner"] = owner if owner in {"self", "opponent"} else "opponent"
+        op["owner"] = owner if owner in {"self", "opponent", "card_owner"} else "opponent"
         pos = str(raw.get("position") or "top_or_bottom").strip().lower()
         op["position"] = pos if pos in {"top", "bottom", "top_or_bottom"} else "top_or_bottom"
         face = str(raw.get("face") or "up").strip().lower()
@@ -3366,11 +3394,12 @@ def normalize_card_entry(card_id: str, raw: dict[str, Any] | None) -> dict[str, 
         "version": int((raw or {}).get("version") or 1) if isinstance(raw, dict) else 1,
         "abilities": abilities,
     }
-    if isinstance(raw, dict) and raw.get("deck_ban_event_cost_gte") is not None:
-        try:
-            out["deck_ban_event_cost_gte"] = max(0, min(10, int(raw.get("deck_ban_event_cost_gte") or 0)))
-        except (TypeError, ValueError):
-            pass
+    for key in ("deck_ban_event_cost_gte", "deck_ban_cost_gte"):
+        if isinstance(raw, dict) and raw.get(key) is not None:
+            try:
+                out[key] = max(0, min(10, int(raw.get(key) or 0)))
+            except (TypeError, ValueError):
+                pass
     return out
 
 

@@ -114,7 +114,7 @@ def script_entry(card_id: str) -> dict[str, Any]:
     if not script or script.get("status") != "reviewed":
         return normalize_card_entry(card_id, {})
     entry = normalize_card_entry(card_id, {"abilities": script.get("abilities") or []})
-    for key in ("deck_ban_event_cost_gte",):
+    for key in ("deck_ban_event_cost_gte", "deck_ban_cost_gte"):
         if script.get(key) is not None:
             entry[key] = script[key]
     return entry

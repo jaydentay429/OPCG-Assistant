@@ -172,6 +172,9 @@ class PlayerState:
     cannot_attack_opp_leader: bool = False
     # OP12-020-style: after Activate, untap Leader when it battles an opponent Character.
     untap_on_char_battle: bool = False
+    # OP12-020: this turn the Leader battled an opponent's Character (attacked one, or was blocked by one).
+    leader_battled_opp_char: bool = False
+    cannot_draw_by_effect: bool = False
     # Armed by Activate: Main — when you activate an Event this turn matching cost_gte, draw.
     # Entries: {cost_gte: int, count: int, source_iid?: str}
     draw_on_event_rules: list[dict[str, Any]] = field(default_factory=list)

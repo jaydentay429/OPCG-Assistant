@@ -248,12 +248,16 @@ def validate_battle_deck(leader_id: str, cards: dict[str, int], catalog: Catalog
     if not leader or card_type_of(leader) != "leader":
         return "Invalid Leader."
     ban_event_cost_gte: int | None = None
+    ban_cost_gte: int | None = None
     try:
         from battle.effect_library import get_abilities, get_card_entry
 
         entry = get_card_entry(leader_id) or {}
         if entry.get("deck_ban_event_cost_gte") is not None:
             ban_event_cost_gte = int(entry["deck_ban_event_cost_gte"])
+        if entry.get("deck_ban_cost_gte") is not None:
+            # 「you cannot include cards with a cost of N or more in your deck」(OP12-001): printed cost (Q&A).
+            ban_cost_gte = int(entry["deck_ban_cost_gte"])
         for ab in get_abilities(leader_id):
             if ab.get("deck_ban_event_cost_gte") is not None:
                 ban_event_cost_gte = int(ab["deck_ban_event_cost_gte"])
@@ -277,6 +281,8 @@ def validate_battle_deck(leader_id: str, cards: dict[str, int], catalog: Catalog
         total += n
         if card_type_of(info) == "leader":
             return "Main deck cannot include Leaders."
+        if ban_cost_gte is not None and printed_cost(info) >= ban_cost_gte:
+            return f"{cid}: Leader forbids cards with cost ≥{ban_cost_gte}."
         if ban_event_cost_gte is not None and card_type_of(info) == "event":
             if printed_cost(info) >= int(ban_event_cost_gte):
                 return f"{cid}: Leader forbids Events with cost ≥{ban_event_cost_gte}."
@@ -1388,7 +1394,7 @@ def has_continuous_protection(
                 continue
             if ability.get("on_opp_blocker") or ability.get("on_opp_blocker_or_event"):
                 continue
-            ops = [o for o in (ability.get("ops") or []) if str(o.get("op") or "") == kind]
+            ops = [o for o in (ability.get("ops") or []) if str(o.get("op") or "") == kind and not o.get("battle_only")]
             ops = [o for o in ops if o.get("opp_effect_base_power_lte") is None or _source_char_base_power_lte(
                 state, seat, source, int(o["opp_effect_base_power_lte"]), catalog)]
             if not ops:
@@ -1486,6 +1492,8 @@ def _clear_turn_duration_effects(state: MatchState) -> None:
         p.temp_hand_cost_mods.clear()
         p.cannot_attack_opp_leader = False
         p.untap_on_char_battle = False
+        p.leader_battled_opp_char = False
+        p.cannot_draw_by_effect = False
         p.draw_on_event_rules = []
         p.event_activated_costs = []
         p.cannot_attack_char_base_cost_lte = None
@@ -2421,6 +2429,9 @@ def _ability_board_conditions_ok(
         return False
     if ability.get("require_trash_events_gte") is not None:
         n = sum(1 for cid in player.trash if card_type_of(catalog(cid)) == "event")
+        if source_iid and player.trash and player.trash[-1] == source_iid and _cs_scripts_mode():
+            # The Event being activated is not in the trash yet (Q&A OP12-059).
+            n -= 1
         if n < int(ability["require_trash_events_gte"]):
             return False
     if ability.get("require_opp_rested_chars_gte") is not None:
@@ -2550,6 +2561,13 @@ def _ability_board_conditions_ok(
             n += 1
         if n < need_n:
             return False
+    if ability.get("require_leader_battled_opp_char") and not player.leader_battled_opp_char:
+        return False
+    if ability.get("require_self_active") and source_iid:
+        # 「If this Character is active」(OP12-024).
+        me = next((c for c in player.characters if c.iid == source_iid), None)
+        if me is None or me.rested:
+            return False
     if ability.get("require_given_don_gte") is not None:
         given = int(player.leader_don or 0) + sum(int(c.don_attached or 0) for c in player.characters)
         if given < int(ability["require_given_don_gte"]):
@@ -2657,15 +2675,15 @@ def _ability_board_conditions_ok(
     if ability.get("require_own_char_cost_gte") is not None:
         gte = int(ability["require_own_char_cost_gte"])
         trait = str(ability.get("require_chars_trait") or "").strip()
-        ok = False
+        need_n = max(1, int(ability.get("require_own_char_cost_count_gte") or 1))
+        n = 0
         for c in player.characters:
             if effective_character_cost(state, seat, c, catalog) < gte:
                 continue
             if trait and not _info_has_trait(catalog(c.card_id), trait):
                 continue
-            ok = True
-            break
-        if not ok:
+            n += 1
+        if n < need_n:
             return False
     if ability.get("vs_leader_only") or ability.get("require_vs_leader"):
         tgt = getattr(state, "_attack_target_iid", None)
@@ -3412,6 +3430,45 @@ def _remove_character(player: PlayerState, iid: str, *, to_trash: bool = True) -
     return inst
 
 
+def _cs_scripts_mode() -> bool:
+    from battle import card_scripts as _cs
+
+    return _cs.scripts_mode()
+
+
+def _static_battle_ko_immune(state: MatchState, seat: int, inst: CardInst, catalog: CatalogFn) -> bool:
+    """「this Character cannot be K.O.'d in battle [by <X> attribute cards]」printed on the Character (OP12-036)."""
+    from battle.effect_library import ability_is_runnable, get_abilities
+    from battle.effects import attr_alias_keys, card_attr_blob
+
+    attack = state.attack
+    timing = "your_turn" if state.turn_seat == seat else "opponent_turn"
+    for ability in get_abilities(inst.card_id, timing):
+        if not ability_is_runnable(ability):
+            continue
+        ops = [o for o in (ability.get("ops") or []) if o.get("op") == "cannot_be_ko" and o.get("battle_only")]
+        if not ops or not _ability_board_conditions_ok(
+            state, seat, ability, catalog, don_attached=int(inst.don_attached or 0), source_iid=inst.iid
+        ):
+            continue
+        for op in ops:
+            want = str(op.get("attacker_attribute") or "").strip()
+            if not want:
+                return True
+            if attack is None:
+                continue
+            atk_player = state.player(attack.attacker_seat)
+            if attack.attacker_iid == "leader":
+                info, atk_inst = catalog(atk_player.leader_card_id), None
+            else:
+                atk_inst = next((c for c in atk_player.characters if c.iid == attack.attacker_iid), None)
+                info = catalog(atk_inst.card_id) if atk_inst else {}
+            attrs = card_attr_blob(info, atk_inst).lower()
+            if any(k.lower() in attrs for k in attr_alias_keys(want)):
+                return True
+    return False
+
+
 def apply_battle_character_ko(
     state: MatchState,
     def_seat: int,
@@ -3419,7 +3476,7 @@ def apply_battle_character_ko(
     catalog: CatalogFn,
 ) -> None:
     """Finish a battle K.O. after replace_leave was declined or did not apply."""
-    if getattr(inst, "battle_ko_shields", None):
+    if getattr(inst, "battle_ko_shields", None) or _static_battle_ko_immune(state, def_seat, inst, catalog):
         state.add_log("play.log.effect_applied", summary="cannot_battle_ko", id=inst.card_id)
         return
     defender = state.player(def_seat)
@@ -4489,6 +4546,9 @@ def legal_actions(state: MatchState, seat: int, catalog: CatalogFn) -> list[dict
             out = list(rested_targets)
             if attacker_iid in player.attack_active_iids:
                 out.extend(active_targets)
+            lim = player.cannot_attack_char_base_cost_lte
+            if lim is not None and (attacker_iid == "leader" or not _cs_scripts_mode()):
+                out = [t for t in out if printed_cost(catalog(next(c.card_id for c in foe.characters if c.iid == t))) > int(lim)]
             return out
 
         if not player.leader_rested:
@@ -5289,7 +5349,7 @@ def _declare_attack(
             return {"ok": False, "error": "Can only attack Leader or rested Characters (7-1-1-2)."}
         # OP12-020-style: cannot attack Characters with printed base cost ≤ N this turn.
         lim = player.cannot_attack_char_base_cost_lte
-        if lim is not None:
+        if lim is not None and (attacker_iid == "leader" or not _cs_scripts_mode()):
             try:
                 if printed_cost(catalog(tgt.card_id)) <= int(lim):
                     return {"ok": False, "error": f"Cannot attack Characters with base cost ≤{lim} this turn."}
@@ -5515,7 +5575,11 @@ def _resolve_attack(state: MatchState, catalog: CatalogFn) -> dict[str, Any]:
     hits = 2 if double and target_iid == "leader" else 1
     success = atk_power >= def_power
 
-    # OP12-020: if Leader battles an opponent Character this turn, set Leader active.
+    if attack.attacker_iid == "leader" and (
+        attack.target_iid != "leader" or (attack.blocker_iid and attack.blocker_iid != "leader")
+    ):
+        attacker_player.leader_battled_opp_char = True
+    # OP12-020 (legacy): if Leader battles an opponent Character this turn, set Leader active.
     if (
         attack.attacker_iid == "leader"
         and getattr(attacker_player, "untap_on_char_battle", False)
@@ -5785,7 +5849,10 @@ def _resolve_trigger(state: MatchState, seat: int, accept: bool, catalog: Catalo
             for line in logs:
                 state.add_log(line)
         if park_late:
-            player.trash.append(card_id)
+            if any(isinstance(o, dict) and o.get("op") == "trigger_card_to_hand" for o in pending.ops or []):
+                player.hand.append(card_id)  # 「and add this card to your hand」(OP12-109 / OP12-113)
+            else:
+                player.trash.append(card_id)
         if state.status == "playing" and not _pending_interactive(state):
             _fire_trigger_activation_watchers(state, seat, catalog, pre_iids)
     else:
@@ -6251,13 +6318,13 @@ def _effect_play_from_hand_token(
     Token: hand:{idx}:{card_id} or trash:{idx}:{card_id}.
     """
     player = state.player(seat)
-    m = re.match(r"^(hand|trash):(\d+):(.+)$", str(token))
+    m = re.match(r"^(hand|trash|deck):(\d+):(.+)$", str(token))
     if not m:
         return {"ok": False, "error": "Bad hand/trash token."}
     zone = m.group(1)
     idx = int(m.group(2))
     cid = m.group(3)
-    pile = player.hand if zone == "hand" else player.trash
+    pile = player.hand if zone == "hand" else player.deck if zone == "deck" else player.trash
     if idx < 0 or idx >= len(pile) or pile[idx] != cid:
         # Index may have drifted; find first matching card id.
         try:
