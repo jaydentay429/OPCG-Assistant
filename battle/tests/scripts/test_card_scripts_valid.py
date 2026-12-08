@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 import pytest
-from harness import ROOT, _CARDS
+from harness import _CARDS, ROOT
 
 from battle import card_scripts
 from battle.effect_schema import TIMINGS, normalize_ability

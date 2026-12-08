@@ -3816,8 +3816,12 @@ def _taunt_targets(state: MatchState, owner_seat: int, catalog: CatalogFn) -> li
             # Library-driven taunt only while rested.
             pass
         entry = get_card_entry(ch.card_id)
+        taunt_abs = [
+            a for a in (entry.get("abilities") or []) if any(o.get("op") == "taunt" for o in (a.get("ops") or []))
+        ]
+        # A gated taunt ("If your Leader's type includes …", OP17-044) only counts while its gate holds.
         is_taunt = ch.taunt or any(
-            o.get("op") == "taunt" for a in (entry.get("abilities") or []) for o in (a.get("ops") or [])
+            _ability_board_conditions_ok(state, owner_seat, a, catalog, source_iid=ch.iid) for a in taunt_abs
         )
         if not is_taunt:
             continue

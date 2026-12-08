@@ -972,6 +972,7 @@ const dict: Record<string, string> = {
   "play.log.activate_main": "{name} 啟動主要效果：{id}",
   "play.log.attach_don": "{name} 附加 {n} 張 DON!!",
   "play.log.rests_self": "{name} 休息了 {id}",
+  "play.log.reveals": "{name} 公開了牌組頂的 {id}",
   "play.log.rest_don": "{name} 休息了 {n} 張 DON!!",
   "play.log.sets_active": "{id} 轉為活動",
   "play.log.remove_don": "{name} 取下 1 張 DON!!",

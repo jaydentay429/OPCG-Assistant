@@ -6603,6 +6603,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             rested += sum(1 for s in (getattr(player, "stages", None) or []) if getattr(s, "rested", False))
             if rested < need:
                 continue
+        if op.get("if_revealed") and not getattr(player, "_last_reveal_match", False):
+            continue
         if op.get("require_leader_trait"):
             from battle.engine import _info_has_trait
 
@@ -8122,6 +8124,17 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 _apply_timed_power_mod(
                     player, amount=amount, duration=duration, controller_seat=seat, on_leader=True
                 )
+        elif kind == "reveal_deck_top":
+            # Reveal the top card of your deck (it stays there); later ops may say if_revealed.
+            player._last_reveal_match = False  # type: ignore[attr-defined]
+            if not player.deck:
+                continue
+            top = player.deck[0]
+            from battle.engine import _info_has_trait
+
+            want = str(op.get("trait_contains") or "")
+            player._last_reveal_match = bool(not want or _info_has_trait(catalog(top) or {}, want))  # type: ignore[attr-defined]
+            logs.append({"key": "play.log.reveals", "name": player.username, "id": top})
         elif kind == "set_base_power_from_opponent_leader":
             source = str(op.get("source_iid") or "")
             need = int(op.get("require_don_attached_gte") or 0)
@@ -11432,6 +11445,15 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                                 live = _printed_power(info)
                         if _grant_keyword_char_ok(op, info, live_power=live, cost=cost):
                             candidates.append(ch.iid)
+                # "Up to 1 of your Leader or Characters" / "your [Name]" may pick the Leader too (OP17-055).
+                if (
+                    tk in {"own_leader_or_character", "own_character_or_leader"}
+                    and not op.get("all")
+                    and not op.get("exclude_leader")
+                    and all(op.get(k) is None for k in ("cost_lte", "cost_gte", "cost_eq"))
+                    and _grant_keyword_char_ok(op, catalog(player.leader_card_id) or {}, live_power=None, cost=None)
+                ):
+                    candidates.insert(0, "leader")
             if (
                 op.get("optional", bool(name_needle or trait_needle or excl_needle or color_needle or op.get("require_no_on_play") or op.get("require_no_when_attacking") or op.get("cost_lte") is not None))
                 and not target

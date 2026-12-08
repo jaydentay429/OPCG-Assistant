@@ -111,6 +111,7 @@ ALLOWED_OPS = frozenset(
         "hand_to_deck",
         "reveal_opp_hand",
         "reveal_hand",
+        "reveal_deck_top",
         "grant_cost",
         "redirect_attack",
         "trash_hand_down_to",
@@ -599,6 +600,11 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
     if kind not in ALLOWED_OPS:
         return None
     op: dict[str, Any] = {"op": kind}
+    if raw.get("if_revealed"):
+        # Runs only if the last reveal_deck_top matched (OP17-039).
+        op["if_revealed"] = True
+    if kind == "reveal_deck_top":
+        op["trait_contains"] = str(raw.get("trait_contains") or "")[:80]
     purpose = str(raw.get("purpose") or "").strip().lower()
     if purpose in {
         "ko",

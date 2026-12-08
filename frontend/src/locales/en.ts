@@ -972,6 +972,7 @@ const dict: Record<string, string> = {
   "play.log.activate_main": "{name} activates Main on {id}",
   "play.log.attach_don": "{name} attaches {n} DON!!",
   "play.log.rests_self": "{name} rests {id}",
+  "play.log.reveals": "{name} reveals {id} from the top of the deck",
   "play.log.rest_don": "{name} rests {n} DON!!",
   "play.log.sets_active": "{id} becomes active",
   "play.log.remove_don": "{name} removes 1 DON!!",

@@ -37,7 +37,7 @@ def test_op18_001_karoo_aura_and_ko_draw():
     assert power(st, 0, "aa") == 5000
     assert power(st, 0, "a") == 4000
     play(st, 0, ANIMAL_ALABASTA)
-    new = [c.iid for c in st.player(0).characters if c.iid not in {"aa", "a"}][0]
+    new = next(c.iid for c in st.player(0).characters if c.iid not in {"aa", "a"})
     assert can_attack(st, 0, new)  # Rush from the Leader
     # Opponent's turn: aura still on; K.O. of an Alabasta Character draws once per turn.
     st.turn_seat = 1
@@ -139,7 +139,7 @@ def test_op18_014_ace_grants_rush():
     st = match(player(0, "VL:5000", hand=["V:3:4000:Alabasta"], don_active=5, don_given=5,
                       characters=[ch("ace", "OP18-014")]), player(1, "OP01-001"))
     play(st, 0, "V:3:4000:Alabasta")
-    new = [c.iid for c in st.player(0).characters if c.iid != "ace"][0]
+    new = next(c.iid for c in st.player(0).characters if c.iid != "ace")
     assert not can_attack(st, 0, new)
     act(st, 0, {"type": "attack", "attacker_iid": "ace", "target_iid": "leader"})
     choose(st, 0, new)

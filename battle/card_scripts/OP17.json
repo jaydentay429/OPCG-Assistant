@@ -1112,6 +1112,636 @@
      "status": "verified"
     }
    ]
+  },
+  "OP17-039": {
+   "fingerprint": "d2166cf5d6fe5628",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "reveal_deck_top",
+       "trait_contains": "Rocks Pirates"
+      },
+      {
+       "op": "draw",
+       "count": 2,
+       "if_revealed": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-040": {
+   "fingerprint": "5fba6c41fbde0f50",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_own_leader_battle",
+     "once": true,
+     "optional": true,
+     "require_leader_trait": "Rocks Pirates",
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "buff",
+       "amount": 3000,
+       "target_kind": "leader",
+       "duration": "battle",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-041": {
+   "fingerprint": "aa7e1a496d42307c",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "return_to_bottom",
+       "all": true,
+       "target_kind": "opponent_character",
+       "base_cost_eq": 1,
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-042": {
+   "fingerprint": "54e1e40bd8e8323f",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "reveal_hand",
+       "count": 3,
+       "trait_contains": "Rocks Pirates",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "buff",
+       "amount": -3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-043": {
+   "fingerprint": "20431a2c24cde4f8",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "leave",
+       "optional": true,
+       "target": "self",
+       "cost": "trash_hand",
+       "count": 2
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "set_base_power",
+       "target_kind": "leader",
+       "amount": 6000,
+       "duration": "until_opp_turn_end",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-044": {
+   "fingerprint": "a0dba91ddb701e36",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "opponent_turn",
+     "while_rested": true,
+     "require_leader_trait": "Rocks Pirates",
+     "ops": [
+      {
+       "op": "taunt"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_character",
+       "target_kind": "self",
+       "as_cost": true
+      },
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "optional": false,
+       "owner": "self"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-045": {
+   "fingerprint": "fe03480c7b8f8473",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_effect",
+       "optional": true,
+       "target": "own_filtered",
+       "cost": "trash_hand",
+       "count": 2
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-046": {
+   "fingerprint": "f3f0b9a0a83f7f16",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "return_to_bottom",
+       "count": 1,
+       "optional": true,
+       "target_kind": "any_character",
+       "cost_lte": 5
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-047": {
+   "fingerprint": "09447f16ace77e00",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "end_of_your_turn",
+     "require_hand_lte": 2,
+     "ops": [
+      {
+       "op": "opponent_hand_to_bottom",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-048": {
+   "fingerprint": "42d226b975166153",
+   "status": "reviewed",
+   "keywords": [
+    "rush_character"
+   ],
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self",
+       "trait_contains": "Rocks Pirates"
+      },
+      {
+       "op": "buff",
+       "amount": -3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_opponent_attack",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self",
+       "trait_contains": "Rocks Pirates"
+      },
+      {
+       "op": "buff",
+       "amount": -3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-049": {
+   "fingerprint": "fc6eaf222bf8d90b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "choose_one",
+       "chooser": "opponent",
+       "optional": false,
+       "options": [
+        {
+         "id": "draw",
+         "label": "Your opponent draws 2 cards",
+         "ops": [
+          {
+           "op": "draw",
+           "count": 2
+          }
+         ]
+        },
+        {
+         "id": "trash",
+         "label": "You trash 2 cards from your hand",
+         "ops": [
+          {
+           "op": "trash_hand",
+           "count": 2,
+           "owner": "opponent",
+           "optional": false
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_opponent_attack",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "buff",
+       "amount": 1000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-050": {
+   "fingerprint": "47e9eb1d2f550516",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "look_deck",
+       "count": 2
+      },
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-052": {
+   "fingerprint": "e0b3dad5c6f3666b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "add_from_trash",
+       "count": 1,
+       "optional": true,
+       "card_type": "event",
+       "color": "blue",
+       "cost_eq": 0
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-053": {
+   "fingerprint": "7fba2154b64883e4",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "opponent_hand_to_bottom",
+       "count": 2
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-054": {
+   "fingerprint": "aed8ff2125e6acb0",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "deny_attack",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "base_cost_lte": 6,
+       "duration": "until_opp_turn_end"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "require_don_active_gte": 3,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 3,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "rest_character",
+       "target_kind": "self",
+       "as_cost": true
+      },
+      {
+       "op": "deny_attack",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "until_opp_turn_end"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-055": {
+   "fingerprint": "413e15a68f6948d2",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "blockerless",
+       "target_kind": "own_leader_or_character",
+       "count": 1,
+       "optional": true,
+       "name_contains": "Rocks.D.Xebec",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle",
+       "trait_contains": "Rocks Pirates"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-056": {
+   "fingerprint": "c48bbd9cd8b206ac",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 5,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "return_to_hand",
+       "count": 1,
+       "optional": true,
+       "target_kind": "any_character",
+       "cost_lte": 6
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle",
+       "trait_contains": "Rocks Pirates"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-057": {
+   "fingerprint": "35a74e4e41042db6",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_opponent_attack",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_character",
+       "target_kind": "own_stage",
+       "as_cost": true
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "buff",
+       "amount": 1000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle",
+       "trait_contains": "Rocks Pirates"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   }
  }
 }

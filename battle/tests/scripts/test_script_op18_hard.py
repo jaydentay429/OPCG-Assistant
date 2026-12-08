@@ -9,7 +9,6 @@ from harness import (
     ch,
     choose,
     confirm,
-    iid_of,
     keywords,
     legal_actions,
     match,

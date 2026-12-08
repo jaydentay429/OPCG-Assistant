@@ -21,9 +21,9 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from battle import card_scripts  # noqa: E402
-from battle.engine import apply_action, inst_power, legal_actions  # noqa: E402
-from battle.state import CardInst, MatchState, PlayerState  # noqa: E402
+from battle import card_scripts
+from battle.engine import apply_action, inst_power, legal_actions
+from battle.state import CardInst, MatchState, PlayerState
 
 _CARDS: dict[str, Any] = json.loads((ROOT / "index" / "cards_by_id.json").read_text(encoding="utf-8"))
 
