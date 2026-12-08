@@ -6423,7 +6423,10 @@ def card_has_trigger(info: dict[str, Any]) -> bool:
     Mentions like 「持有【觸發器】」 / "with a [Trigger]" in another effect do not count.
     """
     if _cs.scripts_mode():
-        return _cs.script_has_timing(_script_cid(info), "trigger")
+        script = _cs.get_script(_script_cid(info))
+        if script and script.get("status") == "reviewed":
+            return _cs.script_has_timing(_script_cid(info), "trigger")
+        # Not scripted yet: the card still has its printed [Trigger] (e.g. as a trash cost).
     for key in ("trigger", "trigger_en"):
         blob = str(info.get(key) or "").strip()
         if blob and re.search(r"【觸發器】|【触发】|\[trigger\]", blob, re.I):
@@ -8269,9 +8272,29 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 )
                 logs.append({"key": "play.log.base_power_set", "id": player.leader_card_id, "amount": amount})
             elif op.get("all") or tk in {"own_character", "own_characters"}:
+                need_name = str(op.get("name_contains") or "").strip()
+                if need_name and op.get("include_leader") and _card_matches_name_contains(
+                    catalog(player.leader_card_id) or {}, need_name
+                ):
+                    # 「all of your [X] cards」also hits a Leader that is (treated as) X (OP16-058 Q&A).
+                    try:
+                        raw = catalog(player.leader_card_id).get("power")
+                        printed = int(str(raw).split()[0].replace(",", "") or 0)
+                    except Exception:
+                        printed = 0
+                    _set_leader_base_power(
+                        player,
+                        amount=amount,
+                        printed=printed,
+                        duration=str(op.get("duration") or ""),
+                        controller_seat=seat,
+                    )
+                    logs.append({"key": "play.log.base_power_set", "id": player.leader_card_id, "amount": amount})
                 for ch in player.characters:
                     info = catalog(ch.card_id)
                     if trait and not _info_has_trait(info, trait):
+                        continue
+                    if need_name and not _card_matches_name_contains(info or {}, need_name):
                         continue
                     ch.base_power_override = amount
                     logs.append({"key": "play.log.base_power_set", "id": ch.card_id, "amount": amount})
@@ -12519,6 +12542,10 @@ def _choice_options(state: MatchState, seat: int, target_kind: str, catalog: Cat
     elif kind == "own_character_or_leader":
         cands = list(player.characters)
         include_leader = True
+    elif kind == "own_leader_or_stage":
+        # 「自己的領袖或舞台卡」(OP16-043): no Characters.
+        cands = []
+        include_leader = True
     elif kind == "own_leader_or_character":
         cands = list(player.characters)
         include_leader = True
@@ -12653,7 +12680,7 @@ def _choice_options(state: MatchState, seat: int, target_kind: str, catalog: Cat
                     lead_ok = False
             if lead_ok:
                 out = ["leader", *out]
-    if filters.get("include_stage"):
+    if filters.get("include_stage") or kind == "own_leader_or_stage":
         if kind.startswith("own"):
             stages = list(player.stages)
         elif kind.startswith("opponent"):
@@ -12662,6 +12689,9 @@ def _choice_options(state: MatchState, seat: int, target_kind: str, catalog: Cat
             stages = []
         if filters.get("active_only"):
             stages = [s for s in stages if not s.rested]
+        stage_trait = str(filters.get("trait_contains") or "").strip()
+        if stage_trait and catalog:
+            stages = [s for s in stages if _info_has_trait(catalog(s.card_id) or {}, stage_trait)]
         for s in stages:
             if s.iid not in out:
                 out.append(s.iid)

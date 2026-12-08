@@ -386,6 +386,7 @@ def _begin_turn(state: MatchState, seat: int, catalog: CatalogFn) -> None:
     for p in state.players:
         p.hand_trashed_by_effect_this_turn = False
         p.opp_life_left_this_turn = False
+        p.opp_char_koed_this_turn = False
         _clear_once_per_turn_flags(p)
     # 6-2-3: return attached DON!! to cost area as rested
     returned = player.leader_don
@@ -2099,6 +2100,8 @@ def _ability_board_conditions_ok(
         return False
     if ability.get("require_hand_lte") is not None and len(player.hand) > int(ability["require_hand_lte"]):
         return False
+    if ability.get("require_opp_char_koed_this_turn") and not bool(getattr(player, "opp_char_koed_this_turn", False)):
+        return False
     if ability.get("require_hand_trashed_by_effect_this_turn") and not bool(
         getattr(player, "hand_trashed_by_effect_this_turn", False)
     ):
@@ -2291,6 +2294,9 @@ def _ability_board_conditions_ok(
         name_opts = [x for x in names.split("|") if x] if names else []
         need_n = int(ability["require_own_name_gte"])
         n = 0
+        # 「X cards」(not 「X Characters」) include the Leader when it is (treated as) X.
+        if ability.get("require_own_name_include_leader") and name_opts and any(_card_name_has(catalog(player.leader_card_id) or {}, nm) for nm in name_opts):
+            n += 1
         for c in player.characters:
             cinfo = catalog(c.card_id)
             if name_opts and not any(_card_name_has(cinfo, nm) for nm in name_opts):
@@ -3420,6 +3426,8 @@ def fire_on_opp_ko(
         return
     watcher_seat = state.other(victim_owner_seat)
     watcher = state.player(watcher_seat)
+    # 「If your opponent's Character has been K.O.'d during this turn」(OP16-100).
+    watcher.opp_char_koed_this_turn = True
     my_turn = state.turn_seat == watcher_seat
     sources: list[tuple[str, str, CardInst | None]] = [
         (c.card_id, c.iid, c) for c in list(watcher.characters)

@@ -165,6 +165,7 @@ TARGET_KINDS = frozenset(
         "any_stage",
         "own_character",
         "own_character_or_leader",
+        "own_leader_or_stage",
         "any_character",
         "leader",
         "hand_card",
@@ -303,6 +304,8 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["on_hand_trashed_by_effect"] = True
     if raw.get("require_hand_trashed_by_effect_this_turn"):
         out["require_hand_trashed_by_effect_this_turn"] = True
+    if raw.get("require_opp_char_koed_this_turn"):
+        out["require_opp_char_koed_this_turn"] = True
     if raw.get("require_opp_life_left_this_turn"):
         out["require_opp_life_left_this_turn"] = True
     if raw.get("require_effect_source_trait"):
@@ -344,6 +347,8 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
             pass
     if raw.get("require_own_name_contains"):
         out["require_own_name_contains"] = str(raw.get("require_own_name_contains"))[:120]
+    if raw.get("require_own_name_include_leader"):
+        out["require_own_name_include_leader"] = True
     if raw.get("require_own_name_on_field"):
         out["require_own_name_on_field"] = str(raw.get("require_own_name_on_field"))[:60]
     if raw.get("require_own_name_all") is not None:
@@ -1184,6 +1189,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                 op["name_contains"] = str(raw.get("name_contains"))[:60]
             if raw.get("require_trigger"):
                 op["require_trigger"] = True
+            if raw.get("include_leader"):
+                op["include_leader"] = True
             if raw.get("base_power_eq") is not None:
                 try:
                     op["base_power_eq"] = max(0, min(20000, int(raw.get("base_power_eq") or 0)))

@@ -120,6 +120,7 @@ class PlayerState:
     hand_trashed_by_effect_this_turn: bool = False
     # True after a card left opponent Life this turn (P-120 hand-cost etc.).
     opp_life_left_this_turn: bool = False
+    opp_char_koed_this_turn: bool = False
     # This-turn: may trash 1 hand card instead of battle-KO for own Characters.
     replace_battle_ko: bool = False
     # This-turn: cannot add Life cards to hand via own effects / battle damage take.
