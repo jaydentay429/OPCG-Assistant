@@ -380,3 +380,84 @@ CARDS["OP16-101"] = {"abilities": [
         ko_opp(cost_lte=2, require_trash_gte=10)]},
     {"timing": "trigger", "ops": [{"op": "add_from_trash", "count": 1, "optional": True, "name_contains": "Yamato"}]},
 ]}
+
+
+# ---- Yellow 102–119 (Blackbeard Pirates) + OP16-118 ----
+BB = "Blackbeard Pirates"
+
+
+def ko_and_trigger(ops, **gate):
+    """「[On K.O.] …」plus「[Trigger] Activate this card's [On K.O.] effect.」"""
+    return [{"timing": "on_ko", **gate, "ops": ops}, {"timing": "trigger", **gate, "ops": [dict(o) for o in ops]}]
+
+
+def bb_search_or_luffy():
+    return {"op": "search_deck", "top_n": 5, "max_add": 1, "order_bottom": True, "destination": "hand", "reveal_adds": True,
+            "name_contains": "Monkey.D.Luffy", "trait_contains": "Whitebeard Pirates", "name_or_trait": True}
+
+
+CARDS["OP16-102"] = {"abilities": ko_and_trigger([
+    {"op": "draw", "count": 1},
+    {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "stage", "name_contains": "Fullalead", "from_zone": "hand_or_trash"}])}
+CARDS["OP16-103"] = {"abilities": ko_and_trigger([
+    {"op": "draw", "count": 1}, debuff_opp(3000, tk="opponent_leader_or_character")],
+    require_opponent_turn=True, require_leader_trait=BB),
+    "notes": "Q&A: a [Trigger] on your own turn does nothing (the [On K.O.] is [Opponent's Turn] only)."}
+CARDS["OP16-104"] = {"abilities": [
+    {"timing": "when_attacking", "ops": [{"op": "set_base_power_from_character", "target_kind": "opponent_character", "optional": True}]},
+    {"timing": "trigger", "ops": [{"op": "draw", "count": 1}, play_from_trash(trait_contains=BB, cost_eq=1)]},
+]}
+CARDS["OP16-105"] = {"abilities": [{"timing": "trigger", "require_life_lte": 1, "ops": [
+    play_from_trash(name_contains=n, cost_lte=4) for n in ("Absalom", "Dr. Hogback", "Perona")]}]}
+CARDS["OP16-106"] = {"abilities": ko_and_trigger([
+    {"op": "draw", "count": 1},
+    {"op": "set_base_power", "target_kind": "own_leader_or_character", "amount": 7000, "duration": "turn", "optional": True}],
+    require_leader_trait=BB)}
+CARDS["OP16-107"] = {"abilities": [
+    {"timing": "on_ko", "ops": [{"op": "life_to_hand", "count": 1, "owner": "opponent", "hand_owner": "life_owner", "position": "top", "optional": True}]},
+    {"timing": "trigger", "optional": True, "require_hand_gte": 1, "ops": [trash_hand_cost(), self_replay_from_trash()]},
+]}
+CARDS["OP16-108"] = {"abilities": [
+    {"timing": "on_play", "optional": True, "ops": [
+        trash_hand_cost(),
+        {"op": "add_from_trash", "count": 1, "optional": True, "trait_contains": BB, "cost_lte": 6, "destination": "life", "face": "up", "position": "top"}]},
+    {"timing": "trigger", "ops": [{"op": "draw", "count": 2}]},
+]}
+CARDS["OP16-109"] = {"abilities": ko_and_trigger([{"op": "draw", "count": 1}, ko_opp(2, cost_lte=1)], require_leader_trait=BB)}
+CARDS["OP16-110"] = {"abilities": ko_and_trigger([{"op": "draw", "count": 1}, rest_opp_char(cost_lte=6)])}
+CARDS["OP16-111"] = {"keywords": ["blocker"], "abilities": [{"timing": "trigger", "require_life_lte": 2, "ops": [self_replay_from_trash()]}]}
+CARDS["OP16-112"] = {}
+CARDS["OP16-113"] = {"abilities": [
+    *both_turns(require_life_lte=2, ops=[{"op": "grant_keyword", "keyword": "blocker", "target_kind": "self", "duration": "permanent"}]),
+    {"timing": "trigger", "require_leader_trait": "Kuja Pirates", "ops": [self_replay_from_trash()]},
+]}
+CARDS["OP16-114"] = {"abilities": ko_and_trigger([ko_opp(cost_lte=4)])}
+CARDS["OP16-115"] = {"abilities": [
+    {"timing": "on_play", "require_leader_trait": BB, "ops": [
+        {"op": "add_from_trash", "count": 1, "optional": True, "require_trigger": True, "exclude_name": "Black Vortex"}]},
+    {"timing": "trigger", "ops": [{"op": "negate_effects", "count": 1, "optional": True, "target_kind": "opponent_leader_or_character",
+                                   "include_leader": True, "include_characters": True, "duration": "turn"}]},
+]}
+CARDS["OP16-116"] = {"abilities": [
+    {"timing": "on_play", "require_don_field_gte": 10, "ops": [
+        {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "name_contains": "Marshall.D.Teach", "from_zone": "hand"},
+        {"op": "life_to_hand", "count": 1, "owner": "opponent", "hand_owner": "life_owner", "position": "top", "optional": True}]},
+    {"timing": "trigger", "ops": draw_trash(2, 1)},
+], "notes": "Uncertain: whether the 「Then」 Life part also needs 10 DON!!; scripted as needing it."}
+CARDS["OP16-117"] = {"abilities": [
+    {"timing": "on_play", "optional": True, "ops": [
+        dict(trash_hand_cost(), require_trigger=True),
+        {"op": "negate_effects", "count": 1, "optional": True, "target_kind": "opponent_character", "cost_lte": 8, "duration": "turn"}]},
+    {"timing": "trigger", "ops": [{"op": "add_from_trash", "count": 1, "optional": True, "trait_contains": BB}]},
+]}
+CARDS["OP16-118"] = {"abilities": [
+    {"timing": "hand_cost", "ops": [{"op": "hand_counter", "amount": 2000, "power_eq": 8000, "card_type": "character", "all": True}]},
+    {"timing": "on_play", "ops": [bb_search_or_luffy()]},
+    {"timing": "on_ko", "ops": [bb_search_or_luffy()]},
+]}
+CARDS["OP16-119"] = {"abilities": [
+    {"timing": "on_play", "ops": [{"op": "search_deck", "top_n": 3, "max_add": 1, "order_bottom": True, "destination": "life", "reveal_adds": False}]},
+    {"timing": "trigger", "ops": [
+        {"op": "negate_effects", "count": 1, "optional": True, "target_kind": "opponent_character", "include_characters": True, "duration": "turn"},
+        ko_opp(cost_lte=5)]},
+]}
