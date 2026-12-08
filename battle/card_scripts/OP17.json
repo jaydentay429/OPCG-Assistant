@@ -3234,6 +3234,809 @@
      "status": "verified"
     }
    ]
+  },
+  "OP17-099": {
+   "fingerprint": "b7c2e7c6077606b7",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "choose_one",
+       "chooser": "opponent",
+       "optional": false,
+       "options": [
+        {
+         "id": "life",
+         "label": "Your opponent trashes 1 card from their hand, then adds their deck top to their Life",
+         "ops": [
+          {
+           "op": "trash_hand",
+           "count": 1,
+           "owner": "self",
+           "optional": false
+          },
+          {
+           "op": "add_life",
+           "count": 1,
+           "optional": true,
+           "position": "top"
+          }
+         ]
+        },
+        {
+         "id": "trash",
+         "label": "Your opponent trashes 1 card from your hand (face-down)",
+         "ops": [
+          {
+           "op": "trash_hand",
+           "count": 1,
+           "owner": "opponent",
+           "optional": false,
+           "face_down": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-101": {
+   "fingerprint": "ad78d3c1cbdeed7e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "require_life_gte": 1,
+     "ops": [
+      {
+       "op": "life_to_hand",
+       "count": 1,
+       "as_cost": true,
+       "position": "top"
+      },
+      {
+       "op": "buff",
+       "amount": -3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 5
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-102": {
+   "fingerprint": "676f332a14f7f50d",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "power_lte": 4000,
+       "exclude_name": "Charlotte Oven",
+       "from_zone": "trash"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-103": {
+   "fingerprint": "f8ac82f9f2d625e0",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_your_turn": true,
+     "ops": [
+      {
+       "op": "add_life",
+       "count": 1,
+       "optional": true,
+       "position": "top",
+       "require_leader_trait": "Big Mom Pirates"
+      },
+      {
+       "op": "buff",
+       "amount": -3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-104": {
+   "fingerprint": "3f679ebbec4bbb57",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_your_turn": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 2,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "add_life",
+       "count": 1,
+       "optional": true,
+       "position": "top",
+       "require_leader_trait": "Big Mom Pirates"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-105": {
+   "fingerprint": "ffb82c6da2c7f48c",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self",
+       "require_trigger": true
+      },
+      {
+       "op": "return_to_hand",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "require_trigger": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-106": {
+   "fingerprint": "0bae3c2b44f4952b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_your_turn": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 2,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "add_life",
+       "count": 1,
+       "optional": true,
+       "position": "top"
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "opponent",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-107": {
+   "fingerprint": "38b47a1a2626c076",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-108": {
+   "fingerprint": "967547e1eaaf054d",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 6,
+       "target_kind": "opponent_character_active"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-109": {
+   "fingerprint": "5e0ace4de7f93639",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self",
+       "require_trigger": true
+      },
+      {
+       "op": "draw",
+       "count": 3
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "Big Mom Pirates"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-110": {
+   "fingerprint": "dbade3cf059d0ed8",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_your_turn": true,
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "trait_contains": "Big Mom Pirates",
+       "cost_lte": 6,
+       "from_zone": "hand"
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-111": {
+   "fingerprint": "db8277bcdb6fc567",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "reveal_hand",
+       "count": 2,
+       "require_trigger": true,
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 1
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 1
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-112": {
+   "fingerprint": "f08b793de3d2a120",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "ops": [
+      {
+       "op": "set_base_power",
+       "target_kind": "own_character",
+       "all": true,
+       "amount": 8000,
+       "require_trigger": true,
+       "base_power_eq": 4000,
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "choose_one",
+       "optional": false,
+       "options": [
+        {
+         "id": "life",
+         "label": "Add your deck top to the top of your Life",
+         "ops": [
+          {
+           "op": "add_life",
+           "count": 1,
+           "optional": true,
+           "position": "top"
+          }
+         ]
+        },
+        {
+         "id": "opp_life",
+         "label": "Add your opponent's top Life card to their hand",
+         "ops": [
+          {
+           "op": "life_to_hand",
+           "count": 1,
+           "owner": "opponent",
+           "hand_owner": "life_owner",
+           "position": "top",
+           "optional": true
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-113": {
+   "fingerprint": "b43dcc4e29828410",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "Big Mom Pirates"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-114": {
+   "fingerprint": "2303d9c4aef44a15",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_your_turn": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 2,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "add_life",
+       "count": 1,
+       "optional": true,
+       "position": "top"
+      },
+      {
+       "op": "buff",
+       "amount": -3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      },
+      {
+       "op": "buff",
+       "amount": -3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-115": {
+   "fingerprint": "170cec9344554460",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_name": "Charlotte Linlin",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blockerless",
+       "target_kind": "leader",
+       "duration": "turn",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle",
+       "name_contains": "Charlotte Linlin"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-116": {
+   "fingerprint": "62314d746d7f1427",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 2,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_stage"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "require_own_trigger_chars_gte": 2,
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-117": {
+   "fingerprint": "6624263a62b1d2ca",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle",
+       "name_contains": "Charlotte Linlin"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "choose_one",
+       "chooser": "opponent",
+       "optional": false,
+       "options": [
+        {
+         "id": "trash",
+         "label": "Trash 3 cards from your hand",
+         "require_opp_hand_gte": 3,
+         "ops": [
+          {
+           "op": "trash_hand",
+           "count": 3,
+           "owner": "opponent",
+           "optional": false
+          }
+         ]
+        },
+        {
+         "id": "ko",
+         "label": "Let your opponent K.O. up to 1 of your Characters with a cost of 6 or less",
+         "ops": [
+          {
+           "op": "ko",
+           "count": 1,
+           "optional": true,
+           "target_kind": "opponent_character",
+           "cost_lte": 6
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "OP17-118": {
+   "fingerprint": "ad571b8678aa60d0",
+   "status": "unsupported",
+   "notes": "Needs a hand Counter that checks 'only Characters without a Counter' and playing up to 2 cards with different names and a total cost of 9 or less; not in the engine yet."
+  },
+  "OP17-119": {
+   "fingerprint": "ec68c5c85fca7fe3",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "grant_cost",
+       "amount": 12,
+       "optional": false,
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "grant_cost",
+       "amount": 12,
+       "optional": false,
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "opponent_turn",
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 5,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "total_cost_lte": 4
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   }
  }
 }

@@ -76,6 +76,8 @@ def test_every_printed_timing_is_scripted(cid):
     """A [Trigger] or [Counter] on the card with no script for it means the script missed part of the text."""
     text = str(_CARDS[cid].get("effect_en") or "")
     have = {a.get("timing") for a in SCRIPTS[cid].get("abilities") or []}
+    # "a card with a [Trigger]" names a keyword, it is not a [Trigger] ability of this card.
+    text = re.sub(r"(?:with|without) an? \[Trigger\]", "", text)
     for tag, timing in _TAG_TIMINGS.items():
         if tag in text:
             assert timing in have, f"{cid}: card says {tag} but the script has no {timing} ability"
