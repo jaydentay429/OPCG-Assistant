@@ -259,6 +259,8 @@ _ABILITY_GATE_INTS = (
     ("require_chars_cost_sum_gte", 0, 50),
     ("require_chars_deficit_gte", 0, 10),
     ("require_rested_cards_gte", 0, 20),
+    ("require_opp_rested_cards_gte", 0, 20),
+    ("require_total_life_gte", 0, 20),
     ("require_don_active_lte", 0, 20),
     ("require_no_own_char_cost_gte", 0, 10),
 )
@@ -309,6 +311,10 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["require_life_lte_opponent"] = True
     if raw.get("require_other_chars_trait"):
         out["require_other_chars_trait"] = str(raw.get("require_other_chars_trait"))[:40]
+    if raw.get("require_opp_attacker_attribute"):
+        out["require_opp_attacker_attribute"] = str(raw.get("require_opp_attacker_attribute"))[:40]
+    if raw.get("require_own_chars_all_trait"):
+        out["require_own_chars_all_trait"] = str(raw.get("require_own_chars_all_trait"))[:40]
     if raw.get("on_hand_trashed_by_effect"):
         out["on_hand_trashed_by_effect"] = True
     if raw.get("require_hand_trashed_by_effect_this_turn"):
@@ -956,9 +962,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         op["if_revealed_trait_contains"] = str(raw.get("if_revealed_trait_contains"))[:80]
     if kind in {"draw", "buff", "gain_don", "trash_hand"} and raw.get("if_revealed_trait_includes"):
         op["if_revealed_trait_includes"] = str(raw.get("if_revealed_trait_includes"))[:80]
-    if kind in {"draw", "buff", "gain_don", "ko", "rest_opponent_character"} and raw.get(
-        "if_declared_cost_match"
-    ):
+    if raw.get("if_declared_cost_match"):
         op["if_declared_cost_match"] = True
     if kind == "gain_don" and raw.get("on_opp_ko"):
         op["on_opp_ko"] = True
@@ -985,6 +989,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                     pass
             if raw.get("set_to_zero"):
                 op["set_to_zero"] = True
+            if raw.get("attr_contains"):
+                op["attr_contains"] = str(raw.get("attr_contains"))[:40]
             if raw.get("base_cost_eq") is not None:
                 op["base_cost_eq"] = max(0, min(10, int(raw.get("base_cost_eq") or 0)))
             if raw.get("always_choose"):
@@ -1852,6 +1858,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["battle_only"] = True
         if raw.get("attacker_attribute"):
             op["attacker_attribute"] = str(raw.get("attacker_attribute"))[:40]
+        if raw.get("source_char_lacks_attribute"):
+            op["source_char_lacks_attribute"] = str(raw.get("source_char_lacks_attribute"))[:40]
         if raw.get("opp_effect_base_power_lte") is not None:
             try:
                 op["opp_effect_base_power_lte"] = max(0, min(20000, int(raw.get("opp_effect_base_power_lte") or 0)))

@@ -1397,6 +1397,8 @@ def has_continuous_protection(
             ops = [o for o in (ability.get("ops") or []) if str(o.get("op") or "") == kind and not o.get("battle_only")]
             ops = [o for o in ops if o.get("opp_effect_base_power_lte") is None or _source_char_base_power_lte(
                 state, seat, source, int(o["opp_effect_base_power_lte"]), catalog)]
+            ops = [o for o in ops if not o.get("source_char_lacks_attribute") or _source_char_lacks_attribute(
+                source, str(o["source_char_lacks_attribute"]), catalog)]
             if not ops:
                 continue
             if not _ability_board_conditions_ok(
@@ -1405,6 +1407,19 @@ def has_continuous_protection(
                 continue
             return True
     return _field_protection_aura(state, seat, inst, kind, catalog)
+
+
+def _source_char_lacks_attribute(source: tuple[str, str] | None, attr: str, catalog: CatalogFn) -> bool:
+    """「cannot be K.O.'d by effects of Characters without the <Special> attribute」(OP11-005): any owner's Character."""
+    if not source:
+        return False
+    info = catalog(source[0]) if source[0] else {}
+    if "CHARACTER" not in str(info.get("card_type") or info.get("card_type_en") or "").upper():
+        return False
+    attrs = info.get("attributes_en") or info.get("attribute_en") or []
+    if isinstance(attrs, str):
+        attrs = [attrs]
+    return not any(attr.lower() in str(a).lower() for a in attrs)
 
 
 def _source_char_base_power_lte(
@@ -2395,6 +2410,23 @@ def _ability_board_conditions_ok(
         return False
     if ability.get("require_life_lte_opponent") and not (len(player.life) <= len(foe.life)):
         return False
+    if ability.get("require_opp_attacker_attribute"):
+        # 「when your opponent's Character attacks. If that Character has the <Slash> attribute」(OP11-088).
+        atk = state.attack
+        if not atk or atk.attacker_iid == "leader" or atk.attacker_seat == seat:
+            return False
+        a_inst = next((c for c in state.player(atk.attacker_seat).characters if c.iid == atk.attacker_iid), None)
+        if a_inst is None:
+            return False
+        from battle.effects import card_attr_blob
+
+        if str(ability["require_opp_attacker_attribute"]).lower() not in card_attr_blob(catalog(a_inst.card_id)).lower():
+            return False
+    if ability.get("require_own_chars_all_trait"):
+        # 「when you only have Characters with a type including "GERMA"」(OP11-043 / OP11-046).
+        need = str(ability["require_own_chars_all_trait"])
+        if not all(_info_has_trait(catalog(c.card_id), need) for c in player.characters):
+            return False
     if ability.get("require_other_chars_trait"):
         trait = str(ability["require_other_chars_trait"])
         opts = [t.strip() for t in trait.split("|") if t.strip()] or [trait]
@@ -2777,9 +2809,18 @@ def _ability_board_conditions_ok(
         rested += sum(1 for s in (getattr(player, "stages", None) or []) if getattr(s, "rested", False))
         if rested < int(ability["require_rested_cards_gte"]):
             return False
+    if ability.get("require_opp_rested_cards_gte") is not None:
+        # 「your opponent has 5 or more rested cards」(OP11-023): DON!!, Leader, Characters and Stages.
+        rested = int(foe.don_rested or 0) + sum(1 for c in foe.characters if c.rested) + (1 if foe.leader_rested else 0)
+        rested += sum(1 for s in (getattr(foe, "stages", None) or []) if getattr(s, "rested", False))
+        if rested < int(ability["require_opp_rested_cards_gte"]):
+            return False
     if ability.get("require_opp_life_lte") is not None and len(foe.life) > int(ability["require_opp_life_lte"]):
         return False
     if ability.get("require_opp_life_gte") is not None and len(foe.life) < int(ability["require_opp_life_gte"]):
+        return False
+    total_gte = ability.get("require_total_life_gte")
+    if total_gte is not None and len(player.life) + len(foe.life) < int(total_gte):
         return False
     if ability.get("require_total_life_lte") is not None:
         if len(player.life) + len(foe.life) > int(ability["require_total_life_lte"]):
@@ -4966,6 +5007,8 @@ def _play_card(
             _fire_board_timing(state, seat, "on_event", catalog)
         if state.status == "playing" and not _pending_interactive(state):
             _fire_opp_activation_watchers(state, seat, catalog, kind="event")
+        elif state.status == "playing" and _cs_scripts_mode():
+            state.deferred_opp_event_seat = seat
     state.touch()
     return {"ok": True}
 
@@ -5320,6 +5363,12 @@ def _finish_cleared_interactive(state: MatchState, catalog: CatalogFn) -> None:
     """Shared post-choice / post-effect progress (combat enter + trigger tail + board resume)."""
     if state.status != "playing" or _pending_interactive(state):
         return
+    if state.deferred_opp_event_seat is not None:
+        ev_seat = state.deferred_opp_event_seat
+        state.deferred_opp_event_seat = None
+        _fire_opp_activation_watchers(state, ev_seat, catalog, kind="event")
+        if state.status != "playing" or _pending_interactive(state):
+            return
     _try_enter_combat_steps(state, catalog)
     if state.status != "playing" or _pending_interactive(state):
         return
@@ -5535,6 +5584,8 @@ def _play_counter(
             _fire_board_timing(state, seat, "on_event", catalog)
         if state.status == "playing" and not _pending_interactive(state):
             _fire_opp_activation_watchers(state, seat, catalog, kind="event")
+    elif state.status == "playing" and card_type_of(info) == "event" and _cs_scripts_mode():
+        state.deferred_opp_event_seat = seat
     state.touch()
     return {"ok": True}
 
@@ -6376,6 +6427,8 @@ def _effect_play_from_hand_token(
             _fire_board_timing(state, seat, "on_event", catalog)
         if state.status == "playing" and not _pending_interactive(state):
             _fire_opp_activation_watchers(state, seat, catalog, kind="event")
+        elif state.status == "playing" and _cs_scripts_mode():
+            state.deferred_opp_event_seat = seat
         return {"ok": True, "logs": logs}
     if ctype != "character":
         return {"ok": False, "error": "Only characters/stages/events supported for play_from_hand."}

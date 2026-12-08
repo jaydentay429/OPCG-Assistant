@@ -83,6 +83,8 @@ def test_every_printed_timing_is_scripted(cid):
     # "a card with a [Trigger]" / "without a [When Attacking] effect" name another card's text,
     # not an ability of this card.
     text = re.sub(r"(?:with|without|and) an? \[(?:Trigger|When Attacking|On Play)\]", "", text)
+    # "when your opponent activates an Event or [Trigger]" (OP11-102) watches the opponent's Trigger.
+    text = re.sub(r"activates an Event or \[Trigger\]", "", text)
     for tag, timing in _TAG_TIMINGS.items():
         if tag in text:
             assert timing in have, f"{cid}: card says {tag} but the script has no {timing} ability"

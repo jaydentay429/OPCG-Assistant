@@ -369,6 +369,8 @@ class MatchState:
     # double-attack hits so combat can finish when interactive clears.
     # Shape: {"seat": int, "remaining_hits": int, "banish": bool}
     trigger_resume: dict[str, Any] | None = None
+    # Seat whose Event paused on a choice: opponent "when your opponent activates an Event" watchers fire after it (OP11-012).
+    deferred_opp_event_seat: int | None = None
     # Last search add disclosure for the opponent (restricted → ids; else count only).
     # Shape: {"seat": int, "n": int, "ids": list[str]}
     public_search_adds: dict[str, Any] | None = None

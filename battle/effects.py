@@ -8804,6 +8804,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     "require_trigger",
                     "require_no_effect",
                     "exclude_iids",
+                    "attr_contains",
                 ):
                     if op.get(key) is None:
                         continue
@@ -8858,6 +8859,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     "require_trigger",
                     "require_no_effect",
                     "exclude_iids",
+                    "attr_contains",
                 ):
                     if op.get(key) is None:
                         continue
@@ -9957,6 +9959,32 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             logs.append({"key": "play.log.search_order", "name": player.username, "n": take})
             return logs
         elif kind == "look_opp_deck":
+            declared: int | None = None
+            if op.get("declare_cost") and _cs.scripts_mode():
+                # 「Choose a cost and reveal 1 card from the top of your opponent's deck」(OP11-066): ask the cost first.
+                token = str(op.get("target_iid") or "")
+                if not token.startswith("cost:"):
+                    if not state.pending_choice:
+                        opts = [f"cost:{i}" for i in range(11)]
+                        state.pending_choice = PendingChoice(
+                            seat=seat,
+                            card_id=str(op.get("card_id") or ""),
+                            source_iid=str(op.get("source_iid") or ""),
+                            target_kind="declare_cost",
+                            options=opts,
+                            remaining_ops=[dict(op), *queue],
+                            optional=False,
+                            summary="Choose a cost / 選擇一個費用",
+                            option_labels={o: f"Cost {o[5:]} / 費用 {o[5:]}" for o in opts},
+                            purpose="general",
+                        )
+                        logs.append({"key": "play.log.choice_offer", "name": player.username})
+                        return logs
+                    continue
+                try:
+                    declared = int(token[5:])
+                except ValueError:
+                    declared = None
             n = max(1, min(5, int(op.get("count") or 1)))
             take = min(n, len(foe.deck))
             peeked: list[str] = []
@@ -9975,7 +10003,10 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             # Declare-cost match: without a UI prompt, mark pending for later ops.
             # Downstream ops with if_declared_cost_match skip until a match is confirmed.
             setattr(player, "_opp_deck_reveal_costs", costs)
-            setattr(player, "_declare_cost_match", bool(op.get("declare_cost") and costs))
+            if declared is not None:
+                player._declare_cost_match = bool(costs) and costs[0] == declared
+            else:
+                setattr(player, "_declare_cost_match", bool(op.get("declare_cost") and costs))
             logs.append(
                 {
                     "key": "play.log.effect_applied",
@@ -12065,7 +12096,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         bucket = inst.turn_keywords
                     if kw not in bucket:
                         bucket.append(kw)
-                        if kw in {"rush", "rush_character"} and duration in {"turn", "next_turn", "battle"}:
+                        if kw == "rush" and duration in {"turn", "next_turn", "battle"}:
+                            # [Rush: Character] still cannot attack the Leader (OP11-031); summoning sickness stays.
                             inst.summoning_sick = False
                         logs.append({"key": "play.log.effect_applied", "id": inst.card_id, "summary": f"+{kw}"})
         elif kind == "grant_attribute":
@@ -12649,7 +12681,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             # Interactive: reveal top N and let the player choose eligible cards.
             if state.pending_search:
                 continue
-            op = _enrich_search_op_from_card(op, catalog)
+            if not _cs.scripts_mode():
+                # Scripts carry the full filter set; text enrichment would mix in other abilities' numbers (OP11-051).
+                op = _enrich_search_op_from_card(op, catalog)
             # New search supersedes prior add disclosure.
             state.public_search_adds = None
             needle_name = str(op.get("name_contains") or "").strip().lower()
@@ -13099,6 +13133,13 @@ def _choice_options(state: MatchState, seat: int, target_kind: str, catalog: Cat
         excl = str(filters.get("exclude_name") or "").strip()
         if excl and _card_excluded_by_name(info, excl):
             continue
+        needle_attr = str(filters.get("attr_contains") or "").strip().lower()
+        if needle_attr:
+            attrs = info.get("attributes_en") or info.get("attribute_en") or info.get("attribute") or []
+            if isinstance(attrs, str):
+                attrs = [attrs]
+            if not any(needle_attr in str(a).lower() for a in attrs):
+                continue
         if filters.get("require_no_effect") and has_meaningful_effect_text(info):
             continue
         if filters.get("require_trigger") and not card_has_trigger(info):
