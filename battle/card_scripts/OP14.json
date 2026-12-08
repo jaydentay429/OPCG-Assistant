@@ -517,13 +517,14 @@
       {
        "op": "cannot_play_from_hand",
        "card_type": "character",
-       "duration": "turn"
+       "duration": "turn",
+       "require_field_char_cost_gte": 5
       }
      ],
      "status": "verified"
     }
    ],
-   "notes": "The 「Then」 ban applies even when no Character has cost 5 or more."
+   "notes": "Like EB03-003 Q&A, the 「If」 covers the 「Then」 part too, so the ban needs a cost 5+ Character."
   },
   "OP14-021": {
    "fingerprint": "5e5ad649ba498e01",
@@ -3394,8 +3395,7 @@
        "op": "add_life",
        "count": 1,
        "optional": true,
-       "position": "top",
-       "require_leader_trait": "The Seven Warlords of the Sea"
+       "position": "top"
       },
       {
        "op": "life_to_hand",
@@ -3406,6 +3406,7 @@
        "optional": true
       }
      ],
+     "require_leader_trait": "The Seven Warlords of the Sea",
      "status": "verified"
     },
     {
@@ -3424,7 +3425,7 @@
      "status": "verified"
     }
    ],
-   "notes": "The 「Then」 part does not depend on the Leader."
+   "notes": "Like EB03-003 Q&A, the Leader condition covers the 「Then」 part too."
   },
   "OP14-113": {
    "fingerprint": "3a068af0578f33f3",

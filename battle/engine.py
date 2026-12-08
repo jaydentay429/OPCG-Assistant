@@ -2221,6 +2221,9 @@ def _ability_board_conditions_ok(
         return False
     if ability.get("require_opp_char_koed_this_turn") and not bool(getattr(player, "opp_char_koed_this_turn", False)):
         return False
+    if ability.get("require_life_face_up") and not any(player.life_face[: len(player.life)]):
+        # 「If you have a face-up Life card」(EB03-051).
+        return False
     if ability.get("require_hand_trashed_by_effect_this_turn") and not bool(
         getattr(player, "hand_trashed_by_effect_this_turn", False)
     ):

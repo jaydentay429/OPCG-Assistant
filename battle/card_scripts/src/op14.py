@@ -80,8 +80,8 @@ CARDS["OP14-020"] = {"abilities": [
     *both_turns(require_opp_leader_attribute="Slash", ops=[{"op": "buff_self", "amount": 1000}]),
     {"timing": "activate_main", "once": True, "optional": True, "ops": [
         rest_any_own_card_cost(), {"op": "active_don", "count": 3, "optional": True, "require_field_char_cost_gte": 5},
-        {"op": "cannot_play_from_hand", "card_type": "character", "duration": "turn"}]},
-], "notes": "The 「Then」 ban applies even when no Character has cost 5 or more."}
+        {"op": "cannot_play_from_hand", "card_type": "character", "duration": "turn", "require_field_char_cost_gte": 5}]},
+], "notes": "Like EB03-003 Q&A, the 「If」 covers the 「Then」 part too, so the ban needs a cost 5+ Character."}
 CARDS["OP14-021"] = {"abilities": [when_rested(optional=True, ops=[
     {"op": "life_to_hand", "count": 1, "position": "top", "as_cost": True, "owner": "self", "optional": True},
     {"op": "skip_untap", "count": 1, "target_kind": "opponent_character_rested", "include_stage": True, "optional": True}])]}
@@ -430,11 +430,12 @@ CARDS["OP14-111"] = {"abilities": [
 ]}
 CARDS["OP14-112"] = {"abilities": [
     {"timing": "on_play", "ops": [
-        {"op": "add_life", "count": 1, "optional": True, "position": "top", "require_leader_trait": "The Seven Warlords of the Sea"},
-        {"op": "life_to_hand", "count": 1, "owner": "opponent", "hand_owner": "life_owner", "position": "top", "optional": True}]},
+        {"op": "add_life", "count": 1, "optional": True, "position": "top"},
+        {"op": "life_to_hand", "count": 1, "owner": "opponent", "hand_owner": "life_owner", "position": "top", "optional": True}],
+     "require_leader_trait": "The Seven Warlords of the Sea"},
     {"timing": "trigger", "ops": [
         {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "power_lte": 6000, "require_trigger": True, "from_zone": "hand"}]},
-], "notes": "The 「Then」 part does not depend on the Leader."}
+], "notes": "Like EB03-003 Q&A, the Leader condition covers the 「Then」 part too."}
 CARDS["OP14-113"] = {"abilities": [
     {"timing": "on_play", "ops": [search(5, AK), {"op": "trash_hand", "count": 1, "owner": "self", "optional": False}]},
     kuja_self_trigger(),

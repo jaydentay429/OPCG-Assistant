@@ -58,6 +58,7 @@ ALLOWED_OPS = frozenset(
         "set_base_power",
         "swap_base_power",
         "opp_chars_cannot_be_removed",
+        "activate_trash_event",
         "set_power_equal_opponent_leader",
         "continuous_base_from_own_leader_printed",
         "ko",
@@ -308,6 +309,8 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["on_hand_trashed_by_effect"] = True
     if raw.get("require_hand_trashed_by_effect_this_turn"):
         out["require_hand_trashed_by_effect_this_turn"] = True
+    if raw.get("require_life_face_up"):
+        out["require_life_face_up"] = True
     if raw.get("require_opp_char_koed_this_turn"):
         out["require_opp_char_koed_this_turn"] = True
     if raw.get("require_opp_life_left_this_turn"):
@@ -878,6 +881,10 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                     op[key] = max(lo, min(hi, int(raw.get(key) or 0)))
                 except (TypeError, ValueError):
                     pass
+        if raw.get("trait_contains"):
+            op["trait_contains"] = str(raw.get("trait_contains"))[:80]
+        if isinstance(raw.get("trait_any"), list):
+            op["trait_any"] = [str(t)[:40] for t in raw["trait_any"] if str(t).strip()][:4]
         if raw.get("cost_lte_opp_life"):
             op["cost_lte_opp_life"] = True
         if raw.get("cost_lte_total_life"):
@@ -972,6 +979,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                 op["require_leader_active"] = True
             if raw.get("all"):
                 op["all"] = True
+            if raw.get("require_no_effect"):
+                op["require_no_effect"] = True
             if raw.get("exclude_self"):
                 op["exclude_self"] = True
             if raw.get("same_target"):
@@ -1286,6 +1295,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                         pass
             if raw.get("trait_contains"):
                 op["trait_contains"] = str(raw.get("trait_contains"))[:40]
+            if kind == "rest_character" and isinstance(raw.get("trait_any"), list):
+                op["trait_any"] = [str(t)[:40] for t in raw["trait_any"] if str(t).strip()][:4]
             if raw.get("name_contains"):
                 op["name_contains"] = str(raw.get("name_contains"))[:40]
             if raw.get("color"):
@@ -1635,6 +1646,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["from_zone"] = zone
         if raw.get("require_trigger"):
             op["require_trigger"] = True
+        if raw.get("require_no_effect"):
+            op["require_no_effect"] = True
         if raw.get("no_base_effect"):
             op["no_base_effect"] = True
         if raw.get("self_card"):
@@ -2698,6 +2711,10 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["name_contains"] = str(raw.get("name_contains"))[:60]
         if raw.get("summary"):
             op["summary"] = str(raw.get("summary"))[:160]
+    if kind == "activate_trash_event":
+        if raw.get("cost_lte") is not None:
+            op["cost_lte"] = max(0, min(10, int(raw.get("cost_lte") or 0)))
+        op["optional"] = bool(raw.get("optional", True))
     if kind == "activate_timing":
         t = str(raw.get("timing") or "on_ko").strip().lower()
         if t in TIMINGS:

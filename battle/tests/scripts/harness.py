@@ -60,8 +60,10 @@ def catalog(cid: str) -> dict[str, Any]:
     if kind == "VL":
         power = int(parts[1]) if len(parts) > 1 and parts[1] else 5000
         traits = parts[2].split("|") if len(parts) > 2 and parts[2] else []
-        name = parts[3] if len(parts) > 3 else "Filler Leader"
+        name = parts[3] if len(parts) > 3 and parts[3] else "Filler Leader"
+        attrs = parts[4].split("|") if len(parts) > 4 and parts[4] else []
         return {
+            "attributes_en": attrs,
             "card_id": cid,
             "name": name,
             "name_en": name,

@@ -5592,6 +5592,8 @@ def _hand_card_matches_play_op(info: dict[str, Any], op: dict[str, Any]) -> bool
         return False
     if op.get("power_gte") is not None and _printed_power(info) < int(op.get("power_gte") or 0):
         return False
+    if op.get("require_no_effect") and has_meaningful_effect_text(info):
+        return False
     needle_name = str(op.get("name_contains") or "").strip()
     needle_attr = str(op.get("attribute") or op.get("attr_contains") or "").strip().lower()
     name_hit = bool(needle_name) and _card_matches_name_contains(info, needle_name)
@@ -8737,6 +8739,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     "include_stage",
                     "include_leader_if_name",
                     "require_trigger",
+                    "require_no_effect",
                     "exclude_iids",
                 ):
                     if op.get(key) is None:
@@ -8790,6 +8793,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     "include_stage",
                     "include_leader_if_name",
                     "require_trigger",
+                    "require_no_effect",
                     "exclude_iids",
                 ):
                     if op.get(key) is None:
@@ -8943,6 +8947,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     filters["exclude_name"] = op["exclude_name"]
                 if op.get("trait_contains"):
                     filters["trait_contains"] = op["trait_contains"]
+                for key in ("base_power_eq", "base_power_lte", "power_lte"):
+                    if op.get(key) is not None:
+                        filters[key] = op[key]
                 options = _choice_options(state, seat, tk, catalog, filters or None)
                 if op.get("exclude_self"):
                     src = str(op.get("source_iid") or "")
@@ -10094,6 +10101,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     picked.append(cid)
                 else:
                     remain.append(cid)
+            if op.get("as_cost") and len(picked) < n:
+                # A cost that cannot be paid in full is not paid; the rest of the ability does not happen.
+                return logs
             owner.trash = remain
             for cid in picked:
                 owner.deck.append(cid)
@@ -10138,6 +10148,53 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             if inst:
                 inst.taunt = True
                 logs.append({"key": "play.log.effect_applied", "id": inst.card_id, "summary": "taunt"})
+        elif kind == "activate_trash_event":
+            # 「Activate the [Main] effect of up to 1 Event card with a cost of N or less in your trash」(EB03-031).
+            # The Event stays in the trash; this is not "activating an Event" (Q&A).
+            from battle.effect_library import get_card_entry
+
+            def _main_ops(cid: str) -> list[dict[str, Any]]:
+                entry = get_card_entry(cid) or {}
+                for ab in entry.get("abilities") or []:
+                    if ab.get("timing") == "on_play" and ab.get("status") != "unsupported":
+                        return [dict(x) for x in (ab.get("ops") or []) if x.get("op") != "unsupported"]
+                return []
+
+            target = str(op.get("target_iid") or "")
+            if not target.startswith("evt:"):
+                options = []
+                for i, cid in enumerate(player.trash):
+                    info = catalog(cid)
+                    if card_type_of(info) != "event":
+                        continue
+                    if op.get("cost_lte") is not None and _printed_cost(info) > int(op["cost_lte"]):
+                        continue
+                    if _main_ops(cid):
+                        options.append(f"evt:{i}:{cid}")
+                if not options:
+                    continue
+                state.pending_choice = PendingChoice(
+                    seat=seat,
+                    card_id=str(op.get("card_id") or ""),
+                    source_iid=str(op.get("source_iid") or ""),
+                    target_kind="trash_event",
+                    options=options,
+                    remaining_ops=[dict(op), *queue],
+                    optional=bool(op.get("optional", True)),
+                    summary=str(op.get("summary") or "Choose an Event in your trash to activate its [Main] effect"),
+                    purpose=purpose_from_op(op),
+                )
+                logs.append({"key": "play.log.choice_offer", "name": player.username})
+                return logs
+            cid = target.split(":", 2)[2]
+            if cid not in player.trash:
+                continue
+            ev_ops = _main_ops(cid)
+            for oo in ev_ops:
+                oo["card_id"] = cid
+                oo.setdefault("source_iid", str(op.get("source_iid") or ""))
+            queue = ev_ops + queue
+            logs.append({"key": "play.log.effect_applied", "id": cid, "summary": "activate_trash_event"})
         elif kind == "activate_timing":
             from battle.effect_library import get_card_entry
 
@@ -10987,6 +11044,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 player.life_face.append(False)
             if len(player.life_face) > len(player.life):
                 player.life_face = player.life_face[: len(player.life)]
+            if op.get("all"):
+                # 「Turn all of your Life cards face-down」(EB03-051).
+                player.life_face = [face == "up"] * len(player.life)
+                logs.append({"key": "play.log.effect_applied", "summary": f"flip_life:all:{face}"})
+                continue
             chosen = str(op.get("target_iid") or "")
             if as_cost and pos in {"top", "bottom"}:
                 # Q&A OP15-099/114: a card already face-down/face-up cannot be "turned" to pay the cost.
@@ -12452,6 +12514,10 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             dealt = 0
             for _ in range(n):
                 if not victim.life:
+                    # Damage at 0 Life defeats that player (EB03-055 Q&A: an effect's damage can win).
+                    from battle.engine import mark_pending_defeat
+
+                    mark_pending_defeat(state, victim.seat, "play.log.damage_at_zero", name=victim.username)
                     break
                 cid = victim.life.pop(0)
                 if victim.life_face:
@@ -12781,6 +12847,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 "total_cost_lte",
                 "owner",
                 "if_returned",
+                "require_no_effect",
             ):
                 if op.get(k) is not None:
                     then[k] = op[k]
