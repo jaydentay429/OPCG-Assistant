@@ -196,6 +196,7 @@ _ABILITY_GATE_INTS = (
     ("require_own_char_power_gte", 0, 20000),
     ("require_own_char_base_power_gte", 0, 20000),
     ("require_no_own_char_base_power_gte", 0, 20000),
+    ("require_own_chars_all_cost_gte", 0, 30),
     ("require_opp_char_base_power_gte", 0, 20000),
     ("require_opp_field_char_base_power_gte", 0, 20000),
     ("require_victim_base_power_gte", 0, 20000),
@@ -1156,6 +1157,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             except (TypeError, ValueError):
                 pass
         if kind == "set_base_power":
+            if str(raw.get("amount_from") or "") == "opponent_leader_power":
+                op["amount_from"] = "opponent_leader_power"
             if raw.get("all"):
                 op["all"] = True
             if raw.get("trait_contains"):
@@ -1399,7 +1402,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             except (TypeError, ValueError):
                 pass
         op["top_n"] = max(1, min(8, int(raw.get("top_n") or 5)))
-        op["max_add"] = max(1, min(3, int(raw.get("max_add") or 1)))
+        # max_add 0 = "look at N and reorder" with nothing taken (OP18-053).
+        op["max_add"] = 0 if raw.get("max_add") == 0 else max(1, min(3, int(raw.get("max_add") or 1)))
         # Default True: leftovers go to bottom in player-chosen order when ≥2.
         # trash_rest overrides: leftovers go to trash, not bottom.
         if raw.get("trash_rest"):

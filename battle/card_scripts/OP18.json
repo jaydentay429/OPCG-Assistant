@@ -545,8 +545,42 @@
   },
   "OP18-017": {
    "fingerprint": "5b35fea4247c6722",
-   "status": "unsupported",
-   "notes": "Replacement effect (\"would be removed / K.O.'d ... instead\"); needs a tested replacement hook before it can be played."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "once": true,
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_effect",
+       "optional": true,
+       "target": "own_filtered",
+       "trait_contains": "Alabasta",
+       "cost": "self_power_minus",
+       "apply_to": "leader",
+       "amount": -2000
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "when_attacking",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "own_character",
+       "count": 1,
+       "optional": true,
+       "trait_contains": "Alabasta",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "The shield sits on one ability; the engine checks it whenever a Character would leave, on either turn."
   },
   "OP18-018": {
    "fingerprint": "7074cc3c1354a1e5",
@@ -773,8 +807,23 @@
   },
   "OP18-026": {
    "fingerprint": "109a80c655648e4c",
-   "status": "unsupported",
-   "notes": "Replacement effect (\"would be removed / K.O.'d ... instead\"); needs a tested replacement hook before it can be played."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_effect",
+       "optional": true,
+       "target": "own_filtered",
+       "trait_contains": "Straw Hat Crew",
+       "cost": "trash_self"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "OP18-027": {
    "fingerprint": "f05732544a1978c3",
@@ -866,8 +915,40 @@
   },
   "OP18-031": {
    "fingerprint": "87b58897da0245b8",
-   "status": "unsupported",
-   "notes": "Replacement effect (\"would be removed / K.O.'d ... instead\"); needs a tested replacement hook before it can be played."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "opponent_turn",
+     "require_opponent_turn": true,
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_effect",
+       "optional": true,
+       "target": "own_filtered",
+       "cost": "rest_self"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "end_of_your_turn",
+     "ops": [
+      {
+       "op": "set_character_active",
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "trait_contains": "Water Seven"
+      },
+      {
+       "op": "active_don",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "OP18-032": {
    "fingerprint": "e3edc8b17e2a6b18",
@@ -989,8 +1070,26 @@
   },
   "OP18-037": {
    "fingerprint": "e7af3dc2bd65818b",
-   "status": "unsupported",
-   "notes": "\"Rest up to 1 of your opponent's cards\" can pick DON!! and Stages too; the engine has no op for that yet."
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "rest_opponent_character",
+       "count": 1,
+       "optional": true,
+       "include_leader": true,
+       "include_don": true,
+       "include_stage": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "OP18-038": {
    "fingerprint": "b6ea0a9b7e308929",
@@ -1476,13 +1575,89 @@
   },
   "OP18-053": {
    "fingerprint": "9b6c74ae835eb3d5",
-   "status": "unsupported",
-   "notes": "Look at 3, reorder, then top or bottom: needs a reorder-only search op test."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 1000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 1000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 0,
+       "order_bottom": true,
+       "to_top_or_bottom": true,
+       "destination": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "OP18-054": {
    "fingerprint": "9ebcd14017c92130",
-   "status": "unsupported",
-   "notes": "Replacement effect (\"would be removed / K.O.'d ... instead\"); needs a tested replacement hook before it can be played."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 1000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 1000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "opponent_turn",
+     "require_opponent_turn": true,
+     "once": true,
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_effect",
+       "optional": true,
+       "target": "own_filtered",
+       "trait_contains": "Baroque Works",
+       "cost": "trash_hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "OP18-055": {
    "fingerprint": "ad673a2d41454f1e",
@@ -1972,13 +2147,67 @@
   },
   "OP18-068": {
    "fingerprint": "3f46fe24cf77fa35",
-   "status": "unsupported",
-   "notes": "Replacement effect (\"would be removed / K.O.'d ... instead\"); needs a tested replacement hook before it can be played."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "once": true,
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "ko",
+       "optional": true,
+       "target": "self",
+       "cost": "return_don",
+       "don_count": 1
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "deny_rest",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 7,
+       "duration": "until_opp_turn_end"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "OP18-069": {
    "fingerprint": "c4a6f560c6c1803a",
-   "status": "unsupported",
-   "notes": "Replacement effect (\"would be removed / K.O.'d ... instead\"); needs a tested replacement hook before it can be played."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "ko",
+       "optional": true,
+       "target": "own_filtered",
+       "trait_contains": "The Franky Family",
+       "cost": "return_don",
+       "don_count": 1,
+       "also_rest_self": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "OP18-070": {
    "fingerprint": "b2558a919862920f",
@@ -2014,8 +2243,42 @@
   },
   "OP18-071": {
    "fingerprint": "1c4ee4832ba5beb1",
-   "status": "unsupported",
-   "notes": "Replacement effect (\"would be removed / K.O.'d ... instead\"); needs a tested replacement hook before it can be played."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "once": true,
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_effect",
+       "optional": true,
+       "target": "own_filtered",
+       "trait_contains": "Donquixote Pirates",
+       "cost": "return_don",
+       "don_count": 1
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "opponent_turn",
+     "require_leader_name": "Sugar",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent"
+      },
+      {
+       "op": "buff_self",
+       "amount": 2000
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "OP18-072": {
    "fingerprint": "98a97e64f5a19bb8",
@@ -2377,8 +2640,46 @@
   },
   "OP18-082": {
    "fingerprint": "9d201160b5a9cde3",
-   "status": "unsupported",
-   "notes": "Base power becomes the opponent Leader's power: no tested op yet."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "ops": [
+      {
+       "op": "set_base_power",
+       "target_kind": "self",
+       "amount": 0,
+       "amount_from": "opponent_leader_power",
+       "duration": "turn",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false,
+       "as_rested": true,
+       "require_leader_trait": "Blackbeard Pirates"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "OP18-083": {
    "fingerprint": "4d8679a5724521b9",
@@ -2581,8 +2882,57 @@
   },
   "OP18-087": {
    "fingerprint": "046d097da1ededf1",
-   "status": "unsupported",
-   "notes": "\"If you only have Characters with a cost of 12 or more\" needs a new gate."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "grant_cost",
+       "amount": 12,
+       "optional": false,
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "grant_cost",
+       "amount": 12,
+       "optional": false,
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "require_own_chars_all_cost_gte": 12,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 2000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_own_chars_all_cost_gte": 12,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 2000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
   },
   "OP18-088": {
    "fingerprint": "8b453c079f9c824f",
@@ -2901,8 +3251,37 @@
   },
   "OP18-097": {
    "fingerprint": "b1d461ebfb5dce72",
-   "status": "unsupported",
-   "notes": "Leader-gated play-cost reduction for two types: not yet tested."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "hand_cost",
+     "require_leader_trait": "Celestial Dragons",
+     "hand_card_type": "character",
+     "ops": [
+      {
+       "op": "hand_cost_reduce",
+       "amount": -1,
+       "trait_contains": "Holy Knights of God|Five Elders",
+       "cost_gte": 2
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "trash_deck_top",
+       "count": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "OP18-098": {
    "fingerprint": "d3dfbc6706f9adcd",
@@ -3330,8 +3709,33 @@
   },
   "OP18-114": {
    "fingerprint": "966fa560202399ea",
-   "status": "unsupported",
-   "notes": "Look at and reorder your Life cards: not yet modelled."
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "reorder_life",
+       "owner": "self"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "require_leader_trait": "CP",
+     "ops": [
+      {
+       "op": "return_to_bottom",
+       "count": 1,
+       "optional": true,
+       "target_kind": "any_character",
+       "cost_lte": 5
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "OP18-115": {
    "fingerprint": "6e98a71660ecbc5a",

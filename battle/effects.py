@@ -8148,6 +8148,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             source = str(op.get("source_iid") or "")
             need = int(op.get("require_don_attached_gte") or 0)
             amount = max(0, int(op.get("amount") or 0))
+            if str(op.get("amount_from") or "") == "opponent_leader_power":
+                # "base power becomes the same as your opponent's Leader's power" (OP18-082).
+                from battle.engine import inst_power
+
+                amount = max(0, int(inst_power(state, foe.seat, "leader", catalog)))
             tk = str(op.get("target_kind") or "self")
             trait = str(op.get("trait_contains") or "").strip()
             from battle.engine import _info_has_trait
@@ -8844,6 +8849,24 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         if as_cost:
                             return logs
                         break
+                    if owner_seat != seat and not as_cost:
+                        # "Would be removed from the field by your opponent's effect" shields.
+                        from battle.leave_replace import try_replace_leave
+
+                        if try_replace_leave(
+                            state,
+                            owner_seat,
+                            hit,
+                            by_opponent=True,
+                            catalog=catalog,
+                            by_ko=False,
+                            by_effect=True,
+                        ):
+                            if _halt_for_replace("trash"):
+                                return logs
+                            logs.append({"key": "play.log.effect_applied", "summary": "replace_leave"})
+                            trashed = True
+                            break
                     if hit.don_attached:
                         owner.don_rested += hit.don_attached
                         hit.don_attached = 0
@@ -12081,7 +12104,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             needle_color = str(op.get("color") or "").strip().lower()
             exclude_needles = _search_exclude_needles(op, catalog)
             top_n = max(1, int(op.get("top_n") or 5))
-            max_add = max(1, int(op.get("max_add") or 1))
+            look_only = op.get("max_add") == 0
+            max_add = 0 if look_only else max(1, int(op.get("max_add") or 1))
             destination = str(op.get("destination") or "hand").lower()
             trash_rest = bool(op.get("trash_rest"))
             take = min(top_n, len(player.deck))
@@ -12200,6 +12224,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 reveal_adds = False
             if op.get("reveal_adds") is True:
                 reveal_adds = True
+            if look_only:
+                eligible = []
             state.pending_search = PendingSearch(
                 seat=seat,
                 card_id=str(op.get("card_id") or ""),

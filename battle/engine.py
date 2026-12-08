@@ -2226,6 +2226,13 @@ def _ability_board_conditions_ok(
         need = int(ability["require_opp_char_power_gte"])
         if not any(inst_power(state, state.other(seat), c.iid, catalog) >= need for c in foe.characters):
             return False
+    if ability.get("require_own_chars_all_cost_gte") is not None:
+        # "If you only have Characters with a cost of N or more" (OP18-087).
+        need_cost = int(ability["require_own_chars_all_cost_gte"])
+        if not player.characters or any(
+            effective_character_cost(state, seat, c, catalog) < need_cost for c in player.characters
+        ):
+            return False
     if ability.get("require_own_name_gte") is not None:
         names = str(ability.get("require_own_name_contains") or "")
         name_opts = [x for x in names.split("|") if x] if names else []
