@@ -406,6 +406,12 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["on_own_trait_leave_or_ko"] = str(raw.get("on_own_trait_leave_or_ko"))[:40]
     if raw.get("victim_by_opp_effect_only"):
         out["victim_by_opp_effect_only"] = True
+    if raw.get("victim_by_effect_only"):
+        # 「removed from the field by an effect」: not a battle K.O. (OP08-056).
+        out["victim_by_effect_only"] = True
+    if raw.get("on_char_removed_by_own_effect"):
+        # 「When a Character is removed from the field by your effect」, either side (OP08-046).
+        out["on_char_removed_by_own_effect"] = True
     if raw.get("on_any_leave"):
         out["on_any_leave"] = True
     if raw.get("on_return_don_gte") is not None:
@@ -1378,6 +1384,9 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if kind == "ko":
             if raw.get("cost_eq_don_attached"):
                 op["cost_eq_don_attached"] = True
+            if raw.get("cost_lte_own_life"):
+                # 「a cost equal to or less than your number of Life cards」(OP08-102).
+                op["cost_lte_own_life"] = True
             if raw.get("require_trigger"):
                 op["require_trigger"] = True
             if raw.get("count") is not None:
@@ -3167,6 +3176,9 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         op["all"] = bool(raw.get("all", True))
         dur = str(raw.get("duration") or "until_opp_turn_end").strip().lower()
         op["duration"] = dur if dur in {"turn", "until_opp_turn_end"} else "until_opp_turn_end"
+        if raw.get("snapshot_opp_chars"):
+            # 「select all of your opponent's Characters」: only those on the field now (OP08-043 Q&A).
+            op["snapshot_opp_chars"] = True
         if raw.get("summary"):
             op["summary"] = str(raw.get("summary"))[:160]
     if kind == "trash_life":
@@ -3237,6 +3249,9 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["as_cost"] = True
         if raw.get("all"):
             op["all"] = True
+        if raw.get("count") is not None:
+            # 「turn 2 cards from the top of your Life cards face-up」(OP08-058).
+            op["count"] = max(1, min(5, int(raw.get("count") or 1)))
         if raw.get("summary"):
             op["summary"] = str(raw.get("summary"))[:160]
     if kind == "look_life":
@@ -3381,6 +3396,18 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["require_own_char_cost_count_lte"] = max(0, min(10, int(raw.get("require_own_char_cost_count_lte") or 0)))
         except (TypeError, ValueError):
             pass
+    if raw.get("if_life_to_hand"):
+        # 「If you do」 after 「you may add 1 Life card to your hand」(OP08-116).
+        op["if_life_to_hand"] = True
+    if raw.get("if_trashed_cost_gte") is not None:
+        # 「If the trashed card has a cost of N or more」 after trashing from the deck (OP08-096).
+        op["if_trashed_cost_gte"] = max(0, min(10, int(raw.get("if_trashed_cost_gte") or 0)))
+    if raw.get("require_no_own_name") and "require_no_own_name" not in op:
+        # 「Then, if you don't have [X]」(OP08-005).
+        op["require_no_own_name"] = str(raw.get("require_no_own_name"))[:80]
+    if raw.get("exclude_prior_target"):
+        # 「the other」 Character after a first pick (OP08-118).
+        op["exclude_prior_target"] = True
     if raw.get("same_target_as_negated"):
         # 「that card / that Character」 after 「negate the effect of up to 1 …」(OP09-093/097/098).
         op["same_target_as_negated"] = True

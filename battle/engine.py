@@ -2994,14 +2994,14 @@ def _ability_board_conditions_ok(
             return False
     if ability.get("require_trash_names_all"):
         # AND of OR-groups: "NameA|別名A&NameB|別名B"
+        # Card names match exactly: [Chessmarimo] is neither [Chess] nor [Kuromarimo] (OP08-006 Q&A).
+        from battle.effects import _card_has_name
+
         groups = [g.strip() for g in str(ability["require_trash_names_all"]).split("&") if g.strip()]
-        trash_blob = " ".join(
-            f"{(catalog(cid) or {}).get('name') or ''} {(catalog(cid) or {}).get('name_en') or ''}"
-            for cid in player.trash
-        ).lower()
+        trash_infos = [catalog(cid) or {} for cid in player.trash]
         for g in groups:
-            needles = [x.strip().lower() for x in g.split("|") if x.strip()]
-            if needles and not any(n in trash_blob for n in needles):
+            needles = [x.strip() for x in g.split("|") if x.strip()]
+            if needles and not any(_card_has_name(info, n) for info in trash_infos for n in needles):
                 return False
     if (
         ability.get("require_leader_trait")
@@ -3720,6 +3720,9 @@ def fire_own_trait_leave_or_ko(
             if ab.get("victim_by_opp_effect_only") and (by_battle or not by_opponent_effect):
                 # 「removed from the field by your opponent's effect」: not a battle K.O.
                 continue
+            if ab.get("victim_by_effect_only") and by_battle:
+                # 「removed from the field by an effect」(OP08-056): not a battle K.O.
+                continue
             trait = str(ab.get("on_own_trait_leave_or_ko") or "").strip()
             ko_only = str(ab.get("on_own_trait_ko") or "").strip()
             any_own_ko = bool(ab.get("on_own_char_ko"))
@@ -3800,6 +3803,49 @@ def fire_own_trait_leave_or_ko(
             )
             _run_pending_effect(state, pending, catalog)
             break
+    if not by_battle:
+        _fire_removed_by_own_effect(state, owner_seat if not by_opponent_effect else state.other(owner_seat), catalog)
+
+
+def _fire_removed_by_own_effect(state: MatchState, remover_seat: int, catalog: CatalogFn) -> None:
+    """「When a Character is removed from the field by your effect」, either side's Character (OP08-046)."""
+    from battle.effect_library import ability_is_runnable, get_abilities
+    from battle.state import PendingEffect, new_iid
+
+    if state.status != "playing" or _pending_interactive(state):
+        return
+    me = state.player(remover_seat)
+    my_turn = state.turn_seat == remover_seat
+    for c in list(me.characters):
+        for ab in get_abilities(c.card_id):
+            if not ab.get("on_char_removed_by_own_effect") or not ability_is_runnable(ab):
+                continue
+            timing = str(ab.get("timing") or "")
+            if (timing == "your_turn" and not my_turn) or (timing == "opponent_turn" and my_turn):
+                continue
+            if ab.get("once") and c.once_used:
+                continue
+            if not _ability_board_conditions_ok(
+                state, remover_seat, ab, catalog, don_attached=int(c.don_attached or 0), source_iid=c.iid
+            ):
+                continue
+            ops = [dict(o, source_iid=o.get("source_iid") or c.iid, card_id=o.get("card_id") or c.card_id)
+                   for o in (ab.get("ops") or []) if isinstance(o, dict)]
+            if not ops:
+                continue
+            pending = PendingEffect(
+                effect_id=new_iid("fx"),
+                seat=remover_seat,
+                card_id=c.card_id,
+                source_iid=c.iid,
+                summary=str(ab.get("summary") or "on_char_removed_by_own_effect")[:240],
+                ops=ops,
+                uncertain=ability_needs_confirm(ab, catalog(c.card_id) or {}),
+                once=bool(ab.get("once")),
+            )
+            _run_pending_effect(state, pending, catalog)
+            if _pending_interactive(state):
+                return
 
 
 def fire_hand_trash_by_effect(
@@ -6320,6 +6366,7 @@ def _resolve_choice(state: MatchState, seat: int, target_iid: str | None, catalo
         "trash_hand",
         "opponent_hand_to_bottom",
         "reveal_hand",
+        "hand_to_deck",
     }:
         first = dict(remaining[0])
         first["target_iid"] = target_iid
