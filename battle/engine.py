@@ -2277,8 +2277,14 @@ def _aura_cost_ok(
     if target_iid == "leader":
         return not any(
             op.get(k) is not None
-            for k in ("cost_lte", "cost_eq", "cost_gte", "base_cost_lte", "base_cost_gte", "base_cost_eq")
+            for k in ("cost_lte", "cost_eq", "cost_gte", "base_cost_lte", "base_cost_gte", "base_cost_eq",
+                      "base_power_lte", "base_power_eq")
         )
+    # ST21-011 / ST30-003: 「with N base power or less」/「with N base power」.
+    if op.get("base_power_lte") is not None and printed_power(target_info) > int(op["base_power_lte"]):
+        return False
+    if op.get("base_power_eq") is not None and printed_power(target_info) != int(op["base_power_eq"]):
+        return False
     printed = printed_cost(target_info)
     cost = printed
     if op.get("cost_lte") is not None and cost > int(op["cost_lte"]):
@@ -3294,8 +3300,12 @@ def _ability_board_conditions_ok(
         # 「自己原本力量值N以上」— own Characters only, printed/base power.
         need = int(ability["require_own_char_base_power_gte"])
         ok = False
+        # ST26-001: 「a [San-Gorou] or [Sanji] Character with 7000 base power or more」.
+        base_names = [x.strip() for x in str(ability.get("require_own_char_base_power_name") or "").split("|") if x.strip()]
         for c in player.characters:
             cinfo = catalog(c.card_id)
+            if base_names and not any(_card_name_has(cinfo, n) for n in base_names):
+                continue
             try:
                 raw = cinfo.get("power") or cinfo.get("power_en") or 0
                 base = int(str(raw).split()[0].replace(",", "") or 0)

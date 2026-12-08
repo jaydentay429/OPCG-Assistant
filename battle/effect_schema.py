@@ -387,6 +387,8 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["require_own_name_include_leader"] = True
     if raw.get("require_own_name_on_field"):
         out["require_own_name_on_field"] = str(raw.get("require_own_name_on_field"))[:60]
+    if raw.get("require_own_char_base_power_name"):
+        out["require_own_char_base_power_name"] = str(raw.get("require_own_char_base_power_name"))[:80]
     if raw.get("require_own_name_all") is not None:
         raw_all = raw.get("require_own_name_all")
         if isinstance(raw_all, list):
@@ -1104,7 +1106,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                         op[key] = max(lo, min(hi, int(raw.get(key) or 0)))
                     except (TypeError, ValueError):
                         pass
-            for key, lo, hi in (("power_lte", 0, 20000), ("power_gte", 0, 20000), ("base_power_lte", 0, 20000), ("don_attached_gte", 0, 10)):
+            for key, lo, hi in (("power_lte", 0, 20000), ("power_gte", 0, 20000), ("base_power_lte", 0, 20000), ("base_power_eq", 0, 20000), ("don_attached_gte", 0, 10)):
                 if raw.get(key) is not None:
                     try:
                         op[key] = max(lo, min(hi, int(raw.get(key) or 0)))
@@ -1367,6 +1369,12 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                         op[key] = max(lo, min(hi, int(raw.get(key) or 0)))
                     except (TypeError, ValueError):
                         pass
+            if kind == "rest_character" and raw.get("require_blocker"):
+                op["require_blocker"] = True
+            if kind == "rest_character" and raw.get("cost_lte_opp_life"):
+                op["cost_lte_opp_life"] = True
+            if kind == "return_to_hand" and raw.get("all"):
+                op["all"] = True
             if kind == "rest_character" and raw.get("base_cost_lte") is not None:
                 try:
                     op["base_cost_lte"] = max(0, min(10, int(raw.get("base_cost_lte") or 0)))
@@ -1450,6 +1458,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                 ("cost_lte", 0, 10),
                 ("cost_eq", 0, 10),
                 ("base_cost_lte", 0, 10),
+                ("base_cost_gte", 0, 10),
                 ("power_lte", 0, 20000),
                 ("base_power_lte", 0, 20000),
                 ("require_field_char_cost_gte", 0, 10),
@@ -2772,7 +2781,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["include_leader"] = True
         if raw.get("include_characters"):
             op["include_characters"] = True
-        for key, lo, hi in (("cost_lte", 0, 10), ("cost_gte", 0, 10), ("cost_eq", 0, 10)):
+        for key, lo, hi in (("cost_lte", 0, 10), ("cost_gte", 0, 10), ("cost_eq", 0, 10), ("power_lte", 0, 20000)):
             if raw.get(key) is not None:
                 try:
                     op[key] = max(lo, min(hi, int(raw.get(key) or 0)))
@@ -3004,6 +3013,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["as_cost"] = True
         if raw.get("include_self"):
             op["include_self"] = True
+        if raw.get("revealed"):
+            op["revealed"] = True
         if raw.get("shuffle"):
             op["shuffle"] = True
         if raw.get("then_draw_equal"):

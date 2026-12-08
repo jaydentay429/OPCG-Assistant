@@ -6661,7 +6661,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 return logs
             continue
         kind = str(op.get("op") or "")
-        if op.get("cost_lte_opp_life") and kind in {"ko", "trash", "return_to_hand", "return_to_bottom"}:
+        if op.get("cost_lte_opp_life") and kind in {"ko", "trash", "return_to_hand", "return_to_bottom", "rest_character"}:
             # 「a cost equal to or less than the number of your opponent's Life cards」(OP05-102), read at resolution.
             op = dict(op)
             cap = len(foe.life)
@@ -7692,7 +7692,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 continue
             # Rest this Character/Stage (cost for Stage 【对方攻击时】 etc.)
             if not target and tk in {"self", "source", "own_stage"}:
-                hit = next((c for c in player.characters if c.iid == source), None) if source else None
+                hit = next((c for c in player.characters if c.iid == source), None) if source and tk != "own_stage" else None
                 if hit:
                     if hit.rested and op.get("as_cost"):
                         return logs
@@ -7710,8 +7710,18 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                             return logs
                     continue
                 stage = next((s for s in player.stages if s.iid == source), None) if source else None
-                if stage is None and tk == "own_stage" and len(player.stages) == 1:
-                    stage = player.stages[0]
+                if stage is None and tk == "own_stage":
+                    # ST27-001: 「rest 1 of your [Fullalead] cards」 from a Character.
+                    st_name = str(op.get("name_contains") or "").strip()
+                    pool = [
+                        s
+                        for s in player.stages
+                        if not st_name or _card_matches_name_contains(catalog(s.card_id) if catalog else {}, st_name)
+                    ]
+                    if op.get("as_cost"):
+                        pool = [s for s in pool if not s.rested] or pool
+                    if len(pool) == 1 or (pool and st_name):
+                        stage = pool[0]
                 if stage:
                     if stage.rested and op.get("as_cost"):
                         return logs
@@ -7987,7 +7997,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     target = prior
             filters = {
                 k: op[k]
-                for k in ("cost_lte", "cost_eq", "base_cost_lte", "power_lte", "base_power_lte", "trait_contains",
+                for k in ("cost_lte", "cost_eq", "base_cost_lte", "base_cost_gte", "power_lte", "base_power_lte", "trait_contains",
                           "cost_eq_don_attached", "require_trigger")
                 if op.get(k) is not None
             }
@@ -9105,6 +9115,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     "power_lte",
                     "power_gte",
                     "base_power_lte",
+                    "base_power_eq",
                     "don_attached_gte",
                     "trait_contains",
                     "trait_all",
@@ -9164,6 +9175,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     "power_lte",
                     "power_gte",
                     "base_power_lte",
+                    "base_power_eq",
                     "don_attached_gte",
                     "trait_contains",
                     "trait_all",
@@ -9402,6 +9414,10 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     # Optional colon-cost with no legal payment → effect after colon does not fire.
                     if op.get("as_cost"):
                         return logs
+                    continue
+                if op.get("all"):
+                    # 「Return all of your [X] Characters to the owner's hand」(ST26-001).
+                    queue[0:0] = [{k: v for k, v in op.items() if k != "all"} | {"target_iid": iid} for iid in options]
                     continue
                 if len(options) == 1 and not op.get("optional"):
                     target = options[0]
@@ -10486,6 +10502,12 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                                 continue
                             if op.get("cost_eq") is not None and pc != int(op["cost_eq"]):
                                 continue
+                        if op.get("power_lte") is not None:
+                            # ST37-007: 「with 10000 power or less」 uses current power.
+                            from battle.engine import inst_power
+
+                            if inst_power(state, state.other(seat), c.iid, catalog) > int(op["power_lte"]):
+                                continue
                         options.append(c.iid)
                 if leader_only:
                     options = ["leader"]
@@ -10961,6 +10983,18 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             don_owner = foe if str(op.get("owner") or "self") == "opponent" else player
             pos = str(op.get("position") or "bottom")
             moved = 0
+            if op.get("revealed"):
+                # 「place the revealed card at the top of your deck」(ST22-001).
+                for rcid in list(getattr(player, "_last_revealed_hand_cids", []) or []):
+                    if rcid in player.hand:
+                        player.hand.remove(rcid)
+                        if pos == "top":
+                            player.deck.insert(0, rcid)
+                        else:
+                            player.deck.append(rcid)
+                        logs.append({"key": "play.log.effect_applied", "summary": f"hand_to_deck:{pos}"})
+                player._last_revealed_hand_cids = []  # type: ignore[attr-defined]
+                continue
             if (
                 _cs.scripts_mode()
                 and don_owner is player
@@ -11176,6 +11210,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
 
             if not str(op.get("target_iid") or "").startswith("hand:"):
                 setattr(player, "_last_reveal_hand_count", 0)
+                player._last_revealed_hand_cids = []  # type: ignore[attr-defined]
 
             eligible_idxs = [i for i, cid in enumerate(hand_owner.hand) if _reveal_ok(cid)]
             if len(eligible_idxs) < n:
@@ -11216,6 +11251,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 if 0 <= idx < len(hand_owner.hand) and _reveal_ok(hand_owner.hand[idx]):
                     cid = hand_owner.hand[idx]
                     shown.append(cid)
+                    player._last_revealed_hand_cids = [*getattr(player, "_last_revealed_hand_cids", []), cid]  # type: ignore[attr-defined]
                     prev = int(getattr(player, "_last_reveal_hand_count", 0) or 0)
                     setattr(player, "_last_reveal_hand_count", prev + 1)
                     logs.append(
@@ -11242,6 +11278,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         break
                     shown.append(hand_owner.hand[idx])
                 setattr(player, "_last_reveal_hand_count", len(shown))
+                player._last_revealed_hand_cids = list(shown)  # type: ignore[attr-defined]
                 logs.append(
                     {
                         "key": "play.log.effect_applied",
@@ -11810,7 +11847,17 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 elif pos == "top":
                     opts = ["life:top"]
                 else:
-                    opts = ["life:top", "life:bottom"]
+                    # ST36-005: only a card not already on the wanted face can pay the cost.
+                    want_up = face == "up"
+                    opts = [
+                        o
+                        for o, i in (("life:top", 0), ("life:bottom", len(player.life) - 1))
+                        if bool(player.life_face[i]) != want_up
+                    ]
+                    if len(player.life) == 1:
+                        opts = opts[:1]
+                    if not opts:
+                        return logs
                 state.pending_choice = PendingChoice(
                     seat=seat,
                     card_id=str(op.get("card_id") or ""),
@@ -13867,6 +13914,8 @@ def _choice_options(state: MatchState, seat: int, target_kind: str, catalog: Cat
         if filters.get("base_cost_lte") is not None and printed > int(filters["base_cost_lte"]):
             continue
         if filters.get("base_cost_eq") is not None and printed != int(filters["base_cost_eq"]):
+            continue
+        if filters.get("base_cost_gte") is not None and printed < int(filters["base_cost_gte"]):
             continue
         want_color = str(filters.get("color") or "").strip()
         if want_color and catalog and not any(a.lower() in _card_color_blob(info) for a in _color_aliases(want_color)):
