@@ -102,6 +102,7 @@ ALLOWED_OPS = frozenset(
         "cannot_take_life",
         "skip_untap",
         "prevent_refresh",
+        "battle_end_bottom_opp",
         "trash_to_deck_shuffle",
         "reorder_life",
         "negate_effects",
@@ -203,6 +204,7 @@ _ABILITY_GATE_INTS = (
     ("require_deck_lte", 0, 60),
     ("require_opp_rested_chars_gte", 0, 20),
     ("require_trash_gte", 0, 60),
+    ("require_trash_lte", 0, 60),
     ("require_trash_events_gte", 0, 60),
     ("require_own_char_power_gte", 0, 20000),
     ("require_own_char_base_power_gte", 0, 20000),
@@ -663,10 +665,18 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
     if raw.get("if_revealed"):
         # Runs only if the last reveal_deck_top matched (OP17-039).
         op["if_revealed"] = True
+    if kind == "battle_end_bottom_opp":
+        op["cost_lte"] = max(0, min(10, int(raw.get("cost_lte") or 0)))
     if kind == "reveal_deck_top":
         op["trait_contains"] = str(raw.get("trait_contains") or "")[:80]
         if raw.get("cost_lte") is not None:
             op["cost_lte"] = max(0, min(10, int(raw.get("cost_lte") or 0)))
+        if str(raw.get("card_type") or "") in {"character", "event", "stage"}:
+            op["card_type"] = str(raw.get("card_type"))
+        if raw.get("power_gte") is not None:
+            op["power_gte"] = max(0, min(20000, int(raw.get("power_gte") or 0)))
+        if raw.get("then_bottom"):
+            op["then_bottom"] = True
     purpose = str(raw.get("purpose") or "").strip().lower()
     if purpose in {
         "ko",
@@ -1249,8 +1259,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             except (TypeError, ValueError):
                 pass
         if kind == "set_base_power":
-            if str(raw.get("amount_from") or "") == "opponent_leader_power":
-                op["amount_from"] = "opponent_leader_power"
+            if str(raw.get("amount_from") or "") in {"opponent_leader_power", "attacker_power"}:
+                op["amount_from"] = str(raw.get("amount_from"))
             if raw.get("all"):
                 op["all"] = True
             if raw.get("trait_contains"):
@@ -1869,6 +1879,12 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
     if kind == "cannot_be_ko" or kind == "cannot_be_removed" or kind == "cannot_be_rested":
         if str(raw.get("duration") or "") == "until_opp_turn_end":
             op["duration"] = "until_opp_turn_end"
+        if kind == "cannot_be_ko" and raw.get("any_source"):
+            op["any_source"] = True
+        if raw.get("base_cost_eq") is not None:
+            op["base_cost_eq"] = max(0, min(10, int(raw.get("base_cost_eq") or 0)))
+        if raw.get("active_only"):
+            op["active_only"] = True
         if raw.get("base_power_lte") is not None:
             op["base_power_lte"] = max(0, min(20000, int(raw.get("base_power_lte") or 0)))
         tk = str(raw.get("target_kind") or "self").strip()
@@ -2310,6 +2326,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                 op["rest_count"] = max(1, min(5, int(raw.get("rest_count") or raw.get("count") or 1)))
             except (TypeError, ValueError):
                 op["rest_count"] = 1
+        if cost == "rest_own" and raw.get("rest_leader_or_stage_name"):
+            op["rest_leader_or_stage_name"] = str(raw.get("rest_leader_or_stage_name"))[:60]
         if cost == "rest_other_character":
             rest_owner = str(raw.get("rest_owner") or "").strip().lower()
             if rest_owner in {"self", "opponent"}:

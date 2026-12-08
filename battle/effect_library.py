@@ -1742,6 +1742,9 @@ def resolve_ability(
         return bool(stage is None or not stage.once_used)
 
     def _trigger_on_ok(ability: dict[str, Any]) -> bool:
+        # 「When this Character battles and K.O.'s your opponent's Character」is not its own [On K.O.] (OP04-086).
+        if ability.get("on_ko_caused_by_battle") or trigger_on == "caused_battle_ko":
+            return bool(ability.get("on_ko_caused_by_battle")) and trigger_on == "caused_battle_ko"
         # "When this Character is K.O.'d by your opponent's effect" is not an [On K.O.].
         if ability.get("on_ko_by_opponent_effect") or trigger_on == "ko_by_opponent_effect":
             return bool(ability.get("on_ko_by_opponent_effect")) and trigger_on == "ko_by_opponent_effect"

@@ -255,6 +255,10 @@ def _pay_replace_cost(
         n = max(1, min(5, int(op.get("rest_count") or op.get("count") or 1)))
         parts = _name_parts(str(op.get("rest_name_contains") or ""))
         trait = str(op.get("rest_trait_contains") or "").strip()
+        if op.get("rest_leader_or_stage_name") and catalog is not None:
+            opts = _leader_or_stage_options(owner, catalog, str(op["rest_leader_or_stage_name"]))
+            pick = target_iid if target_iid in opts else (opts[0] if opts else "")
+            return bool(pick) and _rest_one_own_card(owner, pick, catalog=catalog)
         if target_iid:
             return _rest_one_own_card(owner, target_iid, catalog=catalog, parts=parts, trait=trait)
         rested = 0
@@ -527,7 +531,21 @@ def _replace_cost_payable(owner, op: dict[str, Any], src_inst: CardInst | None, 
     return _pay_replace_cost(clone, op, src_c, catalog=catalog, foe=foe_c)
 
 
+def _leader_or_stage_options(owner, catalog: CatalogFn, stage_name: str) -> list[str]:
+    """「you may rest your Leader or 1 [Corrida Coliseum] instead」(OP04-082)."""
+    out: list[str] = [] if getattr(owner, "leader_rested", False) else ["leader"]
+    parts = _name_parts(stage_name)
+    for s in list(getattr(owner, "stages", None) or []):
+        if getattr(s, "rested", False):
+            continue
+        if _name_matches(catalog(s.card_id) or {}, s.card_id, parts):
+            out.append(s.iid)
+    return out
+
+
 def _rest_own_choice_options(owner, catalog: CatalogFn, op: dict[str, Any]) -> list[str]:
+    if op.get("rest_leader_or_stage_name"):
+        return _leader_or_stage_options(owner, catalog, str(op["rest_leader_or_stage_name"]))
     parts = _name_parts(str(op.get("rest_name_contains") or ""))
     trait = str(op.get("rest_trait_contains") or "").strip()
     out: list[str] = []

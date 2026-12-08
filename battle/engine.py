@@ -1683,6 +1683,51 @@ def _character_denied_rest(player: PlayerState, iid: str) -> bool:
     return bool(inst is not None and getattr(inst, "cannot_be_rested", False))
 
 
+def _battle_end_bottom_opp(state: MatchState, catalog: CatalogFn) -> None:
+    """「[Your Turn] At the end of a battle in which this Character battles your opponent's Character
+    with a cost of N or less, place that Character at the bottom of the owner's deck」(OP04-047).
+    A Character K.O.'d in the battle is already in the trash (Q&A)."""
+    atk = state.attack
+    if not atk or not atk.attacker_iid or atk.attacker_iid == "leader":
+        return
+    atk_seat = int(atk.attacker_seat)
+    if state.turn_seat != atk_seat:
+        return
+    atk_player = state.player(atk_seat)
+    atk_inst = next((c for c in atk_player.characters if c.iid == atk.attacker_iid), None)
+    if not atk_inst:
+        return
+    def_iid = atk.blocker_iid if atk.blocker_iid and atk.blocker_iid != "leader" else atk.target_iid
+    if not def_iid or def_iid == "leader":
+        return
+    def_seat = state.other(atk_seat)
+    defender = state.player(def_seat)
+    victim = next((c for c in defender.characters if c.iid == def_iid), None)
+    if not victim:
+        return
+    from battle.effect_library import ability_is_runnable, get_abilities
+
+    for ab in get_abilities(atk_inst.card_id, "your_turn"):
+        if not ability_is_runnable(ab):
+            continue
+        for o in ab.get("ops") or []:
+            if not isinstance(o, dict) or o.get("op") != "battle_end_bottom_opp":
+                continue
+            if effective_character_cost(state, def_seat, victim, catalog) > int(o.get("cost_lte") or 0):
+                continue
+            pending = PendingEffect(
+                effect_id=new_iid("fx"),
+                seat=atk_seat,
+                card_id=atk_inst.card_id,
+                source_iid=atk_inst.iid,
+                summary="battle_end_bottom_opp",
+                ops=[{"op": "return_to_bottom", "target_kind": "opponent_character", "target_iid": victim.iid, "count": 1,
+                      "optional": False, "card_id": atk_inst.card_id, "source_iid": atk_inst.iid}],
+            )
+            _run_pending_effect(state, pending, catalog)
+            return
+
+
 def _clear_battle_deny_blocker(state: MatchState) -> None:
     for p in state.players:
         p.deny_blocker = [d for d in p.deny_blocker if str(d.get("duration")) != "battle"]
@@ -2268,7 +2313,8 @@ def _board_power_aura_bonus(
                             if op.get("exclude_self"):
                                 continue
                         elif kind == "buff":
-                            if not board_wide:
+                            if not board_wide or op.get("exclude_self"):
+                                # 「All of your {X} Characters other than this Character」(OP04-012).
                                 continue
                         else:
                             continue
@@ -2596,6 +2642,9 @@ def _ability_board_conditions_ok(
     if ability.get("require_deck_lte") is not None and len(player.deck) > int(ability["require_deck_lte"]):
         return False
     if ability.get("require_trash_gte") is not None and len(player.trash) < int(ability["require_trash_gte"]):
+        return False
+    if ability.get("require_trash_lte") is not None and len(player.trash) > int(ability["require_trash_lte"]):
+        # 「If you have 14 or less cards in your trash」 complement of a 15+ upgrade (OP04-094/095).
         return False
     if ability.get("require_trash_events_gte") is not None:
         n = sum(1 for cid in player.trash if card_type_of(catalog(cid)) == "event")
@@ -3738,6 +3787,7 @@ def apply_battle_character_ko(
                     None,
                     allow_llm=False,
                     catalog=catalog,
+                    trigger_on="caused_battle_ko",
                 )
                 if pending_a and pending_a.ops:
                     if ab.get("once"):
@@ -5632,7 +5682,8 @@ def _declare_attack(
         return {"ok": False, "error": "Cannot attack on your first turn."}
     if target_iid != "leader":
         tgt = next((c for c in foe.characters if c.iid == target_iid), None)
-        if not tgt or not tgt.rested:
+        can_hit_active = attacker_iid in player.attack_active_iids or _static_attack_active(state, seat, attacker_iid, catalog)
+        if not tgt or (not tgt.rested and not can_hit_active):
             return {"ok": False, "error": "Can only attack Leader or rested Characters (7-1-1-2)."}
         # OP12-020-style: cannot attack Characters with printed base cost ≤ N this turn.
         lim = player.cannot_attack_char_base_cost_lte
@@ -5953,6 +6004,7 @@ def _resolve_attack(state: MatchState, catalog: CatalogFn) -> dict[str, Any]:
     else:
         state.add_log("play.log.attack_fails")
 
+    _battle_end_bottom_opp(state, catalog)
     _clear_battle_deny_blocker(state)
     state.attack = None
     if state.status == "playing":

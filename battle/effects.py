@@ -1652,8 +1652,16 @@ def _merge_continuous_self_keyword_grants(
             elif tk in {"own_character", "own_characters", "all_own"}:
                 if not board_wide and src_iid != inst.iid:
                     return None
+                if o.get("exclude_self") and src_iid == inst.iid:
+                    # 「All of your red Characters … other than this Character」(OP04-118).
+                    return None
             else:
                 return None
+            if o.get("color") and tk not in {"", "self"}:
+                victim = catalog(inst.card_id) if catalog else {}
+                blob = _card_color_blob(victim or {})
+                if not any(a.lower() in blob for a in _color_aliases(str(o["color"]).lower())):
+                    return None
             if trait or o.get("trait_all") or o.get("trait_any"):
                 from battle.engine import _op_traits_ok
 
@@ -6642,6 +6650,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             op = dict(op)
             cap = len(foe.life)
             op["cost_lte"] = min(int(op["cost_lte"]), cap) if op.get("cost_lte") is not None else cap
+        if op.get("cost_lte_total_life") and kind in {"ko", "trash", "return_to_hand", "return_to_bottom"}:
+            # 「a cost equal to or less than the total of your and your opponent's Life cards」(OP04-112).
+            op = dict(op)
+            cap = len(player.life) + len(foe.life)
+            op["cost_lte"] = min(int(op["cost_lte"]), cap) if op.get("cost_lte") is not None else cap
         stage_need = op.get("require_own_stage_cost_gte")
         if stage_need is not None:
             need = int(stage_need)
@@ -8050,6 +8063,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                             continue
                         if has_continuous_protection(state, owner_seat, hit.iid, "cannot_be_removed", catalog) and by_opp:
                             continue
+                        if any(e.get("any_source") for e in (getattr(hit, "effect_ko_shields", None) or [])):
+                            continue
                     except Exception:
                         if getattr(hit, "cannot_be_ko", False) and by_opp:
                             continue
@@ -8245,6 +8260,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     protected = by_opp and (
                         bool(getattr(hit, "cannot_be_ko", False)) or bool(getattr(hit, "cannot_be_removed", False))
                     )
+                if any(e.get("any_source") for e in (getattr(hit, "effect_ko_shields", None) or [])):
+                    protected = True
                 if protected:
                     logs.append({"key": "play.log.effect_unsupported", "id": "cannot_be_ko"})
                     if op.get("as_cost"):
@@ -8565,8 +8582,16 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             if ok and op.get("cost_lte") is not None:
                 # 「If the revealed card has a cost of N or less」(OP15-065); no printed cost = 0.
                 ok = _printed_cost(catalog(top) or {}) <= int(op["cost_lte"])
+            if ok and op.get("card_type"):
+                ok = card_type_of(catalog(top) or {}) == str(op["card_type"])
+            if ok and op.get("power_gte") is not None:
+                # 「a Character card with 6000 power or more」(OP04-011): printed power.
+                ok = _printed_power(catalog(top) or {}) >= int(op["power_gte"])
             player._last_reveal_match = ok  # type: ignore[attr-defined]
             logs.append({"key": "play.log.reveals", "name": player.username, "id": top})
+            if op.get("then_bottom"):
+                # 「Then, place the revealed card at the bottom of your deck」(OP04-011).
+                player.deck.append(player.deck.pop(0))
         elif kind == "set_base_power_from_opponent_leader":
             source = str(op.get("source_iid") or "")
             need = int(op.get("require_don_attached_gte") or 0)
@@ -8664,6 +8689,15 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 from battle.engine import inst_power
 
                 amount = max(0, int(inst_power(state, foe.seat, "leader", catalog)))
+            elif str(op.get("amount_from") or "") == "attacker_power":
+                # 「base power becomes the same as the power of your opponent's attacking Leader or
+                # Character」(OP04-069): its power when this resolves.
+                from battle.engine import inst_power
+
+                atk = state.attack
+                if not atk or not atk.attacker_iid or int(atk.attacker_seat) == seat:
+                    continue
+                amount = max(0, int(inst_power(state, int(atk.attacker_seat), atk.attacker_iid, catalog)))
             tk = str(op.get("target_kind") or "self")
             trait = str(op.get("trait_contains") or "").strip()
             from battle.engine import _info_has_trait
@@ -8923,6 +8957,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     player.don_given = max(0, int(player.don_given or 0) - take_rest)
                 logs.append({"key": "play.log.return_don", "name": player.username, "n": diff})
             logs.append({"key": "play.log.effect_applied", "summary": "equalize_don_to_opponent"})
+        elif kind == "battle_end_bottom_opp":
+            # Continuous (OP04-047): read at the end of each battle by engine._battle_end_bottom_opp.
+            continue
         elif kind == "prevent_refresh":
             # Continuous (OP05-040): read in the Refresh Phase by engine._static_refresh_locked.
             continue
@@ -12109,7 +12146,16 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     per_target = max(1, min(5, int(op.get("max_per_target") or 1)))
                 except (TypeError, ValueError):
                     per_target = 1
-                for tid in _attach_eligible():
+                elig = _attach_eligible()
+                short = int(don_src.don_rested or 0)
+                if take_from_rested_pool and per_target == 1 and 0 < short < len(elig):
+                    # 「Give up to 1 rested DON!! card to each …」with fewer rested DON!!: the player
+                    # chooses which ones get one (OP04-004 Q&A).
+                    cont = {k: v for k, v in op.items() if k not in {"all", "target_iid"}}
+                    cont.update({"count": 1, "target_count": short, "optional": False})
+                    queue.insert(0, cont)
+                    continue
+                for tid in elig:
                     for _ in range(per_target):
                         if take_from_rested_pool:
                             if int(don_src.don_rested or 0) <= 0:
@@ -12702,7 +12748,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
 
             mark_until_opp_end = kind == "cannot_be_ko" and _duration_is_until_opp_end(str(op.get("duration") or ""))
 
-            def _mark(inst: CardInst, mark_until_opp_end: bool = mark_until_opp_end) -> None:
+            any_source = bool(op.get("any_source"))
+
+            def _mark(inst: CardInst, mark_until_opp_end: bool = mark_until_opp_end, any_source: bool = any_source) -> None:
                 info = catalog(inst.card_id)
                 if traits and not any(_info_has_trait(info, t) for t in traits):
                     return
@@ -12739,7 +12787,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 if mark_until_opp_end:
                     # 「… cannot be K.O.'d by your opponent's effects until the end of your opponent's next turn」(OP10-070).
                     shields = list(getattr(inst, "effect_ko_shields", None) or [])
-                    shields.append({"expire_seat": _opp_end_expire_seat(seat)})
+                    shield = {"expire_seat": _opp_end_expire_seat(seat)}
+                    if any_source:
+                        # 「None of your Characters can be K.O.'d by effects」(OP04-083): your own effects too.
+                        shield["any_source"] = True
+                    shields.append(shield)
                     inst.effect_ko_shields = shields
                     logs.append({"key": "play.log.effect_applied", "id": inst.card_id, "summary": "cannot_be_ko"})
                     return
@@ -13680,6 +13732,8 @@ def _choice_options(state: MatchState, seat: int, target_kind: str, catalog: Cat
         if filters.get("cost_gte") is not None and cost < int(filters["cost_gte"]):
             continue
         if filters.get("base_cost_lte") is not None and printed > int(filters["base_cost_lte"]):
+            continue
+        if filters.get("base_cost_eq") is not None and printed != int(filters["base_cost_eq"]):
             continue
         needle_trait = str(filters.get("trait_contains") or "").strip()
         # 「{X} type Characters or Characters with a [Trigger]」(OP05-002); a negated one has no [Trigger] (Q&A).
