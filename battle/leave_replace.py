@@ -169,19 +169,23 @@ def _pay_replace_cost(
         n = max(1, min(5, int(op.get("don_count") or op.get("count") or 1)))
         if op.get("also_rest_self") and (src_inst is None or src_inst.rested):
             return False
-        returned = 0
-        # Prefer rested DON on field, then active.
-        for _ in range(n):
-            if getattr(owner, "don_rested", 0) > 0:
-                owner.don_rested -= 1
-                returned += 1
-            elif getattr(owner, "don_active", 0) > 0:
-                owner.don_active -= 1
-                returned += 1
-            else:
-                break
-        if returned < n:
+        # DON!! on the field: cost area (rested first, then active), then DON given to the Leader / Characters.
+        chars = list(getattr(owner, "characters", None) or [])
+        field = int(getattr(owner, "don_rested", 0) or 0) + int(getattr(owner, "don_active", 0) or 0)
+        field += int(getattr(owner, "leader_don", 0) or 0) + sum(int(c.don_attached or 0) for c in chars)
+        if field < n:
             return False
+        for _ in range(n):
+            if int(getattr(owner, "don_rested", 0) or 0) > 0:
+                owner.don_rested -= 1
+            elif int(getattr(owner, "don_active", 0) or 0) > 0:
+                owner.don_active -= 1
+            elif int(getattr(owner, "leader_don", 0) or 0) > 0:
+                owner.leader_don -= 1
+            else:
+                c = next(c for c in chars if int(c.don_attached or 0) > 0)
+                c.don_attached -= 1
+        owner.don_given = max(0, int(getattr(owner, "don_given", 0) or 0) - n)
         if op.get("also_rest_self") and src_inst is not None:
             src_inst.rested = True
         return True
@@ -922,6 +926,10 @@ def try_replace_leave(
                 elif trigger == "opp_effect":
                     # Opponent's effect (KO or bounce), not a battle K.O.
                     if not by_opponent or not by_effect:
+                        continue
+                elif trigger == "opp_effect_ko":
+                    # 「would be K.O.'d by your opponent's effect」(EB04-043): effect K.O. only.
+                    if not by_opponent or not by_effect or not by_ko:
                         continue
                 else:
                     if not by_ko:

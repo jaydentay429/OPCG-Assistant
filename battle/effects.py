@@ -6749,6 +6749,17 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             elif op.get("until_hand_size") is not None:
                 target = max(0, int(op["until_hand_size"]))
                 n = max(0, target - len(player.hand))
+            elif op.get("per_own_trait"):
+                # 「Draw a card for each of your {X} type Characters. Then, trash the same number」(EB04-011).
+                from battle.engine import _info_has_trait
+
+                want = str(op.get("per_own_trait") or "")
+                n = sum(1 for c in player.characters if _info_has_trait(catalog(c.card_id), want))
+                if n <= 0:
+                    continue
+                if op.get("then_trash_equal"):
+                    queue = [{"op": "trash_hand", "count": n, "owner": "self", "optional": False,
+                              "card_id": op.get("card_id"), "source_iid": op.get("source_iid")}, *queue]
             else:
                 n = max(1, int(op.get("count") or 1))
             drawn = 0
@@ -8676,13 +8687,19 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     rem = dict(op)
                     rem.pop("target_iid", None)
                     rem.setdefault("target_kind", buff_tk)
+                    # 「Up to N … gain +X」(EB05-005): one pick at a time; later picks exclude earlier targets.
+                    more: list[dict[str, Any]] = []
+                    n_pick = int(op.get("count") or 1)
+                    if n_pick > 1 and not op.get("all") and len(options) > 1:
+                        rem["count"] = 1
+                        more = [dict(rem, count=n_pick - 1, optional=True)]
                     state.pending_choice = PendingChoice(
                         seat=seat,
                         card_id=str(op.get("card_id") or ""),
                         source_iid=str(op.get("source_iid") or ""),
                         target_kind=buff_tk,
                         options=options,
-                        remaining_ops=[rem, *queue],
+                        remaining_ops=[rem, *more, *queue],
                         optional=optional,
                         summary=str(op.get("summary") or "Choose a buff target"),
                         purpose="buff",
@@ -8711,6 +8728,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     inst = next((c for c in owner.characters if c.iid == target), None)
                     if not inst:
                         continue
+                    if op.get("set_to_zero"):
+                        # 「Set the power of … to 0 during this turn」(EB04-010): cancel its current power.
+                        from battle.engine import inst_power as _ip
+
+                        amount = -max(0, int(_ip(state, owner.seat, inst.iid, catalog)))
                     _apply_timed_power_mod(
                         owner, amount=amount, duration=duration, controller_seat=seat, on_leader=False, inst=inst
                     )
@@ -11515,7 +11537,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                             source_iid=source,
                             target_kind=choice_tk,
                             options=options,
-                            remaining_ops=[dict(op), *queue],
+                            remaining_ops=[dict(op, count=1),
+                                           *([dict(op, count=count - 1, optional=True)] if count > 1 else []), *queue],
                             optional=bool(op.get("optional", True)),
                             summary="Choose a card to set active",
                             purpose=purpose_from_op(op),
@@ -11523,6 +11546,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         logs.append({"key": "play.log.choice_offer", "name": player.username})
                         return logs
                     target = options[0]
+                    if count > 1 and len(options) > 1:
+                        # 「Set up to N … as active」with N or fewer candidates: all of them (EB04-013).
+                        queue = [dict(op, target_iid=x, count=1) for x in options[1:count]] + queue
             if target == "leader" or target == f"leader-{seat}":
                 player.leader_rested = False
                 setattr(player, "_last_set_active_iid", "leader")

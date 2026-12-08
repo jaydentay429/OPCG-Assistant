@@ -1300,6 +1300,35 @@ def has_continuous_protection(
             ):
                 continue
             return True
+    return _field_protection_aura(state, seat, inst, kind, catalog)
+
+
+def _field_protection_aura(state: MatchState, seat: int, inst: CardInst, kind: str, catalog: CatalogFn) -> bool:
+    """「All of your … Characters cannot be …」printed on another card of yours (EB04-057)."""
+    from battle.effect_library import ability_is_runnable, get_abilities
+    from battle.effects import _choice_options
+
+    player = state.player(seat)
+    my_turn = state.turn_seat == seat
+    timing = "your_turn" if my_turn else "opponent_turn"
+    sources: list[tuple[str, str, int]] = [("leader", player.leader_card_id, int(player.leader_don or 0))]
+    sources.extend((c.iid, c.card_id, int(c.don_attached or 0)) for c in player.characters if c.iid != inst.iid)
+    sources.extend((s.iid, s.card_id, 0) for s in (player.stages or []))
+    for src_iid, cid, don in sources:
+        for ability in get_abilities(cid, timing):
+            if not ability_is_runnable(ability):
+                continue
+            ops = [
+                o for o in (ability.get("ops") or [])
+                if str(o.get("op") or "") == kind and o.get("all") and str(o.get("target_kind") or "") == "own_character"
+            ]
+            if not ops:
+                continue
+            if not _ability_board_conditions_ok(state, seat, ability, catalog, don_attached=don, source_iid=src_iid):
+                continue
+            for op in ops:
+                if inst.iid in _choice_options(state, seat, "own_character", catalog, filters=op):
+                    return True
     return False
 
 
@@ -1451,11 +1480,13 @@ def _blocker_denied(state: MatchState, attacker_seat: int, blocker: CardInst, ca
             continue
         if rule.get("power_gte") is not None and power < int(rule["power_gte"]):
             continue
-        if rule.get("cost_lte") is not None and base_cost > int(rule["cost_lte"]):
+        # 「cost」is the current cost (EB05-048: a Character reduced to 0); 「base cost」is printed.
+        cur_cost = effective_character_cost(state, state.other(attacker_seat), blocker, catalog)
+        if rule.get("cost_lte") is not None and cur_cost > int(rule["cost_lte"]):
             continue
-        if rule.get("cost_gte") is not None and base_cost < int(rule["cost_gte"]):
+        if rule.get("cost_gte") is not None and cur_cost < int(rule["cost_gte"]):
             continue
-        if rule.get("cost_eq") is not None and base_cost != int(rule["cost_eq"]):
+        if rule.get("cost_eq") is not None and cur_cost != int(rule["cost_eq"]):
             continue
         if rule.get("base_cost_lte") is not None and base_cost > int(rule["base_cost_lte"]):
             continue
@@ -1830,7 +1861,7 @@ def _aura_cost_ok(
     if target_iid == "leader":
         return not any(
             op.get(k) is not None
-            for k in ("cost_lte", "cost_eq", "cost_gte", "base_cost_lte", "base_cost_gte")
+            for k in ("cost_lte", "cost_eq", "cost_gte", "base_cost_lte", "base_cost_gte", "base_cost_eq")
         )
     printed = printed_cost(target_info)
     cost = printed
@@ -1843,6 +1874,8 @@ def _aura_cost_ok(
     if op.get("base_cost_lte") is not None and printed > int(op["base_cost_lte"]):
         return False
     if op.get("base_cost_gte") is not None and printed < int(op["base_cost_gte"]):
+        return False
+    if op.get("base_cost_eq") is not None and printed != int(op["base_cost_eq"]):
         return False
     return True
 
@@ -2022,6 +2055,7 @@ def _leader_don_deck_size(leader_card_id: str) -> int:
 
 
 _OWN_POWER_GATE_ACTIVE: set[tuple[Any, ...]] = set()
+
 
 
 def _card_name_has(info: dict[str, Any], needle: str) -> bool:
@@ -3884,6 +3918,18 @@ def _character_cannot_attack(
             if count >= int(need_n):
                 continue  # condition met → may attack
             return True
+        unless_pow = next((o.get("unless_field_char_base_power_gte") for o in (ability.get("ops") or [])
+                           if o.get("op") == "cannot_attack" and o.get("unless_field_char_base_power_gte") is not None), None)
+        if unless_pow is not None:
+            # 「cannot attack unless there is a Character with 12000 base power or more」(EB04-051): either field.
+            from battle.effects import _printed_power
+
+            if any(_printed_power(catalog(c.card_id)) >= int(unless_pow)
+                   for p in state.players for c in p.characters):
+                continue
+        # Script gates (「If your Leader …, this Character cannot attack」) must hold for the ban to apply.
+        if not _ability_board_conditions_ok(state, seat, ability, catalog, source_iid=ch.iid):
+            continue
         return True
     return False
 
@@ -5801,7 +5847,10 @@ def _resolve_choice(state: MatchState, seat: int, target_iid: str | None, catalo
             first["target_iid"] = target_iid
             first["position"] = "bottom" if target_iid == "life:bottom" else "top"
             logs = apply_ops(state, controller, [first, *remaining[1:]], catalog)
-    elif remaining and isinstance(remaining[0], dict) and remaining[0].get("op") in {
+    elif remaining and isinstance(remaining[0], dict) and not (
+        # A play / add-from-trash pick must not hand its token to the next hand op (EB04-025).
+        then_op and str(then_op.get("op") or "") in {"play_from_hand", "add_from_trash", "hand_to_life"}
+    ) and remaining[0].get("op") in {
         "trash_hand",
         "opponent_hand_to_bottom",
         "reveal_hand",

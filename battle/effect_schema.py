@@ -957,6 +957,10 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                     op["require_don_field_gte"] = max(0, min(20, int(raw.get("require_don_field_gte") or 0)))
                 except (TypeError, ValueError):
                     pass
+            if raw.get("set_to_zero"):
+                op["set_to_zero"] = True
+            if raw.get("base_cost_eq") is not None:
+                op["base_cost_eq"] = max(0, min(10, int(raw.get("base_cost_eq") or 0)))
             if raw.get("always_choose"):
                 op["always_choose"] = True
             if raw.get("as_cost"):
@@ -2126,7 +2130,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if trigger in {"any_leave", "leave", "any"}:
             op["any_leave"] = True
             op["trigger"] = trigger
-        elif trigger not in {"ko", "opp_remove", "opp_effect"}:
+        elif trigger not in {"ko", "opp_remove", "opp_effect", "opp_effect_ko"}:
             op["trigger"] = "ko"
         else:
             op["trigger"] = trigger
