@@ -3872,6 +3872,17 @@ def _static_battle_ko_immune(state: MatchState, seat: int, inst: CardInst, catal
                 if attack is not None and attack.attacker_iid == "leader":
                     return True
                 continue
+            lacks = str(op.get("attacker_lacks_attribute") or "").strip()
+            if lacks:
+                if attack is None or attack.attacker_iid == "leader":
+                    continue
+                a_inst = next((c for c in state.player(attack.attacker_seat).characters if c.iid == attack.attacker_iid), None)
+                if a_inst is None:
+                    continue
+                a_attrs = card_attr_blob(catalog(a_inst.card_id), a_inst).lower()
+                if not any(k.lower() in a_attrs for k in attr_alias_keys(lacks)):
+                    return True
+                continue
             want = str(op.get("attacker_attribute") or "").strip()
             if not want:
                 return True

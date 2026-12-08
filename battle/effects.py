@@ -5751,7 +5751,8 @@ def _hand_card_matches_play_op(info: dict[str, Any], op: dict[str, Any]) -> bool
         elif op.get("name_or_trait"):
             if not (trait_hit or name_hit):
                 return False
-        elif not trait_hit:
+        elif not trait_hit and not (op.get("trait_or_trigger") and card_has_trigger(info)):
+            # 「{Egghead} type Character card or Character card with a [Trigger]」(P-118).
             return False
     elif op.get("trait_or_attribute") and attr_opts:
         if not attr_hit:
@@ -8588,6 +8589,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             ):
                 continue
             amount = int(op.get("amount") or 0)
+            if op.get("per_last_trashed"):
+                # 「+1000 during this battle for every card trashed」(P-051).
+                amount *= int(getattr(player, "_last_trash_hand_count", 0) or 0)
+                if amount == 0:
+                    continue
             if op.get("per_revealed_cost"):
                 # 「Reveal up to 1 card from the top of your Life … +1000 per 1 cost on the revealed card」(OP15-119).
                 if not player.life:
@@ -12453,6 +12459,17 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             if not target and _cs.scripts_mode():
                 # A declined pick leaves no prior target for 「That Character gains …」(OP10-099).
                 player._last_set_active_iid = ""  # type: ignore[attr-defined]
+            if not target and tk == "own_stage":
+                # 「set up to 1 of your purple Stages as active」(P-077): one rested Stage of that colour.
+                st_color = str(op.get("color") or "").strip().lower()
+                stage = next((
+                    x for x in (getattr(player, "stages", None) or [])
+                    if x.rested and (not st_color or any(a.lower() in _card_color_blob(catalog(x.card_id)) for a in _color_aliases(st_color)))
+                ), None)
+                if stage is not None:
+                    stage.rested = False
+                    logs.append({"key": "play.log.effect_applied", "id": stage.card_id, "summary": "set_active"})
+                continue
             if not target:
                 if tk == "self" and source:
                     target = source
@@ -13255,6 +13272,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         filters["base_cost_lte"] = op["base_cost_lte"]
                     if op.get("power_lte") is not None:
                         filters["power_lte"] = op["power_lte"]
+                    if op.get("power_gte") is not None:
+                        # 「1 Character with 3000 power or more」(P-086).
+                        filters["power_gte"] = op["power_gte"]
                     if op.get("base_power_lte") is not None:
                         filters["base_power_lte"] = op["base_power_lte"]
                     if op.get("base_power_eq") is not None:
@@ -13276,7 +13296,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         target = options[0]
                     elif not state.pending_choice:
                         state.pending_choice = PendingChoice(
-                            seat=seat,
+                            # 「Your opponent places 1 of their Characters at the bottom」(P-055): they choose.
+                            seat=state.other(seat) if str(op.get("chooser") or "").lower() == "opponent" else seat,
                             card_id=str(op.get("card_id") or ""),
                             source_iid=str(op.get("source_iid") or ""),
                             target_kind=tk,

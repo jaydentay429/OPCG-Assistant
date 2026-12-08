@@ -190,6 +190,12 @@ def _pay_replace_cost(
                 chars.pop(i)
                 owner.trash.append(src_inst.card_id)
                 return True
+        stages = getattr(owner, "stages", None) or []
+        for i, c in enumerate(stages):
+            if c.iid == src_inst.iid:
+                stages.pop(i)
+                owner.trash.append(src_inst.card_id)
+                return True
         return False
     if cost == "ko_self":
         if src_inst is None:
@@ -528,7 +534,7 @@ def _replace_cost_payable(owner, op: dict[str, Any], src_inst: CardInst | None, 
     foe_c = copy.deepcopy(foe) if foe is not None else None
     src_c = None
     if src_inst is not None:
-        src_c = next((c for c in clone.characters if c.iid == src_inst.iid), None)
+        src_c = next((c for c in [*clone.characters, *(getattr(clone, "stages", None) or [])] if c.iid == src_inst.iid), None)
     return _pay_replace_cost(clone, op, src_c, catalog=catalog, foe=foe_c)
 
 
@@ -765,7 +771,7 @@ def finish_optional_replace(
     victim = next((c for c in owner.characters if c.iid == pr.victim_iid), None)
     src = None
     if pr.source_iid and pr.source_iid != "leader":
-        src = next((c for c in owner.characters if c.iid == pr.source_iid), None)
+        src = next((c for c in [*owner.characters, *(getattr(owner, "stages", None) or [])] if c.iid == pr.source_iid), None)
     paid = False
     if accept and victim is not None:
         foe = state.player(state.other(pr.owner_seat))
@@ -968,6 +974,8 @@ def try_replace_leave(
         (c.card_id, c.iid, c) for c in owner.characters
     ]
     sources.append((owner.leader_card_id, "leader", None))
+    # 「…you may trash this Stage instead」(P-142 Merry Go).
+    sources.extend((s.card_id, s.iid, s) for s in list(getattr(owner, "stages", None) or []))
 
     def _mark_once(src: CardInst | None, once: bool) -> None:
         if not once:

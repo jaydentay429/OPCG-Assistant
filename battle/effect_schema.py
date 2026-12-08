@@ -1037,6 +1037,9 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         op["on_opp_ko"] = True
     if kind == "gain_don" and raw.get("require_leader_trait"):
         op["require_leader_trait"] = str(raw.get("require_leader_trait"))[:80]
+    if kind == "buff_self" and raw.get("per_last_trashed"):
+        # 「+1000 during this battle for every card trashed」(P-051).
+        op["per_last_trashed"] = True
     if kind in {"buff", "buff_self"}:
         # +792000 (OP02-082) is a real printed amount.
         op["amount"] = max(-1000000, min(1000000, int(raw.get("amount") or 0)))
@@ -1689,6 +1692,9 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["summary"] = str(raw.get("summary"))[:160]
     if kind == "play_from_hand":
         op["count"] = max(1, min(5, int(raw.get("count") or 1)))
+        if raw.get("trait_or_trigger"):
+            # 「{Egghead} type Character card or Character card with a [Trigger]」(P-118).
+            op["trait_or_trigger"] = True
         if raw.get("rested_if_prior_played"):
             op["rested_if_prior_played"] = True
         ctype = str(raw.get("card_type") or "character").strip().lower()
@@ -1980,6 +1986,9 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["battle_only"] = True
         if raw.get("attacker_attribute"):
             op["attacker_attribute"] = str(raw.get("attacker_attribute"))[:40]
+        if raw.get("attacker_lacks_attribute"):
+            # 「cannot be K.O.'d in battle by Characters without the <Special> attribute」(P-025).
+            op["attacker_lacks_attribute"] = str(raw.get("attacker_lacks_attribute"))[:40]
         if raw.get("source_char_lacks_attribute"):
             op["source_char_lacks_attribute"] = str(raw.get("source_char_lacks_attribute"))[:40]
         if raw.get("opp_effect_base_power_lte") is not None:
@@ -2735,6 +2744,10 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["summary"] = str(raw.get("summary"))[:160]
     if kind == "return_to_bottom":
         op["count"] = max(1, min(5, int(raw.get("count") or 1)))
+        if str(raw.get("chooser") or "") == "opponent":
+            op["chooser"] = "opponent"
+        if raw.get("power_gte") is not None:
+            op["power_gte"] = max(0, min(20000, int(raw.get("power_gte") or 0)))
         op["optional"] = bool(raw.get("optional", False))
         if raw.get("as_cost"):
             op["as_cost"] = True
