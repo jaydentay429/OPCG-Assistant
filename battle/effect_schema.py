@@ -53,6 +53,7 @@ ALLOWED_OPS = frozenset(
         "rest_character",
         "buff",
         "buff_self",
+        "shuffle_deck",
         "set_base_power_from_opponent_leader",
         "set_base_power_from_character",
         "set_base_power_from_attacker",
@@ -103,6 +104,7 @@ ALLOWED_OPS = frozenset(
         "skip_untap",
         "prevent_refresh",
         "battle_end_bottom_opp",
+        "battle_end_self_bottom",
         "trash_to_deck_shuffle",
         "reorder_life",
         "negate_effects",
@@ -548,7 +550,7 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
     if raw.get("trigger_on"):
         ton = str(raw.get("trigger_on") or "").strip().lower()
         if ton in {"self_rested", "board", "rested_by_opp_char", "rested_by_opp_effect", "opp_char_returned_to_hand", "char_rested_by_own_effect", "drew_by_effect", "life_to_own_hand",
-                   "own_attack_dealt_damage", "you_dealt_damage"}:
+                   "own_attack_dealt_damage", "you_dealt_damage", "own_don_given"}:
             out["trigger_on"] = ton
 
 
@@ -1003,7 +1005,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
     if kind == "gain_don" and raw.get("require_leader_trait"):
         op["require_leader_trait"] = str(raw.get("require_leader_trait"))[:80]
     if kind in {"buff", "buff_self"}:
-        op["amount"] = max(-10000, min(10000, int(raw.get("amount") or 0)))
+        # +792000 (OP02-082) is a real printed amount.
+        op["amount"] = max(-1000000, min(1000000, int(raw.get("amount") or 0)))
         if kind == "buff":
             if raw.get("target_iid"):
                 op["target_iid"] = str(raw.get("target_iid"))[:40]
@@ -2595,6 +2598,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                     pass
             if raw.get("next_only"):
                 op["next_only"] = True
+            if raw.get("card_type"):
+                op["card_type"] = str(raw.get("card_type"))[:20]
             if raw.get("once"):
                 op["once"] = True
         if raw.get("summary"):

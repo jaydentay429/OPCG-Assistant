@@ -9940,6 +9940,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     pass
             if op.get("trait_contains"):
                 mod["trait_contains"] = str(op.get("trait_contains"))
+            if op.get("card_type"):
+                mod["card_type"] = str(op.get("card_type"))
             player.temp_hand_cost_mods.append(mod)
             logs.append({"key": "play.log.effect_applied", "summary": "hand_cost_reduce"})
         elif kind == "cannot_take_life":
@@ -11379,6 +11381,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 if as_cost:
                     return logs
                 continue
+            if life_owner is player and hand_owner is player and getattr(player, "cannot_take_life", False):
+                # 「you cannot add Life cards to your hand using your own effects during this turn」(OP02-004, OP02-023).
+                if as_cost:
+                    return logs
+                continue
             # top_or_bottom: prefer top unless pending chose bottom
             if pos == "top_or_bottom" and str(op.get("target_iid") or "") not in {"life:top", "life:bottom"}:
                 if not state.pending_choice:
@@ -11428,6 +11435,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     pass
             elif as_cost:
                 return logs
+        elif kind == "battle_end_self_bottom":
+            src = str(op.get("source_iid") or "")
+            hit = next((c for c in player.characters if c.iid == src), None)
+            if hit is not None:
+                hit.battle_end_to_bottom = True  # type: ignore[attr-defined]
         elif kind == "mark_on_opp_ko_used":
             src = str(op.get("source_iid") or "")
             if src == "leader":
@@ -12238,6 +12250,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                                     don_src.don_rested += 1
                                 continue
                         logs.append({"key": "play.log.attach_don", "name": player.username, "n": 1})
+                        if board is player:
+                            queue.extend(_board_watcher_ops(state, seat, catalog, "own_don_given", your_turn_only=True))
                 continue
 
             if not target:
@@ -12318,6 +12332,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     don_src.don_rested += n
             player._last_attach_target_iid = "leader" if target.startswith("leader") else target
             logs.append({"key": "play.log.attach_don", "name": player.username, "n": n})
+            if board is player and n > 0:
+                # 「When … is given a DON!! card」 watchers (OP02-002; Q&A: also by effects).
+                queue.extend(_board_watcher_ops(state, seat, catalog, "own_don_given", your_turn_only=True))
             # 「最多各2張…在最多2張」— re-queue remaining targets after one attach.
             try:
                 targets_left = max(1, int(op.get("target_count") or 1))
@@ -12797,8 +12814,16 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
             mark_until_opp_end = kind == "cannot_be_ko" and _duration_is_until_opp_end(str(op.get("duration") or ""))
 
             any_source = bool(op.get("any_source"))
+            during_battle = (
+                kind == "cannot_be_ko" and not op.get("battle_only") and str(op.get("duration") or "") == "battle"
+            )
 
-            def _mark(inst: CardInst, mark_until_opp_end: bool = mark_until_opp_end, any_source: bool = any_source) -> None:
+            def _mark(
+                inst: CardInst,
+                mark_until_opp_end: bool = mark_until_opp_end,
+                any_source: bool = any_source,
+                during_battle: bool = during_battle,
+            ) -> None:
                 info = catalog(inst.card_id)
                 if traits and not any(_info_has_trait(info, t) for t in traits):
                     return
@@ -12818,6 +12843,14 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 if op.get("base_power_eq") is not None and _printed_power(info) != int(op["base_power_eq"]):
                     return
                 if op.get("base_power_lte") is not None and _printed_power(info) > int(op["base_power_lte"]):
+                    return
+                if during_battle:
+                    # 「cannot be K.O.'d during this battle」(OP02-118): battle and effects, cleared at battle end.
+                    shield = {"expire_seat": seat, "battle": True}
+                    inst.battle_ko_shields = [*(getattr(inst, "battle_ko_shields", None) or []), dict(shield)]
+                    inst.effect_ko_shields = [
+                        *(getattr(inst, "effect_ko_shields", None) or []), {**shield, "any_source": True}]
+                    logs.append({"key": "play.log.effect_applied", "id": inst.card_id, "summary": "cannot_be_ko"})
                     return
                 if op.get("battle_only"):
                     shields = list(getattr(inst, "battle_ko_shields", None) or [])

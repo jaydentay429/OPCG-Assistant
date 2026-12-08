@@ -859,6 +859,12 @@ def _played_card_gates_ok(
         return False
     if ability.get("require_played_from_trash") and (from_zone or "").lower() != "trash":
         return False
+    if ability.get("require_play_no_base_effect_from_hand"):
+        # 「When you play a Character with no base effect from your hand」(OP02-026).
+        from battle.effects import has_meaningful_effect_text
+
+        if (from_zone or "").lower() != "hand" or has_meaningful_effect_text(played_info):
+            return False
     trait = str(ability.get("require_played_trait") or "").strip()
     if trait and not _info_has_trait(played_info, trait):
         return False
@@ -1736,6 +1742,24 @@ def _battle_end_bottom_opp(state: MatchState, catalog: CatalogFn) -> None:
             return
 
 
+def _battle_end_self_bottom(state: MatchState, catalog: CatalogFn) -> None:
+    """「Then, at the end of this battle, place this Character at the bottom of the owner's deck」(OP02-064).
+    Not if it left the field during the battle (Q&A)."""
+    atk = state.attack
+    if not atk or not atk.attacker_iid or atk.attacker_iid == "leader":
+        return
+    owner = state.player(int(atk.attacker_seat))
+    inst = next((c for c in owner.characters if c.iid == atk.attacker_iid), None)
+    if inst is None or not getattr(inst, "battle_end_to_bottom", False):
+        return
+    from battle.effects import apply_ops as _apply_bottom
+
+    for line in _apply_bottom(state, int(atk.attacker_seat), [
+        {"op": "return_to_bottom", "target_kind": "own_character", "target_iid": inst.iid, "count": 1, "optional": False,
+         "card_id": inst.card_id, "source_iid": inst.iid}], catalog):
+        state.add_log(line)
+
+
 def _clear_battle_deny_blocker(state: MatchState) -> None:
     for p in state.players:
         p.deny_blocker = [d for d in p.deny_blocker if str(d.get("duration")) != "battle"]
@@ -1746,6 +1770,9 @@ def _clear_battle_deny_blocker(state: MatchState) -> None:
             ch.power_until_end = [
                 e for e in (ch.power_until_end or []) if str(e.get("expire_kind") or "") != "battle"
             ]
+            for attr in ("battle_ko_shields", "effect_ko_shields"):
+                if getattr(ch, attr, None):
+                    setattr(ch, attr, [e for e in getattr(ch, attr) if not e.get("battle")])
 
 
 def _blocker_denied(state: MatchState, attacker_seat: int, blocker: CardInst, catalog: CatalogFn) -> bool:
@@ -3664,8 +3691,19 @@ def effective_play_cost(state: MatchState, seat: int, card_id: str, catalog: Cat
                 continue
         if mod.get("cost_gte") is not None and printed_cost(info) < int(mod["cost_gte"]):
             continue
+        if not _temp_mod_kind_ok(mod, info):
+            continue
         cost += int(mod.get("amount") or 0)
     return max(0, cost)
+
+
+def _temp_mod_kind_ok(mod: dict[str, Any], info: dict[str, Any]) -> bool:
+    """Type / card-type filters of a temporary hand-cost reduction (OP02-025)."""
+    trait = str(mod.get("trait_contains") or "").strip()
+    if trait and not _info_has_trait(info, trait):
+        return False
+    want = str(mod.get("card_type") or "").strip().lower()
+    return not want or card_type_of(info) == want
 
 
 def _return_attached_don(player: PlayerState, amount: int) -> None:
@@ -5258,7 +5296,7 @@ def _play_card(
             ).lower()
             parts = [p.strip() for p in name_raw.replace("|", "/").split("/") if p.strip()]
             matched = bool(parts) and any(p in blob for p in parts)
-        if matched and (mod.get("cost_gte") is None or printed_cost(info) >= int(mod["cost_gte"])):
+        if matched and (mod.get("cost_gte") is None or printed_cost(info) >= int(mod["cost_gte"])) and _temp_mod_kind_ok(mod, info):
             consumed_one = True
             continue
         kept_mods.append(mod)
@@ -5561,8 +5599,28 @@ def _attach_don(state: MatchState, seat: int, target_iid: str, catalog: CatalogF
             _run_pending_effect(state, pending_w, catalog)
             if _pending_interactive(state):
                 break
+    if not _pending_interactive(state):
+        fire_own_don_given(state, seat, catalog)
     state.touch()
     return {"ok": True}
+
+
+def fire_own_don_given(state: MatchState, seat: int, catalog: CatalogFn) -> None:
+    """「[Your Turn] When this Leader or 1 of your Characters is given a DON!! card」(OP02-002)."""
+    from battle.effects import _board_watcher_ops
+
+    ops = _board_watcher_ops(state, seat, catalog, "own_don_given", your_turn_only=True)
+    if not ops:
+        return
+    pending = PendingEffect(
+        effect_id=new_iid("fx"),
+        seat=seat,
+        card_id=str(ops[0].get("card_id") or ""),
+        source_iid=str(ops[0].get("source_iid") or ""),
+        summary="own_don_given",
+        ops=ops,
+    )
+    _run_pending_effect(state, pending, catalog)
 
 
 def _remove_don(state: MatchState, seat: int, target_iid: str) -> dict[str, Any]:
@@ -6067,6 +6125,7 @@ def _resolve_attack(state: MatchState, catalog: CatalogFn) -> dict[str, Any]:
         state.add_log("play.log.attack_fails")
 
     _battle_end_bottom_opp(state, catalog)
+    _battle_end_self_bottom(state, catalog)
     _clear_battle_deny_blocker(state)
     state.attack = None
     if state.status == "playing":
