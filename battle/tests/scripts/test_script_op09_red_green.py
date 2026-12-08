@@ -481,3 +481,13 @@ def test_op09_041_soul_franky():
     take_trigger(st, 0, "OP09-041")
     _drain(st)
     assert _inst(st, 1, "x").rested
+
+
+def test_op09_033_nami_own_effects():
+    st = match(player(0, LEADER, don_active=5, don_given=5, hand=["OP09-033"], deck=["V:1:1000"] * 8,
+                      characters=_rested() + [ch("o", "OP04-079"), ch("s", "V:3:3000:Straw Hat Crew|Dressrosa")]), player(1, OPP))
+    play(st, 0, "OP09-033")
+    _drain(st)
+    assert _activate(st, "o")
+    _pick(st, ["s"])
+    assert any(c.iid == "s" for c in st.player(0).characters)

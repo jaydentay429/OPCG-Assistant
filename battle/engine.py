@@ -1531,7 +1531,8 @@ def has_continuous_protection(
                 continue
             return True
     if any_source_only:
-        return False
+        # 「your {Minks} type Characters … cannot be K.O.'d by effects」(OP08-029) printed on another card.
+        return _field_protection_aura(state, seat, inst, kind, catalog, any_source_only=True)
     return _field_protection_aura(state, seat, inst, kind, catalog)
 
 
@@ -1570,7 +1571,9 @@ def _source_char_base_power_lte(
     return base <= limit
 
 
-def _field_protection_aura(state: MatchState, seat: int, inst: CardInst, kind: str, catalog: CatalogFn) -> bool:
+def _field_protection_aura(
+    state: MatchState, seat: int, inst: CardInst, kind: str, catalog: CatalogFn, *, any_source_only: bool = False
+) -> bool:
     """「All of your … Characters cannot be …」printed on another card of yours (EB04-057)."""
     from battle.effect_library import ability_is_runnable, get_abilities
     from battle.effects import _choice_options
@@ -1600,6 +1603,7 @@ def _field_protection_aura(state: MatchState, seat: int, inst: CardInst, kind: s
             ops = [
                 o for o in (ability.get("ops") or [])
                 if str(o.get("op") or "") == kind and o.get("all") and str(o.get("target_kind") or "") == "own_character"
+                and (o.get("any_source") or not any_source_only)
             ]
             if not ops:
                 continue

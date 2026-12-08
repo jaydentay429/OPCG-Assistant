@@ -420,3 +420,11 @@ def test_op08_039_zou():
     act(st, 0, {"type": "end_turn"})
     _drain(st)
     assert not _inst(st, 0, "m").rested
+
+
+def test_op08_029_pekoms_own_effects():
+    st = match(player(0, LEADER, deck=list(DECK), characters=[ch("p", "OP08-029"), ch("o", "OP04-079"),
+                                                                ch("m", "V:3:3000:Minks|Dressrosa")]), player(1, OPP))
+    assert _activate(st, "o")
+    _pick(st, ["m"])
+    assert "m" in _ids(st, 0)

@@ -158,8 +158,9 @@ CARDS["OP09-032"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_oppon
     {"op": "set_character_active", "target_kind": "self", "optional": False}]}],
     "notes": "Q&A: it can then block the same attack."}
 CARDS["OP09-033"] = {"abilities": [{"timing": "on_play", "require_rested_own_chars_gte": 2, "ops": [
-    {"op": "cannot_be_ko", "all": True, "target_kind": "own_character", "trait_any": [ODY, SHC], "duration": "until_opp_turn_end", "optional": False}]}],
-    "notes": "「by effects」: the engine protects against the opponent's effects (own effects that K.O. your own Characters are not modelled)."}
+    {"op": "cannot_be_ko", "all": True, "target_kind": "own_character", "trait_any": [ODY, SHC], "duration": "until_opp_turn_end", "any_source": True,
+     "optional": False}]}],
+    "notes": "「by effects」 includes your own effects (any_source)."}
 CARDS["OP09-034"] = {"abilities": [{"timing": "on_play", "ops": [
     search(5, "Thriller Bark Pirates", name_contains="Dracule Mihawk", name_or_trait=True), trash_own_hand(1)]}]}
 CARDS["OP09-035"] = {"abilities": [{"timing": "on_play", "require_rested_own_chars_gte": 2, "ops": [rest_opp_char(cost_lte=5)]}]}

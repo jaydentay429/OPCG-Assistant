@@ -858,13 +858,14 @@
         "Straw Hat Crew"
        ],
        "duration": "until_opp_turn_end",
+       "any_source": true,
        "optional": false
       }
      ],
      "status": "verified"
     }
    ],
-   "notes": "「by effects」: the engine protects against the opponent's effects (own effects that K.O. your own Characters are not modelled)."
+   "notes": "「by effects」 includes your own effects (any_source)."
   },
   "OP09-034": {
    "fingerprint": "5a72377c85ccdbfd",

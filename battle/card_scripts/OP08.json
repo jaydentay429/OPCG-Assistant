@@ -719,6 +719,7 @@
        ],
        "cost_lte": 3,
        "exclude_name": "Pekoms",
+       "any_source": true,
        "optional": false
       }
      ],
@@ -737,6 +738,7 @@
        ],
        "cost_lte": 3,
        "exclude_name": "Pekoms",
+       "any_source": true,
        "optional": false
       }
      ],
@@ -744,7 +746,7 @@
      "status": "verified"
     }
    ],
-   "notes": "Protection from your own effects' K.O. is not modelled (effect K.O. protection only checks the opponent's effects)."
+   "notes": "「by effects」 includes your own effects (any_source)."
   },
   "OP08-030": {
    "fingerprint": "a408c05693482954",

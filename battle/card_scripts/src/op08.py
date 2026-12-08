@@ -149,8 +149,8 @@ CARDS["OP08-027"] = {}
 CARDS["OP08-028"] = {"abilities": [{"timing": "on_play", "require_opp_rested_cards_gte": 7, "ops": [kw_self("rush", "turn")]}]}
 CARDS["OP08-029"] = {"abilities": both_turns(require_self_active=True, ops=[
     {"op": "cannot_be_ko", "all": True, "target_kind": "own_character", "trait_any": [MINKS], "cost_lte": 3, "exclude_name": "Pekoms",
-     "optional": False}]),
-    "notes": "Protection from your own effects' K.O. is not modelled (effect K.O. protection only checks the opponent's effects)."}
+     "any_source": True, "optional": False}]),
+    "notes": "「by effects」 includes your own effects (any_source)."}
 CARDS["OP08-030"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_ko", "ops": [
     {"op": "choose_one", "chooser": "self", "options": [
         {"id": "don", "label": "Rest up to 1 of your opponent's DON!! cards", "ops": [
