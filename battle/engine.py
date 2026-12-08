@@ -2225,6 +2225,10 @@ def _static_power_bonus(
                 elif op.get("per_rested_don"):
                     step = max(1, int(op["per_rested_don"]))
                     amt *= int(player.don_rested or 0) // step
+                elif op.get("per_hand_cards"):
+                    # 「+1000 power for every card in your hand」(OP01-072).
+                    step = max(1, int(op["per_hand_cards"]))
+                    amt *= len(player.hand) // step
                 elif op.get("per_trash_cards"):
                     step = max(1, int(op["per_trash_cards"]))
                     amt *= len(player.trash) // step
@@ -3744,7 +3748,10 @@ def _static_battle_ko_immune(state: MatchState, seat: int, inst: CardInst, catal
     for ability in get_abilities(inst.card_id, timing):
         if not ability_is_runnable(ability):
             continue
-        ops = [o for o in (ability.get("ops") or []) if o.get("op") == "cannot_be_ko" and o.get("battle_only")]
+        ops = [
+            o for o in (ability.get("ops") or [])
+            if o.get("op") == "cannot_be_ko" and o.get("battle_only") and str(o.get("target_kind") or "self") == "self"
+        ]
         if not ops or not _ability_board_conditions_ok(
             state, seat, ability, catalog, don_attached=int(inst.don_attached or 0), source_iid=inst.iid
         ):
@@ -3768,6 +3775,36 @@ def _static_battle_ko_immune(state: MatchState, seat: int, inst: CardInst, catal
                 info = catalog(atk_inst.card_id) if atk_inst else {}
             attrs = card_attr_blob(info, atk_inst).lower()
             if any(k.lower() in attrs for k in attr_alias_keys(want)):
+                return True
+    return _battle_ko_aura_from_others(state, seat, inst, catalog, timing)
+
+
+def _battle_ko_aura_from_others(state: MatchState, seat: int, inst: CardInst, catalog: CatalogFn, timing: str) -> bool:
+    """「{X} type Characters other than your [Name] cannot be K.O.'d in battle」(OP01-099), from another own Character."""
+    from battle.effect_library import ability_is_runnable, get_abilities
+    from battle.effects import _card_excluded_by_name
+
+    info = catalog(inst.card_id) or {}
+    for src in state.player(seat).characters:
+        if src.iid == inst.iid or effects_negated_now(state, seat, src.iid, catalog):
+            continue
+        for ability in get_abilities(src.card_id, timing):
+            if not ability_is_runnable(ability):
+                continue
+            ops = [
+                o for o in (ability.get("ops") or [])
+                if o.get("op") == "cannot_be_ko" and o.get("battle_only") and o.get("target_kind") == "own_character" and o.get("all")
+            ]
+            if not ops or not _ability_board_conditions_ok(
+                state, seat, ability, catalog, don_attached=int(src.don_attached or 0), source_iid=src.iid
+            ):
+                continue
+            for op in ops:
+                if not _op_traits_ok(info, op):
+                    continue
+                excl = str(op.get("exclude_name") or "")
+                if excl and _card_excluded_by_name(info, excl):
+                    continue
                 return True
     return False
 
@@ -4636,7 +4673,10 @@ def _taunt_targets(state: MatchState, owner_seat: int, catalog: CatalogFn) -> li
         ]
         # A gated taunt ("If your Leader's type includes …", OP17-044) only counts while its gate holds.
         is_taunt = ch.taunt or any(
-            _ability_board_conditions_ok(state, owner_seat, a, catalog, source_iid=ch.iid) for a in taunt_abs
+            _ability_board_conditions_ok(
+                state, owner_seat, a, catalog, don_attached=int(ch.don_attached or 0), source_iid=ch.iid
+            )
+            for a in taunt_abs
         )
         if not is_taunt:
             continue
@@ -5098,6 +5138,14 @@ def apply_action(
     else:
         result = {"ok": False, "error": "Unknown action."}
 
+    if (
+        result.get("ok")
+        and kind in {"select_search", "confirm_search", "skip_search", "order_search_bottom"}
+        and state.pending_search is None
+        and state.deferred_event_tail is not None
+    ):
+        # An Event that paused on a deck search finishes its 「when you activate an Event」 tail (OP01-062).
+        _finish_cleared_interactive(state, catalog)
     if result.get("ok") and kind != "end_turn":
         _resume_end_phase_if_needed(state, catalog)
         rule_process(state)

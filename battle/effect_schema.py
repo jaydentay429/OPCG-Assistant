@@ -123,6 +123,8 @@ ALLOWED_OPS = frozenset(
         "reveal_opp_hand",
         "reveal_hand",
         "reveal_deck_top",
+        "reveal_opp_hand_pick",
+        "deck_to_hand",
         "grant_cost",
         "redirect_attack",
         "trash_hand_down_to",
@@ -672,6 +674,12 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         op["if_revealed"] = True
     if kind == "battle_end_bottom_opp":
         op["cost_lte"] = max(0, min(10, int(raw.get("cost_lte") or 0)))
+    if kind == "reveal_opp_hand_pick" and str(raw.get("card_type") or "") in {"character", "event", "stage"}:
+        op["card_type"] = str(raw.get("card_type"))
+    if kind == "deck_to_hand":
+        op["name_contains"] = str(raw.get("name_contains") or "")[:60]
+        if raw.get("shuffle"):
+            op["shuffle"] = True
     if kind == "reveal_deck_top":
         op["trait_contains"] = str(raw.get("trait_contains") or "")[:80]
         if raw.get("cost_lte") is not None:
@@ -1046,6 +1054,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                 op["same_target"] = True
             if raw.get("same_target_as_prior"):
                 op["same_target_as_prior"] = True
+            if raw.get("prior_set_active"):
+                op["prior_set_active"] = True
             if raw.get("also_deny_blocker_when_attacks"):
                 op["also_deny_blocker_when_attacks"] = True
             if raw.get("require_opp_life_lte") is not None:
@@ -1334,6 +1344,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["as_cost"] = True
         if raw.get("exclude_self"):
             op["exclude_self"] = True
+        if kind == "return_to_hand" and raw.get("active_only"):
+            op["active_only"] = True
         if kind == "return_to_hand" and raw.get("cost_gte") is not None:
             try:
                 op["cost_gte"] = max(0, min(10, int(raw.get("cost_gte"))))
@@ -1515,6 +1527,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                     pass
             if raw.get("same_target_as_prior"):
                 op["same_target_as_prior"] = True
+            if raw.get("prior_set_active"):
+                op["prior_set_active"] = True
             if raw.get("summary"):
                 op["summary"] = str(raw.get("summary"))[:160]
     if kind == "search_deck":
@@ -1687,6 +1701,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                     pass
         if raw.get("same_name_as_trashed"):
             op["same_name_as_trashed"] = True
+        if raw.get("exclude_returned_colors"):
+            op["exclude_returned_colors"] = True
         if raw.get("if_played"):
             op["if_played"] = True
         if raw.get("name_contains"):
@@ -3263,6 +3279,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["summary"] = str(raw.get("summary"))[:160]
     if kind == "trash_life":
         op["count"] = max(1, min(10, int(raw.get("count") or 1)))
+        if raw.get("to_deck_bottom"):
+            op["to_deck_bottom"] = True
         pos = str(raw.get("position") or "top").strip().lower()
         op["position"] = pos if pos in {"top", "bottom", "top_or_bottom", "all_face_up"} else "top"
         op["optional"] = bool(raw.get("optional", True))

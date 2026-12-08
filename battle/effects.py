@@ -5648,6 +5648,8 @@ def _no_effect_play_from_hand(card_id: str) -> bool:
 def _hand_card_matches_play_op(info: dict[str, Any], op: dict[str, Any]) -> bool:
     want_type = str(op.get("card_type") or "character").lower()
     ctype = card_type_of(info)
+    if op.get("exclude_colors") and set(normalize_colors(info.get("colors_en") or info.get("colors"))) & set(op["exclude_colors"]):
+        return False
     if want_type == "character_or_stage":
         if ctype not in {"character", "stage"}:
             return False
@@ -8561,6 +8563,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     "per_distinct_own_char_names",
                     "per_rested_don",
                     "per_trash_cards",
+                    "per_hand_cards",
                     "per_trash_events",
                     "per_own_chars",
                     "per_returned_chars",
@@ -9023,7 +9026,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 "prior_buff",
                 "same_as_prior",
             }:
-                prior = str(getattr(player, "_last_buff_target_iid", "") or "")
+                prior_attr = "_last_set_active_iid" if op.get("prior_set_active") else "_last_buff_target_iid"
+                prior = str(getattr(player, prior_attr, "") or "")
                 if not prior:
                     continue
                 target = prior
@@ -9384,6 +9388,8 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 for key in ("base_power_eq", "base_power_lte", "power_lte"):
                     if op.get(key) is not None:
                         filters[key] = op[key]
+                if op.get("active_only"):
+                    filters["active_only"] = True
                 options = _choice_options(state, seat, tk, catalog, filters or None)
                 if op.get("exclude_self"):
                     src = str(op.get("source_iid") or "")
@@ -9472,6 +9478,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                         hit.don_attached = 0
                     owner.characters = [c for c in owner.characters if c.iid != hit.iid]
                     owner.hand.append(hit.card_id)
+                    player._last_returned_cid = hit.card_id  # type: ignore[attr-defined]
                     prev = int(getattr(player, "_last_return_to_hand_count", 0) or 0)
                     setattr(player, "_last_return_to_hand_count", prev + 1)
                     logs.append({"key": "play.log.return_hand", "id": hit.card_id})
@@ -11073,6 +11080,30 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     drawn += 1
                 if drawn:
                     logs.append({"key": "play.log.draws", "name": don_owner.username, "n": drawn})
+        elif kind == "deck_to_hand":
+            # 「Reveal up to 1 [Name] from your deck and add it to your hand. Then, shuffle your deck」(OP01-098).
+            want = str(op.get("name_contains") or "")
+            idx = next((i for i, cid in enumerate(player.deck) if want and _card_matches_name_contains(catalog(cid) or {}, want)), None)
+            if idx is not None:
+                cid = player.deck.pop(idx)
+                player.hand.append(cid)
+                logs.append({"key": "play.log.reveals", "name": player.username, "id": cid})
+            if op.get("shuffle"):
+                import random
+
+                random.shuffle(player.deck)
+        elif kind == "reveal_opp_hand_pick":
+            # 「Choose 1 card from your opponent's hand; your opponent reveals that card」(OP01-063):
+            # picked face-down (they may rearrange), so at random; later ops may say if_revealed.
+            import random
+
+            player._last_reveal_match = False  # type: ignore[attr-defined]
+            if not foe.hand:
+                continue
+            pick = random.choice(list(foe.hand))
+            want = str(op.get("card_type") or "")
+            player._last_reveal_match = bool(not want or card_type_of(catalog(pick) or {}) == want)  # type: ignore[attr-defined]
+            logs.append({"key": "play.log.reveals", "name": foe.username, "id": pick})
         elif kind == "reveal_opp_hand":
             n = max(1, min(5, int(op.get("count") or 1)))
             # Best-effort: log first N hand card ids (no hidden-info UI yet).
@@ -11500,7 +11531,11 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     card = life_owner.life.pop(0)
                     if life_owner.life_face:
                         life_owner.life_face.pop(0)
-                life_owner.trash.append(card)
+                if op.get("to_deck_bottom"):
+                    # 「place … from your opponent's Life area at the bottom of the owner's deck」(OP01-063).
+                    life_owner.deck.append(card)
+                else:
+                    life_owner.trash.append(card)
                 moved += 1
             if moved:
                 logs.append({"key": "play.log.life_trashed", "name": life_owner.username, "n": moved})
@@ -13546,6 +13581,15 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
 
                 op = dict(op)
                 op["cost_lte"] = int(_don_on_field(player))
+            if op.get("exclude_returned_colors"):
+                # 「a different color than the returned Character」(OP01-002): needs a returned card.
+                ret_cid = str(getattr(player, "_last_returned_cid", "") or "")
+                if not ret_cid or int(getattr(player, "_last_return_to_hand_count", 0) or 0) <= 0:
+                    continue
+                rinfo = catalog(ret_cid) or {}
+                op = dict(op)
+                op.pop("exclude_returned_colors", None)
+                op["exclude_colors"] = sorted(normalize_colors(rinfo.get("colors_en") or rinfo.get("colors")))
             if op.get("same_name_as_trashed"):
                 # 「the same card name as the trashed card」(EB02-039).
                 trashed_cid = str(getattr(player, "_last_trashed_hand_cid", "") or "")
@@ -13687,6 +13731,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 "owner",
                 "if_returned",
                 "require_no_effect",
+                "exclude_colors",
             ):
                 if op.get(k) is not None:
                     then[k] = op[k]
