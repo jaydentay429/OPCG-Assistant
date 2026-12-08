@@ -1654,10 +1654,14 @@ def resolve_ability(
     # Negation gates
     if timing == "on_play" and player.negate_on_play:
         return None
-    try:
-        from battle.engine import inst_effects_negated
+    from battle.engine import inst_effects_negated
 
-        if inst_effects_negated(player, source_iid):
+    if inst_effects_negated(player, source_iid):
+        return None
+    try:
+        from battle.engine import negated_by_own_aura
+
+        if catalog is not None and negated_by_own_aura(state, seat, source_iid, catalog):
             return None
     except Exception:
         if source_iid == "leader" and player.leader_effects_negated:
@@ -1721,6 +1725,8 @@ def resolve_ability(
         if not ability.get("once"):
             return True
         player = state.player(seat)
+        if ability.get("once_tag"):
+            return f"{source_iid}|{ability['once_tag']}" not in player.once_tags_used
         if source_iid == "leader":
             return not player.leader_once_used
         inst = next((c for c in player.characters if c.iid == source_iid), None)
@@ -1737,8 +1743,8 @@ def resolve_ability(
         want = str(ability.get("trigger_on") or "").strip().lower()
         if trigger_on == "self_rested":
             return want == "self_rested"
-        if trigger_on == "rested_by_opp_char":
-            return want == "rested_by_opp_char"
+        if trigger_on in {"rested_by_opp_char", "rested_by_opp_effect"}:
+            return want == trigger_on
         if trigger_on == "opp_blocker":
             return bool(ability.get("on_opp_blocker") or ability.get("on_opp_blocker_or_event"))
         if trigger_on == "opp_blocker_or_event":
@@ -1770,7 +1776,7 @@ def resolve_ability(
             isinstance(o, dict) and o.get("on_opp_ko") for o in (ability.get("ops") or [])
         ):
             return False
-        return want not in {"self_rested", "rested_by_opp_char"}
+        return want not in {"self_rested", "rested_by_opp_char", "rested_by_opp_effect"}
 
     # 1) Curated library / overrides — scan ALL abilities for this timing.
     # lookup_runnable_ability only returns the first; cards like OP15-119 pair a
@@ -1791,6 +1797,7 @@ def resolve_ability(
                 ops=ops,
                 uncertain=ability_needs_confirm(ability, info),
                 once=bool(ability.get("once")),
+                once_tag=str(ability.get("once_tag") or ""),
             )
     if lib_abilities:
         # Curated entry exists for this timing; do not fall through to templates.

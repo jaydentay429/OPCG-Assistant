@@ -1,0 +1,593 @@
+{
+ "set": "PRB-02",
+ "source": "Official card text (en.onepiece-cardgame.com card list). Each reviewed card has a runtime test in battle/tests/scripts/.",
+ "cards": {
+  "PRB02-001": {
+   "fingerprint": "4abddfee2cbd8ac1",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "opponent_turn",
+     "require_leader_trait": "Navy",
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 1000
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "when_attacking",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "base_power_lte": 3000
+      },
+      {
+       "op": "draw",
+       "count": 1,
+       "require_hand_lte": 6
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "「Then, if you have 6 or less cards in your hand」is checked after the K.O."
+  },
+  "PRB02-002": {
+   "fingerprint": "5de8f6f63e2d8d8d",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "once": true,
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_effect",
+       "optional": true,
+       "target": "self",
+       "cost": "self_power_minus",
+       "amount": -2000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "once": true,
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_effect",
+       "optional": true,
+       "target": "self",
+       "cost": "self_power_minus",
+       "amount": -2000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "when_attacking",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": -2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "PRB02-003": {
+   "fingerprint": "786ad5a58bc3f534",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self",
+       "card_type": "character",
+       "power_gte": 6000
+      },
+      {
+       "op": "draw",
+       "count": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "PRB02-004": {
+   "fingerprint": "cb12a22c92103cf3",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_opponent_attack",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "active_don",
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "PRB02-005": {
+   "fingerprint": "d63762485abc2c47",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_your_turn": true,
+     "require_leader_multicolor": true,
+     "require_opp_don_field_lte": 7,
+     "ops": [
+      {
+       "op": "opp_rest_don_at_main_start",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "[Your Turn] [On Play]: played during your opponent's turn (e.g. by a [Trigger]) it does nothing."
+  },
+  "PRB02-006": {
+   "fingerprint": "a0a8359aa3ab8185",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "opponent_turn",
+     "ops": [
+      {
+       "op": "replace_rest",
+       "target": "self",
+       "cost": "rest_other_character",
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Only a rest by your opponent's Character's effect can be replaced (engine replace_rest)."
+  },
+  "PRB02-007": {
+   "fingerprint": "71d60a78723d46db",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "exclude_name": "Jinbe",
+       "trait_contains": "The Seven Warlords of the Sea"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "when_attacking",
+     "ops": [
+      {
+       "op": "return_to_bottom",
+       "count": 1,
+       "optional": true,
+       "target_kind": "any_character",
+       "cost_lte": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "PRB02-008": {
+   "fingerprint": "ae9603cf4ae853af",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "PRB02-009": {
+   "fingerprint": "87dc34d6cb4e644a",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "trigger_on": "rested_by_opp_effect",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "draw",
+       "count": 2
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "trigger_on": "rested_by_opp_effect",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "draw",
+       "count": 2
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "PRB02-010": {
+   "fingerprint": "3fec3509c1423526",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "require_leader_trait": "Big Mom Pirates",
+     "require_opp_don_field_gte": 6,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 2,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "draw",
+       "count": 2
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "trait_contains": "Big Mom Pirates",
+       "power_gte": 6000,
+       "power_lte": 8000,
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "PRB02-011": {
+   "fingerprint": "c411a596e3c3a6ae",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_multicolor": true,
+     "ops": [
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true,
+       "as_rested": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "PRB02-012": {
+   "fingerprint": "0552ed9af3c42494",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "exclude_name": "Nami",
+       "trait_contains": "Straw Hat Crew"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "PRB02-013": {
+   "fingerprint": "16da56a1e6e930a6",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "Thriller Bark Pirates",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "cost_lte": 4,
+       "from_zone": "trash",
+       "as_rested": true
+      },
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_rested": true,
+       "target_kind": "own_leader_or_character"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "PRB02-014": {
+   "fingerprint": "4980d705dd060e5b",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "hand_cost",
+     "require_trash_gte": 15,
+     "ops": [
+      {
+       "op": "hand_cost_reduce",
+       "amount": -3
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "PRB02-015": {
+   "fingerprint": "b380707c3558d676",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_leader_trait": "Blackbeard Pirates",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent"
+      },
+      {
+       "op": "grant_cost",
+       "amount": 4,
+       "target_kind": "self",
+       "optional": false
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_leader_trait": "Blackbeard Pirates",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent"
+      },
+      {
+       "op": "grant_cost",
+       "amount": 4,
+       "target_kind": "self",
+       "optional": false
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "require_leader_trait": "Blackbeard Pirates",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "base_cost_lte": 4
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "PRB02-016": {
+   "fingerprint": "a90a1413104af3af",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "rest_self": true,
+     "ops": [
+      {
+       "op": "life_to_hand",
+       "count": 1,
+       "position": "top_or_bottom",
+       "as_cost": true,
+       "owner": "self",
+       "optional": true
+      },
+      {
+       "op": "buff",
+       "amount": 3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 4,
+       "target_kind": "opponent_character_active"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "PRB02-017": {
+   "fingerprint": "e8f91e83d5dd8f51",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self",
+       "require_trigger": true
+      },
+      {
+       "op": "deny_attack",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "exclude_name": "Monkey.D.Luffy",
+       "include_leader": true,
+       "rested_only": true,
+       "duration": "until_opp_turn_end"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 4
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Leader option only when the Leader is rested; Characters may be active or rested."
+  },
+  "PRB02-018": {
+   "fingerprint": "f966166c17239c51",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_life_face_up": true,
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "name_contains": "Sabo|Portgas.D.Ace|Monkey.D.Luffy",
+       "cost_eq": 2,
+       "from_zone": "hand_or_trash"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  }
+ }
+}

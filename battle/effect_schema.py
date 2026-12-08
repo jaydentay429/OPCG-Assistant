@@ -46,6 +46,7 @@ ALLOWED_OPS = frozenset(
         "draw",
         "gain_don",
         "set_don",
+        "opp_rest_don_at_main_start",
         "equalize_don_to_opponent",
         "extra_turn",
         "rest_opponent_character",
@@ -227,6 +228,7 @@ _ABILITY_GATE_INTS = (
     ("require_field_char_cost_eq", 0, 10),
     ("require_field_char_cost_0_or_gte", 0, 10),
     ("require_opp_don_field_gte", 0, 20),
+    ("require_opp_don_field_lte", 0, 20),
     ("require_don_field_lte", 0, 20),
     ("require_don_field_0_or_gte", 0, 20),
     ("require_opp_char_power_gte", 0, 20000),
@@ -382,6 +384,8 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["require_activated_this_turn"] = True
     if raw.get("on_own_trait_leave_or_ko"):
         out["on_own_trait_leave_or_ko"] = str(raw.get("on_own_trait_leave_or_ko"))[:40]
+    if raw.get("victim_by_opp_effect_only"):
+        out["victim_by_opp_effect_only"] = True
     if raw.get("on_any_leave"):
         out["on_any_leave"] = True
     if raw.get("on_return_don_gte") is not None:
@@ -502,11 +506,13 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["require_trash_names_all"] = str(raw.get("require_trash_names_all"))[:120]
     if raw.get("require_leader_attribute"):
         out["require_leader_attribute"] = str(raw.get("require_leader_attribute"))[:40]
+    if raw.get("require_leader_trait_or_attribute"):
+        out["require_leader_trait_or_attribute"] = True
     if raw.get("require_opp_leader_attribute"):
         out["require_opp_leader_attribute"] = str(raw.get("require_opp_leader_attribute"))[:40]
     if raw.get("trigger_on"):
         ton = str(raw.get("trigger_on") or "").strip().lower()
-        if ton in {"self_rested", "board", "rested_by_opp_char"}:
+        if ton in {"self_rested", "board", "rested_by_opp_char", "rested_by_opp_effect"}:
             out["trigger_on"] = ton
 
 
@@ -546,6 +552,8 @@ def normalize_ability(raw: dict[str, Any] | None) -> dict[str, Any] | None:
     }
     if raw.get("once"):
         out["once"] = True
+    if raw.get("once_tag"):
+        out["once_tag"] = str(raw.get("once_tag"))[:20]
     # Optional activation (可以發動) — resolved via pending_effect confirm, not auto-fire.
     if raw.get("optional") is not None:
         out["optional"] = bool(raw.get("optional"))
@@ -643,7 +651,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         "general",
     }:
         op["purpose"] = purpose
-    if kind in {"draw", "gain_don", "set_don", "rest_opponent_character", "ko_lowest_opponent", "deal_life_damage", "add_life", "active_don"}:
+    if kind in {"draw", "gain_don", "set_don", "opp_rest_don_at_main_start", "rest_opponent_character", "ko_lowest_opponent", "deal_life_damage", "add_life", "active_don"}:
         op["count"] = max(0, min(5, int(raw.get("count") or 1)))
     if kind == "equalize_don_to_opponent":
         if raw.get("summary"):
@@ -2152,7 +2160,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if trigger in {"any_leave", "leave", "any"}:
             op["any_leave"] = True
             op["trigger"] = trigger
-        elif trigger not in {"ko", "opp_remove", "opp_effect", "opp_effect_ko"}:
+        elif trigger not in {"ko", "opp_remove", "opp_effect", "opp_effect_ko", "ko_or_opp_effect"}:
             op["trigger"] = "ko"
         else:
             op["trigger"] = trigger
@@ -2789,6 +2797,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["position"] = pos
     if kind == "cannot_play_from_hand":
         op["duration"] = "turn"
+        if raw.get("also_effects"):
+            op["also_effects"] = True
         ct = str(raw.get("card_type") or "any").strip().lower()
         if ct in {"any", "character", "event", "stage"}:
             op["card_type"] = ct

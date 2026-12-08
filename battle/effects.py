@@ -1658,10 +1658,15 @@ def _merge_continuous_self_keyword_grants(
             return True
 
         my_turn_self = None
+        self_negated = False
         if state is not None and owner_seat is not None:
             my_turn_self = state.turn_seat == owner_seat
+            if catalog is not None:
+                from battle.engine import effects_negated_now
 
-        for timing in ("your_turn", "opponent_turn", "don_attached"):
+                self_negated = effects_negated_now(state, owner_seat, inst.iid, catalog)
+
+        for timing in () if self_negated else ("your_turn", "opponent_turn", "don_attached"):
             if my_turn_self is not None:
                 if timing == "your_turn" and not my_turn_self:
                     continue
@@ -1687,8 +1692,14 @@ def _merge_continuous_self_keyword_grants(
                 *[(c.iid, c.card_id, int(c.don_attached or 0)) for c in player.characters],
                 *[(s.iid, s.card_id, 0) for s in player.stages],
             ]
+            from battle.engine import effects_negated_now
+
             for src_iid, cid, src_don in sources:
                 if src_iid == inst.iid:
+                    continue
+                if (src_iid == "leader" or any(c.iid == src_iid for c in player.characters)) and effects_negated_now(
+                    state, owner_seat, src_iid, catalog
+                ):
                     continue
                 for timing in ("your_turn", "opponent_turn"):
                     if timing == "your_turn" and not my_turn:
@@ -6805,6 +6816,9 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 drawn += 1
             if drawn:
                 logs.append({"key": "play.log.draws", "name": player.username, "n": drawn})
+        elif kind == "opp_rest_don_at_main_start":
+            foe.rest_don_at_main_start = int(getattr(foe, "rest_don_at_main_start", 0) or 0) + max(1, int(op.get("count") or 1))
+            logs.append({"key": "play.log.effect_applied", "summary": "opp_rest_don_at_main_start"})
         elif kind == "gain_don":
             if op.get("require_opp_char_base_power_gte") is not None:
                 need = int(op["require_opp_char_base_power_gte"])
@@ -7218,12 +7232,12 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
 
                         _fire_self_rested(state, state.other(seat), pick.iid, catalog)
 
-                        if 'CHARACTER' in str(card_type_of(catalog(str(op.get('card_id') or ''))) or '').upper():
+                        from battle.engine import _fire_rested_by_opp
 
-                            from battle.engine import _fire_rested_by_opp_char
-
-
-                            _fire_rested_by_opp_char(state, state.other(seat), pick.iid, catalog)
+                        _fire_rested_by_opp(
+                            state, state.other(seat), pick.iid, catalog,
+                            by_char="CHARACTER" in str(card_type_of(catalog(str(op.get("card_id") or ""))) or "").upper(),
+                        )
                     except Exception:
                         pass
                 continue
@@ -7388,12 +7402,12 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
 
                             _fire_self_rested(state, state.other(seat), pick.iid, catalog)
 
-                            if 'CHARACTER' in str(card_type_of(catalog(str(op.get('card_id') or ''))) or '').upper():
+                            from battle.engine import _fire_rested_by_opp
 
-                                from battle.engine import _fire_rested_by_opp_char
-
-
-                                _fire_rested_by_opp_char(state, state.other(seat), pick.iid, catalog)
+                            _fire_rested_by_opp(
+                                state, state.other(seat), pick.iid, catalog,
+                                by_char="CHARACTER" in str(card_type_of(catalog(str(op.get("card_id") or ""))) or "").upper(),
+                            )
                         except Exception:
                             pass
                         if op.get("also_skip_untap"):
@@ -7421,12 +7435,12 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
 
                         _fire_self_rested(state, state.other(seat), pick.iid, catalog)
 
-                        if 'CHARACTER' in str(card_type_of(catalog(str(op.get('card_id') or ''))) or '').upper():
+                        from battle.engine import _fire_rested_by_opp
 
-                            from battle.engine import _fire_rested_by_opp_char
-
-
-                            _fire_rested_by_opp_char(state, state.other(seat), pick.iid, catalog)
+                        _fire_rested_by_opp(
+                            state, state.other(seat), pick.iid, catalog,
+                            by_char="CHARACTER" in str(card_type_of(catalog(str(op.get("card_id") or ""))) or "").upper(),
+                        )
                     except Exception:
                         pass
                 continue
@@ -7686,6 +7700,13 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                                 from battle.engine import _fire_self_rested
 
                                 _fire_self_rested(state, owner_seat, hit.iid, catalog)
+                                if owner_seat != seat:
+                                    from battle.engine import _fire_rested_by_opp
+
+                                    _fire_rested_by_opp(
+                                        state, owner_seat, hit.iid, catalog,
+                                        by_char=card_type_of(catalog(str(op.get("card_id") or ""))) == "character",
+                                    )
                             except Exception:
                                 pass
                             if _pause_if_nested_prompt():
@@ -9096,6 +9117,13 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                     if as_cost:
                         return logs
                     continue
+                if op.get("all"):
+                    # "Trash all of ...": expand into one trash per matching Character.
+                    expanded = [
+                        {k: v for k, v in op.items() if k != "all"} | {"target_iid": iid} for iid in options
+                    ]
+                    queue[0:0] = expanded
+                    continue
                 if len(options) == 1 and not op.get("optional"):
                     target = options[0]
                 elif not state.pending_choice:
@@ -10368,6 +10396,10 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 entry["base_cost_gte"] = int(op["base_cost_gte"])
             if op.get("base_cost_lte") is not None:
                 entry["base_cost_lte"] = int(op["base_cost_lte"])
+            if op.get("also_effects"):
+                # 「you cannot play Character cards with …」also stops plays by effects (OP13-023 Q&A);
+                # 「cannot play cards from your hand」does not (OP13-028 Q&A).
+                entry["also_effects"] = True
             player.cannot_play_rules.append(entry)
             logs.append({"key": "play.log.effect_applied", "summary": "cannot_play_from_hand"})
         elif kind == "hand_to_deck":
@@ -12798,16 +12830,21 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 continue
             options: list[str] = []
             board_full = want_type == "character" and len(hand_owner.characters) >= 5
+            from battle.engine import _blocked_by_cannot_play
+
+            def _effect_ban(info: dict[str, Any], owner: PlayerState = hand_owner) -> bool:
+                return _blocked_by_cannot_play(owner, info, card_type_of(info), effects_only=True)
+
             if zone in {"hand", "hand_or_trash"}:
                 for i, cid in enumerate(hand_owner.hand):
                     info = catalog(cid)
-                    if not _hand_card_matches_play_op(info, op):
+                    if not _hand_card_matches_play_op(info, op) or _effect_ban(info):
                         continue
                     options.append(f"hand:{i}:{cid}")
             if zone in {"trash", "hand_or_trash"}:
                 for i, cid in enumerate(hand_owner.trash):
                     info = catalog(cid)
-                    if not _hand_card_matches_play_op(info, op):
+                    if not _hand_card_matches_play_op(info, op) or _effect_ban(info):
                         continue
                     options.append(f"trash:{i}:{cid}")
             if not options:

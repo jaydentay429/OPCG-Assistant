@@ -452,6 +452,9 @@ def _pay_replace_cost(
             owner.life_face = [False] * len(owner.life)
         face = str(op.get("face") or "up")
         idx = 0 if pos != "bottom" else len(owner.life) - 1
+        if face != "down" and owner.life_face[idx]:
+            # Already face-up: it cannot be turned face-up again (OP13-109 Q&A).
+            return False
         owner.life_face[idx] = face != "down"
         return True
     if not owner.life:
@@ -936,6 +939,10 @@ def try_replace_leave(
                 elif trigger == "opp_effect":
                     # Opponent's effect (KO or bounce), not a battle K.O.
                     if not by_opponent or not by_effect:
+                        continue
+                elif trigger == "ko_or_opp_effect":
+                    # 「would be K.O.'d or would be removed from the field by your opponent's effect」(OP13-046).
+                    if not by_ko and not (by_opponent and by_effect):
                         continue
                 elif trigger == "opp_effect_ko":
                     # 「would be K.O.'d by your opponent's effect」(EB04-043): effect K.O. only.

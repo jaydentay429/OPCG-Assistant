@@ -111,6 +111,10 @@ class PlayerState:
     mulligan_done: bool = False
     # Leader 【每回合1次】 used this turn (Activate: Main, When Attacking, On Opponent's Attack, …)
     leader_once_used: bool = False
+    # 【每回合1次】abilities that keep their own once flag ("once_tag"), as "<source iid>|<tag>".
+    # 「your opponent rests 1 of their active DON!! cards at the start of their next Main Phase」(PRB02-005)
+    rest_don_at_main_start: int = 0
+    once_tags_used: list[str] = field(default_factory=list)
     # AI: Activate: Main sources skipped (declined optional cost) this turn — do not re-open.
     skipped_activate_iids: list[str] = field(default_factory=list)
     # This-turn: character/leader iids that may attack active (non-rested) Characters.
@@ -234,6 +238,8 @@ class PendingEffect:
     confirmations: dict[int, bool] = field(default_factory=dict)
     uncertain: bool = True
     once: bool = False
+    # A second 【每回合1次】 on the same card keeps its own flag (OP13-002).
+    once_tag: str = ""
 
 
 @dataclass
