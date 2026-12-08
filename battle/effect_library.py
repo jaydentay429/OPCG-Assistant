@@ -31,6 +31,7 @@ from battle.effects import (
     parse_trigger_ops,
 )
 from battle.state import MatchState, PendingEffect, new_iid
+from battle.card_scripts import script_entry, scripts_mode
 
 CatalogFn = Callable[[str], dict[str, Any]]
 LlmFn = Callable[[str], str] | None
@@ -186,6 +187,8 @@ def get_card_entry(card_id: str) -> dict[str, Any]:
     Parallel art ids (``-P1`` / ``-P2`` / ``-R1``) with no runnable abilities inherit
     the base card's compiled effects. Variant-specific overrides still win.
     """
+    if scripts_mode():
+        return script_entry(card_id)
     ensure_loaded()
     with _lock:
         entry = _get_card_entry_exact(card_id)
@@ -694,7 +697,7 @@ def static_power_abilities(card_id: str, info: dict[str, Any] | None = None) -> 
             out.append(ability)
     if out:
         return out
-    if info is None:
+    if info is None or scripts_mode():
         return []
     templated = parse_don_static_power(info)
     if templated and ability_is_runnable(templated):
@@ -723,7 +726,7 @@ def continuous_base_power_abilities(card_id: str, info: dict[str, Any] | None = 
             out.append(ability)
     if out:
         return out
-    if info is None:
+    if info is None or scripts_mode():
         return []
     from battle.effects import parse_continuous_base_power_copy
 
@@ -745,7 +748,7 @@ def static_cost_abilities(card_id: str, info: dict[str, Any] | None = None) -> l
         out.append(ability)
     if out:
         return out
-    if info is None:
+    if info is None or scripts_mode():
         return []
     from battle.effects import parse_static_opp_cost_reduce
 
@@ -767,7 +770,7 @@ def hand_cost_abilities(card_id: str, info: dict[str, Any] | None = None) -> lis
         out.append(ability)
     if out:
         return out
-    if info is None:
+    if info is None or scripts_mode():
         return []
     from battle.effects import parse_board_hand_cost_aura, parse_hand_cost_reduce
 
@@ -800,6 +803,9 @@ def _annotate_ops(ops: list[dict[str, Any]], card_id: str, source_iid: str, summ
 
 def _from_templates(card_id: str, timing: str, info: dict[str, Any]) -> dict[str, Any] | None:
     """Deterministic parsers → ability-shaped dict."""
+    if scripts_mode():
+        # Script mode never guesses effects from card text.
+        return None
     if timing == "on_play":
         blob = effect_blob(info)
         # Never invent On Play from Activate: Main / Trigger / When Attacking-only text
@@ -1516,6 +1522,9 @@ def ability_needs_confirm(ability: dict[str, Any] | None, info: dict[str, Any] |
         for o in ability.get("ops") or []:
             if isinstance(o, dict) and o.get("op") == "return_don" and o.get("as_cost"):
                 return True
+    if scripts_mode():
+        # Scripts say "optional": true where the card says "you may"; no text guessing.
+        return False
     summary = str(ability.get("summary") or "")
     if re.search(
         r"可以發動|可以发动|this effect can be activated|you may activate|you may trash|may trash self",
@@ -1806,7 +1815,7 @@ def resolve_activate_spec(card_id: str, info: dict[str, Any]) -> dict[str, Any] 
     from battle.effect_schema import _copy_ability_gates
 
     ability = lookup_runnable_ability(card_id, "activate_main")
-    parsed = parse_activate_main(info)
+    parsed = None if scripts_mode() else parse_activate_main(info)
     if ability:
         out = {
             "cost_don": int(ability.get("cost_don") or (parsed or {}).get("cost_don") or 0),
@@ -1839,6 +1848,8 @@ def resolve_trigger_ops(card_id: str, info: dict[str, Any]) -> list[dict[str, An
     templated = _from_templates(card_id, "trigger", info)
     if templated:
         return list(templated.get("ops") or [])
+    if scripts_mode():
+        return []
     return parse_trigger_ops(info)
 
 

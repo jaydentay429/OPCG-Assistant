@@ -96,6 +96,12 @@ def card_legality_block(
 ) -> BlockReason | None:
     """``mode`` and ``on_date`` do not apply a release or tournament-date gate."""
     del mode, on_date
+    from battle import card_scripts
+
+    if card_scripts.scripts_mode():
+        # Every card with printed text needs a reviewed script whose text fingerprint
+        # still matches the official text (not only cards of sets listed below).
+        return "no_effect" if card_scripts.block_reason(card_id) else None
     spec = load_set_legality()["sets"].get(set_code_of(card_id) or "")
     if not spec:
         return None

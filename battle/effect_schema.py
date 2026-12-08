@@ -195,6 +195,7 @@ _ABILITY_GATE_INTS = (
     ("require_trash_events_gte", 0, 60),
     ("require_own_char_power_gte", 0, 20000),
     ("require_own_char_base_power_gte", 0, 20000),
+    ("require_no_own_char_base_power_gte", 0, 20000),
     ("require_opp_char_base_power_gte", 0, 20000),
     ("require_opp_field_char_base_power_gte", 0, 20000),
     ("require_victim_base_power_gte", 0, 20000),
@@ -1101,6 +1102,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                         pass
             if raw.get("per_distinct_own_char_names"):
                 op["per_distinct_own_char_names"] = True
+            if raw.get("per_own_name"):
+                op["per_own_name"] = str(raw.get("per_own_name"))[:60]
             if raw.get("name_contains"):
                 op["name_contains"] = str(raw.get("name_contains"))[:60]
             if raw.get("trait_contains"):
@@ -2882,6 +2885,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["summary"] = str(raw.get("summary"))[:160]
     if kind == "life_to_hand":
         op["count"] = max(1, min(5, int(raw.get("count") or 1)))
+        if raw.get("all"):
+            op["all"] = True
         pos = str(raw.get("position") or "top").strip().lower()
         op["position"] = pos if pos in {"top", "bottom", "top_or_bottom"} else "top"
         op["optional"] = bool(raw.get("optional", True))
@@ -3231,6 +3236,21 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         op["require_chars_trait"] = str(raw.get("require_chars_trait"))[:80]
     if raw.get("same_target_as_prior") and "same_target_as_prior" not in op:
         op["same_target_as_prior"] = True
+    for flag in ("require_leader_active",):
+        if raw.get(flag) and flag not in op:
+            op[flag] = True
+    # Any numeric board gate on an op ("cost: If ..., do this") is kept, never silently dropped.
+    for key, lo, hi in _ABILITY_GATE_INTS:
+        if raw.get(key) is not None and key not in op:
+            try:
+                op[key] = max(lo, min(hi, int(raw.get(key) or 0)))
+            except (TypeError, ValueError):
+                pass
+    if raw.get("require_own_stage_cost_gte") is not None and "require_own_stage_cost_gte" not in op:
+        try:
+            op["require_own_stage_cost_gte"] = max(0, min(10, int(raw.get("require_own_stage_cost_gte") or 0)))
+        except (TypeError, ValueError):
+            pass
     return op
 
 

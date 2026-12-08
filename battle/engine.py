@@ -1753,13 +1753,17 @@ def _static_power_bonus(
         if timing == "opponent_turn" and my_turn:
             continue
         if not _ability_board_conditions_ok(
-            state, seat, ability, catalog, don_attached=don_attached
+            state, seat, ability, catalog, don_attached=don_attached, source_iid=iid
         ):
             continue
         for op in ability.get("ops") or []:
             if op.get("op") == "buff_self":
                 amt = int(op.get("amount") or 0)
-                if op.get("per_rested_don"):
+                if op.get("per_own_name"):
+                    # "+N for every [Name]" counts your Characters with that exact name (OP18-005).
+                    want = str(op["per_own_name"])
+                    amt *= sum(1 for ch in player.characters if _card_name_has(catalog(ch.card_id), want))
+                elif op.get("per_rested_don"):
                     step = max(1, int(op["per_rested_don"]))
                     amt *= int(player.don_rested or 0) // step
                 elif op.get("per_trash_cards"):
@@ -1999,6 +2003,12 @@ def _leader_don_deck_size(leader_card_id: str) -> int:
 
 
 def _card_name_has(info: dict[str, Any], needle: str) -> bool:
+    from battle import card_scripts
+
+    if card_scripts.scripts_mode():
+        from battle.effects import _card_has_name
+
+        return _card_has_name(info, needle)
     names = f"{info.get('name') or ''} {info.get('name_en') or ''}".lower()
     return (needle or "").strip().lower() in names
 
@@ -2651,6 +2661,16 @@ def _ability_board_conditions_ok(
                 break
         if not ok:
             return False
+    if ability.get("require_no_own_char_base_power_gte") is not None:
+        # "If you have no Characters with N base power or more" (OP18-019).
+        need = int(ability["require_no_own_char_base_power_gte"])
+        for c in player.characters:
+            if getattr(c, "base_power_override", None) is not None:
+                base = int(c.base_power_override)
+            else:
+                base = printed_power(catalog(c.card_id))
+            if base >= need:
+                return False
     if ability.get("require_other_own_char_power_gte") is not None:
         need = int(ability["require_other_own_char_power_gte"])
         ok = False
@@ -3938,7 +3958,7 @@ def legal_actions(state: MatchState, seat: int, catalog: CatalogFn) -> list[dict
                                 "buff_target": defended,
                             }
                         )
-            elif ctype == "character" and counter > 0:
+            elif ctype in {"character", "stage"} and counter > 0:  # any card with a Counter value (OP18-021 Stages)
                 for bt in buff_targets:
                     actions.append(
                         {
@@ -5352,6 +5372,16 @@ def _resolve_trigger(state: MatchState, seat: int, accept: bool, catalog: Catalo
         # default destination is trash unless the effect plays the card).
         state.add_log("play.log.trigger_yes", name=player.username, id=card_id)
         player.trash.append(card_id)
+        from battle import card_scripts as _cs_mod
+
+        if pending.ops and _cs_mod.scripts_mode():
+            # "[Trigger] If your Leader ...": the card is still revealed and trashed,
+            # but nothing happens when the script's gate fails.
+            from battle.effect_library import lookup_runnable_ability
+
+            trig = lookup_runnable_ability(card_id, "trigger") or {}
+            if not _ability_board_conditions_ok(state, seat, trig, catalog):
+                pending.ops = []
         if pending.ops:
             stamped = []
             for raw in pending.ops:
@@ -5477,6 +5507,10 @@ def _resolve_choice(state: MatchState, seat: int, target_iid: str | None, catalo
     pending = state.pending_choice
     if not pending or pending.seat != seat:
         return {"ok": False, "error": "No pending choice."}
+    if target_iid is None and pending.then_op is not None and pending.remaining_ops \
+            and isinstance(pending.remaining_ops[0], dict) and pending.remaining_ops[0].get("_up_to_more"):
+        # Stopping an "up to N" pick early also ends the rest of that pick.
+        pending.remaining_ops = list(pending.remaining_ops[1:])
     if pending.purpose == "replace_life_damage":
         if target_iid is not None and target_iid not in pending.options:
             return {"ok": False, "error": "Invalid choice target."}
