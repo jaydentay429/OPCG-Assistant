@@ -31,7 +31,11 @@ _CARDS: dict[str, Any] = json.loads((ROOT / "index" / "cards_by_id.json").read_t
 def catalog(cid: str) -> dict[str, Any]:
     row = _CARDS.get(cid)
     if isinstance(row, dict):
-        return dict(row)
+        # Same as the app's battle catalog: every row knows its own id.
+        out = dict(row)
+        out.setdefault("card_id", cid)
+        out["id"] = cid
+        return out
     parts = str(cid).split(":")
     kind = parts[0]
     if kind == "V":

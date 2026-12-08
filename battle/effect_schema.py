@@ -200,6 +200,9 @@ _ABILITY_GATE_INTS = (
     ("require_own_chars_all_cost_gte", 0, 30),
     ("require_opp_leader_power_gte", 0, 30000),
     ("require_own_active_cards_gte", 0, 30),
+    ("require_own_char_power_gte", 0, 30000),
+    ("require_no_own_char_cost_gte", 0, 30),
+    ("require_own_distinct_names_gte", 0, 10),
     ("require_opp_char_base_power_gte", 0, 20000),
     ("require_opp_field_char_base_power_gte", 0, 20000),
     ("require_victim_base_power_gte", 0, 20000),
@@ -308,6 +311,10 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["require_all_chars_trait"] = str(raw.get("require_all_chars_trait"))[:40]
     if raw.get("require_chars_trait"):
         out["require_chars_trait"] = str(raw.get("require_chars_trait"))[:40]
+    if raw.get("require_leader_name_includes"):
+        out["require_leader_name_includes"] = str(raw.get("require_leader_name_includes"))[:40]
+    if raw.get("require_only_own_chars_trait"):
+        out["require_only_own_chars_trait"] = str(raw.get("require_only_own_chars_trait"))[:40]
     if raw.get("require_distinct_own_chars_trait"):
         out["require_distinct_own_chars_trait"] = str(raw.get("require_distinct_own_chars_trait"))[:40]
     if raw.get("require_chars_color"):
@@ -1302,7 +1309,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if kind == "ko":
             if raw.get("count") is not None:
                 try:
-                    op["count"] = max(1, min(3, int(raw.get("count") or 1)))
+                    op["count"] = max(1, min(5, int(raw.get("count") or 1)))
                 except (TypeError, ValueError):
                     pass
             for key, lo, hi in (

@@ -48,6 +48,10 @@ def test_script_survives_schema_without_losing_anything(cid):
                 if value is False:
                     continue
                 assert key in kept, f"{cid} {ability['timing']} {raw['op']}: key {key!r} is dropped by the schema"
+                if isinstance(value, (int, str)) and not isinstance(value, bool) and key != "options":
+                    assert kept[key] == value, (
+                        f"{cid} {ability['timing']} {raw['op']}: {key}={value!r} becomes {kept[key]!r} in the schema"
+                    )
 
 
 @pytest.mark.parametrize("cid", sorted(c for c, s in SCRIPTS.items() if s.get("status") == "reviewed"))

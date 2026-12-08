@@ -74,7 +74,7 @@ def _printed_power(info: dict[str, Any]) -> int:
 def _treated_as_names(info: dict[str, Any]) -> list[str]:
     """Names this card is also treated as (也可視為 / also treat this card's name as)."""
     if _cs.scripts_mode():
-        script = _cs.get_script(str((info or {}).get("card_id") or ""))
+        script = _cs.get_script(_script_cid(info))
         return [str(n) for n in ((script or {}).get("also_named") or [])]
     text = " ".join(
         str(info.get(k) or "")
@@ -478,7 +478,9 @@ def has_meaningful_effect_text(info_or_blob: dict[str, Any] | str) -> bool:
 
 
 def _script_cid(info: dict[str, Any]) -> str:
-    return str((info or {}).get("card_id") or "").strip()
+    # About a third of cards_by_id rows carry no card_id; the battle catalog adds "id".
+    info = info or {}
+    return str(info.get("card_id") or info.get("id") or "").strip()
 
 
 def detect_keywords(info: dict[str, Any]) -> list[str]:
@@ -8829,7 +8831,7 @@ def apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: 
                 target = src
             if not target and tk and tk != "self":
                 filters: dict[str, Any] = {}
-                for key in ("cost_lte", "cost_eq", "cost_gte", "power_lte", "base_power_lte"):
+                for key in ("cost_lte", "cost_eq", "cost_gte", "power_lte", "base_power_lte", "base_power_eq"):
                     if op.get(key) is not None:
                         filters[key] = op[key]
                 if op.get("trait_contains"):

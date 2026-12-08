@@ -2226,6 +2226,48 @@ def _ability_board_conditions_ok(
         need = int(ability["require_opp_char_power_gte"])
         if not any(inst_power(state, state.other(seat), c.iid, catalog) >= need for c in foe.characters):
             return False
+    if ability.get("require_own_char_power_gte") is not None:
+        # "If you have a Character with N power or more [and a type including X]" (OP16-005).
+        need_pow = int(ability["require_own_char_power_gte"])
+        want_trait = str(ability.get("require_chars_trait") or "").strip()
+        if not any(
+            inst_power(state, seat, c.iid, catalog) >= need_pow
+            and (not want_trait or _info_has_trait(catalog(c.card_id), want_trait))
+            for c in player.characters
+        ):
+            return False
+    if ability.get("require_no_own_char_cost_gte") is not None:
+        # "If you have no Characters with [type X and] a cost of N or more" (OP16-017).
+        need_cost = int(ability["require_no_own_char_cost_gte"])
+        want_trait = str(ability.get("require_chars_trait") or "").strip()
+        if any(
+            effective_character_cost(state, seat, c, catalog) >= need_cost
+            and (not want_trait or _info_has_trait(catalog(c.card_id), want_trait))
+            for c in player.characters
+        ):
+            return False
+    if ability.get("require_leader_name_includes"):
+        # "If your Leader's card name includes 'Ace'" (OP16-015): substring of the printed name.
+        lead_info = catalog(player.leader_card_id) or {}
+        needle = str(ability["require_leader_name_includes"]).strip().lower()
+        names = " ".join(str(lead_info.get(k) or "") for k in ("name_en", "name")).lower()
+        if needle not in names:
+            return False
+    if ability.get("require_only_own_chars_trait"):
+        # "If the only Characters on your field are {X} type Characters" — needs at least one (OP16-022 Q&A).
+        want_trait = str(ability["require_only_own_chars_trait"])
+        if not player.characters or not all(_info_has_trait(catalog(c.card_id), want_trait) for c in player.characters):
+            return False
+    if ability.get("require_own_distinct_names_gte") is not None:
+        # "If you have 5 {X} type Characters with different card names" (OP16-038).
+        want_trait = str(ability.get("require_chars_trait") or "").strip()
+        names = {
+            str((catalog(c.card_id) or {}).get("name_en") or c.card_id)
+            for c in player.characters
+            if not want_trait or _info_has_trait(catalog(c.card_id), want_trait)
+        }
+        if len(names) < int(ability["require_own_distinct_names_gte"]):
+            return False
     if ability.get("require_own_active_cards_gte") is not None:
         # "You may rest N of your cards" cost: Leader, Characters, Stages and DON!! that are active.
         active = (0 if player.leader_rested else 1) + sum(1 for c in player.characters if not c.rested)
