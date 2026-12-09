@@ -862,7 +862,7 @@ const dict: Record<string, string> = {
   "play.replay_speed": "速度",
   "play.replay_perspective": "视角",
   "play.beta_title": "测试版",
-  "play.beta_body": "测试版：所有卡牌效果都已逐张写好并测试，如遇到效果不对，请用左上角「回报问题」告诉我们。手机竖屏、横屏都可以玩，横屏画面更大。",
+  "play.beta_body": "测试版：所有卡牌效果都已逐张写好并测试。如遇到效果不对，请按「回报问题」告诉我们（手机竖屏在右上角「更多」里）。手机竖屏、横屏都可以玩。",
   "play.leave_confirm_title": "离开对战",
   "play.leave_confirm": "确定要离开这场对战吗？离开后将无法回到这间房间。",
   "play.deck_no_leaders_in_main": "主牌组不能放入领袖卡。",

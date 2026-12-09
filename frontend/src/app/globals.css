@@ -9515,7 +9515,7 @@ a.community-nav-btn:active {
   --mid-h: 52px;
   --cap-h: 0px;
   /* Each half holds 2 field rows + the hand peek (hand card = 1.18× field card). */
-  --card-h: clamp(
+  --card-h-base: clamp(
     58px,
     min(
       (100cqh - var(--mid-h) - 6 * var(--v2-gap) - 14px) / (4.24 + 1.18 * var(--hand-peek)),
@@ -9523,16 +9523,9 @@ a.community-nav-btn:active {
     ),
     210px
   );
-  --card-w: calc(var(--card-h) * 63 / 88);
-  --field-slot: var(--card-h);
-  --char-unit: var(--card-h);
-  --don-w: calc(var(--card-w) * 0.78);
-  --don-h: calc(var(--card-h) * 0.78);
-  --don-slot: var(--don-h);
-  --pile-w: var(--card-w);
-  --pile-h: var(--card-h);
-  --hand-w: calc(var(--card-w) * 1.18);
-  --hand-h: calc(var(--hand-w) * 88 / 63);
+  --don-k: 0.78;
+  --pile-k: 1;
+  --hand-k: 1.18;
   --hand-peek: 0.62;
   --foe-hand-peek: 0.24;
   display: grid;
@@ -9543,6 +9536,19 @@ a.community-nav-btn:active {
 }
 
 .ux-board.ux-v2.battle-board .ux-side {
+  /* Card sizes are derived per side so the opponent half can be scaled down
+     (--side-scale) on short screens without touching our own cards. */
+  --card-h: calc(var(--card-h-base) * var(--side-scale, 1));
+  --card-w: calc(var(--card-h) * 63 / 88);
+  --field-slot: var(--card-h);
+  --char-unit: var(--card-h);
+  --don-w: calc(var(--card-w) * var(--don-k, 0.78));
+  --don-h: calc(var(--card-h) * var(--don-k, 0.78));
+  --don-slot: var(--don-h);
+  --pile-w: calc(var(--card-w) * var(--pile-k, 1));
+  --pile-h: calc(var(--card-h) * var(--pile-k, 1));
+  --hand-w: calc(var(--card-w) * var(--hand-k, 1.18));
+  --hand-h: calc(var(--hand-w) * 88 / 63);
   display: flex;
   flex-direction: column;
   gap: var(--v2-gap);
@@ -9762,7 +9768,8 @@ a.community-nav-btn:active {
   align-items: flex-start;
   gap: 0;
   overflow: visible;
-  padding: 0;
+  padding: 0 6px;
+  box-sizing: border-box;
   height: calc(var(--hand-h) * var(--hand-peek));
   min-height: calc(var(--hand-h) * var(--hand-peek));
   max-height: none;
@@ -9774,11 +9781,12 @@ a.community-nav-btn:active {
 .ux-board.ux-v2.battle-board .ux-hand::after { content: none; }
 .ux-board.ux-v2.battle-board .ux-side.is-mine .ux-hand .ux-card.size-hand,
 .ux-board.ux-v2.battle-board .ux-hand .ux-card.size-hand {
+  box-sizing: border-box;
   width: var(--hand-w) !important;
   height: var(--hand-h);
   flex: 0 0 var(--hand-w);
   /* % margins resolve against the hand row width: overlap only when cards would not fit */
-  margin-left: min(6px, calc((100% - 12px - var(--hand-n) * var(--hand-w)) / max(1, var(--hand-n) - 1)));
+  margin-left: min(6px, calc((100% - 4px - var(--hand-n) * var(--hand-w)) / max(1, var(--hand-n) - 1)));
   transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
   transform-origin: 50% 100%;
 }
@@ -9900,7 +9908,7 @@ a.community-nav-btn:active {
   --mid-h: 40px;
   --hand-peek: 0.5;
   --foe-hand-peek: 0;
-  --card-h: clamp(
+  --card-h-base: clamp(
     44px,
     min(
       ((100cqh - var(--mid-h)) / 2 - 3 * var(--v2-gap) - 4px) / (2 + 1.18 * var(--hand-peek)),
@@ -9938,12 +9946,10 @@ a.community-nav-btn:active {
     --mid-h: 46px;
     --hand-peek: 0.78;
     --foe-hand-peek: 0;
-    --card-h: clamp(52px, min((100cqi - 30px) / 5.6 * 88 / 63, (100cqh - var(--mid-h) - 40px) / 4.9), 150px);
-    --pile-w: calc(var(--card-w) * 0.62);
-    --pile-h: calc(var(--card-h) * 0.62);
-    --don-w: calc(var(--card-w) * 0.62);
-    --don-h: calc(var(--card-h) * 0.62);
-    --hand-w: calc(var(--card-w) * 1.25);
+    --card-h-base: clamp(52px, min((100cqi - 30px) / 5.6 * 88 / 63, (100cqh - var(--mid-h) - 40px) / 4.9), 150px);
+    --pile-k: 0.62;
+    --don-k: 0.62;
+    --hand-k: 1.45;
   }
   .ux-board.ux-v2.battle-board.is-compact .ux-field {
     grid-template-columns: repeat(7, auto);
@@ -9997,21 +10003,24 @@ a.community-nav-btn:active {
 @media (orientation: landscape) {
   .ux-board.ux-v2.battle-board.is-compact .ux-playmat {
     --mid-h: 0px;
-    --mid-w: clamp(92px, 15cqi, 140px);
-    --hand-peek: 0.4;
-    --card-h: clamp(
+    --mid-w: clamp(112px, 17cqi, 150px);
+    /* Hand is the most used zone: show ~3/4 of each card. Paid for by drawing the
+       opponent's half at 80% (same trade MTG Arena makes on phones). */
+    --hand-peek: 0.74;
+    --foe-scale: 0.8;
+    --card-h-base: clamp(
       44px,
       min(
-        (100cqh - 5 * var(--v2-gap) - 8px) / (4 + 1.18 * var(--hand-peek)),
+        (100cqh - 5 * var(--v2-gap) - 8px) / (2 * var(--foe-scale) + 2 + 1.18 * var(--hand-peek)),
         (100cqi - var(--mid-w) - 50px) / 6.9
       ),
       170px
     );
     grid-template-columns: minmax(0, 1fr) var(--mid-w);
-    grid-template-rows: minmax(0, 2fr) minmax(0, 2.5fr);
+    grid-template-rows: minmax(0, 1.6fr) minmax(0, 2.9fr);
     column-gap: 0.3rem;
   }
-  .ux-board.ux-v2.battle-board.is-compact .ux-side.is-foe { grid-column: 1; grid-row: 1; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-side.is-foe { grid-column: 1; grid-row: 1; --side-scale: var(--foe-scale); }
   .ux-board.ux-v2.battle-board.is-compact .ux-side.is-mine { grid-column: 1; grid-row: 2; }
   .ux-board.ux-v2.battle-board.is-compact .ux-midline {
     grid-column: 2;
@@ -10033,12 +10042,16 @@ a.community-nav-btn:active {
     align-items: stretch;
     gap: 0.1rem;
   }
-  .ux-board.ux-v2.battle-board.is-compact .ux-plate-head { max-width: 100%; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-head { max-width: 100%; flex-wrap: wrap; row-gap: 0.1rem; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-name { flex: 1 1 100%; }
   .ux-board.ux-v2.battle-board.is-compact .ux-plate-stats {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
     gap: 0.05rem 0.3rem;
   }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-stat { white-space: nowrap; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-stat.tone-don { grid-column: 1 / -1; }
 }
 
 /* Portrait phone: rows sized to content, field hugs the midline, hand gets a full row. */
@@ -10046,7 +10059,10 @@ a.community-nav-btn:active {
   .ux-board.ux-v2.battle-board.is-compact .ux-playmat {
     --hand-peek: 1;
     --foe-hand-peek: 0.3;
-    grid-template-rows: minmax(0, 1fr) var(--mid-h) minmax(0, 1.25fr);
+    --mid-h: 60px;
+    /* Opponent half sized to its content (no dead band above it); spare height
+       goes to our half, between our field and the hand. */
+    grid-template-rows: auto var(--mid-h) minmax(0, 1fr);
   }
   .ux-board.ux-v2.battle-board.is-compact .ux-hand-foe { display: flex; }
   .ux-board.ux-v2.battle-board.is-compact .ux-side.is-mine .ux-hand { margin-top: auto; margin-bottom: 0.25rem; }
@@ -10150,4 +10166,43 @@ a.community-nav-btn:active {
 .ux-board.ux-v2.battle-board .ux-shell,
 .ux-board.ux-v2.battle-board .ux-mat-wrap {
   overflow: clip;
+}
+
+/* Narrow portrait phones (360–390 wide): plates stack name / stats in two
+   columns so nothing is pushed out; top bar keeps one line. */
+@media (orientation: portrait) and (max-width: 900px) {
+  .ux-board.ux-v2.battle-board.is-compact .ux-midline {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: stretch;
+  }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0.05rem;
+    min-width: 0;
+  }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-head { flex-wrap: nowrap; max-width: 100%; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-stats {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: 0 0.45rem;
+  }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-stat { white-space: nowrap; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-stat.tone-don dt { display: inline; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-midline .ux-end {
+    min-width: 4.6rem;
+    padding: 0.2rem 0.55rem !important;
+    align-self: center;
+  }
+  .ux-board.ux-v2.battle-board.is-compact .ux-phase-pill { white-space: nowrap; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-hud .ux-bug-btn { display: none; }
+}
+
+/* Desktop top bar: keep 「你的回合」 etc. on one line */
+.ux-board.ux-v2.battle-board:not(.is-compact) .ux-hud-left {
+  flex-wrap: nowrap;
+  max-width: min(58%, 720px);
+  white-space: nowrap;
 }
