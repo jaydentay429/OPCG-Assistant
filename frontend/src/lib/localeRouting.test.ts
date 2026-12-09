@@ -47,6 +47,8 @@ describe("language URLs", () => {
     assert.equal(alt["zh-Hans"], "https://optcgassistant.com/zh-hans/cards/OP01-001");
     assert.equal(alt.en, "https://optcgassistant.com/en/cards/OP01-001");
     assert.equal(alt["x-default"], "https://optcgassistant.com/cards/OP01-001");
+    assert.equal(alt["zh-MY"], "https://optcgassistant.com/zh-hans/cards/OP01-001");
+    assert.equal(alt["zh-SG"], "https://optcgassistant.com/zh-hans/cards/OP01-001");
     assert.equal(hreflangAlternates("/", "https://optcgassistant.com/").en, "https://optcgassistant.com/en");
   });
 });

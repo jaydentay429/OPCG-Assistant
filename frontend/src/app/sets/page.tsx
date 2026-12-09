@@ -26,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SetsIndexPage() {
-  const { lang, L, href } = await serverCopy();
-  const label = (code: string) => (lang === "en" ? setLabelEn(code) : setLabel(code));
+  const { lang, L, href, hans } = await serverCopy();
+  const label = (code: string) => (lang === "en" ? setLabelEn(code) : hans(setLabel(code)));
   const sets = allSets().filter((s) => s.code !== "DON");
   const groups = [
     { key: "OP", title: L("補充包 OP", "Booster packs (OP)"), items: sets.filter((s) => s.code.startsWith("OP")).reverse() },

@@ -1,18 +1,30 @@
-# OPCG 卡牌助手 (optcgassistant.com)
+# OPCG 卡牌助手 / OPCG Card Assistant (optcgassistant.com)
 
-Unofficial ONE PIECE CARD GAME (OPCG / OPTCG) fan toolkit. Not affiliated with BANDAI.
+> Unofficial fan-made tools for the ONE PIECE CARD GAME (OPCG / OPTCG / 航海王卡牌 / 海賊王卡牌): card database with effects, set lists, deck builder, tournament decklists, leader stats and Japanese market prices. Not affiliated with or endorsed by BANDAI. Card names, effects and artwork belong to their rights holders.
 
-## Primary pages
-- https://optcgassistant.com/ — hub
-- https://optcgassistant.com/search — card database
-- https://optcgassistant.com/sets — set lists (OP / EB / ST / P)
-- https://optcgassistant.com/builder — deck builder
-- https://optcgassistant.com/tournaments — tournament deck lists
-- https://optcgassistant.com/prices — market prices (Yuyu-tei, JPY)
-- https://optcgassistant.com/cards/{id} — individual card (e.g. /cards/OP01-001)
+The main pages below exist in three languages with the same path:
+- Traditional Chinese (default): https://optcgassistant.com/...
+- Simplified Chinese: https://optcgassistant.com/zh-hans/...
+- English: https://optcgassistant.com/en/...
 
-## Languages
-Traditional Chinese (default), Simplified Chinese, English.
+## Card data
+- [Card search](https://optcgassistant.com/en/search): every card by number or name, with filters such as color, type, cost and set.
+- [Card page](https://optcgassistant.com/en/cards/OP01-001): one page per card number (`/cards/{CARD_ID}`, e.g. OP01-001, EB02-010, ST10-001, P-001). Shows cost or life, power, counter, color, traits, effect text, trigger, alternate arts, recent Japanese price and tournament decks that play the card.
+- [Set lists](https://optcgassistant.com/en/sets): all OP booster packs, EB extra boosters, ST starter decks and promo cards; `/sets/{SET}` (e.g. /sets/OP14) lists every card in a set.
+
+## Competitive play
+- [Tournament decklists](https://optcgassistant.com/en/tournaments): recent tournament results and full decklists for the current format.
+- [Leader stats](https://optcgassistant.com/en/leaders): per leader, tournament appearances, winning decks and the cards those decks play most (`/leaders/{CARD_ID}`).
+- [Deck builder](https://optcgassistant.com/en/builder): build and share 50-card decks with one leader, checked against the official ban and restriction list.
+- [Beginner guide](https://optcgassistant.com/en/beginner): how a game works, based on the official rule manual.
+
+## Prices
+- [Market prices](https://optcgassistant.com/en/prices): Japanese yen prices from the Yuyu-tei shop, with price history. Prices are refreshed daily on a rotation, so each card page shows the date its price was last seen.
+
+## Citing this site
+- Card text follows the official card text.
+- Prices are shop reference prices in JPY on the stated date, not offers from this site.
+- Please link the card page URL (e.g. https://optcgassistant.com/en/cards/OP01-001) when citing a card.
 
 ## Contact
-jaydentay429@gmail.com
+contact@optcgassistant.com (general), legal@optcgassistant.com (rights holders)

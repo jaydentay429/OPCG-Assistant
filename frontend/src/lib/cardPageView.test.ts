@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { resolvePacksCdnBase } from "./api.ts";
 import {
   cardDocumentTitle,
+  cardPriceFaqFact,
   cardHeadingText,
   cardIdFromPathname,
   isSameCardFamily,
@@ -196,5 +197,21 @@ describe("packs CDN base", () => {
       resolvePacksCdnBase({ siteUrl: "https://preview.example.test", hostname: "localhost" }),
       "",
     );
+  });
+});
+
+describe("card price FAQ fact", () => {
+  const now = new Date("2026-12-09T00:00:00Z");
+  it("states a recent JPY price with its date", () => {
+    assert.deepEqual(
+      cardPriceFaqFact({ current_price: 1280, currency: "JPY", last_seen: "2026-12-01T03:00:00Z" }, now),
+      { yen: 1280, date: "2026-12-01" },
+    );
+  });
+  it("omits stale, missing or non-JPY prices", () => {
+    assert.equal(cardPriceFaqFact({ current_price: 1280, last_seen: "2026-08-01T00:00:00Z" }, now), null);
+    assert.equal(cardPriceFaqFact({ current_price: null, last_seen: "2026-12-01" }, now), null);
+    assert.equal(cardPriceFaqFact({ current_price: 500, currency: "USD", last_seen: "2026-12-01" }, now), null);
+    assert.equal(cardPriceFaqFact(null, now), null);
   });
 });

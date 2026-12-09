@@ -14,7 +14,7 @@ import { markCardPageUnavailable } from "@/lib/cardPageStatus";
 import { cardNotFoundMetadata } from "@/lib/cardNotFoundMetadata";
 import { tournamentFaqAnswer } from "@/lib/cardTournamentFaq";
 import { cardEditorNote } from "@/lib/cardEditorNotes";
-import { cardDocumentTitle, isLeaderCardType, printedCostOrLife, shownCardId } from "@/lib/cardPageView";
+import { cardDocumentTitle, cardPriceFaqFact, isLeaderCardType, printedCostOrLife, shownCardId } from "@/lib/cardPageView";
 import { displayCardId, isDonCardId, normalizeCardId, setCodeFromCardId, toBaseCardId } from "@/lib/cardId";
 import {
   CARD_PAGE_ORIGIN,
@@ -34,6 +34,7 @@ import type { Card } from "@/lib/types";
 import { serverCopy, type ServerCopy } from "@/lib/serverCopy";
 import { localizeCardName } from "@/lib/cardLocale";
 import { localizeFilterToken } from "@/lib/filterLabels";
+import { hansSeedFor } from "@/lib/hansSeed";
 
 function pickText(...values: Array<string | null | undefined>): string {
   for (const value of values) {
@@ -285,6 +286,17 @@ export default async function CardPage({
         answer: seo.effect,
       });
     }
+    const priceFact = cardPriceFaqFact(card.market_price);
+    if (priceFact) {
+      const yen = priceFact.yen.toLocaleString("en-US");
+      faqItems.push({
+        question: L(`${seo.name}（${seo.id}）多少錢？`, `How much is ${seo.name} (${seo.id})?`),
+        answer: L(
+          `日本 Yuyu-tei 參考售價約 ¥${yen}（${priceFact.date} 更新）。價格常有變動，以店家實際售價為準。`,
+          `About ¥${yen} at Yuyu-tei in Japan (updated ${priceFact.date}). Prices change often; check the shop for the current price.`,
+        ),
+      });
+    }
     if (appearances.length && copy.lang !== "en") {
       faqItems.push({
         question: L(`${seo.name}（${seo.id}）常見於哪些賽事卡組？`, ""),
@@ -421,6 +433,7 @@ export default async function CardPage({
         initialMarketPrice={card.market_price ?? null}
         initialPriceCardId={cardId}
         initialTournaments={initialTournaments}
+        hansSeed={copy.lang === "zh-Hans" ? hansSeedFor([detailCard, card], copy.hans) : undefined}
       />
     </div>
   );

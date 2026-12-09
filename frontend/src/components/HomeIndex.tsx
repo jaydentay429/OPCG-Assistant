@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { SITE_URL, faqPageJsonLd, jsonLdScript } from "@/lib/seo";
 import { serverCopy } from "@/lib/serverCopy";
-import { allSets, setLabel } from "@/lib/sets";
+import { allSets, setLabel as setLabelHant, setLabelEn } from "@/lib/sets";
 import { formatMetaLabel, loadLatestTournamentMetaKeys } from "@/lib/tournamentMeta";
 
 export async function HomeIndex() {
-  const { L, href } = await serverCopy();
+  const { L, href, lang, hans } = await serverCopy();
+  const setLabel = (code: string) => (lang === "en" ? setLabelEn(code) : hans(setLabelHant(code)));
   /** Visible homepage FAQ. JSON-LD must use these strings verbatim. */
   const HOME_FAQ = [
     {
