@@ -6,6 +6,7 @@ import {
   isLocalizedRoute,
   langFromPathname,
   localizedPath,
+  preferredLangForVisitor,
   stripLangPrefix,
 } from "./localeRouting";
 
@@ -59,5 +60,30 @@ describe("internalRewriteUrl", () => {
     assert.equal(internalRewriteUrl("http://localhost:3000/en", "/", undefined).href, "http://localhost:3000/");
     assert.equal(internalRewriteUrl("http://localhost:3000/en", "/", "my-runner-host").href, "http://localhost:3000/");
     assert.equal(internalRewriteUrl("http://0.0.0.0:3000/en", "/", "0.0.0.0").href, "http://0.0.0.0:3000/");
+  });
+});
+
+describe("visitor language on unprefixed URLs", () => {
+  it("saved cookie wins", () => {
+    assert.equal(preferredLangForVisitor("zh-Hans", "zh-TW"), "zh-Hans");
+    assert.equal(preferredLangForVisitor("en", "zh-CN"), "en");
+    assert.equal(preferredLangForVisitor("zh-Hant", "zh-CN"), null);
+  });
+  it("crawlers without Accept-Language stay on Traditional", () => {
+    assert.equal(preferredLangForVisitor(undefined, null), null);
+    assert.equal(preferredLangForVisitor("junk", ""), null);
+  });
+  it("Chinese defaults to Simplified except Taiwan / Hong Kong / Macau / Hant", () => {
+    assert.equal(preferredLangForVisitor(null, "zh-CN,zh;q=0.9"), "zh-Hans");
+    assert.equal(preferredLangForVisitor(null, "zh"), "zh-Hans");
+    assert.equal(preferredLangForVisitor(null, "zh-SG"), "zh-Hans");
+    assert.equal(preferredLangForVisitor(null, "zh-TW,zh;q=0.9"), null);
+    assert.equal(preferredLangForVisitor(null, "zh-HK"), null);
+    assert.equal(preferredLangForVisitor(null, "zh-Hant-TW"), null);
+  });
+  it("English browsers get /en, others Simplified", () => {
+    assert.equal(preferredLangForVisitor(null, "en-US,en;q=0.9"), "en");
+    assert.equal(preferredLangForVisitor(null, "ms-MY,en;q=0.8"), "zh-Hans");
+    assert.equal(preferredLangForVisitor(null, "en;q=0.5,zh-CN;q=0.9"), "zh-Hans");
   });
 });

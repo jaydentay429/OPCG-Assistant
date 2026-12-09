@@ -20,7 +20,6 @@ export function FooterNote() {
         <Link href={href("/sets")}>{t("nav.sets")}</Link>
         <Link href={href("/collector")}>{t("nav.collector")}</Link>
         <Link href={href("/binder")}>{t("nav.binder")}</Link>
-        <Link href={href("/community")}>{t("nav.community")}</Link>
         <Link href={href("/photo")}>{t("search.photo_btn")}</Link>
       </nav>
       <p className="footer-note">

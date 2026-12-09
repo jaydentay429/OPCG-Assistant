@@ -21,7 +21,6 @@ const DESKTOP_NAV = [
   { href: "/prices", key: "nav.prices", match: ["/prices"] },
   { href: "/collector", key: "nav.collector", match: ["/collector", "/binder"] },
   { href: "/play", key: "nav.play", match: ["/play"] },
-  { href: "/community", key: "nav.community", match: ["/community"] },
 ] as const;
 
 export function TopBar() {

@@ -130,3 +130,39 @@ export function internalRewriteUrl(requestUrl: string, pathname: string, listenH
   }
   return url;
 }
+
+/** Cookie holding the visitor's chosen UI language (same value as localStorage `opcg_lang`). */
+export const LANG_COOKIE = "opcg_lang";
+
+/**
+ * Language for a visitor on an unprefixed (Traditional) URL, or null to stay.
+ * Order: saved choice in the cookie, then the browser's first language.
+ * No cookie and no Accept-Language (crawlers) → null, so search engines keep
+ * seeing the unprefixed Traditional page.
+ * Default for Chinese readers is Simplified; Taiwan / Hong Kong / Macau and
+ * zh-Hant browsers keep Traditional; English browsers get /en.
+ */
+export function preferredLangForVisitor(
+  cookieValue: string | null | undefined,
+  acceptLanguage: string | null | undefined,
+): UrlLang | null {
+  if (isUrlLang(cookieValue)) return cookieValue === "zh-Hant" ? null : cookieValue;
+  const header = String(acceptLanguage || "").trim();
+  if (!header) return null;
+  const first = header
+    .split(",")
+    .map((part) => {
+      const [tag, ...params] = part.trim().split(";");
+      const q = params.find((p) => p.trim().startsWith("q="));
+      return { tag: tag.trim().toLowerCase(), q: q ? Number(q.trim().slice(2)) || 0 : 1 };
+    })
+    .filter((x) => x.tag && x.tag !== "*" && x.q > 0)
+    .sort((a, b) => b.q - a.q)[0]?.tag;
+  if (!first) return null;
+  if (first.startsWith("zh")) {
+    if (/^zh-(hant|tw|hk|mo)\b/.test(first)) return null;
+    return "zh-Hans";
+  }
+  if (first.startsWith("en")) return "en";
+  return "zh-Hans";
+}
