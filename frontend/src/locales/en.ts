@@ -375,6 +375,7 @@ const dict: Record<string, string> = {
   "binder.share_back": "Back to my binder",
   "prices.title": "Card Prices",
   "tournaments.title": "Browse Event Decks",
+  "tournaments.leaders_link": "Leader stats →",
   "tournaments.subtitle": "",
   "tournaments.format_jp": "Japan / Asia",
   "tournaments.format_en": "English",
