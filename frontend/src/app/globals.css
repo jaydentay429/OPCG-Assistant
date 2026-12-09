@@ -5302,22 +5302,6 @@ body.battle-active .main {
   height: 100dvh !important;
 }
 
-.battle-portrait-gate {
-  display: none;
-  pointer-events: none;
-}
-.battle-portrait-gate p {
-  margin: 0;
-}
-.battle-portrait-hint {
-  margin-top: 0.65rem !important;
-  font-size: 0.92rem !important;
-  font-weight: 500 !important;
-  color: #94a3b8;
-  max-width: 18rem;
-  line-height: 1.45;
-}
-
 .battle-modal-layer {
   position: absolute;
   inset: 0;
@@ -5948,15 +5932,6 @@ body.battle-active .main {
   padding-bottom: 0.16rem;
 }
 
-/* Board rows stay tight; leftover vertical space sits between field and midline */
-.ux-field-block {
-  display: flex;
-  flex-direction: column;
-  gap: 0.14rem;
-  flex: 0 0 auto;
-  min-height: 0;
-}
-
 .ux-roster {
   flex-shrink: 0;
   display: flex;
@@ -6074,48 +6049,6 @@ body.battle-active .main {
 }
 .ux-more { font-size: 0.7rem; color: #94a3b8; }
 
-/* Row 1: Life | 5 chars | Deck */
-/* Row 2: DON deck | open DON | Leader | Stage | Trash */
-.ux-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-shrink: 0;
-  min-width: 0;
-}
-
-.ux-row-1 {
-  justify-content: space-between;
-  flex: 0 0 auto;
-  min-height: var(--field-slot);
-  align-items: flex-start;
-  gap: 0.4rem;
-  overflow: visible;
-}
-
-.ux-row-2-left,
-.ux-row-2-right,
-.ux-row-2-don,
-.ux-row-2-board {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-shrink: 0;
-}
-
-.ux-row-2 {
-  justify-content: space-between;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  overflow-y: visible;
-  padding: 0.15rem 0;
-  width: 100%;
-  align-items: center;
-  min-height: var(--field-slot);
-  flex: 0 0 auto;
-  position: relative;
-}
-
 .ux-chars {
   container-type: inline-size;
   --char-gap: 0.55rem;
@@ -6176,26 +6109,6 @@ body.battle-active .main {
 }
 .ux-card-quick-menu.is-block-menu {
   gap: 0.4rem;
-}
-
-/* Field rows: tight spacing; life height capped to character slot so it won't blow the layout */
-.ux-side.is-foe .ux-row-2,
-.ux-side.is-mine .ux-row-2 {
-  margin-top: 0;
-  margin-bottom: 0;
-}
-.ux-side.is-foe .ux-row-1,
-.ux-side.is-mine .ux-row-1 {
-  margin-top: 0;
-  margin-bottom: 0;
-  align-items: flex-start;
-}
-/* Keep both character bands separated at the playmat midline */
-.ux-side.is-foe .ux-row-1 {
-  margin-bottom: clamp(0.1rem, 0.75cqh, 0.32rem);
-}
-.ux-side.is-mine .ux-row-1 {
-  margin-top: clamp(0.1rem, 0.75cqh, 0.32rem);
 }
 .ux-side.is-mine .ux-hand {
   margin-top: 0;
@@ -6278,12 +6191,6 @@ body.battle-active .main {
 .ux-don-stack .ux-don-wrap:nth-child(8) { z-index: 8; }
 .ux-don-stack .ux-don-wrap:nth-child(9) { z-index: 9; }
 .ux-don-stack .ux-don-wrap:nth-child(10) { z-index: 10; }
-/* Hover lift only for your own DON (opponent DON is display-only). */
-.ux-row-2-don.is-mine .ux-don-stack .ux-don-wrap:hover,
-.ux-row-2-don.is-mine .ux-don-stack .ux-don-wrap:focus-within {
-  z-index: 20;
-  transform: translateY(-3px);
-}
 
 /* Wrapper reserves space; card itself rotates cleanly (no double-layer) */
 .ux-don-wrap {
@@ -6520,30 +6427,6 @@ body.is-dragging-don .ux-card-stack.is-don-droppable .ux-card {
   outline: 2px solid rgba(56, 189, 248, 0.95);
   outline-offset: 2px;
   box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.25);
-}
-
-.ux-life-count {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 30;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.45em;
-  min-height: 1.45em;
-  padding: 0.12em 0.42em;
-  border-radius: 999px;
-  font-size: 0.95rem;
-  font-weight: 800;
-  line-height: 1;
-  text-align: center;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.72);
-  border: 1px solid rgba(248, 250, 252, 0.35);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
-  pointer-events: none;
 }
 
 .ux-zone-body {
@@ -7214,15 +7097,6 @@ button.ux-search-card {
 .ux-char {
   overflow: visible;
 }
-.ux-board.is-compact .ux-field-block,
-.ux-board.is-compact .ux-row-1,
-.ux-board.is-compact .ux-row-2 {
-  overflow: visible;
-}
-.ux-board.is-compact .ux-side.is-mine .ux-field-block,
-.ux-board.is-compact .ux-side.is-foe .ux-field-block {
-  overflow: visible;
-}
 
 /* Own hand: peek ~50% from the bottom edge (top half visible) */
 .ux-hand {
@@ -7566,7 +7440,6 @@ button.ux-search-card {
     gap: 0.25rem;
   }
   .ux-board:not(.is-compact) .ux-side { gap: 0.22rem; padding-left: 0.35rem; padding-right: 0.35rem; }
-  .ux-board:not(.is-compact) .ux-row { gap: 0.22rem; }
   .ux-board:not(.is-compact) .ux-chars { --char-gap: 0.4rem; }
   .ux-board:not(.is-compact) .ux-back {
     width: calc(var(--card-w) * 0.9);
@@ -7769,23 +7642,10 @@ button.ux-search-card {
   padding-bottom: 0;
   overflow: hidden;
 }
-.ux-board.is-compact .ux-field-block {
-  flex: 0 0 auto;
-  min-height: 0;
-  overflow: visible;
-  gap: 0.1rem;
-}
 .ux-board.is-compact .ux-side.is-foe .ux-hand-foe,
 .ux-board.is-compact .ux-side.is-mine .ux-hand {
   flex-shrink: 0;
   margin-top: 0;
-}
-.ux-board.is-compact .ux-side.is-foe .ux-field-block {
-  margin-top: auto;
-  justify-content: flex-end;
-}
-.ux-board.is-compact .ux-side.is-mine .ux-field-block {
-  justify-content: flex-start;
 }
 .ux-board.is-compact .ux-side.is-mine .ux-hand {
   z-index: 8;
@@ -7809,8 +7669,6 @@ button.ux-search-card {
 .ux-board.is-compact .ux-hand-foe .ux-back {
   transform: rotate(180deg);
 }
-.ux-board.is-compact .ux-row-1,
-.ux-board.is-compact .ux-row-2,
 .ux-board.is-compact .ux-chars {
   min-height: var(--field-slot);
 }
@@ -7847,13 +7705,6 @@ button.ux-search-card {
 }
 .ux-board.is-compact .ux-hand.is-counter-phase .ux-badge.counter {
   top: max(0.9rem, calc(var(--card-w) * 0.34));
-}
-.ux-board.is-compact .ux-row,
-.ux-board.is-compact .ux-row-2-left,
-.ux-board.is-compact .ux-row-2-right,
-.ux-board.is-compact .ux-row-2-don,
-.ux-board.is-compact .ux-row-2-board {
-  gap: 0.16rem;
 }
 .ux-board.is-compact .ux-chars {
   --char-gap: 0.28rem;
@@ -8244,18 +8095,6 @@ body.battle-short-vv .ux-board.is-compact .ux-shell {
     padding-bottom: 0;
     overflow: hidden;
   }
-  .battle-board.ux-board .ux-field-block {
-    flex: 0 0 auto;
-    gap: 0.1rem;
-    overflow: hidden;
-  }
-  .battle-board.ux-board .ux-side.is-foe .ux-field-block {
-    margin-top: auto;
-    justify-content: flex-end;
-  }
-  .battle-board.ux-board .ux-side.is-mine .ux-field-block {
-    justify-content: flex-start;
-  }
   .battle-board.ux-board .ux-hand-foe {
     align-items: flex-end;
     flex-shrink: 0;
@@ -8421,33 +8260,6 @@ body.battle-short-vv .ux-board.is-compact .ux-shell {
     min-height: 2.1rem;
     font-size: 0.66rem;
     padding: 0.28rem 0.32rem;
-  }
-}
-
-@media (max-width: 900px) and (orientation: portrait) {
-  .battle-portrait-gate {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    position: absolute;
-    inset: 0;
-    z-index: 100;
-    background: #0b1220;
-    padding: 1.5rem;
-    text-align: center;
-    font-size: 1.15rem;
-    font-weight: 700;
-    pointer-events: auto;
-  }
-  .ux-hud,
-  .ux-mobile-roster,
-  .ux-shell,
-  .battle-modal-layer,
-  .battle-modal,
-  .battle-winner {
-    visibility: hidden;
-    pointer-events: none;
   }
 }
 
@@ -9469,54 +9281,6 @@ a.community-nav-btn:active {
   word-break: break-word;
 }
 
-/*
-  Short viewports clip the bottom hand because --hand-peek hides the lower half
-  and the mine column overflows. Keep the hand row a full, tappable track.
-*/
-@media (max-height: 820px), ((orientation: landscape) and (max-height: 500px)) {
-  body.battle-short-vv .battle-board.ux-board.is-compact .ux-playmat,
-  body .battle-board.ux-board.is-compact .ux-playmat,
-  body .battle-board.ux-board .ux-playmat {
-    --hand-peek: 1;
-    --hand-scale: 1;
-    --card-w: clamp(32px, 8.5cqh, 76px);
-    gap: 0.16rem;
-  }
-  body .battle-board.ux-board .ux-side.is-mine {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    justify-content: stretch;
-    overflow: hidden;
-    padding-bottom: 0;
-  }
-  body .battle-board.ux-board .ux-side.is-foe {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    overflow: hidden;
-  }
-  body .battle-board.ux-board .ux-side.is-mine .ux-field-block,
-  body .battle-board.ux-board .ux-side.is-foe .ux-field-block {
-    min-height: 0;
-    overflow: hidden;
-  }
-  body .battle-board.ux-board .ux-side.is-mine .ux-hand,
-  body .battle-board.ux-board.is-compact .ux-side.is-mine .ux-hand,
-  body.battle-short-vv .battle-board.ux-board .ux-side.is-mine .ux-hand {
-    --hand-peek: 1;
-    --hand-scale: 1;
-    align-items: flex-end;
-    height: calc(var(--card-h) * var(--hand-scale, 1));
-    min-height: calc(var(--card-h) * var(--hand-scale, 1));
-    max-height: none;
-    margin-top: 0;
-    margin-bottom: 0;
-    overflow-x: auto;
-    overflow-y: visible;
-    z-index: 8;
-    pointer-events: auto;
-  }
-}
-
 .ux-card-img.card-img-placeholder,
 .ux-log-card-preview-img.card-img-placeholder,
 .ux-life-card-img.card-img-placeholder,
@@ -9610,3 +9374,780 @@ a.community-nav-btn:active {
 .card-alerts { display: grid; gap: 0.5rem; }
 .card-alerts-row { display: flex; gap: 0.5rem; align-items: flex-start; cursor: pointer; }
 .card-alerts-row input { margin-top: 0.2rem; }
+
+/* =====================================================================
+   Battle board v2 (2026-12): one layout system for desktop, phone
+   landscape and phone portrait. Overrides the older playmat rules above.
+   Ideas taken from desktop sims (big card inspector beside the mat),
+   MTG Arena / Hearthstone (hand fanned at the bottom, lifts on hover;
+   player plate + end-turn button at the midline) and Marvel Snap /
+   Pokémon TCG Live (portrait phone layout).
+   ===================================================================== */
+.ux-board.ux-v2.battle-board {
+  --v2-gap: clamp(4px, 0.9cqh, 10px);
+  gap: 0.3rem;
+}
+
+/* ---------- shell: mat + docked side panel (wide) / drawer (narrow) ---------- */
+.ux-board.ux-v2.battle-board .ux-shell {
+  grid-template-columns: minmax(0, 1fr) clamp(250px, 21vw, 320px);
+  gap: 0.5rem;
+}
+.ux-board.ux-v2.battle-board .ux-mat-wrap { order: 0; }
+.ux-board.ux-v2.battle-board .ux-rail {
+  order: 1;
+  gap: 0.5rem;
+}
+.ux-board.ux-v2.battle-board .ux-rail-close,
+.ux-board.ux-v2.battle-board .ux-rail-scrim { display: none; }
+.ux-board.ux-v2.battle-board .ux-log-toggle { display: none; }
+.ux-board.ux-v2.battle-board .ux-rail .ux-log {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 1199px) {
+  .ux-board.ux-v2.battle-board .ux-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ux-board.ux-v2.battle-board .ux-log-toggle { display: inline-flex; }
+}
+/* Drawer mode: compact (phones) or narrow desktop */
+.ux-board.ux-v2.battle-board.is-compact .ux-shell {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.ux-board.ux-v2.battle-board.is-compact .ux-log-toggle { display: inline-flex; }
+@media (max-width: 1199px) {
+  .ux-board.ux-v2.battle-board .ux-rail {
+    display: flex !important;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(340px, 86vw);
+    z-index: 560;
+    padding: 0.6rem;
+    background: rgba(8, 12, 24, 0.97);
+    border-left: 1px solid rgba(100, 116, 139, 0.45);
+    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.5);
+    transform: translateX(105%);
+    transition: transform 0.18s ease;
+  }
+  .ux-board.ux-v2.battle-board .ux-rail.is-open { transform: none; }
+  .ux-board.ux-v2.battle-board .ux-rail-close { display: block; align-self: flex-end; }
+  .ux-board.ux-v2.battle-board .ux-rail-scrim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 555;
+    border: 0;
+    border-radius: 0;
+    background: rgba(2, 6, 23, 0.45);
+  }
+}
+.ux-board.ux-v2.battle-board.is-compact .ux-rail {
+  display: flex !important;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(340px, 86vw);
+  z-index: 560;
+  padding: 0.6rem;
+  background: rgba(8, 12, 24, 0.97);
+  border-left: 1px solid rgba(100, 116, 139, 0.45);
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.5);
+  transform: translateX(105%);
+  transition: transform 0.18s ease;
+}
+.ux-board.ux-v2.battle-board.is-compact .ux-rail.is-open { transform: none; }
+.ux-board.ux-v2.battle-board.is-compact .ux-rail-close { display: block; align-self: flex-end; }
+.ux-board.ux-v2.battle-board.is-compact .ux-rail-scrim {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 555;
+  border: 0;
+  border-radius: 0;
+  background: rgba(2, 6, 23, 0.45);
+}
+.ux-board.ux-v2.battle-board .ux-rail .ux-log-line { font-size: 0.78rem; }
+
+/* ---------- inspector ---------- */
+.ux-inspector {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.55rem;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.75);
+  border: 1px solid rgba(71, 85, 105, 0.55);
+  max-height: 62%;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.ux-inspector-img {
+  width: 100%;
+  max-width: 260px;
+  aspect-ratio: 63 / 88;
+  height: auto;
+  object-fit: cover;
+  border-radius: 10px;
+  align-self: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.ux-inspector-body { display: flex; flex-direction: column; gap: 0.2rem; }
+.ux-inspector-name { font-size: 0.95rem; color: #f8fafc; }
+.ux-inspector-meta { font-size: 0.72rem; color: #94a3b8; }
+.ux-inspector-effect {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #e2e8f0;
+  white-space: pre-line;
+}
+.ux-inspector.is-empty { min-height: 7rem; justify-content: center; }
+.ux-inspector-placeholder { font-size: 0.8rem; color: #94a3b8; line-height: 1.5; text-align: center; }
+
+/* ---------- playmat: two equal halves around a midline bar ---------- */
+.ux-board.ux-v2.battle-board .ux-playmat {
+  container-type: size;
+  --mid-h: 52px;
+  --cap-h: 0px;
+  /* Each half holds 2 field rows + the hand peek (hand card = 1.18× field card). */
+  --card-h: clamp(
+    58px,
+    min(
+      (100cqh - var(--mid-h) - 6 * var(--v2-gap) - 14px) / (4.24 + 1.18 * var(--hand-peek)),
+      (100cqi - 96px) / 6.9
+    ),
+    210px
+  );
+  --card-w: calc(var(--card-h) * 63 / 88);
+  --field-slot: var(--card-h);
+  --char-unit: var(--card-h);
+  --don-w: calc(var(--card-w) * 0.78);
+  --don-h: calc(var(--card-h) * 0.78);
+  --don-slot: var(--don-h);
+  --pile-w: var(--card-w);
+  --pile-h: var(--card-h);
+  --hand-w: calc(var(--card-w) * 1.18);
+  --hand-h: calc(var(--hand-w) * 88 / 63);
+  --hand-peek: 0.62;
+  --foe-hand-peek: 0.24;
+  display: grid;
+  /* Opponent half is shorter (no own-hand row), so rows are weighted, not equal */
+  grid-template-rows: minmax(0, 2.3fr) var(--mid-h) minmax(0, 2.75fr);
+  gap: 0;
+  height: 100%;
+}
+
+.ux-board.ux-v2.battle-board .ux-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-gap);
+  padding: 0.3rem clamp(0.3rem, 1cqi, 0.8rem);
+  border-radius: 14px;
+  overflow: visible;
+  min-height: 0;
+}
+.ux-board.ux-v2.battle-board .ux-side.is-foe {
+  justify-content: flex-end; /* field hugs the midline */
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  padding-top: 0;
+  padding-bottom: var(--v2-gap);
+}
+.ux-board.ux-v2.battle-board .ux-side.is-mine {
+  justify-content: flex-start;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  padding-top: var(--v2-gap);
+  padding-bottom: 0;
+}
+
+/* Field grid. Mine (midline on top): life | chars | deck  /  DON deck | cost·leader·stage | trash */
+.ux-board.ux-v2.battle-board .ux-field {
+  display: grid;
+  grid-template-columns: var(--card-h) minmax(0, 1fr) var(--card-h);
+  grid-template-areas:
+    "life chars deck"
+    "dondeck base trash";
+  column-gap: clamp(6px, 1.2cqi, 18px);
+  row-gap: var(--v2-gap);
+  align-items: center;
+  justify-items: center;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: calc(var(--card-h) * 7.6 + 80px);
+  margin-inline: auto;
+}
+.ux-board.ux-v2.battle-board .ux-side.is-foe .ux-field {
+  grid-template-areas:
+    "trash base dondeck"
+    "deck chars life";
+}
+.ux-board.ux-v2.battle-board .ux-area { min-width: 0; display: flex; align-items: center; justify-content: center; }
+.ux-board.ux-v2.battle-board .a-life { grid-area: life; }
+.ux-board.ux-v2.battle-board .a-chars { grid-area: chars; width: 100%; }
+.ux-board.ux-v2.battle-board .a-deck { grid-area: deck; }
+.ux-board.ux-v2.battle-board .a-dondeck { grid-area: dondeck; }
+.ux-board.ux-v2.battle-board .a-trash { grid-area: trash; }
+/* Base row: cost area | leader (centred under the 3rd character slot) | stage */
+.ux-board.ux-v2.battle-board .a-base {
+  grid-area: base;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(8px, 1.6cqi, 26px);
+}
+.ux-board.ux-v2.battle-board .a-base > .ux-cost-area { justify-self: end; }
+.ux-board.ux-v2.battle-board .a-base > .ux-zone.tone-stage { justify-self: start; }
+.ux-board.ux-v2.battle-board .ux-side.is-foe .a-base { direction: rtl; }
+.ux-board.ux-v2.battle-board .ux-side.is-foe .a-base > * { direction: ltr; }
+
+/* Characters: 5 slots, square so a rested card still fits */
+.ux-board.ux-v2.battle-board .ux-chars {
+  container-type: normal;
+  --char-gap: clamp(4px, 0.9cqi, 12px);
+  display: grid;
+  grid-template-columns: repeat(5, var(--card-h));
+  justify-content: center;
+  gap: var(--char-gap);
+  min-height: var(--card-h);
+  overflow: visible;
+  width: 100%;
+}
+.ux-board.ux-v2.battle-board .ux-side.is-foe .ux-chars { direction: rtl; }
+.ux-board.ux-v2.battle-board .ux-side.is-foe .ux-chars > * { direction: ltr; }
+.ux-board.ux-v2.battle-board .ux-char {
+  width: var(--card-h);
+  max-width: none;
+  height: var(--card-h);
+  max-height: none;
+  aspect-ratio: auto;
+}
+.ux-board.ux-v2.battle-board .ux-char .ux-card.size-md,
+.ux-board.ux-v2.battle-board .ux-char .ux-card.size-lg,
+.ux-board.ux-v2.battle-board .ux-zone.is-field .ux-card {
+  width: var(--card-w);
+  height: var(--card-h);
+}
+.ux-board.ux-v2.battle-board .ux-char .ux-slot-empty,
+.ux-board.ux-v2.battle-board .ux-zone.is-field .ux-slot-empty,
+.ux-board.ux-v2.battle-board .ux-zone.is-board .ux-slot-empty {
+  width: var(--card-w);
+  height: var(--card-h);
+  border-radius: 8px;
+  border: 1px dashed rgba(148, 163, 184, 0.28);
+  background: rgba(2, 6, 23, 0.22);
+}
+.ux-board.ux-v2.battle-board .ux-char .ux-slot-empty.dim {
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  color: rgba(148, 163, 184, 0.35) !important;
+}
+
+/* Zones / piles */
+.ux-board.ux-v2.battle-board .ux-zone,
+.ux-board.ux-v2.battle-board .ux-zone.is-field,
+.ux-board.ux-v2.battle-board .ux-zone.is-board {
+  position: relative;
+  width: auto;
+}
+.ux-board.ux-v2.battle-board .ux-zone.is-field .ux-zone-body,
+.ux-board.ux-v2.battle-board .ux-zone.is-board .ux-zone-body {
+  width: auto;
+  min-height: 0;
+}
+.ux-board.ux-v2.battle-board .ux-zone.is-board .ux-card-back,
+.ux-board.ux-v2.battle-board .ux-zone.is-board .ux-zone-card-img,
+.ux-board.ux-v2.battle-board .ux-zone.is-board .ux-trash-wrap {
+  width: var(--pile-w);
+  height: var(--pile-h);
+}
+.ux-board.ux-v2.battle-board .ux-trash-wrap {
+  padding: 0 !important;
+  min-height: 0 !important;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: transparent;
+}
+.ux-board.ux-v2.battle-board .ux-zone.is-field .ux-card-stack {
+  width: var(--card-h);
+  height: var(--card-h);
+}
+/* Caption pill sits on the bottom edge of each pile: 「卡组 40」 */
+.ux-zone-cap {
+  position: absolute;
+  left: 50%;
+  bottom: -0.35rem;
+  transform: translateX(-50%);
+  z-index: 31;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  padding: 0.14rem 0.45rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-size: clamp(0.6rem, 1.5cqh, 0.76rem);
+  line-height: 1.1;
+  color: #e2e8f0;
+  background: rgba(2, 6, 23, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.ux-zone-cap-name { font-weight: 600; color: #cbd5e1; }
+.ux-zone-cap-n { font-size: 1.12em; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+.ux-zone-cap-of { font-size: 0.85em; color: #94a3b8; font-weight: 700; }
+.ux-zone.tone-life .ux-zone-cap { border-color: rgba(248, 113, 113, 0.7); }
+.ux-zone.tone-life .ux-zone-cap-n { color: #fca5a5; }
+.ux-zone.tone-don .ux-zone-cap,
+.ux-cost-area .ux-zone-cap { border-color: rgba(250, 204, 21, 0.6); }
+.ux-cost-area .ux-zone-cap-n { color: #fde047; }
+.ux-board.ux-v2.battle-board .ux-card-back-count { display: none; }
+
+/* Life: rested cards stacked downward, kept inside one card height */
+.ux-board.ux-v2.battle-board .ux-zone.tone-life.is-board,
+.ux-board.ux-v2.battle-board .ux-zone.tone-life.is-board .ux-zone-body {
+  width: var(--card-h);
+}
+.ux-board.ux-v2.battle-board .ux-life-rail {
+  --life-step: var(--card-w);
+  --life-peek: 0.2;
+  width: var(--card-h);
+  max-height: calc(var(--card-h) * 1.02);
+  padding: 0;
+  overflow: hidden;
+}
+.ux-board.ux-v2.battle-board .ux-life-rail.is-empty { min-height: var(--card-w); }
+.ux-board.ux-v2.battle-board .ux-life-stack { width: var(--card-h); }
+.ux-board.ux-v2.battle-board .ux-life-wrap { width: var(--card-h); height: var(--card-w); }
+.ux-board.ux-v2.battle-board .ux-life-card { width: var(--card-w); height: var(--card-h); }
+.ux-board.ux-v2.battle-board .ux-zone.tone-life .ux-slot-empty {
+  width: var(--card-h);
+  height: var(--card-w);
+}
+
+/* Cost area: active DON fan + rested DON fan, caption underneath */
+.ux-cost-area {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--don-w) * 1.6);
+  min-height: var(--card-h);
+  flex: 1 1 auto;
+}
+.ux-board.ux-v2.battle-board .ux-don-open { min-width: 0; max-width: 100%; }
+.ux-board.ux-v2.battle-board .ux-don-cost-row {
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+  min-height: var(--don-h);
+}
+.ux-board.ux-v2.battle-board .ux-don-stack { --don-peek: 0.3; }
+.ux-board.ux-v2.battle-board .ux-don-slot { width: var(--don-w); height: var(--don-h); }
+
+/* ---------- hands ---------- */
+.ux-board.ux-v2.battle-board .ux-side .ux-hand,
+.ux-board.ux-v2.battle-board .ux-side.is-mine .ux-hand {
+  container-type: normal;
+  --hand-n: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0;
+  overflow: visible;
+  padding: 0;
+  height: calc(var(--hand-h) * var(--hand-peek));
+  min-height: calc(var(--hand-h) * var(--hand-peek));
+  max-height: none;
+  margin-top: auto;
+  position: relative;
+  z-index: 40;
+}
+.ux-board.ux-v2.battle-board .ux-hand::before,
+.ux-board.ux-v2.battle-board .ux-hand::after { content: none; }
+.ux-board.ux-v2.battle-board .ux-side.is-mine .ux-hand .ux-card.size-hand,
+.ux-board.ux-v2.battle-board .ux-hand .ux-card.size-hand {
+  width: var(--hand-w) !important;
+  height: var(--hand-h);
+  flex: 0 0 var(--hand-w);
+  /* % margins resolve against the hand row width: overlap only when cards would not fit */
+  margin-left: min(6px, calc((100% - 12px - var(--hand-n) * var(--hand-w)) / max(1, var(--hand-n) - 1)));
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+  transform-origin: 50% 100%;
+}
+.ux-board.ux-v2.battle-board .ux-hand .ux-card.size-hand:first-child { margin-left: 0; }
+.ux-board.ux-v2.battle-board .ux-hand .ux-card.size-hand.is-legal {
+  border-color: #4ade80;
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.5), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ux-board.ux-v2.battle-board .ux-side.is-mine .ux-hand .ux-card.size-hand:hover {
+    transform: translateY(calc(var(--hand-h) * (var(--hand-peek) - 1) - 10px)) scale(1.12);
+    z-index: 50;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6);
+  }
+}
+.ux-board.ux-v2.battle-board .ux-hand .ux-card.size-hand.is-selected {
+  transform: translateY(calc(var(--hand-h) * (var(--hand-peek) - 1) - 6px));
+  z-index: 49;
+}
+.ux-board.ux-v2.battle-board .ux-hand.is-counter-phase .ux-badge.counter { top: 1.45rem; }
+
+.ux-board.ux-v2.battle-board .ux-side .ux-hand-foe {
+  position: relative;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0;
+  height: calc(var(--card-h) * var(--foe-hand-peek));
+  min-height: calc(var(--card-h) * var(--foe-hand-peek));
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.ux-board.ux-v2.battle-board .ux-hand-foe .ux-back {
+  width: calc(var(--card-w) * 0.7);
+  height: calc(var(--card-h) * 0.7);
+  margin-left: calc(var(--card-w) * -0.32);
+}
+.ux-board.ux-v2.battle-board .ux-hand-foe .ux-back:first-child { margin-left: 0; }
+.ux-hand-count {
+  position: absolute;
+  right: 0.4rem;
+  bottom: 0.15rem;
+  font-size: 0.72rem;
+  color: #cbd5e1;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(2, 6, 23, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+.ux-hand-count b { color: #fff; }
+
+/* ---------- midline: plates, last action, end turn ---------- */
+.ux-midline {
+  position: relative;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.4rem;
+  background: linear-gradient(90deg, rgba(127, 29, 29, 0.38), rgba(15, 23, 42, 0.85) 30%, rgba(15, 23, 42, 0.85) 70%, rgba(30, 64, 175, 0.38));
+  border-block: 1px solid rgba(148, 163, 184, 0.28);
+}
+.ux-plate {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+.ux-plate.is-acting { border-color: rgba(134, 239, 172, 0.55); background: rgba(22, 101, 52, 0.22); }
+.ux-plate-head { display: flex; align-items: center; gap: 0.3rem; min-width: 0; font-size: 0.8rem; }
+.ux-plate.is-foe .ux-plate-head { color: #fecaca; }
+.ux-plate.is-mine .ux-plate-head { color: #bfdbfe; }
+.ux-plate-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ux-plate-stats { display: flex; flex-wrap: wrap; gap: 0.15rem 0.55rem; margin: 0; }
+.ux-plate-stat { display: inline-flex; align-items: baseline; gap: 0.2rem; }
+.ux-plate-stat dt { font-size: 0.68rem; color: #94a3b8; }
+.ux-plate-stat dd { margin: 0; font-size: 0.86rem; font-weight: 800; color: #f8fafc; font-variant-numeric: tabular-nums; }
+.ux-plate-stat.tone-life dd { color: #fca5a5; }
+.ux-plate-stat.tone-don dd { color: #fde047; }
+.ux-plate-of { color: #94a3b8; font-weight: 700; font-size: 0.85em; }
+.ux-midline-center {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.05rem;
+}
+.ux-midline-phase { font-size: 0.72rem; font-weight: 800; color: #93c5fd; letter-spacing: 0.03em; }
+.ux-midline-last {
+  max-width: 100%;
+  font-size: 0.76rem;
+  color: #cbd5e1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ux-board.ux-v2.battle-board .ux-midline .ux-end {
+  min-height: 40px !important;
+  min-width: 7.5rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  background: #334155 !important;
+}
+.ux-board.ux-v2.battle-board .ux-midline .ux-end.is-ready {
+  background: linear-gradient(180deg, #f59e0b, #d97706) !important;
+  color: #111827;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35), 0 6px 16px rgba(217, 119, 6, 0.35);
+}
+
+/* The rail no longer repeats the roster (it lives on the plates) */
+.ux-board.ux-v2.battle-board .ux-roster { display: none; }
+
+/* ---------- phones / short screens ---------- */
+.ux-board.ux-v2.battle-board.is-compact .ux-playmat {
+  --mid-h: 40px;
+  --hand-peek: 0.5;
+  --foe-hand-peek: 0;
+  --card-h: clamp(
+    44px,
+    min(
+      ((100cqh - var(--mid-h)) / 2 - 3 * var(--v2-gap) - 4px) / (2 + 1.18 * var(--hand-peek)),
+      (100cqi - 60px) / 6.9
+    ),
+    170px
+  );
+}
+.ux-board.ux-v2.battle-board.is-compact .ux-hand-foe { display: none; }
+.ux-board.ux-v2.battle-board.is-compact .ux-midline {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 0.3rem;
+  padding: 0.12rem 0.3rem;
+}
+.ux-board.ux-v2.battle-board.is-compact .ux-midline-center { display: none; }
+.ux-board.ux-v2.battle-board.is-compact .ux-plate { padding: 0.05rem 0.3rem; flex-direction: row; align-items: center; gap: 0.4rem; }
+.ux-board.ux-v2.battle-board.is-compact .ux-plate-head { font-size: 0.7rem; max-width: 40%; }
+.ux-board.ux-v2.battle-board.is-compact .ux-plate-stats { flex-wrap: nowrap; gap: 0.35rem; }
+.ux-board.ux-v2.battle-board.is-compact .ux-plate-stat dt { font-size: 0.6rem; }
+.ux-board.ux-v2.battle-board.is-compact .ux-plate-stat dd { font-size: 0.74rem; }
+.ux-board.ux-v2.battle-board.is-compact .ux-midline .ux-end {
+  min-height: 34px !important;
+  min-width: 5.6rem;
+  font-size: 0.8rem;
+  padding: 0.2rem 0.7rem !important;
+}
+.ux-board.ux-v2.battle-board.is-compact .ux-side { padding-inline: 0.2rem; }
+.ux-board.ux-v2.battle-board.is-compact .ux-zone-cap { font-size: 0.56rem; padding: 0.06rem 0.3rem; bottom: -0.25rem; }
+.ux-board.ux-v2.battle-board.is-compact .ux-hand-count { display: none; }
+.ux-board.ux-v2.battle-board.is-compact .ux-busy { display: none; }
+
+/* Portrait phone: piles shrink and join the leader row; field gets the full width. */
+@media (orientation: portrait) and (max-width: 900px) {
+  .ux-board.ux-v2.battle-board.is-compact .ux-playmat {
+    --mid-h: 46px;
+    --hand-peek: 0.78;
+    --foe-hand-peek: 0;
+    --card-h: clamp(52px, min((100cqi - 30px) / 5.6 * 88 / 63, (100cqh - var(--mid-h) - 40px) / 4.9), 150px);
+    --pile-w: calc(var(--card-w) * 0.62);
+    --pile-h: calc(var(--card-h) * 0.62);
+    --don-w: calc(var(--card-w) * 0.62);
+    --don-h: calc(var(--card-h) * 0.62);
+    --hand-w: calc(var(--card-w) * 1.25);
+  }
+  .ux-board.ux-v2.battle-board.is-compact .ux-field {
+    grid-template-columns: repeat(7, auto);
+    grid-template-areas:
+      "chars chars chars chars chars chars chars"
+      "life dondeck base base base trash deck";
+    max-width: none;
+    column-gap: 4px;
+    justify-content: center;
+  }
+  .ux-board.ux-v2.battle-board.is-compact .ux-side.is-foe .ux-field {
+    grid-template-areas:
+      "deck trash base base base dondeck life"
+      "chars chars chars chars chars chars chars";
+  }
+  .ux-board.ux-v2.battle-board.is-compact .ux-chars {
+    grid-template-columns: repeat(5, calc(var(--card-w) * 1.08));
+    min-height: var(--card-h);
+  }
+  .ux-board.ux-v2.battle-board.is-compact .ux-char { width: calc(var(--card-w) * 1.08); }
+  .ux-board.ux-v2.battle-board.is-compact .a-base { gap: 4px; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-zone.is-field .ux-card-stack { width: var(--card-w); }
+  .ux-board.ux-v2.battle-board.is-compact .ux-cost-area { min-width: calc(var(--don-w) * 1.5); }
+  .ux-board.ux-v2.battle-board.is-compact .ux-zone.tone-life.is-board,
+  .ux-board.ux-v2.battle-board.is-compact .ux-zone.tone-life.is-board .ux-zone-body,
+  .ux-board.ux-v2.battle-board.is-compact .ux-life-rail,
+  .ux-board.ux-v2.battle-board.is-compact .ux-life-stack,
+  .ux-board.ux-v2.battle-board.is-compact .ux-life-wrap { width: var(--pile-w); }
+  .ux-board.ux-v2.battle-board.is-compact .ux-life-rail { max-height: var(--pile-h); }
+  .ux-board.ux-v2.battle-board.is-compact .ux-life-wrap { height: calc(var(--pile-w) * 0.22); }
+  .ux-board.ux-v2.battle-board.is-compact .ux-life-wrap:first-child { height: var(--pile-h); }
+  .ux-board.ux-v2.battle-board.is-compact .ux-life-stack .ux-life-wrap:not(:first-child) { margin-top: 0; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-life-card { width: var(--pile-w); height: var(--pile-h); transform: none; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-life-wrap:not(:first-child) .ux-life-card { display: none; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-zone.tone-life .ux-slot-empty { width: var(--pile-w); height: var(--pile-h); }
+  .ux-board.ux-v2.battle-board.is-compact .ux-midline { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 0.25rem; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-midline-center { display: none; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate { flex-direction: column; align-items: flex-start; gap: 0; padding: 0.05rem 0.3rem; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-head { max-width: 100%; font-size: 0.66rem; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-stats { flex-wrap: nowrap; gap: 0 0.3rem; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-stat { gap: 0.08rem; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-stat dt { font-size: 0.56rem; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-stat dd { font-size: 0.72rem; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-stat.tone-don dt { display: none; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-hud-left { max-width: 70%; }
+}
+
+/* Phone landscape: height is the scarce axis, so the midline bar becomes a
+   right-hand column (plates on top/bottom, end turn in the middle, Hearthstone-style)
+   and the opponent hand strip is dropped (its count is on the plate). */
+@media (orientation: landscape) {
+  .ux-board.ux-v2.battle-board.is-compact .ux-playmat {
+    --mid-h: 0px;
+    --mid-w: clamp(92px, 15cqi, 140px);
+    --hand-peek: 0.4;
+    --card-h: clamp(
+      44px,
+      min(
+        (100cqh - 5 * var(--v2-gap) - 8px) / (4 + 1.18 * var(--hand-peek)),
+        (100cqi - var(--mid-w) - 50px) / 6.9
+      ),
+      170px
+    );
+    grid-template-columns: minmax(0, 1fr) var(--mid-w);
+    grid-template-rows: minmax(0, 2fr) minmax(0, 2.5fr);
+    column-gap: 0.3rem;
+  }
+  .ux-board.ux-v2.battle-board.is-compact .ux-side.is-foe { grid-column: 1; grid-row: 1; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-side.is-mine { grid-column: 1; grid-row: 2; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-midline {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    padding: 0.3rem 0.25rem;
+    border-block: 0;
+    border-left: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(127, 29, 29, 0.38), rgba(15, 23, 42, 0.85) 35%, rgba(15, 23, 42, 0.85) 65%, rgba(30, 64, 175, 0.38));
+  }
+  .ux-board.ux-v2.battle-board.is-compact .ux-midline > .ux-plate.is-mine { order: 3; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-midline > .ux-end { order: 2; min-width: 0; width: 100%; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.1rem;
+  }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-head { max-width: 100%; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.05rem 0.3rem;
+  }
+}
+
+/* Portrait phone: rows sized to content, field hugs the midline, hand gets a full row. */
+@media (orientation: portrait) and (max-width: 900px) {
+  .ux-board.ux-v2.battle-board.is-compact .ux-playmat {
+    --hand-peek: 1;
+    --foe-hand-peek: 0.3;
+    grid-template-rows: minmax(0, 1fr) var(--mid-h) minmax(0, 1.25fr);
+  }
+  .ux-board.ux-v2.battle-board.is-compact .ux-hand-foe { display: flex; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-side.is-mine .ux-hand { margin-top: auto; margin-bottom: 0.25rem; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-stat dt,
+  .ux-board.ux-v2.battle-board.is-compact .ux-plate-stat dd { white-space: nowrap; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-hud { gap: 0.25rem; min-height: 2.1rem; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-hud-left,
+  .ux-board.ux-v2.battle-board.is-compact .ux-hud-right { flex-wrap: nowrap; gap: 0.25rem; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-hud button {
+    min-height: 32px !important;
+    padding: 0.2rem 0.5rem !important;
+    font-size: 0.74rem !important;
+    white-space: nowrap;
+  }
+  .ux-board.ux-v2.battle-board.is-compact .ux-hud .ux-you { display: none; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-attack-banner.is-hud-center {
+    top: calc(100% + 0.35rem);
+    transform: translateX(-50%);
+    animation: none;
+    max-width: 92vw;
+    font-size: 0.7rem;
+    z-index: 60;
+  }
+}
+
+@media (orientation: landscape) {
+  .ux-board.ux-v2.battle-board.is-compact .ux-hud { min-height: 2rem; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-hud button {
+    min-height: 30px !important;
+    padding: 0.15rem 0.55rem !important;
+    font-size: 0.74rem !important;
+  }
+}
+
+.ux-board.ux-v2.battle-board .ux-playmat::after { content: none; display: none; }
+
+@media (orientation: portrait) and (max-width: 900px) {
+  /* Mini piles: caption stacks name over count so neighbours never overlap */
+  .ux-board.ux-v2.battle-board.is-compact .ux-zone.is-board .ux-zone-cap,
+  .ux-board.ux-v2.battle-board.is-compact .ux-cost-area .ux-zone-cap {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    padding: 0.05rem 0.25rem;
+    border-radius: 6px;
+    font-size: 0.52rem;
+    line-height: 1.05;
+    bottom: -0.55rem;
+  }
+  .ux-board.ux-v2.battle-board.is-compact .ux-zone-cap-n { font-size: 0.72rem; }
+  .ux-board.ux-v2.battle-board.is-compact .ux-cost-area { min-width: calc(var(--don-w) * 1.25); }
+  .ux-board.ux-v2.battle-board.is-compact .ux-field { row-gap: calc(var(--v2-gap) + 0.5rem); }
+}
+
+/* Replay: on wide screens the controls live in the side panel; on narrow ones
+   (side panel is a drawer) they sit in the midline instead so they stay reachable. */
+.ux-midline-replay { display: none; }
+@media (max-width: 1199px) {
+  .ux-board.ux-v2.battle-board .ux-midline-replay {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 4px);
+    transform: translateX(-50%);
+    z-index: 70;
+    max-width: min(96%, 460px);
+    padding: 0.2rem 0.4rem;
+    border-radius: 10px;
+    background: rgba(2, 6, 23, 0.92);
+    border: 1px solid rgba(100, 116, 139, 0.5);
+  }
+  .ux-board.ux-v2.battle-board .ux-midline-replay .replay-perspective,
+  .ux-board.ux-v2.battle-board .ux-midline-replay .replay-scrubber { display: none; }
+}
+.ux-board.ux-v2.battle-board.is-compact .ux-midline-replay {
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  z-index: 70;
+  padding: 0.2rem 0.4rem;
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.92);
+  border: 1px solid rgba(100, 116, 139, 0.5);
+}
+.ux-board.ux-v2.battle-board.is-compact .ux-midline-replay .replay-perspective,
+.ux-board.ux-v2.battle-board.is-compact .ux-midline-replay .replay-scrubber { display: none; }
+@media (orientation: landscape) {
+  .ux-board.ux-v2.battle-board.is-compact .ux-midline-replay {
+    position: static;
+    transform: none;
+    order: 2;
+    padding: 0.15rem;
+  }
+}
+
+/* The own hand peeks past the bottom edge on purpose. `clip` (not `hidden`) so focus /
+   scrollIntoView can never scroll the whole mat up. */
+.ux-board.ux-v2.battle-board,
+.ux-board.ux-v2.battle-board .ux-shell,
+.ux-board.ux-v2.battle-board .ux-mat-wrap {
+  overflow: clip;
+}
