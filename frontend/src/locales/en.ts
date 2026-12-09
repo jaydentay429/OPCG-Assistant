@@ -867,7 +867,7 @@ const dict: Record<string, string> = {
   "play.replay_speed": "Speed",
   "play.replay_perspective": "View as",
   "play.beta_title": "Beta",
-  "play.beta_body": "Beta: card effects are scripted and tested card by card, but mistakes are still possible. If an effect looks wrong, use Report issue at the top of the screen. Phones work in portrait or landscape; landscape gives a bigger board.",
+  "play.beta_body": "Beta: every card effect is now scripted and tested card by card. If an effect looks wrong, tap Report issue (on a phone held upright it is under More, top-right). Phones work in portrait or landscape.",
   "play.leave_confirm_title": "Leave match",
   "play.leave_confirm": "Leave this match? You will not be able to rejoin this room.",
   "play.deck_no_leaders_in_main": "Main deck cannot include Leaders.",

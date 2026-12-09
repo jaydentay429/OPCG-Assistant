@@ -1964,6 +1964,16 @@ export function BattleBoard({
     if (cardDetail) setChoiceCardMenu(null);
   }, [cardDetail]);
 
+  /* Esc closes the card detail dialog (desktop keyboard users). */
+  useEffect(() => {
+    if (!cardDetail) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setCardDetail(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [cardDetail]);
+
   const resolveFieldChoice = useCallback(
     (iid: string) => {
       if (iid === "leader" || /^leader-\d+$/.test(iid)) {
@@ -2631,6 +2641,16 @@ export function BattleBoard({
                 <>
                   <button type="button" className="ux-hud-more-scrim" aria-label={t("play.menu_close")} onClick={() => setHudMoreOpen(false)} />
                   <div className="ux-hud-more-menu" role="menu">
+                    <button
+                      type="button"
+                      className="ghost"
+                      onClick={() => {
+                        setHudMoreOpen(false);
+                        setBugOpen(true);
+                      }}
+                    >
+                      {t("play.bug_report")}
+                    </button>
                     <div className="ux-hud-more-room">
                       <span>{t("play.room")}</span>
                       <strong className="ux-room">{state.room_code}</strong>
