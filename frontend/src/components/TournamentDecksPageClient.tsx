@@ -21,6 +21,7 @@ import { copyTextToClipboard } from "@/lib/clipboard";
 import { buildDeckImage, downloadDeckImage } from "@/lib/deckExport";
 import { buildDeckShareUrl } from "@/lib/deckShare";
 import { useI18n } from "@/lib/i18n";
+import { localizedPath } from "@/lib/localeRouting";
 import { usePinnedDocumentTitle } from "@/lib/pinnedDocumentTitle";
 import {
   displayAuthor,
@@ -522,7 +523,12 @@ export function TournamentDecksPageClient({ hideTitle = false }: { hideTitle?: b
     <div className="stack">
       {!hideTitle ? (
         <>
-          <h1 className="page-title">{t("tournaments.title")}</h1>
+          <div className="tournaments-title-row">
+            <h1 className="page-title">{t("tournaments.title")}</h1>
+            <Link href={localizedPath("/leaders", lang)} className="tournaments-leaders-link">
+              {t("tournaments.leaders_link")}
+            </Link>
+          </div>
           {latestLabel ? <p className="page-title-sub">{latestLabel}</p> : null}
         </>
       ) : null}

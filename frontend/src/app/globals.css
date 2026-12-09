@@ -10459,3 +10459,27 @@ a.community-nav-btn:active {
     font-size: 0.56rem;
   }
 }
+
+/* Tournaments: leader stats lives here instead of in the main nav. */
+.tournaments-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+}
+.tournaments-leaders-link {
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Language control: globe + current language so it reads as "language" in any UI language. */
+.lang-menu > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.lang-globe {
+  flex: 0 0 auto;
+}

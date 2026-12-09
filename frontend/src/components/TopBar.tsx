@@ -10,16 +10,26 @@ import { useLocalizedHref, useSwitchLang } from "@/lib/langNav";
 import { stripLangPrefix } from "@/lib/localeRouting";
 
 // Language names are shown in their own language, so they are not translated.
-const LANG_SHORT: Record<Lang, string> = { "zh-Hant": "繁", "zh-Hans": "简", en: "EN" };
+const LANG_SHORT: Record<Lang, string> = { "zh-Hant": "繁體", "zh-Hans": "简体", en: "EN" };
+
+/** Globe: the language control reads as "language" whatever the current UI language is. */
+function GlobeIcon() {
+  return (
+    <svg className="lang-globe" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  );
+}
 const LANG_NAME: Record<Lang, string> = { "zh-Hant": "繁體中文", "zh-Hans": "简体中文", en: "English" };
 
 const DESKTOP_NAV = [
   { href: "/search", key: "nav.search", match: ["/search", "/cards", "/photo", "/sets"] },
   { href: "/builder", key: "nav.builder", match: ["/builder"] },
-  { href: "/tournaments", key: "nav.tournaments", match: ["/tournaments"] },
-  { href: "/leaders", key: "nav.leaders", match: ["/leaders"] },
+  { href: "/tournaments", key: "nav.tournaments", match: ["/tournaments", "/leaders"] },
   { href: "/prices", key: "nav.prices", match: ["/prices"] },
-  { href: "/collector", key: "nav.collector", match: ["/collector", "/binder"] },
+  { href: "/collector", key: "nav.collector", match: ["/collector"] },
+  { href: "/binder", key: "nav.binder", match: ["/binder"] },
   { href: "/play", key: "nav.play", match: ["/play"] },
 ] as const;
 
@@ -136,7 +146,8 @@ export function TopBar() {
                 setZhMenuOpen((v) => !v);
               }}
             >
-              {LANG_SHORT[lang]} ▾
+              <GlobeIcon />
+              <span className="lang-current">{LANG_SHORT[lang]}</span> ▾
             </button>
             {zhMenuOpen ? (
               <div className="lang-menu-panel" role="menu">

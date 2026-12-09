@@ -17,7 +17,6 @@ const PRIMARY = [
 ] as const;
 
 const MORE = [
-  { href: "/leaders", key: "nav.leaders", icon: IconStats },
   { href: "/beginner", key: "nav.beginner", icon: IconGuide },
   { href: "/sets", key: "nav.sets", icon: IconSets },
   { href: "/photo", key: "search.photo_btn", icon: IconCamera },
@@ -28,8 +27,7 @@ const MORE = [
 function tabRoot(rawPathname: string): string {
   const pathname = stripLangPrefix(rawPathname);
   if (pathname.startsWith("/builder")) return "/builder";
-  if (pathname.startsWith("/leaders")) return "/leaders";
-  if (pathname.startsWith("/tournaments")) return "/tournaments";
+  if (pathname.startsWith("/tournaments") || pathname.startsWith("/leaders")) return "/tournaments";
   if (pathname.startsWith("/beginner")) return "/beginner";
   if (pathname.startsWith("/sets")) return "/sets";
   if (pathname.startsWith("/photo")) return "/photo";
@@ -120,14 +118,6 @@ function IconPrice() {
   );
 }
 
-function IconStats() {
-  return (
-    <svg className="nav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <path d="M5 19V11M10 19V6M15 19v-5M20 19V9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function IconGuide() {
   return (
     <svg className="nav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -178,6 +168,15 @@ export function BottomNav() {
   useEffect(() => {
     setMoreOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMoreOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [moreOpen]);
 
   return (
     <>

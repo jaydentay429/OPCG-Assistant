@@ -375,6 +375,7 @@ const dict: Record<string, string> = {
   "binder.share_back": "返回我的卡冊",
   "prices.title": "卡牌價格",
   "tournaments.title": "瀏覽賽事卡組",
+  "tournaments.leaders_link": "領袖統計 →",
   "tournaments.subtitle": "",
   "tournaments.format_jp": "Japan / Asia",
   "tournaments.format_en": "English",
