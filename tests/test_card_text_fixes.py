@@ -66,3 +66,22 @@ def test_committed_index_has_no_fixable_leftovers():
             assert not kana_bracket.search(str(row.get(field) or "")), cid
         for trait in row.get("traits") or []:
             assert not has_kana(trait), (cid, trait)
+
+
+def test_pack_rows_with_types_are_fixed():
+    # Card pages read pack files (types / effect) before the index row.
+    import app
+
+    pack = {
+        "OP14-046": {"id": "OP14-046", "types": ["福爾夏特島"], "effect": "【起動メイン】可將這張角色卡放置在廢棄區。"},
+        "EB01-036": {"id": "EB01-036", "types": ["推進城", "獄卒獣"], "effect": ""},
+        "OP10-002": {"id": "OP10-002", "types": ["科学者", "龐克哈薩特"], "effect": ""},
+    }
+    app._fix_card_text_payload(pack)
+    assert pack["OP14-046"]["effect"].startswith("【啟動主要】")
+    assert pack["EB01-036"]["types"] == ["推進城", "獄卒獸"]
+    assert pack["OP10-002"]["types"] == ["科學家", "龐克哈薩特"]
+
+    single = {"id": "OP10-002", "types": ["科学者"], "effect": ""}
+    app._fix_card_text_payload(single)
+    assert single["types"] == ["科學家"]
