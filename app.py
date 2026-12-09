@@ -2410,6 +2410,7 @@ def load_official_snapshot_data() -> None:
         if not cid:
             continue
         mapped[cid] = row
+    _fix_card_text_payload(list(mapped.values()))
     official_snapshot_map = mapped
 
 
@@ -7133,11 +7134,14 @@ def load_cards_index() -> None:
             normalized_map[norm_id] = card
         else:
             normalized_map[norm_id] = {}
+    global card_ja_to_tc
     try:
-        from card_text_fixes import apply_card_text_fixes, load_names_ja
+        from card_text_fixes import apply_card_text_fixes, build_ja_to_tc, load_names_ja
 
         # Later sync steps (limited variants, previews) can write rows after the official sync's fix pass.
-        apply_card_text_fixes(normalized_map, load_names_ja())
+        names_ja = load_names_ja()
+        apply_card_text_fixes(normalized_map, names_ja)
+        card_ja_to_tc = build_ja_to_tc(normalized_map, names_ja)
     except Exception as exc:  # never block loading the index on a text fix
         _log.warning("card text fixes skipped: %s", exc)
     cards_by_id = normalized_map
@@ -7156,6 +7160,29 @@ def _read_json_file(path: Path) -> Any:
         return json.load(f)
 
 
+card_ja_to_tc: dict[str, str] = {}
+
+
+def _fix_card_text_payload(data: Any) -> Any:
+    """Apply card_text_fixes to pack / snapshot rows. Card pages read these before the index."""
+    try:
+        from card_text_fixes import fix_card_row
+    except Exception:
+        return data
+    rows: list[Any] = []
+    if isinstance(data, dict):
+        rows = [data] if "id" in data and not isinstance(data.get("id"), dict) else list(data.values())
+    elif isinstance(data, list):
+        rows = data
+    for row in rows:
+        if isinstance(row, dict):
+            try:
+                fix_card_row(row, card_ja_to_tc)
+            except Exception as exc:
+                _log.warning("card text fix failed: %s", exc)
+    return data
+
+
 def load_pack_data(pack_id: str) -> Any | None:
     if pack_id in pack_cache:
         return pack_cache[pack_id]
@@ -7167,7 +7194,7 @@ def load_pack_data(pack_id: str) -> Any | None:
 
     for candidate in candidate_files:
         if candidate.exists():
-            data = _read_json_file(candidate)
+            data = _fix_card_text_payload(_read_json_file(candidate))
             pack_cache[pack_id] = data
             return data
 
@@ -7186,7 +7213,7 @@ def load_pack_data(pack_id: str) -> Any | None:
             card_id = str(card_data.get("id") or file_path.stem)
             merged[card_id.upper()] = card_data
 
-        pack_cache[pack_id] = merged
+        pack_cache[pack_id] = _fix_card_text_payload(merged)
         return merged
 
     return None

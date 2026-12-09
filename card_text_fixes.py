@@ -74,6 +74,29 @@ def build_ja_to_tc(index: dict[str, Any], names_ja: dict[str, str] | None = None
     return {k: c.most_common(1)[0][0] for k, c in votes.items() if c}
 
 
+def fix_traits(traits: list[Any]) -> list[Any]:
+    return [TRAIT_FIXES.get(str(t), t) for t in traits]
+
+
+def fix_effect_text(text: str, ja_to_tc: dict[str, str] | None = None) -> str:
+    """Fix one effect / trigger string. Card pages read pack files too, so the API calls this."""
+    if not isinstance(text, str) or not text:
+        return text
+    out = text
+    for src, dst in EFFECT_FIXES:
+        out = out.replace(src, dst)
+    if ja_to_tc and has_kana(out):
+        def _quoted(m: re.Match[str]) -> str:
+            inner = m.group(1)
+            if not has_kana(inner):
+                return m.group(0)
+            tc = ja_to_tc.get(_ja_key(inner))
+            return f"「{tc}」" if tc else m.group(0)
+
+        out = _QUOTED_RE.sub(_quoted, out)
+    return out
+
+
 def fix_card_row(row: dict[str, Any], ja_to_tc: dict[str, str], ja_name: str | None = None) -> bool:
     """Apply the fixes to one index row in place. True if anything changed."""
     changed = False
@@ -86,29 +109,19 @@ def fix_card_row(row: dict[str, Any], ja_to_tc: dict[str, str], ja_name: str | N
         row["name"] = new_name
         changed = True
 
-    traits = row.get("traits")
-    if isinstance(traits, list):
-        fixed = [TRAIT_FIXES.get(str(t), t) for t in traits]
-        if fixed != traits:
-            row["traits"] = fixed
-            changed = True
+    for field in ("traits", "types"):
+        traits = row.get(field)
+        if isinstance(traits, list):
+            fixed = fix_traits(traits)
+            if fixed != traits:
+                row[field] = fixed
+                changed = True
 
     for field in ("effect", "trigger"):
         text = row.get(field)
         if not isinstance(text, str) or not text:
             continue
-        out = text
-        for src, dst in EFFECT_FIXES:
-            out = out.replace(src, dst)
-        if has_kana(out):
-            def _quoted(m: re.Match[str]) -> str:
-                inner = m.group(1)
-                if not has_kana(inner):
-                    return m.group(0)
-                tc = ja_to_tc.get(_ja_key(inner))
-                return f"「{tc}」" if tc else m.group(0)
-
-            out = _QUOTED_RE.sub(_quoted, out)
+        out = fix_effect_text(text, ja_to_tc)
         if out != text:
             row[field] = out
             changed = True
