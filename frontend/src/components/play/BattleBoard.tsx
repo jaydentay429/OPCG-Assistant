@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type CSSProperties, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { CardImg } from "@/components/CardImg";
 import { fetchCardBrief } from "@/lib/api";
@@ -15,6 +15,7 @@ import { useI18n } from "@/lib/i18n";
 import type { DeckStatFields } from "@/lib/api";
 import type { Card } from "@/lib/types";
 import { BattleChat } from "./BattleChat";
+import { BattleInspector } from "./BattleInspector";
 import { RankEliteName, eliteLabelForTitle } from "./RankEliteBadge";
 
 type Props = {
@@ -193,6 +194,10 @@ function localizeEffectOptionLabel(
   const iid = String(optionId || "").trim();
   if (iid === "life:top") return t("play.life_top");
   if (iid === "life:bottom") return t("play.life_bottom");
+  const lifeIdx = /^life:(\d+)$/.exec(iid);
+  if (lifeIdx) return t("play.life_nth_from_top", { n: Number(lifeIdx[1]) + 1 });
+  const lifeFromTop = /^life (\d+) from top$/i.exec(String(label || "").trim());
+  if (lifeFromTop) return t("play.life_nth_from_top", { n: Number(lifeFromTop[1]) });
   if (iid === "don:active") {
     const m = /^don_active:(\d+)$/.exec(String(label || ""));
     return t("play.choice_don_active", { n: m ? Number(m[1]) : 1 });
@@ -429,6 +434,7 @@ function LogCardChip({
       <button
         type="button"
         className="ux-log-card"
+        data-card-id={cardId}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -950,6 +956,7 @@ function MatCard({
       className={`ux-card size-${size} ${rested ? "is-rested" : ""} ${selected ? "is-selected" : ""} ${legal ? "is-legal" : ""} ${onClick ? "is-clickable" : ""} ${allTags.length ? "has-status" : ""} ${restrictionTags.length ? "has-restriction" : ""} ${statusClass}`}
       onClick={onClick}
       disabled={!onClick}
+      data-card-id={cardId}
       title={[label, ...allTags.map((id) => statusTagLabel(id, t))].filter(Boolean).join(" · ")}
     >
       <CardImg cardId={cardId} className="ux-card-img" />
@@ -976,18 +983,31 @@ function MatCard({
 function ZoneSlot({
   label,
   tone,
+  count,
+  caption,
   children,
   className = "",
 }: {
   label: string;
   tone?: "life" | "deck" | "trash" | "don" | "stage" | "char" | "leader";
   count?: number | string;
+  /** Visible zone name under the pile; count is shown next to it. */
+  caption?: string;
   children?: ReactNode;
   className?: string;
 }) {
   return (
-    <div className={`ux-zone tone-${tone || "default"} ${className}`} aria-label={label}>
+    <div
+      className={`ux-zone tone-${tone || "default"} ${className}`}
+      aria-label={count != null ? `${label} ${count}` : label}
+    >
       <div className="ux-zone-body">{children}</div>
+      {caption ? (
+        <span className="ux-zone-cap">
+          <span className="ux-zone-cap-name">{caption}</span>
+          {count != null ? <b className="ux-zone-cap-n">{count}</b> : null}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -1240,7 +1260,7 @@ function SideBoard({
   const lifeCount = Math.max(0, Math.min(20, Number(player.life) || 0));
   const lifeFaces = player.life_faces || [];
   const lifeZone = (
-    <ZoneSlot label={t("play.life")} tone="life" className="is-board">
+    <ZoneSlot label={t("play.life")} tone="life" className="is-board" caption={t("play.life")} count={lifeCount}>
       <div
         className={`ux-life-rail ${mine ? "is-mine" : "is-foe"}${lifeCount <= 0 ? " is-empty" : ""}`}
         title={`${t("play.life")} ${lifeCount}`}
@@ -1261,16 +1281,13 @@ function SideBoard({
         ) : (
           <div className="ux-slot-empty" />
         )}
-        <span className="ux-life-count" aria-hidden>
-          {lifeCount}
-        </span>
       </div>
     </ZoneSlot>
   );
 
   const deckZone = (
-    <ZoneSlot label={t("play.deck")} tone="deck" className="is-board">
-      {player.deck_count > 0 ? <CardBack kind="deck" label={String(player.deck_count)} /> : <div className="ux-slot-empty" />}
+    <ZoneSlot label={t("play.deck")} tone="deck" className="is-board" caption={t("play.deck")} count={player.deck_count}>
+      {player.deck_count > 0 ? <CardBack kind="deck" /> : <div className="ux-slot-empty" />}
     </ZoneSlot>
   );
 
@@ -1414,23 +1431,25 @@ function SideBoard({
     </div>
   );
 
-  const donBlock = (
-    <div className={`ux-row-2-don ${mine ? "is-mine" : "is-foe"}`}>
-      {mine ? (
-        <>
-          <ZoneSlot label="DON!!" tone="don" className="is-board">
-            {donLeft > 0 ? <CardBack kind="don" label={String(donLeft)} /> : <div className="ux-slot-empty" />}
-          </ZoneSlot>
-          {donTokens}
-        </>
-      ) : (
-        <>
-          {donTokens}
-          <ZoneSlot label="DON!!" tone="don" className="is-board">
-            {donLeft > 0 ? <CardBack kind="don" label={String(donLeft)} /> : <div className="ux-slot-empty" />}
-          </ZoneSlot>
-        </>
-      )}
+  const donDeckZone = (
+    <ZoneSlot label={t("play.zone_don_deck")} tone="don" className="is-board" caption={t("play.zone_don_deck")} count={donLeft}>
+      {donLeft > 0 ? <CardBack kind="don" /> : <div className="ux-slot-empty" />}
+    </ZoneSlot>
+  );
+
+  const costArea = (
+    <div
+      className={`ux-cost-area ${mine ? "is-mine" : "is-foe"}`}
+      aria-label={`${t("play.zone_cost")} ${donActiveCount}/${donActiveCount + donRestedCount}`}
+    >
+      {donTokens}
+      <span className="ux-zone-cap">
+        <span className="ux-zone-cap-name">{t("play.zone_cost")}</span>
+        <b className="ux-zone-cap-n">
+          {donActiveCount}
+          <span className="ux-zone-cap-of">/{donActiveCount + donRestedCount}</span>
+        </b>
+      </span>
     </div>
   );
 
@@ -1522,7 +1541,7 @@ function SideBoard({
   );
 
   const trashZone = (
-    <ZoneSlot label={t("play.zone_trash")} tone="trash" className="is-board">
+    <ZoneSlot label={t("play.zone_trash")} tone="trash" className="is-board" caption={t("play.zone_trash")} count={player.trash.length}>
       {player.trash.length ? (
         <button
           type="button"
@@ -1532,7 +1551,6 @@ function SideBoard({
           aria-label={`${t("play.zone_trash")} (${player.trash.length})`}
         >
           <CardImg cardId={player.trash[player.trash.length - 1]} className="ux-zone-card-img" />
-          <span className="ux-card-back-count">{player.trash.length}</span>
         </button>
       ) : (
         <button
@@ -1546,53 +1564,29 @@ function SideBoard({
     </ZoneSlot>
   );
 
-  /* 己方：生命|角色|卡组 + DON|领袖|舞台|废弃
-     对手镜像（卡面仍正向）：卡组|角色|生命 + 废弃|舞台|领袖|DON */
-  const rowChars = (
-    <div className="ux-row ux-row-1">
-      {mine ? (
-        <>
-          {lifeZone}
-          {chars}
-          {deckZone}
-        </>
-      ) : (
-        <>
-          {deckZone}
-          {chars}
-          {lifeZone}
-        </>
-      )}
-    </div>
-  );
-
-  const rowBoard = (
-    <div className="ux-row ux-row-2">
-      {mine ? (
-        <>
-          {donBlock}
-          <div className="ux-row-2-board">
-            {leaderZone}
-            {stageZone}
-            {trashZone}
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="ux-row-2-board">
-            {trashZone}
-            {stageZone}
-            {leaderZone}
-          </div>
-          {donBlock}
-        </>
-      )}
+  /* Official playmat order. Mine (midline on top):
+       生命 | 角色×5 | 卡组
+       DON!!卡组 | 费用区 · 领袖 · 舞台 | 废弃区
+     Opponent is the same mat turned 180°, so CSS grid areas mirror both rows. */
+  const field = (
+    <div className="ux-field">
+      <div className="ux-area a-life">{lifeZone}</div>
+      <div className="ux-area a-chars">{chars}</div>
+      <div className="ux-area a-deck">{deckZone}</div>
+      <div className="ux-area a-dondeck">{donDeckZone}</div>
+      <div className="ux-area a-base">
+        {costArea}
+        {leaderZone}
+        {stageZone}
+      </div>
+      <div className="ux-area a-trash">{trashZone}</div>
     </div>
   );
 
   const hand = mine || (replayMode && player.hand.length > 0) ? (
     <div
       className={`ux-hand is-peek ${showHandCounters ? "is-counter-phase" : ""} ${replayMode && !mine ? "is-replay-foe" : ""}`}
+      style={{ "--hand-n": player.hand.length } as CSSProperties}
       aria-label={t("play.hand")}
     >
       {player.hand.map((cid, idx) => (
@@ -1632,30 +1626,82 @@ function SideBoard({
         </span>
       ))}
       {player.hand_count > 12 ? <span className="ux-more">+{player.hand_count - 12}</span> : null}
+      <span className="ux-hand-count">
+        {t("play.hand")} <b>{player.hand_count}</b>
+      </span>
     </div>
   );
 
   return (
     <section className={`ux-side ${mine ? "is-mine" : "is-foe"}`}>
-      {/* 手牌锚在顶/底；场面紧贴手牌，行间距收紧，剩余高度留在中线一侧 */}
       {mine ? (
         <>
-          <div className="ux-field-block">
-            {rowChars}
-            {rowBoard}
-          </div>
+          {field}
           {hand}
         </>
       ) : (
         <>
           {hand}
-          <div className="ux-field-block">
-            {rowBoard}
-            {rowChars}
-          </div>
+          {field}
         </>
       )}
     </section>
+  );
+}
+
+/** Compact player summary at the midline: who, whose turn, and every count in words. */
+function PlayerPlate({
+  player,
+  mine,
+  acting,
+  nameNode,
+  extraTag,
+}: {
+  player: BattlePlayerView;
+  mine: boolean;
+  acting: boolean;
+  nameNode: ReactNode;
+  extraTag?: ReactNode;
+}) {
+  const { t } = useI18n();
+  const donOnField =
+    Math.max(0, player.don_active) +
+    Math.max(0, player.don_rested) +
+    Math.max(0, player.leader_don) +
+    player.characters.reduce((n, c) => n + Math.max(0, c.don_attached || 0), 0);
+  const stats: Array<{ k: string; label: string; value: ReactNode; tone?: string }> = [
+    { k: "life", label: t("play.life"), value: player.life, tone: "life" },
+    { k: "hand", label: t("play.hand"), value: player.hand_count },
+    { k: "deck", label: t("play.deck"), value: player.deck_count },
+    {
+      k: "don",
+      label: "DON!!",
+      value: (
+        <>
+          {Math.max(0, player.don_active)}
+          <span className="ux-plate-of">/{donOnField}</span>
+        </>
+      ),
+      tone: "don",
+    },
+  ];
+  return (
+    <div className={`ux-plate ${mine ? "is-mine" : "is-foe"} ${acting ? "is-acting" : ""}`}>
+      <div className="ux-plate-head">
+        <strong className="ux-plate-name">{nameNode}</strong>
+        {player.is_ai ? <em className="ux-roster-ai">AI</em> : null}
+        {extraTag}
+        {acting ? <span className="ux-turn-tag">{t("play.acting")}</span> : null}
+      </div>
+      <dl className="ux-plate-stats">
+        {stats.map((st) => (
+          <div key={st.k} className={`ux-plate-stat ${st.tone ? `tone-${st.tone}` : ""}`}>
+            <dt>{st.label}</dt>
+            <dd>{st.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 
@@ -1700,6 +1746,16 @@ export function BattleBoard({
   const [appealStatus, setAppealStatus] = useState<string | null>(null);
   /** Phone / short landscape: keep battle log drawer closed by default. */
   const [hudMoreOpen, setHudMoreOpen] = useState(false);
+  /** Log + chat drawer on narrow screens (always docked on wide desktop). */
+  const [logOpen, setLogOpen] = useState(false);
+  /** Card shown in the desktop inspector panel (last card under the pointer). */
+  const [inspectId, setInspectId] = useState<string | null>(null);
+  const onInspectPointer = useCallback((event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const el = (event.target as HTMLElement | null)?.closest?.("[data-card-id]");
+    const id = el?.getAttribute("data-card-id");
+    if (id) setInspectId(id);
+  }, []);
   const [leaveAsk, setLeaveAsk] = useState(false);
   const [compactBattle, setCompactBattle] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -2413,6 +2469,8 @@ export function BattleBoard({
   const boardClass = [
     "battle-board",
     "ux-board",
+    "ux-v2",
+    logOpen ? "is-log-open" : "",
     compactBattle ? "is-compact" : "",
     replayMode ? "is-replay" : "",
     spectatorMode ? "is-spectator" : "",
@@ -2423,11 +2481,6 @@ export function BattleBoard({
 
   return (
     <section ref={boardRef} className={boardClass}>
-      <div className="battle-portrait-gate" role="status">
-        <p>{t("play.rotate_landscape")}</p>
-        <p className="battle-portrait-hint">{t("play.rotate_landscape_hint")}</p>
-      </div>
-
       <header className={`ux-hud ${attackBanner ? "has-attack" : ""}`}>
         <div className="ux-hud-left">
           {!compactBattle ? (
@@ -2527,16 +2580,14 @@ export function BattleBoard({
                   );
                 })
             : null}
-          {!readOnly ? (
           <button
             type="button"
-            className="ux-end"
-            disabled={actionBusy || !actionMatch(state.legal_actions, "end_turn")}
-            onClick={() => onAction({ type: "end_turn" })}
+            className={`ghost ux-log-toggle ${logOpen ? "is-active" : ""}`}
+            aria-expanded={logOpen}
+            onClick={() => setLogOpen((v) => !v)}
           >
-            {actionBusy ? t("play.action_busy") : t("play.end_turn")}
+            {t("play.log_title")}
           </button>
-          ) : null}
           {!compactBattle ? (
             <>
               {!readOnly ? (
@@ -2673,38 +2724,19 @@ export function BattleBoard({
       ) : null}
 
       <div className="ux-shell">
-        <aside className="ux-rail">
-          <div className="ux-roster">
-            <div className="ux-roster-row is-foe">
-              <strong className="ux-roster-name">
-                <RankEliteName
-                  name={foe.username}
-                  eliteTitle={foe.elite_title}
-                  eliteLabel={playerEliteLabel(foe)}
-                  size="sm"
-                />
-              </strong>
-              {foe.is_ai ? <em className="ux-roster-ai">AI</em> : null}
-              {state.turn_seat === foe.seat || (isHotseat && viewerSeat === foe.seat) ? (
-                <span className="ux-turn-tag">{t("play.acting")}</span>
-              ) : null}
-            </div>
-            <div className="ux-roster-row is-me">
-              <strong className="ux-roster-name">
-                <RankEliteName
-                  name={me.username}
-                  eliteTitle={me.elite_title}
-                  eliteLabel={playerEliteLabel(me)}
-                  size="sm"
-                />
-              </strong>
-              {me.is_ai ? <em className="ux-roster-ai">AI</em> : null}
-              {isHotseat ? <em className="ux-roster-ai">{t("play.hotseat_controlling")}</em> : null}
-              {state.turn_seat === me.seat || (isHotseat && viewerSeat === me.seat) ? (
-                <span className="ux-turn-tag">{t("play.acting")}</span>
-              ) : null}
-            </div>
-          </div>
+        {logOpen ? (
+          <button
+            type="button"
+            className="ux-rail-scrim"
+            aria-label={t("play.menu_close")}
+            onClick={() => setLogOpen(false)}
+          />
+        ) : null}
+        <aside className={`ux-rail ${logOpen ? "is-open" : ""}`} onPointerOver={onInspectPointer}>
+          <button type="button" className="ghost ux-rail-close" onClick={() => setLogOpen(false)}>
+            {t("play.menu_close")}
+          </button>
+          {!compactBattle ? <BattleInspector cardId={inspectId} names={names} lang={lang} /> : null}
           <div className={`ux-log ${replayMode && replayControls ? "is-replay-split" : "is-chat-split"}`}>
             <div className="ux-replay-log-slot">
               <div className="ux-rail-title">{t("play.log_title")}</div>
@@ -2740,7 +2772,11 @@ export function BattleBoard({
         </aside>
 
         <div className="ux-mat-wrap">
-          <div className={`ux-playmat ${attack ? "has-attack" : ""}`} ref={playmatRef}>
+          <div
+            className={`ux-playmat ${attack ? "has-attack" : ""}`}
+            ref={playmatRef}
+            onPointerOver={onInspectPointer}
+          >
             <AttackArrowOverlay
               playmatRef={playmatRef}
               fromToken={attackFromToken}
@@ -2785,6 +2821,59 @@ export function BattleBoard({
               choiceHoverIid={choiceHoverIid}
               replayMode={effectiveReplayMode}
             />
+
+            <div className="ux-midline">
+              <PlayerPlate
+                player={foe}
+                mine={false}
+                acting={state.turn_seat === foe.seat || (isHotseat && viewerSeat === foe.seat)}
+                nameNode={
+                  <RankEliteName
+                    name={foe.username}
+                    eliteTitle={foe.elite_title}
+                    eliteLabel={playerEliteLabel(foe)}
+                    size="sm"
+                  />
+                }
+              />
+              {replayMode && replayControls ? (
+                <div className="ux-midline-replay">{replayControls}</div>
+              ) : null}
+              <div className="ux-midline-center" aria-live="polite">
+                <span className="ux-midline-phase">
+                  {t("play.turn")} {state.turn_number} · {phaseLabel(state.phase, t)}
+                </span>
+                <span className="ux-midline-last">
+                  {state.log.length
+                    ? renderBattleLog(state.log[state.log.length - 1], t, names, lang, (cardId) => void openCardDetail(cardId))
+                    : "\u00a0"}
+                </span>
+              </div>
+              <PlayerPlate
+                player={me}
+                mine
+                acting={state.turn_seat === me.seat || (isHotseat && viewerSeat === me.seat)}
+                extraTag={isHotseat ? <em className="ux-roster-ai">{t("play.hotseat_controlling")}</em> : null}
+                nameNode={
+                  <RankEliteName
+                    name={me.username}
+                    eliteTitle={me.elite_title}
+                    eliteLabel={playerEliteLabel(me)}
+                    size="sm"
+                  />
+                }
+              />
+              {!readOnly ? (
+                <button
+                  type="button"
+                  className={`ux-end ${actionMatch(state.legal_actions, "end_turn") ? "is-ready" : ""}`}
+                  disabled={actionBusy || !actionMatch(state.legal_actions, "end_turn")}
+                  onClick={() => onAction({ type: "end_turn" })}
+                >
+                  {actionBusy ? t("play.action_busy") : myTurn ? t("play.end_turn") : t("play.foe_turn_short")}
+                </button>
+              ) : null}
+            </div>
 
             <SideBoard
               player={me}
