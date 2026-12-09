@@ -54,13 +54,6 @@ export function CoverLanding() {
             >
               {t("cover.cta_play")}
             </Link>
-            <Link
-              href="/community"
-              className="cover-cta cover-cta-secondary"
-              onClick={() => markTabNavScrollReset()}
-            >
-              {t("cover.cta_community")}
-            </Link>
           </div>
           <p className="cover-unofficial">
             <Link href="/legal/disclaimer">{t("cover.unofficial")}</Link>

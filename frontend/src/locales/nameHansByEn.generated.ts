@@ -1212,7 +1212,7 @@ const NAME_HANS_BY_EN: Record<string, string> = {
   "Shaka": "释迦",
   "Shakuyaku": "夏克雅克",
   "Sham": "山姆",
-  "Shanks": "香克斯",
+  "Shanks": "红发香克斯",
   "Shark Arrows": "矢武鲛",
   "Shark Brick Fist": "鲛瓦正拳",
   "Shark Submerge 3": "鲨鱼潜水3号",

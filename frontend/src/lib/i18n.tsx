@@ -10,9 +10,9 @@ import {
   type ReactNode,
 } from "react";
 import { translate } from "@/lib/translate";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { OPENCC_READY_EVENT } from "@/lib/openccEvents";
-import { htmlLangAttr, langFromPathname } from "@/lib/localeRouting";
+import { LANG_COOKIE, htmlLangAttr, isLocalizedRoute, langFromPathname, localizedPath } from "@/lib/localeRouting";
 import type { Lang } from "@/lib/translate";
 
 export type { Lang };
@@ -26,6 +26,15 @@ export const LANG_OPTIONS: { id: Lang; labelKey: string }[] = [
 
 const LANG_KEY = "opcg_lang";
 const DEFAULT_LANG: Lang = "zh-Hant";
+
+/** Mirror the choice into a cookie so the server can open the right language URL next time. */
+function writeLangCookie(l: Lang) {
+  try {
+    document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
+  } catch {
+    /* ignore */
+  }
+}
 
 function normalizeLang(raw: string | null | undefined): Lang | null {
   if (!raw) return null;
@@ -70,6 +79,7 @@ export function I18nProvider({
 }) {
   const [lang, setLangState] = useState<Lang>(initialLang);
   const pathname = usePathname();
+  const router = useRouter();
   // Bumps when an OpenCC dictionary finishes loading so visible text can replace
   // the original string. The provider does not import the dictionaries themselves.
   const [openccRev, setOpenccRev] = useState(0);
@@ -90,15 +100,26 @@ export function I18nProvider({
       } catch {
         /* ignore */
       }
+      writeLangCookie(fromUrl);
       return;
     }
     try {
       const saved = normalizeLang(localStorage.getItem(LANG_KEY));
-      if (saved) setLangState(saved);
+      if (saved) {
+        setLangState(saved);
+        writeLangCookie(saved);
+        // Choice saved before the cookie existed: open the matching language URL
+        // so the server-rendered text (summary, FAQ) is in that language too.
+        const here = window.location.pathname;
+        if (saved !== "zh-Hant" && isLocalizedRoute(here)) {
+          const { search, hash } = window.location;
+          router.replace(localizedPath(`${here}${search}${hash}`, saved), { scroll: false });
+        }
+      }
     } catch {
       /* ignore */
     }
-  }, [pathname]);
+  }, [pathname, router]);
 
   useEffect(() => {
     if (typeof document !== "undefined") {
@@ -113,6 +134,7 @@ export function I18nProvider({
     } catch {
       /* ignore */
     }
+    writeLangCookie(l);
   }, []);
 
   const t = useCallback(

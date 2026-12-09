@@ -136,9 +136,12 @@ const NAME_ALIASES: Record<string, NameAliasRow> = {
       "紅髮",
       "红发香克斯",
       "紅髮香克斯",
-      "紅髮・香克斯"
+      "紅髮・香克斯",
+      "紅髮傑克",
+      "红发杰克"
     ],
-    "display_hant": "紅髮・香克斯"
+    "display_hant": "紅髮傑克",
+    "display_hans": "红发香克斯"
   },
   "Shiryu": {
     "display_hans": "希留",

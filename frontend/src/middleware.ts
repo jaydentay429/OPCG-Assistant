@@ -1,10 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  LANG_COOKIE,
   LANG_HEADER,
   LANG_PREFIX,
   internalRewriteUrl,
   isLocalizedRoute,
   langFromPathname,
+  localizedPath,
+  preferredLangForVisitor,
   stripLangPrefix,
 } from "./lib/localeRouting";
 import { canonicalRedirect, siteAbsoluteUrl } from "./lib/siteRedirect";
@@ -74,6 +77,20 @@ export function middleware(request: NextRequest) {
   // canonicalRedirect — never from request.url, nextUrl, or the Host header.
   const plan = canonicalRedirect(pathname, search);
   if (plan) return NextResponse.redirect(plan.location, plan.status);
+  // Unprefixed = Traditional. Send a visitor who chose (or whose browser asks
+  // for) Simplified or English to that copy. Temporary redirect, never cached.
+  if (request.method === "GET" && isLocalizedRoute(pathname)) {
+    const want = preferredLangForVisitor(
+      request.cookies.get(LANG_COOKIE)?.value,
+      request.headers.get("accept-language"),
+    );
+    if (want) {
+      const res = NextResponse.redirect(siteAbsoluteUrl(localizedPath(pathname, want), search), 307);
+      res.headers.set("Cache-Control", "private, no-store");
+      res.headers.set("Vary", "Cookie, Accept-Language");
+      return res;
+    }
+  }
   // Strip any client-supplied language header on unprefixed URLs.
   if (request.headers.has(LANG_HEADER)) {
     const headers = new Headers(request.headers);
