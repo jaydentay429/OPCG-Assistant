@@ -34,9 +34,9 @@ export default async function CommunityPage() {
           initialThreads={initialThreads}
           initialTotal={initialTotal}
           initialHasMore={initialHasMore}
+          footer={<CommunitySeoIntro />}
         />
       </Suspense>
-      <CommunitySeoIntro />
     </>
   );
 }

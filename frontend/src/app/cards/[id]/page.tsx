@@ -55,17 +55,21 @@ function cardSeoFields(card: Card, fallbackId: string, copy?: ServerCopy) {
     const effect = visibleCardEffect(pickText(card.effect_en, card.effect));
     const colors = (card.colors_en?.length ? card.colors_en : card.colors || []).join(" / ") || "-";
     const traits = (card.traits_en?.length ? card.traits_en : card.traits || []).join(" / ");
-    return { id, name, nameEn, rarity, series, cardType, effect, colors, traits };
+    return { id, name, officialName: name, altName: "", nameEn, rarity, series, cardType, effect, colors, traits };
   }
   const h = copy?.hans ?? ((text: string) => text);
   const baseName = presentMetaText(pickText(card.name, card.name_en)) || id;
   const name =
     lang === "zh-Hans" ? h(localizeCardName(card.name, card.name_en, "zh-Hans") || baseName) : baseName;
+  // The printed (official) name heads the page; the site's common name is shown beside it when it differs.
+  const officialName = h(baseName);
+  const commonName = h(localizeCardName(card.name, card.name_en, lang) || "");
+  const altName = commonName && commonName !== officialName ? commonName : "";
   const cardType = h(pickText(card.card_type, card.card_type_en, "-"));
   const effect = h(visibleCardEffect(pickText(card.effect, card.effect_en)));
   const colors = h((card.colors?.length ? card.colors : card.colors_en || []).join(" / ") || "-");
   const traits = h((card.traits?.length ? card.traits : card.traits_en || []).join(" / "));
-  return { id, name, nameEn, rarity, series, cardType, effect, colors, traits };
+  return { id, name, officialName, altName, nameEn, rarity, series, cardType, effect, colors, traits };
 }
 
 function cardDescriptionFor(copy: ServerCopy, seo: ReturnType<typeof cardSeoFields>): string {
@@ -324,7 +328,7 @@ export default async function CardPage({
           .join(" ")
       : copy.hans(
           [
-            `${seo.id} ${seo.name} 是${seo.colors !== "-" ? `${seo.colors}色、` : ""}${printedStat ? `${printedStat.kind === "life" ? "生命" : "費用"} ${printedStat.value} 的` : ""}${zhCardTypeLabel(seo.cardType)}。`,
+            `${seo.id} ${seo.officialName}${seo.altName ? `（常見叫法：${seo.altName}）` : " "}是${seo.colors !== "-" ? `${seo.colors}色、` : ""}${printedStat ? `${printedStat.kind === "life" ? "生命" : "費用"} ${printedStat.value} 的` : ""}${zhCardTypeLabel(seo.cardType)}。`,
             card?.power != null && String(card.power) !== "" ? `力量 ${card.power}。` : "",
           ]
             .filter(Boolean)

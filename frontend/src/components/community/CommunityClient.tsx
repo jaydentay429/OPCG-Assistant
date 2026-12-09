@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   createCommunityPost,
   createCommunityThread,
@@ -76,10 +76,12 @@ export function CommunityHome({
   initialThreads,
   initialTotal,
   initialHasMore,
+  footer,
 }: {
   initialThreads?: CommunityThread[];
   initialTotal?: number;
   initialHasMore?: boolean;
+  footer?: ReactNode;
 } = {}) {
   const { t, lang } = useI18n();
   const { token, isLoggedIn, isAdmin, requestLogin } = useAuth();
@@ -301,6 +303,7 @@ export function CommunityHome({
           </button>
         </div>
       ) : null}
+      {footer}
     </div>
   );
 }

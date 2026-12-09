@@ -4835,10 +4835,6 @@ body.battle-active .main {
   .play-mode-grid {
     grid-template-columns: 1fr 1fr;
   }
-
-  .play-mode-card.is-featured {
-    grid-column: 1 / -1;
-  }
 }
 
 .play-matching-wait {
@@ -10428,6 +10424,26 @@ a.community-nav-btn:active {
 @media (prefers-reduced-motion: reduce) {
   .page-spinner {
     animation: none;
+  }
+}
+
+/* Narrow phones (≤400px): five filter buttons per row; keep 3-character labels (反擊值/稀有度) whole. */
+@media (max-width: 400px) {
+  .filter-summary {
+    padding: 0 0.28rem;
+    gap: 0.15rem;
+    letter-spacing: -0.02em;
+  }
+  .filter-summary::after {
+    border-left-width: 4px;
+    border-right-width: 4px;
+    border-top-width: 5px;
+  }
+}
+@media (max-width: 370px) {
+  .filter-summary {
+    font-size: 0.66rem;
+    padding: 0 0.22rem;
   }
 }
 
