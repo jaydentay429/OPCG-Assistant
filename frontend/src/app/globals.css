@@ -9790,6 +9790,7 @@ a.community-nav-btn:active {
   transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
   transform-origin: 50% 100%;
 }
+.ux-board.ux-v2.battle-board .ux-side.is-mine .ux-hand .ux-card.size-hand:first-child,
 .ux-board.ux-v2.battle-board .ux-hand .ux-card.size-hand:first-child { margin-left: 0; }
 .ux-board.ux-v2.battle-board .ux-hand .ux-card.size-hand.is-legal {
   border-color: #4ade80;
@@ -9944,12 +9945,13 @@ a.community-nav-btn:active {
 @media (orientation: portrait) and (max-width: 900px) {
   .ux-board.ux-v2.battle-board.is-compact .ux-playmat {
     --mid-h: 46px;
-    --hand-peek: 0.78;
+    --hand-peek: 0.9;
     --foe-hand-peek: 0;
     --card-h-base: clamp(52px, min((100cqi - 30px) / 5.6 * 88 / 63, (100cqh - var(--mid-h) - 40px) / 4.9), 150px);
     --pile-k: 0.62;
     --don-k: 0.62;
-    --hand-k: 1.45;
+    /* Portrait has spare height under the field: spend it on bigger hand cards. */
+    --hand-k: 1.9;
   }
   .ux-board.ux-v2.battle-board.is-compact .ux-field {
     grid-template-columns: repeat(7, auto);
