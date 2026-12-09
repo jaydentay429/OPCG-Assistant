@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BattleReplayPage({ params }: Props) {
   const { id } = await params;
   return (
-    <Suspense fallback={<p className="muted">…</p>}>
+    <Suspense fallback={<div className="page-loading" role="status" aria-busy="true"><span className="page-spinner" /></div>}>
       <BattleReplayClient replayId={id} />
     </Suspense>
   );

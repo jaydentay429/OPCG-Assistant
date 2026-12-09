@@ -15,8 +15,8 @@ export const metadata: Metadata = buildPageMetadata({
 export default function PhotoPage() {
   return (
     <>
-      <PhotoSeoIntro />
       <PhotoPageClient />
+      <PhotoSeoIntro />
     </>
   );
 }

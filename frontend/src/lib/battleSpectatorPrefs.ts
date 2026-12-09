@@ -8,17 +8,17 @@ export type BattleSpectatorPrefs = {
 
 export function readBattleSpectatorPrefs(): BattleSpectatorPrefs {
   if (typeof window === "undefined") {
-    return { allowSpectators: true, showHands: true };
+    return { allowSpectators: true, showHands: false };
   }
   try {
     const allow = localStorage.getItem(ALLOW_KEY);
     const hands = localStorage.getItem(HANDS_KEY);
     return {
       allowSpectators: allow == null ? true : allow === "1",
-      showHands: hands == null ? true : hands === "1",
+      showHands: hands == null ? false : hands === "1",
     };
   } catch {
-    return { allowSpectators: true, showHands: true };
+    return { allowSpectators: true, showHands: false };
   }
 }
 

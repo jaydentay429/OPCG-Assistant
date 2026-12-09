@@ -89,7 +89,7 @@ export default async function CommunityThreadPage({ params }: Props) {
   return (
     <>
       <JsonLd data={posting} />
-      <Suspense fallback={<p className="muted">…</p>}>
+      <Suspense fallback={<div className="page-loading" role="status" aria-busy="true"><span className="page-spinner" /></div>}>
         <CommunityThreadDetail threadId={threadId} initialThread={thread} initialPosts={posts} />
       </Suspense>
     </>

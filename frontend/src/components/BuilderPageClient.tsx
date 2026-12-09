@@ -77,6 +77,8 @@ export function BuilderPageClient() {
   const [sectionLibOpen, setSectionLibOpen] = useState(true);
   const [sectionAddOpen, setSectionAddOpen] = useState(true);
   const saveMenuRef = useRef<HTMLDivElement | null>(null);
+  const editorRef = useRef<HTMLElement | null>(null);
+  const [editorInView, setEditorInView] = useState(true);
   const lastImportedShare = useRef<string>("");
   const previewUrlRef = useRef("");
   const previewRunRef = useRef(0);
@@ -591,6 +593,16 @@ export function BuilderPageClient() {
     setMsg(t("deck.copy_manual"));
   }
 
+  useEffect(() => {
+    const el = editorRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setEditorInView(Boolean(entry?.isIntersecting)), {
+      threshold: 0,
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   const progressPct = Math.min(100, Math.round((draft.nonLeaderTotal / 50) * 100));
   const editingName = draft.name.trim() || (draft.editingId ? t("deck.unnamed") : t("deck.target_new"));
 
@@ -716,7 +728,8 @@ export function BuilderPageClient() {
         ) : null}
       </section>
 
-      <section className="deck-panel deck-editor">
+      <div className="builder-work">
+      <section className="deck-panel deck-editor" ref={editorRef}>
         <div className="deck-section-head">
           <div>
             <h2 className="deck-section-title">{t("deck.editor_title")}</h2>
@@ -1068,6 +1081,23 @@ export function BuilderPageClient() {
         </div>
         {sectionAddOpen ? <SearchPageClient hideHeader /> : null}
       </section>
+      </div>
+
+      {/* Phones/tablets: the deck list sits above the search, so keep a short summary
+          on screen while browsing cards; tapping it jumps back to the list. */}
+      {sectionAddOpen && !editorInView ? (
+        <button
+          type="button"
+          className="builder-dock"
+          onClick={() => editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+        >
+          <span className="builder-dock-leader">
+            {draft.leader ? displayCardId(draft.leader) : t("deck.no_leader")}
+          </span>
+          <span className="builder-dock-count">{t("deck.dock_count", { n: draft.nonLeaderTotal })}</span>
+          <span className="builder-dock-open">{t("deck.dock_open")}</span>
+        </button>
+      ) : null}
 
       {detailsOpen ? (
         <div

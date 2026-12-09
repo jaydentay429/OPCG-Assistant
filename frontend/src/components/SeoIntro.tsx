@@ -6,7 +6,8 @@ import { fetchTopdecksMeta } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { formatMetaLabel, latestTournamentMetaKeys, tournamentSetsFallback } from "@/lib/tournamentMeta";
 
-/** Brand + feature copy for crawlers; visually hidden (meta/JSON-LD already cover SEO). */
+/** Short "about this page" copy, collapsed at the bottom of the page. Kept visible (not
+ * hidden text) so it stays within Google's spam policies. */
 export function HomeSeoIntro() {
   const { t, lang } = useI18n();
   const [sets, setSets] = useState(tournamentSetsFallback(lang));
@@ -25,9 +26,9 @@ export function HomeSeoIntro() {
     };
   }, [lang]);
   return (
-    <section className="home-seo-intro seo-only" aria-hidden="true">
+    <details className="page-about home-seo-intro">
+      <summary>{t("app.about_page")}</summary>
       <h2>{t("landing.brand_heading")}</h2>
-      <p>{t("landing.brand_aliases")}</p>
       <p>{t("landing.intro", { sets })}</p>
       <p>
         <Link href="/search">{t("nav.search")}</Link>
@@ -42,34 +43,26 @@ export function HomeSeoIntro() {
         {" · "}
         <Link href="/prices">{t("nav.prices")}</Link>
       </p>
-    </section>
-  );
-}
-
-export function PlaySeoIntro() {
-  const { t } = useI18n();
-  return (
-    <section className="play-seo-intro seo-only" aria-hidden="true">
-      <h2 className="play-seo-title">{t("play.seo_title")}</h2>
-      <p>{t("play.seo_intro")}</p>
-    </section>
+    </details>
   );
 }
 
 export function CommunitySeoIntro() {
   const { t } = useI18n();
   return (
-    <p className="community-seo-intro seo-only" aria-hidden="true">
-      {t("community.seo_intro")}
-    </p>
+    <details className="page-about">
+      <summary>{t("app.about_page")}</summary>
+      <p className="community-seo-intro">{t("community.seo_intro")}</p>
+    </details>
   );
 }
 
 export function PhotoSeoIntro() {
   const { t } = useI18n();
   return (
-    <p className="photo-seo-intro seo-only" aria-hidden="true">
-      {t("photo.seo_intro")}
-    </p>
+    <details className="page-about">
+      <summary>{t("app.about_page")}</summary>
+      <p className="photo-seo-intro">{t("photo.seo_intro")}</p>
+    </details>
   );
 }

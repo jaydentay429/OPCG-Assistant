@@ -29,14 +29,14 @@ export default async function CommunityPage() {
 
   return (
     <>
-      <CommunitySeoIntro />
-      <Suspense fallback={<p className="muted">…</p>}>
+      <Suspense fallback={<div className="page-loading" role="status" aria-busy="true"><span className="page-spinner" /></div>}>
         <CommunityHome
           initialThreads={initialThreads}
           initialTotal={initialTotal}
           initialHasMore={initialHasMore}
         />
       </Suspense>
+      <CommunitySeoIntro />
     </>
   );
 }
