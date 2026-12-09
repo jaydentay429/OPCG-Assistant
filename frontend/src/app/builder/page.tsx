@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function BuilderPage() {
   return (
-    <Suspense fallback={<p className="muted">…</p>}>
+    <Suspense fallback={<div className="page-loading" role="status" aria-busy="true"><span className="page-spinner" /></div>}>
       <BuilderPageClient />
     </Suspense>
   );

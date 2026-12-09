@@ -49,7 +49,14 @@ export default async function TournamentsPage() {
           { name: L("賽事卡組", "Tournament deck lists"), path: href("/tournaments") },
         ])}
       />
-      <section className="page-seo-intro seo-only" aria-hidden="true">
+      {/* Reserve the viewport while the client list loads so the footer does not jump (CLS). */}
+      <div className="route-fill">
+        <Suspense fallback={<div className="page-loading" role="status" aria-busy="true"><span className="page-spinner" /></div>}>
+          <TournamentDecksPageClient />
+        </Suspense>
+      </div>
+      <details className="page-about page-seo-intro">
+        <summary>{L("關於本頁", "About this page")}</summary>
         <p>{intro}</p>
         <p>
           <Link href={href("/leaders")}>{L("各領袖上榜次數、冠軍卡組與常用卡", "Leader stats: appearances, champion decks and common cards")}</Link>
@@ -81,13 +88,7 @@ export default async function TournamentsPage() {
             })}
           </ol>
         ) : null}
-      </section>
-      {/* Reserve the viewport while the client list loads so the footer does not jump (CLS). */}
-      <div className="route-fill">
-        <Suspense fallback={<p className="muted">…</p>}>
-          <TournamentDecksPageClient />
-        </Suspense>
-      </div>
+      </details>
     </>
   );
 }

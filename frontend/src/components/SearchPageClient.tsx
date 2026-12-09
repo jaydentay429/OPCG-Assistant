@@ -175,6 +175,22 @@ export function SearchPageClient({
     setPage(1);
   }, [debouncedQ, filters, restored]);
 
+  // Keep the query in the address (?q=) so a search can be shared or bookmarked.
+  // replaceState: typing must not add history entries or trigger a navigation.
+  useEffect(() => {
+    if (!restored || hideHeader || typeof window === "undefined") return;
+    try {
+      const url = new URL(window.location.href);
+      const next = debouncedQ.trim();
+      if ((url.searchParams.get("q") || "") === next) return;
+      if (next) url.searchParams.set("q", next);
+      else url.searchParams.delete("q");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    } catch {
+      /* ignore */
+    }
+  }, [debouncedQ, restored, hideHeader]);
+
   // Persist search/filter/page (and scroll on the main search page) for detail/back.
   useEffect(() => {
     if (!restored) return;
@@ -315,10 +331,8 @@ export function SearchPageClient({
       {!hideHeader ? (
         <>
           <h1 className="page-title">{t("landing.title")}</h1>
-          {/* Site blurb is in HomeSeoIntro (seo-only). */}
         </>
       ) : null}
-      {!hideHeader && intro ? intro : null}
       <SearchBar
         value={q}
         onChange={setQ}
@@ -387,6 +401,7 @@ export function SearchPageClient({
           </div>
         ) : null}
       </div>
+      {!hideHeader && intro ? intro : null}
     </div>
   );
 }

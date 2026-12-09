@@ -33,6 +33,7 @@ import {
 import type { Card } from "@/lib/types";
 import { serverCopy, type ServerCopy } from "@/lib/serverCopy";
 import { localizeCardName } from "@/lib/cardLocale";
+import { localizeFilterToken } from "@/lib/filterLabels";
 
 function pickText(...values: Array<string | null | undefined>): string {
   for (const value of values) {
@@ -189,6 +190,12 @@ export async function generateMetadata({
   });
 }
 
+/** Card data stores the type in English ("Character"); Chinese summaries need the Chinese word. */
+function zhCardTypeLabel(raw: string): string {
+  const label = localizeFilterToken("type", raw, "zh-Hant") || raw;
+  return /^(角色|領袖|事件|舞台)$/.test(label) ? `${label}卡` : label;
+}
+
 export default async function CardPage({
   params,
   searchParams,
@@ -317,7 +324,7 @@ export default async function CardPage({
           .join(" ")
       : copy.hans(
           [
-            `${seo.id} ${seo.name} 是${seo.colors !== "-" ? ` ${seo.colors} 色、` : ""}${printedStat ? `${printedStat.kind === "life" ? "生命" : "費用"} ${printedStat.value} 的` : ""}${seo.cardType}。`,
+            `${seo.id} ${seo.name} 是${seo.colors !== "-" ? `${seo.colors}色、` : ""}${printedStat ? `${printedStat.kind === "life" ? "生命" : "費用"} ${printedStat.value} 的` : ""}${zhCardTypeLabel(seo.cardType)}。`,
             card?.power != null && String(card.power) !== "" ? `力量 ${card.power}。` : "",
           ]
             .filter(Boolean)

@@ -6,6 +6,7 @@ import { fetchDeckStatsBatch, type AiBattleDeck, type BattleInlineDeck } from "@
 import { useAuth } from "@/lib/auth";
 import { isLeaderType } from "@/lib/deck";
 import { displayCardId } from "@/lib/cardId";
+import { convertToHantSync, ensureHantConverter } from "@/lib/openccLazy";
 import { importedDeckName, importedDeckOptionLabel } from "@/lib/importedDeckLabel";
 import { parseDeckListText } from "@/lib/deckShare";
 import { useI18n } from "@/lib/i18n";
@@ -41,6 +42,14 @@ type Props = {
   onStartAi: (pick: PlayDeckPick, aiDeckId: string) => void;
   onStartSelf: (pick: PlayDeckPick, opp: PlayDeckPick) => void;
 };
+
+/** AI deck names are stored in Simplified Chinese. Show them in the page's script;
+ * English pages get the leader id instead of Chinese text. */
+function aiDeckName(d: AiBattleDeck, lang: string): string {
+  if (lang === "en") return `AI · ${displayCardId(d.leader_card_id)}`;
+  if (lang === "zh-Hant") return convertToHantSync(d.name) ?? d.name;
+  return d.name;
+}
 
 const IMPORT_ID = "__imported__";
 const IMPORT_OPP_ID = "__imported_opp__";
@@ -109,7 +118,7 @@ export function PlayLobby({
   onStartAi,
   onStartSelf,
 }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { isLoggedIn, requestLogin } = useAuth();
   const { prefs, setPrefs } = useSpectatorPrefs();
   const ready = useMemo(() => decks.filter((d) => d.is_valid_ready && d.leader_card_id), [decks]);
@@ -187,12 +196,24 @@ export function PlayLobby({
   const canStartAi = Boolean(pickFromSelect(selected, "p1") && selectedAi);
   const canStartSelf = Boolean(pickFromSelect(selected, "p1") && pickFromSelect(selectedOpp, "p2"));
   const hasAnyDeckSource = ready.length > 0 || Boolean(imported);
-  const canQuickSample = Boolean(sampleDeck && selectedAi);
-
-  function startQuickSample() {
-    if (!sampleDeck || !selectedAi) return;
-    onStartAi({ kind: "inline", deck: sampleDeck }, selectedAi);
+  // One start button for AI games: it uses the deck pickers below, which default to
+  // the sample deck, so guests can start with a single tap.
+  function startAiWithSelection() {
+    const pick = pickFromSelect(selected, "p1");
+    if (pick && selectedAi) onStartAi(pick, selectedAi);
   }
+
+  const [, setHantReady] = useState(0);
+  useEffect(() => {
+    if (lang !== "zh-Hant") return;
+    let live = true;
+    void ensureHantConverter().then(() => {
+      if (live) setHantReady((n) => n + 1);
+    });
+    return () => {
+      live = false;
+    };
+  }, [lang]);
 
   const heading =
     mode === "match"
@@ -478,8 +499,8 @@ export function PlayLobby({
           ) : null}
           <>
             <div className="play-actions play-actions-primary">
-              <button type="button" className="success" disabled={busy || !canQuickSample} onClick={startQuickSample}>
-                {t("play.start_sample")}
+              <button type="button" className="success" disabled={busy || !canStartAi} onClick={startAiWithSelection}>
+                {t("play.start_ai")}
               </button>
             </div>
             <p className="muted play-setup-note">{t("play.start_sample_hint")}</p>
@@ -541,7 +562,9 @@ export function PlayLobby({
                     ) : (
                       aiDecks.map((d) => (
                         <option key={d.id} value={d.id}>
-                          {d.name} · {displayCardId(d.leader_card_id)} · {d.non_leader_count}/50
+                          {lang === "en"
+                            ? `${aiDeckName(d, lang)} · ${d.non_leader_count}/50`
+                            : `${aiDeckName(d, lang)} · ${displayCardId(d.leader_card_id)} · ${d.non_leader_count}/50`}
                         </option>
                       ))
                     )}
@@ -552,19 +575,6 @@ export function PlayLobby({
                 <SpectatorPrefsToggles prefs={prefs} onChange={setPrefs} disabled={busy} />
               </PlaySetupBlock>
             </PlaySetupCard>
-            <div className="play-actions play-actions-primary">
-              <button
-                type="button"
-                className="success"
-                disabled={busy || !canStartAi}
-                onClick={() => {
-                  const pick = pickFromSelect(selected, "p1");
-                  if (pick && selectedAi) onStartAi(pick, selectedAi);
-                }}
-              >
-                {t("play.start_ai")}
-              </button>
-            </div>
           </>
         </div>
       ) : null}
