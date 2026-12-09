@@ -11,7 +11,7 @@ export const metadata: Metadata = playPageMetadata({
 
 export default function PlayRankPage() {
   return (
-    <Suspense fallback={<p className="muted">…</p>}>
+    <Suspense fallback={<div className="page-loading" role="status" aria-busy="true"><span className="page-spinner" /></div>}>
       <BattleRankClient />
     </Suspense>
   );

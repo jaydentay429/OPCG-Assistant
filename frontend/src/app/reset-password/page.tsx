@@ -13,7 +13,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<p className="muted">…</p>}>
+    <Suspense fallback={<div className="page-loading" role="status" aria-busy="true"><span className="page-spinner" /></div>}>
       <ResetPasswordClient />
     </Suspense>
   );

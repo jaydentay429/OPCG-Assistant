@@ -123,31 +123,43 @@ export function CardWall({ cards }: { cards: FilterCard[] }) {
               </div>
             )}
             {isDon ? <div className="id" title={displayName}>{displayName}</div> : null}
-            <div className="actions">
-              <button type="button" onClick={() => onDeck(c.id, 1, c.card_type)}>
-                {t("wall.deck_add")}
-                {qty > 0 ? ` (${qty})` : ""}
-              </button>
-              <button
-                type="button"
-                className="btn-remove"
-                onClick={() => onDeck(c.id, -1, c.card_type)}
-                disabled={qty <= 0}
-              >
-                {t("wall.deck_rm")}
-              </button>
-              <button type="button" className="btn-add" onClick={() => onCollect(c.id, 1)}>
-                {t("wall.col_add")}
-                {colQty > 0 ? ` (${colQty})` : ""}
-              </button>
-              <button
-                type="button"
-                className="btn-remove"
-                onClick={() => onCollect(c.id, -1)}
-                disabled={colQty <= 0}
-              >
-                {t("wall.col_rm")}
-              </button>
+            <div className="wall-steppers">
+              <div className="wall-stepper is-deck" role="group" aria-label={t("wall.deck_label")}>
+                <button
+                  type="button"
+                  className="btn-remove"
+                  aria-label={t("wall.deck_rm")}
+                  onClick={() => onDeck(c.id, -1, c.card_type)}
+                  disabled={qty <= 0}
+                >
+                  −
+                </button>
+                <span className="wall-stepper-label">
+                  {t("wall.deck_label")}
+                  {qty > 0 ? <b> {qty}</b> : null}
+                </span>
+                <button type="button" aria-label={t("wall.deck_add")} onClick={() => onDeck(c.id, 1, c.card_type)}>
+                  +
+                </button>
+              </div>
+              <div className="wall-stepper is-col" role="group" aria-label={t("wall.col_label")}>
+                <button
+                  type="button"
+                  className="btn-remove"
+                  aria-label={t("wall.col_rm")}
+                  onClick={() => onCollect(c.id, -1)}
+                  disabled={colQty <= 0}
+                >
+                  −
+                </button>
+                <span className="wall-stepper-label">
+                  {t("wall.col_label")}
+                  {colQty > 0 ? <b> {colQty}</b> : null}
+                </span>
+                <button type="button" className="btn-add" aria-label={t("wall.col_add")} onClick={() => onCollect(c.id, 1)}>
+                  +
+                </button>
+              </div>
             </div>
           </article>
         );

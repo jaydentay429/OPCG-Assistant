@@ -22,7 +22,9 @@ export default async function PricesPage() {
   const { L } = await serverCopy();
   return (
     <>
-      <section className="page-seo-intro seo-only" aria-hidden="true">
+      <PricesPageClient />
+      <details className="page-about page-seo-intro">
+        <summary>{L("關於本頁", "About this page")}</summary>
         <p>
           {L(
             "本頁提供 ONE PIECE CARD GAME（OPCG）卡牌的市場行情參考，可搜尋卡號或卡名、加入關注清單，並對照日圓參考價。數字會隨市況更新，請以頁面上即時列表為準。",
@@ -35,8 +37,7 @@ export default async function PricesPage() {
             "Prices come from public shop listings such as Yuyu-tei. They are for reference only, not live sale prices or official pricing.",
           )}
         </p>
-      </section>
-      <PricesPageClient />
+      </details>
     </>
   );
 }

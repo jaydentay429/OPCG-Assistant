@@ -1,16 +1,34 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { submitBattleBugReport } from "@/lib/api";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { useLocalizedHref, useSwitchLang } from "@/lib/langNav";
+import { stripLangPrefix } from "@/lib/localeRouting";
+
+// Language names are shown in their own language, so they are not translated.
+const LANG_SHORT: Record<Lang, string> = { "zh-Hant": "繁", "zh-Hans": "简", en: "EN" };
+const LANG_NAME: Record<Lang, string> = { "zh-Hant": "繁體中文", "zh-Hans": "简体中文", en: "English" };
+
+const DESKTOP_NAV = [
+  { href: "/search", key: "nav.search", match: ["/search", "/cards", "/photo", "/sets"] },
+  { href: "/builder", key: "nav.builder", match: ["/builder"] },
+  { href: "/tournaments", key: "nav.tournaments", match: ["/tournaments"] },
+  { href: "/leaders", key: "nav.leaders", match: ["/leaders"] },
+  { href: "/prices", key: "nav.prices", match: ["/prices"] },
+  { href: "/collector", key: "nav.collector", match: ["/collector", "/binder"] },
+  { href: "/play", key: "nav.play", match: ["/play"] },
+  { href: "/community", key: "nav.community", match: ["/community"] },
+] as const;
 
 export function TopBar() {
   const { t, lang } = useI18n();
   const setLang = useSwitchLang();
   const href = useLocalizedHref();
+  const path = stripLangPrefix(usePathname() || "/");
   const { isLoggedIn, username, token, logout, requestLogin } = useAuth();
   const [zhMenuOpen, setZhMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -87,40 +105,57 @@ export function TopBar() {
         <Link href={href("/")} className="brand">
           {t("app.page_title")}
         </Link>
+        {/* Desktop only (CSS); phones use the bottom nav. */}
+        <nav className="top-nav" aria-label={t("nav.main")}>
+          {DESKTOP_NAV.map((item) => {
+            const active = item.match.some((p) => path === p || path.startsWith(`${p}/`));
+            return (
+              <Link
+                key={item.href}
+                href={href(item.href)}
+                className={active ? "active" : undefined}
+                aria-current={active ? "page" : undefined}
+              >
+                {t(item.key)}
+              </Link>
+            );
+          })}
+        </nav>
         <div className="actions">
           <button type="button" className="ghost topbar-bug-btn" onClick={openBug}>
             {t("app.bug_report")}
           </button>
-          {lang === "en" ? (
-            <div className="lang-menu" ref={zhMenuRef}>
-              <button
-                type="button"
-                className="secondary"
-                aria-expanded={zhMenuOpen}
-                aria-haspopup="menu"
-                onClick={() => {
-                  setUserMenuOpen(false);
-                  setZhMenuOpen((v) => !v);
-                }}
-              >
-                {t("lang.to_zh")}
-              </button>
-              {zhMenuOpen ? (
-                <div className="lang-menu-panel" role="menu">
-                  <button type="button" role="menuitem" onClick={() => pickChinese("zh-Hant")}>
-                    {t("lang.zh_hant")}
-                  </button>
-                  <button type="button" role="menuitem" onClick={() => pickChinese("zh-Hans")}>
-                    {t("lang.zh_hans")}
-                  </button>
-                </div>
-              ) : null}
-            </div>
-          ) : (
-            <button type="button" className="secondary" onClick={() => setLang("en")}>
-              {t("lang.to_en")}
+          <div className="lang-menu" ref={zhMenuRef}>
+            <button
+              type="button"
+              className="secondary"
+              aria-label={t("lang.menu")}
+              aria-expanded={zhMenuOpen}
+              aria-haspopup="menu"
+              onClick={() => {
+                setUserMenuOpen(false);
+                setZhMenuOpen((v) => !v);
+              }}
+            >
+              {LANG_SHORT[lang]} ▾
             </button>
-          )}
+            {zhMenuOpen ? (
+              <div className="lang-menu-panel" role="menu">
+                {(["zh-Hant", "zh-Hans", "en"] as const).map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={lang === code}
+                    className={lang === code ? "is-current" : undefined}
+                    onClick={() => pickChinese(code)}
+                  >
+                    {LANG_NAME[code]}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
           {isLoggedIn ? (
             <div className="lang-menu user-menu" ref={userMenuRef}>
               <button

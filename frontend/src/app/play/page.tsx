@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PlayPageClient } from "@/components/play/PlayPageClient";
-import { PlaySeoIntro } from "@/components/SeoIntro";
 import { SITE_URL, jsonLdScript } from "@/lib/seo";
 import { playPageMetadata } from "@/lib/playSeo";
 
@@ -31,8 +30,7 @@ export default function PlayPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(playJsonLd) }} />
-      <PlaySeoIntro />
-      <Suspense fallback={<p className="muted">…</p>}>
+      <Suspense fallback={<div className="page-loading" role="status" aria-busy="true"><span className="page-spinner" /></div>}>
         <PlayPageClient />
       </Suspense>
     </>
