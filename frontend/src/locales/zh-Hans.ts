@@ -159,6 +159,7 @@ const dict: Record<string, string> = {
   "detail.restricted_from": "{date} 起限制",
   "detail.id": "卡号",
   "detail.name": "官方名称",
+  "detail.alt_name": "常见叫法",
   "detail.rarity": "稀有度",
   "detail.color": "颜色",
   "detail.type": "类型",

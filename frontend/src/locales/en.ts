@@ -159,6 +159,7 @@ const dict: Record<string, string> = {
   "detail.restricted_from": "Restricted from {date}",
   "detail.id": "ID",
   "detail.name": "Official name",
+  "detail.alt_name": "Also known as",
   "detail.rarity": "Rarity",
   "detail.color": "Color",
   "detail.type": "Type",

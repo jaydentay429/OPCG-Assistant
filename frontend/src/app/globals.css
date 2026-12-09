@@ -4835,10 +4835,6 @@ body.battle-active .main {
   .play-mode-grid {
     grid-template-columns: 1fr 1fr;
   }
-
-  .play-mode-card.is-featured {
-    grid-column: 1 / -1;
-  }
 }
 
 .play-matching-wait {

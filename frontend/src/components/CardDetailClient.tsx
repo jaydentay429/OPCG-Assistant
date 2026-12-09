@@ -558,6 +558,9 @@ export function CardDetailClient({
   const leaderCard = isLeaderCardType(card.card_type, card.card_type_en);
   const headingZh = lang === "zh-Hans" ? toSimplifiedText(card.name || "") : String(card.name || "");
   const heading = cardHeadingText(headingZh, String(card.name_en || ""), shownId, titleLang);
+  // Official printed name for the info row; the site's common name is listed separately when it differs.
+  const officialName = isDonCard ? name : lang === "en" ? name : headingZh.trim() || name;
+  const altName = !isDonCard && lang !== "en" && name && name !== officialName ? name : "";
   const banLabel = bannedBadgeText(shownId, lang) || restrictedBadgeText(shownId, lang);
 
   function onVariantClick(event: { button?: number; metaKey?: boolean; ctrlKey?: boolean; shiftKey?: boolean; altKey?: boolean; defaultPrevented?: boolean; preventDefault: () => void }, id: string) {
@@ -692,7 +695,13 @@ export function CardDetailClient({
               </>
             ) : null}
             <dt>{t("detail.name")}</dt>
-            <dd>{name || "-"}</dd>
+            <dd>{officialName || name || "-"}</dd>
+            {altName ? (
+              <>
+                <dt>{t("detail.alt_name")}</dt>
+                <dd>{altName}</dd>
+              </>
+            ) : null}
             <dt>{t("detail.rarity")}</dt>
             <dd>{localizeFilterToken("rarity", card.rarity || "", lang) || "-"}</dd>
             <dt>{t("detail.type")}</dt>

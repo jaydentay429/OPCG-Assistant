@@ -274,14 +274,14 @@ export function PlayLobby({
               {isLoggedIn ? t("play.mode_ranked_hint") : t("play.rank_need_login_hint")}
             </span>
           </button>
-          <button type="button" className="play-mode-card" disabled={busy} onClick={() => setMode("room")}>
-            <strong>{t("play.mode_room")}</strong>
-            <span className="muted">{t("play.mode_room_hint")}</span>
-          </button>
           <button type="button" className="play-mode-card is-featured" disabled={busy} onClick={() => setMode("ai")}>
             <span className="play-mode-kicker">{t("play.sample_kicker")}</span>
             <strong>{t("play.mode_ai")}</strong>
             <span className="muted">{t("play.mode_ai_hint")}</span>
+          </button>
+          <button type="button" className="play-mode-card" disabled={busy} onClick={() => setMode("room")}>
+            <strong>{t("play.mode_room")}</strong>
+            <span className="muted">{t("play.mode_room_hint")}</span>
           </button>
           <button type="button" className="play-mode-card" disabled={busy} onClick={() => setMode("self")}>
             <strong>{t("play.mode_self")}</strong>
