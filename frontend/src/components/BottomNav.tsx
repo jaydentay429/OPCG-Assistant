@@ -17,6 +17,10 @@ const PRIMARY = [
 ] as const;
 
 const MORE = [
+  { href: "/leaders", key: "nav.leaders", icon: IconStats },
+  { href: "/beginner", key: "nav.beginner", icon: IconGuide },
+  { href: "/sets", key: "nav.sets", icon: IconSets },
+  { href: "/photo", key: "search.photo_btn", icon: IconCamera },
   { href: "/binder", key: "nav.binder", icon: IconBinder },
   { href: "/play", key: "nav.play", icon: IconPlay },
 ] as const;
@@ -24,13 +28,17 @@ const MORE = [
 function tabRoot(rawPathname: string): string {
   const pathname = stripLangPrefix(rawPathname);
   if (pathname.startsWith("/builder")) return "/builder";
-  if (pathname.startsWith("/tournaments") || pathname.startsWith("/leaders")) return "/tournaments";
+  if (pathname.startsWith("/leaders")) return "/leaders";
+  if (pathname.startsWith("/tournaments")) return "/tournaments";
+  if (pathname.startsWith("/beginner")) return "/beginner";
+  if (pathname.startsWith("/sets")) return "/sets";
+  if (pathname.startsWith("/photo")) return "/photo";
   if (pathname.startsWith("/play")) return "/play";
   if (pathname.startsWith("/community")) return "/community";
   if (pathname.startsWith("/collector")) return "/collector";
   if (pathname.startsWith("/binder")) return "/binder";
   if (pathname.startsWith("/prices")) return "/prices";
-  if (pathname === "/search" || pathname.startsWith("/cards") || pathname.startsWith("/photo")) {
+  if (pathname === "/search" || pathname.startsWith("/cards")) {
     return "/search";
   }
   return pathname;
@@ -108,6 +116,43 @@ function IconPrice() {
   return (
     <svg className="nav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
       <path d="M5 18V9l4 3 3-5 3 4 4-6v13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function IconStats() {
+  return (
+    <svg className="nav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M5 19V11M10 19V6M15 19v-5M20 19V9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function IconGuide() {
+  return (
+    <svg className="nav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5V5.5z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M12 6v13.5" fill="none" stroke="currentColor" strokeWidth="2" />
+    </svg>
+  );
+}
+
+function IconSets() {
+  return (
+    <svg className="nav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <rect x="4" y="4" width="7" height="7" rx="1" fill="none" stroke="currentColor" strokeWidth="2" />
+      <rect x="13" y="4" width="7" height="7" rx="1" fill="none" stroke="currentColor" strokeWidth="2" />
+      <rect x="4" y="13" width="7" height="7" rx="1" fill="none" stroke="currentColor" strokeWidth="2" />
+      <rect x="13" y="13" width="7" height="7" rx="1" fill="none" stroke="currentColor" strokeWidth="2" />
+    </svg>
+  );
+}
+
+function IconCamera() {
+  return (
+    <svg className="nav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M4 8h3l2-2.5h6L17 8h3v11H4V8z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" strokeWidth="2" />
     </svg>
   );
 }
