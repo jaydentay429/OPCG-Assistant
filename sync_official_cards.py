@@ -952,6 +952,10 @@ def main() -> None:
     manual_applied = apply_manual_cards(merged)
     sets_fixed = apply_official_card_sets(merged, parsed_cards)
     dropped = drop_underscore_alias_keys(merged)
+    from card_text_fixes import apply_card_text_fixes, load_names_ja
+
+    # The official TC list still has a few Japanese leftovers and typos; fix them after every sync.
+    text_fixed = apply_card_text_fixes(merged, load_names_ja())
     INDEX_PATH.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
     write_snapshot(parsed_cards)
 
@@ -961,6 +965,7 @@ def main() -> None:
     print(f"索引总卡牌: {len(merged)}")
     print(f"card_sets 校正: {sets_fixed}")
     print(f"清理 _p/_r 重复键: {dropped}")
+    print(f"官方繁中错字/日文残留修正: {text_fixed}")
     print(f"手工/截图卡补回（官方已收录的不覆盖）: {manual_applied}")
     print(f"快照已写入: {SNAPSHOT_PATH}")
 

@@ -7133,6 +7133,13 @@ def load_cards_index() -> None:
             normalized_map[norm_id] = card
         else:
             normalized_map[norm_id] = {}
+    try:
+        from card_text_fixes import apply_card_text_fixes, load_names_ja
+
+        # Later sync steps (limited variants, previews) can write rows after the official sync's fix pass.
+        apply_card_text_fixes(normalized_map, load_names_ja())
+    except Exception as exc:  # never block loading the index on a text fix
+        _log.warning("card text fixes skipped: %s", exc)
     cards_by_id = normalized_map
     _card_id_hit_cache.clear()
     rebuild_variant_id_map()
