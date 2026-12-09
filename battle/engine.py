@@ -2070,7 +2070,7 @@ def negated_by_own_aura(state: MatchState, seat: int, iid: str, catalog: Catalog
 
     A continuous negation from one of your own Characters, read live from the board.
     """
-    from battle.effect_library import get_abilities
+    from battle.effect_library import get_abilities_readonly
 
     player = state.player(seat)
     my_turn = state.turn_seat == seat
@@ -2088,7 +2088,7 @@ def negated_by_own_aura(state: MatchState, seat: int, iid: str, catalog: Catalog
     for src in player.characters:
         if src.iid == iid:
             continue
-        for ab in get_abilities(src.card_id, timing):
+        for ab in get_abilities_readonly(src.card_id, timing):
             for op in ab.get("ops") or []:
                 if op.get("op") != "negate_effects" or not op.get("all") or not op.get("exclude_trait"):
                     continue
@@ -2432,7 +2432,7 @@ def _board_power_aura_bonus(
     catalog: CatalogFn,
 ) -> int:
     """Live +power from own board your_turn/opponent_turn buff_all_own / buff-leader auras."""
-    from battle.effect_library import get_abilities, ability_is_runnable
+    from battle.effect_library import ability_is_runnable, get_abilities_readonly
 
     player = state.player(seat)
     my_turn = state.turn_seat == seat
@@ -2453,7 +2453,7 @@ def _board_power_aura_bonus(
                 continue
             if timing == "opponent_turn" and my_turn:
                 continue
-            for ability in get_abilities(src_cid, timing):
+            for ability in get_abilities_readonly(src_cid, timing):
                 if not ability_is_runnable(ability):
                     continue
                 if not any(

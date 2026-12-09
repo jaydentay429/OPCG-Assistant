@@ -42,6 +42,7 @@ effects, kept only so the old tests and an emergency fallback still run).
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import os
@@ -106,8 +107,66 @@ def get_script(card_id: str) -> dict[str, Any] | None:
     return scripts.get(cid) or scripts.get(base_card_id(cid))
 
 
+_entry_cache: dict[str, dict[str, Any]] = {}
+_entry_cache_owner: object = None
+
+
+def _cached_entry(card_id: str) -> dict[str, Any]:
+    """Shared normalised entry. Never hand this object out: clone what you return."""
+    global _entry_cache_owner
+    scripts = load_scripts()
+    key = str(card_id or "")
+    with _lock:
+        if _entry_cache_owner is not scripts:
+            _entry_cache.clear()
+            _entry_cache_owner = scripts
+        hit = _entry_cache.get(key)
+    if hit is None:
+        hit = _build_script_entry(key)
+        with _lock:
+            if _entry_cache_owner is scripts:
+                _entry_cache[key] = hit
+    return hit
+
+
+def script_abilities(card_id: str, timing: str | None = None) -> list[dict[str, Any]]:
+    """Copies of the card's abilities, optionally only one timing (copies only those)."""
+    abilities = _cached_entry(card_id).get("abilities") or []
+    if timing:
+        t = timing.strip().lower()
+        return [_clone(a) for a in abilities if a.get("timing") == t]
+    return [_clone(a) for a in abilities]
+
+
+def script_abilities_shared(card_id: str, timing: str) -> list[dict[str, Any]]:
+    """The cached abilities themselves, for hot read-only lookups. Do not modify them."""
+    t = timing.strip().lower()
+    return [a for a in _cached_entry(card_id).get("abilities") or [] if a.get("timing") == t]
+
+
 def script_entry(card_id: str) -> dict[str, Any]:
-    """Engine-shaped entry (``{"card_id", "abilities"}``); empty when unscripted."""
+    """Engine-shaped entry (``{"card_id", "abilities"}``); empty when unscripted.
+
+    Normalising a script is slow and the engine asks for the same card thousands of
+    times per match (power, keywords, auras). Scripts are read once per process, so
+    the normalised entry is cached per card and handed out as a deep copy: callers
+    may still edit what they get back.
+    """
+    return _clone(_cached_entry(card_id))
+
+
+def _clone(value: Any) -> Any:
+    """Deep copy for JSON-shaped data; several times faster than ``copy.deepcopy``."""
+    if isinstance(value, dict):
+        return {k: _clone(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_clone(v) for v in value]
+    if isinstance(value, (str, int, float, bool)) or value is None:
+        return value
+    return copy.deepcopy(value)
+
+
+def _build_script_entry(card_id: str) -> dict[str, Any]:
     from battle.effect_schema import normalize_card_entry
 
     script = get_script(card_id)

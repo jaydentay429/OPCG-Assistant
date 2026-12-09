@@ -6,6 +6,7 @@ import json
 import os
 import re
 import threading
+import time
 from pathlib import Path
 from typing import Any, Callable
 
@@ -31,7 +32,7 @@ from battle.effects import (
     parse_trigger_ops,
 )
 from battle.state import MatchState, PendingEffect, new_iid
-from battle.card_scripts import script_entry, scripts_mode
+from battle.card_scripts import script_abilities, script_abilities_shared, script_entry, scripts_mode
 
 CatalogFn = Callable[[str], dict[str, Any]]
 LlmFn = Callable[[str], str] | None
@@ -99,7 +100,17 @@ def reload_effect_library(*, force: bool = False) -> None:
         _loaded = True
 
 
+_last_mtime_check = 0.0
+
+
 def ensure_loaded() -> None:
+    # Called thousands of times per match; checking file mtimes every time showed
+    # up as a large share of AI think time. Re-check at most once a second.
+    global _last_mtime_check
+    now = time.monotonic()
+    if _loaded and now - _last_mtime_check < 1.0:
+        return
+    _last_mtime_check = now
     reload_effect_library(force=False)
 
 
@@ -202,7 +213,19 @@ def get_card_entry(card_id: str) -> dict[str, Any]:
         return entry
 
 
+def get_abilities_readonly(card_id: str, timing: str) -> list[dict[str, Any]]:
+    """Like ``get_abilities`` but may return shared objects: only for code that never edits them.
+
+    Used on the hottest board scans (auras, negation), which run many times per AI move.
+    """
+    if scripts_mode():
+        return script_abilities_shared(card_id, timing)
+    return get_abilities(card_id, timing)
+
+
 def get_abilities(card_id: str, timing: str | None = None) -> list[dict[str, Any]]:
+    if scripts_mode():
+        return script_abilities(card_id, timing)
     entry = get_card_entry(card_id)
     abilities = list(entry.get("abilities") or [])
     if timing:
