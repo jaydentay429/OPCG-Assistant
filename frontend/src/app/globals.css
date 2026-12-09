@@ -539,6 +539,8 @@ img {
 }
 
 .nav-more-sheet {
+  max-height: calc(100dvh - var(--nav-h) - var(--safe-bottom) - 24px);
+  overflow-y: auto;
   position: fixed;
   left: auto;
   right: 8px;
