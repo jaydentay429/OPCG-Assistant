@@ -1,0 +1,2070 @@
+{
+ "set": "EB-05",
+ "source": "Official card text (en.onepiece-cardgame.com card list). Each reviewed card has a runtime test in battle/tests/scripts/.",
+ "cards": {
+  "EB05-001": {
+   "fingerprint": "88d1fed957c0a9a5",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "Supernovas",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 2
+      },
+      {
+       "op": "play_from_hand",
+       "count": 2,
+       "optional": true,
+       "card_type": "character",
+       "power_lte": 2000,
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "once": true,
+     "ops": [
+      {
+       "op": "buff",
+       "amount": -1000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_leader_or_character",
+       "duration": "until_opp_turn_end",
+       "power_gte": 6000
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-002": {
+   "fingerprint": "7d3957c6c55b0b0b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 2,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "cost_gte": 2,
+       "trait_contains": "Navy"
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-003": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "EB05-004": {
+   "fingerprint": "084a25ce602c786c",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "reveal_hand",
+       "count": 2,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self",
+       "card_type": "event"
+      },
+      {
+       "op": "draw",
+       "count": 2
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "power_lte": 6000,
+       "as_rested": true,
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-005": {
+   "fingerprint": "a4ecc4647f384601",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 2000,
+       "count": 3,
+       "optional": true,
+       "target_kind": "own_character",
+       "trait_contains": "Revolutionary Army",
+       "require_trigger": true,
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "buff",
+       "amount": -2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-006": {
+   "fingerprint": "3065e1a3ef116eb3",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "life_to_hand",
+       "count": 1,
+       "position": "top",
+       "as_cost": true,
+       "owner": "self",
+       "optional": true
+      },
+      {
+       "op": "choose_one",
+       "chooser": "self",
+       "options": [
+        {
+         "id": "plus",
+         "label": "Up to 1 Character +3000 this turn",
+         "ops": [
+          {
+           "op": "buff",
+           "amount": 3000,
+           "count": 1,
+           "optional": true,
+           "target_kind": "any_character",
+           "duration": "turn"
+          }
+         ]
+        },
+        {
+         "id": "minus",
+         "label": "Up to 1 Character −4000 this turn",
+         "ops": [
+          {
+           "op": "buff",
+           "amount": -4000,
+           "count": 1,
+           "optional": true,
+           "target_kind": "any_character",
+           "duration": "turn"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: either option may target your own or your opponent's Character."
+  },
+  "EB05-007": {
+   "fingerprint": "f8667526388d6743",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "reveal_hand",
+       "count": 3,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self",
+       "card_type": "event",
+       "trait_contains": "Punk Hazard",
+       "type_or_trait": true
+      },
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "end_of_your_turn",
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 5000,
+       "duration": "until_opp_turn_end"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-008": {
+   "fingerprint": "ae542e9fc931e22c",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 1,
+       "from_active": true,
+       "target_kind": "leader",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "reveal_hand",
+       "count": 2,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self",
+       "card_type": "event",
+       "color": "red"
+      },
+      {
+       "op": "buff",
+       "amount": -7000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_rested",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "require_no_own_char_cost_gte": 5,
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: the [Counter] works with no Characters."
+  },
+  "EB05-009": {
+   "fingerprint": "ccdf5926d31fc2de",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 1000,
+       "target_kind": "own_character",
+       "all": true,
+       "optional": false,
+       "base_power_lte": 4000,
+       "duration": "until_opp_turn_end"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 3000,
+       "target_kind": "leader",
+       "duration": "battle",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-010": {
+   "fingerprint": "020acb8baa9dc1af",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "once": true,
+     "on_own_char_ko": true,
+     "require_victim_attr": "Wisdom",
+     "require_victim_without_keyword": "blocker",
+     "ops": [
+      {
+       "op": "add_life",
+       "count": 1,
+       "optional": true,
+       "position": "top"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "once": true,
+     "on_own_char_ko": true,
+     "require_victim_attr": "Wisdom",
+     "require_victim_without_keyword": "blocker",
+     "ops": [
+      {
+       "op": "add_life",
+       "count": 1,
+       "optional": true,
+       "position": "top"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "once": true,
+     "ops": [
+      {
+       "op": "set_character_active",
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_character",
+       "attribute": "Wisdom",
+       "power_lte": 6000
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: a Character whose printed [Blocker] is negated counts; one given [Blocker] by OP07-103's [Trigger] does not."
+  },
+  "EB05-011": {
+   "fingerprint": "d44bd0bf8bd7f787",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "require_leader_name": "Shirahoshi",
+     "ops": [
+      {
+       "op": "flip_life",
+       "face": "down",
+       "position": "top",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "rest_opponent_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 5
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: a top Life card already face-down cannot pay the cost."
+  },
+  "EB05-012": {
+   "fingerprint": "72993508d26f1853",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "rest_opponent_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 6
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-013": {
+   "fingerprint": "6d41e53d5cb41bff",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_opponent_attack",
+     "once": true,
+     "optional": true,
+     "require_leader_trait": "Fish-Man|Merfolk",
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "buff",
+       "amount": 2000,
+       "target_kind": "leader",
+       "duration": "battle",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-014": {
+   "fingerprint": "cfdbba1ea3cd6f2f",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 2,
+       "order_bottom": false,
+       "destination": "hand",
+       "reveal_adds": true,
+       "name_contains": "Megalo",
+       "name_or_trait": true,
+       "trash_rest": true,
+       "trait_contains": "Neptunian"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_character",
+       "target_kind": "self",
+       "as_cost": true
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "own_character",
+       "trait_contains": "Neptunian",
+       "power_lte": 6000,
+       "count": 1,
+       "optional": true,
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-015": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "EB05-016": {
+   "fingerprint": "18afac65696e07b6",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_your_turn": true,
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "cost_lte": 5,
+       "attribute": "Wisdom",
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "rest_opponent_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 6
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-017": {
+   "fingerprint": "7ba23cf7b731be0b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_opponent_attack",
+     "optional": true,
+     "require_leader_trait": "Fish-Man|Merfolk",
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "trash",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": false
+      },
+      {
+       "op": "buff",
+       "amount": 4000,
+       "target_kind": "leader",
+       "duration": "battle",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-018": {
+   "fingerprint": "4a961ee1c676c0dd",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "skip_untap",
+       "count": 1,
+       "target_kind": "opponent_character_rested",
+       "cost_lte": 6,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-019": {
+   "fingerprint": "0be39ebb3e11ab0b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_character",
+       "target_kind": "own_character",
+       "include_leader": true,
+       "include_don": true,
+       "include_stage": true,
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "buff",
+       "amount": 4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle",
+       "trait_contains": "Land of Wano"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "require_opp_life_lte": 3,
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "trait_contains": "Land of Wano",
+       "power_lte": 6000,
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-020": {
+   "fingerprint": "c38847751fd55e69",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "require_leader_name": "Shirahoshi",
+     "ops": [
+      {
+       "op": "rest_character",
+       "target_kind": "leader",
+       "as_cost": true
+      },
+      {
+       "op": "draw",
+       "count": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: usable on your first turn."
+  },
+  "EB05-021": {
+   "fingerprint": "6f44a34007af9b8b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 2
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "trait_contains": "Cross Guild",
+       "cost_lte": 8,
+       "from_zone": "hand"
+      },
+      {
+       "op": "cannot_play_from_hand",
+       "card_type": "character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "when_attacking",
+     "ops": [
+      {
+       "op": "negate_effects",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-022": {
+   "fingerprint": "15069daa863e3b38",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-023": {
+   "fingerprint": "57b09bc96f0542d0",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 2,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self",
+       "card_type": "event"
+      },
+      {
+       "op": "draw",
+       "count": 3
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-024": {
+   "fingerprint": "81557f6bc2b1de39",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_leader_trait": "Impel Down",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent"
+      },
+      {
+       "op": "grant_cost",
+       "amount": 2,
+       "target_kind": "self",
+       "optional": false
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_leader_trait": "Impel Down",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent"
+      },
+      {
+       "op": "grant_cost",
+       "amount": 2,
+       "target_kind": "self",
+       "optional": false
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-025": {
+   "fingerprint": "ae6acfc3491d3f23",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "Impel Down"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "Impel Down"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-026": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "EB05-027": {
+   "fingerprint": "8eb413cf0ed85e40",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 3
+      },
+      {
+       "op": "trash_hand",
+       "count": 2,
+       "owner": "self",
+       "optional": false
+      },
+      {
+       "op": "return_to_bottom",
+       "count": 1,
+       "optional": true,
+       "target_kind": "any_character",
+       "cost_lte": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-028": {
+   "fingerprint": "3addf35e31eafe27",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_opp_hand_gte": 9,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 4,
+       "owner": "opponent",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: the opponent chooses the 4 cards."
+  },
+  "EB05-029": {
+   "fingerprint": "bdd52e19ffd5454d",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "return_to_hand",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 6,
+       "negate_this_turn": true
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 2
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-030": {
+   "fingerprint": "9868ec4e5143cd7f",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_name": "Nami",
+     "ops": [
+      {
+       "op": "return_to_hand",
+       "count": 1,
+       "optional": true,
+       "target_kind": "any_character",
+       "cost_lte": 5
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "buff",
+       "amount": 1000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-031": {
+   "fingerprint": "c776c1fb35cccd34",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "trash_deck_top",
+       "count": 10,
+       "require_leader_trait": "The Vinsmoke Family"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "require_opp_char_base_power_gte": 8000,
+     "ops": [
+      {
+       "op": "trash",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "gain_don",
+       "count": 4,
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-032": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "EB05-033": {
+   "fingerprint": "10292aac6bd3040d",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "Straw Hat Crew",
+     "require_don_field_deficit_gte": 6,
+     "ops": [
+      {
+       "op": "draw",
+       "count": 3
+      },
+      {
+       "op": "trash_hand",
+       "count": 2,
+       "owner": "self",
+       "optional": false
+      },
+      {
+       "op": "gain_don",
+       "count": 4,
+       "optional": true,
+       "as_rested": true
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: the DON!! part also needs both conditions."
+  },
+  "EB05-034": {
+   "fingerprint": "8b5c4d636ae8a6d2",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 2,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "buff",
+       "amount": -4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn",
+       "require_don_field_gte": 7
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: the 7 DON!! are counted after paying DON!! −2."
+  },
+  "EB05-035": {
+   "fingerprint": "38dfadb1152d68ab",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 2,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "SMILE"
+      },
+      {
+       "op": "play_from_hand",
+       "count": 2,
+       "optional": true,
+       "card_type": "character",
+       "trait_contains": "SMILE",
+       "power_lte": 5000,
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-036": {
+   "fingerprint": "d35d5ec373adf01f",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "Navy",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true,
+       "as_rested": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-037": {
+   "fingerprint": "71e3b6bb5bf4224e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "Animal Kingdom Pirates"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-038": {
+   "fingerprint": "68a3f7a69102f3e8",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "turn",
+       "name_contains": "Senor Pink"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-039": {
+   "fingerprint": "db97514b04f59bf7",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "buff",
+       "amount": -4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn",
+       "require_leader_trait": "The Vinsmoke Family"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "buff",
+       "amount": 4000,
+       "target_kind": "leader",
+       "duration": "battle",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-040": {
+   "fingerprint": "46e239ea3bdd3806",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self",
+       "active_only": true
+      },
+      {
+       "op": "draw",
+       "count": 3,
+       "require_leader_trait": "Donquixote Pirates"
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "self",
+       "optional": false,
+       "require_leader_trait": "Donquixote Pirates"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 2000,
+       "target_kind": "leader",
+       "duration": "battle",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-041": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "EB05-042": {
+   "fingerprint": "94ddc2587ba1edca",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 2
+      },
+      {
+       "op": "trash_hand",
+       "count": 2,
+       "owner": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-043": {
+   "fingerprint": "60228afd0f75c24e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "choose_one",
+       "chooser": "self",
+       "options": [
+        {
+         "id": "ko",
+         "label": "K.O. up to 1 opponent Character with cost 6 or less",
+         "ops": [
+          {
+           "op": "ko",
+           "count": 1,
+           "optional": true,
+           "target_kind": "opponent_character",
+           "cost_lte": 6
+          }
+         ]
+        },
+        {
+         "id": "rest",
+         "label": "Rest up to 1 opponent Character with cost 6 or less",
+         "ops": [
+          {
+           "op": "rest_character",
+           "count": 1,
+           "optional": true,
+           "target_kind": "opponent_character",
+           "cost_lte": 6
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-044": {
+   "fingerprint": "1fa79e8fc7a4a36d",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "~Baroque Works",
+     "require_opp_char_cost_eq": 0,
+     "ops": [
+      {
+       "op": "buff",
+       "amount": -1000,
+       "target_kind": "opponent_leader",
+       "optional": false,
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-045": {
+   "fingerprint": "f51975d2d0744b95",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_character",
+       "trait_contains": "~Baroque Works"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": false,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trash_rest": true,
+       "trait_contains": "~Baroque Works"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: may K.O. itself, or nothing."
+  },
+  "EB05-046": {
+   "fingerprint": "5acce1d04cc718a9",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_opp_char_base_power_gte": 8000,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent"
+      },
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_opp_char_base_power_gte": 8000,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent"
+      },
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_opponent_attack",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "set_base_power",
+       "target_kind": "leader",
+       "amount": 7000,
+       "duration": "turn",
+       "optional": false,
+       "require_trash_gte": 10
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: the trashed card counts toward the 10."
+  },
+  "EB05-047": {
+   "fingerprint": "098c4775b296ba4b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "grant_cost",
+       "amount": 12,
+       "target_kind": "self",
+       "optional": false
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "grant_cost",
+       "amount": 12,
+       "target_kind": "self",
+       "optional": false
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "cost_lte": 2,
+       "from_zone": "trash"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-048": {
+   "fingerprint": "2da9222ee905ea6a",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "target_kind": "own_character",
+       "trait_contains": "~Baroque Works",
+       "as_cost": true,
+       "optional": false
+      },
+      {
+       "op": "deny_blocker",
+       "duration": "turn",
+       "cost_eq": 0,
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 3000,
+       "target_kind": "leader",
+       "duration": "battle",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-049": {
+   "fingerprint": "1357cb19aa6b6b3d",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "target_kind": "own_character",
+       "trait_contains": "Thriller Bark Pirates",
+       "as_cost": true,
+       "optional": false
+      },
+      {
+       "op": "reduce_cost",
+       "amount": -3,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "optional": true,
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "target_kind": "own_character",
+       "trait_contains": "Thriller Bark Pirates",
+       "as_cost": true,
+       "optional": false
+      },
+      {
+       "op": "buff",
+       "amount": 4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-050": {
+   "fingerprint": "c8bcea5f8aafd31e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 4,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "attr_contains": "Wisdom"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 4,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "attr_contains": "Wisdom"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-051": {
+   "fingerprint": "9ae1dfbbd2ea4a44",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "rest_opponent_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte_total_life": true
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-052": {
+   "fingerprint": "ffce18975aabd73e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "replace_life_damage",
+       "optional": true,
+       "cost": "trash_self"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "replace_life_damage",
+       "optional": true,
+       "cost": "trash_self"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 2
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: also stops the losing hit at 0 Life, both hits of [Double Attack], and effect damage."
+  },
+  "EB05-053": {
+   "fingerprint": "486e714fd25b358a",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "once": true,
+     "require_opp_hand_gte": 9,
+     "ops": [
+      {
+       "op": "hand_to_life",
+       "count": 1,
+       "optional": true,
+       "position": "top"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false,
+       "require_life_lte": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-054": {
+   "fingerprint": "d630024687ebdd81",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 2,
+       "optional": true,
+       "card_type": "character",
+       "trait_contains": "Big Mom Pirates",
+       "power_eq": 4000,
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-055": {
+   "fingerprint": "5c5db834326f4ba5",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_your_turn": true,
+     "require_leader_attribute": "Wisdom",
+     "ops": [
+      {
+       "op": "add_life",
+       "count": 1,
+       "optional": true,
+       "position": "top"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false,
+       "require_life_lte": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-056": {
+   "fingerprint": "82ddafbf6dcadb67",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self",
+       "require_trigger": true
+      },
+      {
+       "op": "draw",
+       "count": 2,
+       "require_leader_name": "Nico Robin"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-057": {
+   "fingerprint": "987f7ceae3a1d45d",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_rested": true,
+       "target_kind": "own_leader_or_character",
+       "attr_contains": "Special|Wisdom"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "require_life_lte": 2,
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "power_lte": 6000,
+       "require_trigger": true,
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: a card with several attributes counts if one is <Special> or <Wisdom>."
+  },
+  "EB05-058": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "EB05-059": {
+   "fingerprint": "083507f367594fc6",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "cannot_be_ko",
+       "all": true,
+       "target_kind": "own_character",
+       "trait_any": [
+        "Big Mom Pirates"
+       ],
+       "base_power_eq": 4000,
+       "battle_only": true,
+       "duration": "until_opp_turn_end",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "power_eq": 4000,
+       "require_trigger": true,
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Applies to Characters on the field when it resolves (Q&A: an OP17-107 played afterwards is not protected)."
+  },
+  "EB05-060": {
+   "fingerprint": "aef7a22464c1841a",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash",
+       "target_kind": "own_character",
+       "as_cost": true,
+       "optional": true,
+       "cost_gte": 5,
+       "trait_contains": "Egghead"
+      },
+      {
+       "op": "add_life",
+       "count": 1,
+       "optional": true,
+       "position": "top"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "optional": true,
+     "ops": [
+      {
+       "op": "flip_life",
+       "face": "up",
+       "position": "top",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "buff",
+       "amount": 4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB05-061": {
+   "fingerprint": "260a8cf354281e1d",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "once": true,
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_remove",
+       "target": "own_filtered",
+       "cost": "life_to_hand",
+       "life_position": "top",
+       "base_power_lte": 6000,
+       "optional": true
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "once": true,
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_remove",
+       "target": "own_filtered",
+       "cost": "life_to_hand",
+       "life_position": "top",
+       "base_power_lte": 6000,
+       "optional": true
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "color": "red",
+       "cost_lte": 2,
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "「by your opponent」 covers battle too. Q&A: protects this Character too; needs 1+ Life."
+  }
+ }
+}

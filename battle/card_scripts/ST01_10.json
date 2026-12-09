@@ -1,0 +1,3895 @@
+{
+ "set": "ST-01..ST-10",
+ "source": "Official card text (en.onepiece-cardgame.com card list). Each reviewed card has a runtime test in battle/tests/scripts/.",
+ "cards": {
+  "ST01-001": {
+   "fingerprint": "dac65dcaaaa4fb85",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_rested": true,
+       "target_kind": "own_leader_or_character"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST01-002": {
+   "fingerprint": "97c2cd8569f9c9c1",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "require_don_attached_gte": 2,
+     "ops": [
+      {
+       "op": "deny_blocker",
+       "duration": "battle",
+       "power_gte": 5000,
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST01-003": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST01-004": {
+   "fingerprint": "7d4cd83269c88f54",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_don_attached_gte": 2,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_don_attached_gte": 2,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "ST01-005": {
+   "fingerprint": "d63c5bd8ab3c1cd8",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 1000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "exclude_self": true,
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST01-006": {
+   "fingerprint": "8ab506e84f0862e4",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ]
+  },
+  "ST01-007": {
+   "fingerprint": "e062611a8d1d35b6",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_rested": true,
+       "target_kind": "own_leader_or_character"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST01-008": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST01-009": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST01-010": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST01-011": {
+   "fingerprint": "22819bd52b2c7bf7",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 2,
+       "optional": true,
+       "from_rested": true,
+       "target_kind": "own_leader_or_character"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Both DON!! cards go to the same card."
+  },
+  "ST01-012": {
+   "fingerprint": "03dc4ecc79fc8509",
+   "status": "reviewed",
+   "keywords": [
+    "rush"
+   ],
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "require_don_attached_gte": 2,
+     "ops": [
+      {
+       "op": "deny_blocker",
+       "duration": "battle",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST01-013": {
+   "fingerprint": "e301aaf065d70078",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 1000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 1000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "ST01-014": {
+   "fingerprint": "9f00316d8bd96cca",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 1000,
+       "count": 1,
+       "optional": false,
+       "target_kind": "own_leader_or_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST01-015": {
+   "fingerprint": "2c4f031039b19b08",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "power_lte": 6000
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "activate_timing",
+       "timing": "on_play"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST01-016": {
+   "fingerprint": "b174f04ae3e0c41e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 0,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "trait_contains": "Straw Hat Crew",
+       "duration": "turn"
+      },
+      {
+       "op": "deny_blocker",
+       "duration": "turn",
+       "when_buffed_card_attacks": true,
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 3,
+       "require_blocker": true
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "The selection is a +0 buff so the Blocker lock follows that card. The [Trigger] K.O. is not 'up to', but a K.O. with no legal target does nothing."
+  },
+  "ST01-017": {
+   "fingerprint": "2c5d7394c1a7ce81",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "rest_self": true,
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 1000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "trait_contains": "Straw Hat Crew",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST02-001": {
+   "fingerprint": "1ed2b63a279c702c",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 3,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "set_character_active",
+       "target_kind": "leader",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST02-002": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST02-003": {
+   "fingerprint": "f908750a30bf3c9c",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_don_attached_gte": 1,
+     "require_chars_gte": 3,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 2000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_don_attached_gte": 1,
+     "require_chars_gte": 3,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 2000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ],
+   "notes": "This Character counts toward the 3."
+  },
+  "ST02-004": {
+   "fingerprint": "8ab506e84f0862e4",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ]
+  },
+  "ST02-005": {
+   "fingerprint": "eafd3f9ac6846970",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_rested",
+       "cost_lte": 3
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST02-006": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST02-007": {
+   "fingerprint": "024937fe113c4158",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "rest_self": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "Supernovas"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST02-008": {
+   "fingerprint": "40882e2b8674ce7e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 1,
+       "owner": "opponent",
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST02-009": {
+   "fingerprint": "a36c8e2eba54352d",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "set_character_active",
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_character",
+       "trait_contains": "Supernovas|Heart Pirates",
+       "cost_lte": 5
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST02-010": {
+   "fingerprint": "9e8d29e79dbcf467",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "on_battle_end_vs_char": true,
+     "once": true,
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "set_character_active",
+       "target_kind": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Set active at the end of that battle (not mid-battle); the result is the same unless it leaves the field."
+  },
+  "ST02-011": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST02-012": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST02-013": {
+   "fingerprint": "03a3c85c7fb5c2bf",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "end_of_your_turn",
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "set_character_active",
+       "target_kind": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST02-014": {
+   "fingerprint": "e6efef1a747374f9",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "require_don_attached_gte": 1,
+     "require_source_rested": true,
+     "ops": [
+      {
+       "op": "buff_all_own",
+       "amount": 1000,
+       "trait_contains": "Supernovas|Navy",
+       "include_leader": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST02-015": {
+   "fingerprint": "1ced4a9642e01ccb",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      },
+      {
+       "op": "active_don",
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "active_don",
+       "count": 2,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST02-016": {
+   "fingerprint": "c9cf5d7444ebdb2b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      },
+      {
+       "op": "active_don",
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST02-017": {
+   "fingerprint": "b5002256c9a56d6f",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "trait_contains": "Supernovas",
+       "cost_lte": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "[Trigger] plays a Supernovas Character; a card that cannot be played does nothing."
+  },
+  "ST03-001": {
+   "fingerprint": "5593b2cd3c2f0801",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 4,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "return_to_hand",
+       "count": 1,
+       "optional": true,
+       "target_kind": "any_character",
+       "cost_lte": 5
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST03-002": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST03-003": {
+   "fingerprint": "efa14166f2afb924",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_block",
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "return_to_bottom",
+       "count": 1,
+       "optional": true,
+       "target_kind": "any_character",
+       "cost_lte": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST03-004": {
+   "fingerprint": "be4970435107a013",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "add_from_trash",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "trait_contains": "The Seven Warlords of the Sea|Thriller Bark Pirates",
+       "cost_lte": 4,
+       "exclude_name": "Gecko Moria"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST03-005": {
+   "fingerprint": "5102cc5f7a22b59d",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "draw",
+       "count": 2
+      },
+      {
+       "op": "trash_hand",
+       "count": 2,
+       "owner": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST03-006": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST03-007": {
+   "fingerprint": "fbc1b2010715c3f7",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "require_don_attached_gte": 1,
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 2,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "deck",
+       "name_contains": "Pacifista",
+       "cost_lte": 4
+      },
+      {
+       "op": "shuffle_deck"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST03-008": {
+   "fingerprint": "8ab506e84f0862e4",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ]
+  },
+  "ST03-009": {
+   "fingerprint": "e8090c139a985299",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "return_to_hand",
+       "count": 1,
+       "optional": true,
+       "target_kind": "any_character",
+       "cost_lte": 7
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST03-010": {
+   "fingerprint": "3a2204eac9d999bf",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "look_deck",
+       "count": 3,
+       "position": "top_or_bottom"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST03-011": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST03-012": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST03-013": {
+   "fingerprint": "7a90b972733273cb",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST03-014": {
+   "fingerprint": "a474d62ee61ff686",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "return_to_hand",
+       "count": 1,
+       "optional": true,
+       "target_kind": "any_character",
+       "cost_lte": 3
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST03-015": {
+   "fingerprint": "6a9984688a481450",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "return_to_hand",
+       "count": 1,
+       "optional": true,
+       "target_kind": "any_character",
+       "cost_lte": 7
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "activate_timing",
+       "timing": "on_play"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST03-016": {
+   "fingerprint": "802aac4d8c907095",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "return_to_hand",
+       "count": 1,
+       "optional": true,
+       "target_kind": "any_character",
+       "cost_lte": 3
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "activate_timing",
+       "timing": "counter_event"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST03-017": {
+   "fingerprint": "6ea6d960a19093d1",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      },
+      {
+       "op": "draw",
+       "count": 1,
+       "require_hand_lte": 3
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST04-001": {
+   "fingerprint": "1644496124551b18",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 7,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "trash_life",
+       "count": 1,
+       "position": "top",
+       "owner": "opponent",
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "The opponent's top Life card is trashed."
+  },
+  "ST04-002": {
+   "fingerprint": "c99553f3cf67de0c",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "name_contains": "Page One",
+       "cost_lte": 4
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST04-003": {
+   "fingerprint": "b57f681ec956a3f1",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 5,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 6
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST04-004": {
+   "fingerprint": "1268d820def6beab",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 4
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST04-005": {
+   "fingerprint": "61fc824c24780921",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "draw",
+       "count": 2
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST04-006": {
+   "fingerprint": "4f148f3f54ae594b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST04-007": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST04-008": {
+   "fingerprint": "9459a4d5a23df5ed",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST04-009": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST04-010": {
+   "fingerprint": "4d4202901509270b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 3
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST04-011": {
+   "fingerprint": "8ab506e84f0862e4",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ]
+  },
+  "ST04-012": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST04-013": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST04-014": {
+   "fingerprint": "00b96e1a821f3b9b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "activate_timing",
+       "timing": "on_play"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST04-015": {
+   "fingerprint": "b9222db5e4626398",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 6
+      },
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST04-016": {
+   "fingerprint": "5ba57db20ba9e32f",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "buff",
+       "amount": 4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST04-017": {
+   "fingerprint": "4d793aad5e3fc2f8",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "rest_self": true,
+     "ops": [
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true,
+       "as_rested": true,
+       "require_leader_trait": "Animal Kingdom Pirates"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "The Stage can be rested without the Leader condition; nothing happens then."
+  },
+  "ST05-001": {
+   "fingerprint": "4ecfebe3f7aa95ef",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 3,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "buff",
+       "amount": 2000,
+       "all": true,
+       "target_kind": "own_character",
+       "trait_contains": "FILM",
+       "duration": "turn",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST05-002": {
+   "fingerprint": "55d658de68dbce30",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true,
+       "as_rested": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST05-003": {
+   "fingerprint": "8ab506e84f0862e4",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ]
+  },
+  "ST05-004": {
+   "fingerprint": "66b967c347b043a4",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_block",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 5
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST05-005": {
+   "fingerprint": "9cc60cacb86d7494",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_character",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self",
+       "trait_contains": "FILM"
+      },
+      {
+       "op": "gain_don",
+       "count": 2,
+       "optional": false,
+       "as_rested": true,
+       "require_don_field_deficit_gte": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "The cost can be paid without the DON!! condition; nothing happens then."
+  },
+  "ST05-006": {
+   "fingerprint": "f3180edadcb0040a",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 2,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "draw",
+       "count": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST05-007": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST05-008": {
+   "fingerprint": "fbd33885be332fe9",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_don_field_gte": 8,
+     "ops": [
+      {
+       "op": "cannot_be_ko",
+       "target_kind": "self",
+       "battle_only": true,
+       "optional": false
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_don_field_gte": 8,
+     "ops": [
+      {
+       "op": "cannot_be_ko",
+       "target_kind": "self",
+       "battle_only": true,
+       "optional": false
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "ST05-009": {
+   "fingerprint": "38b47a1a2626c076",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST05-010": {
+   "fingerprint": "62116e405df021cb",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_battling_char_attribute": "Strike",
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_battling_char_attribute": "Strike",
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 3000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "buff_self",
+       "amount": 2000,
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "The +3000 is modelled for the battle against the <Strike> Character; the card says it lasts the rest of the turn."
+  },
+  "ST05-011": {
+   "fingerprint": "a5baae25415912a0",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 4,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "rest_character",
+       "count": 2,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 6
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "double_attack",
+       "target_kind": "self",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST05-012": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST05-013": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST05-014": {
+   "fingerprint": "740c27d2b79ad8a6",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "exclude_name": "Buena Festa",
+       "trait_contains": "FILM"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST05-015": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST05-016": {
+   "fingerprint": "1fc37ae438fab58f",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 2,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 5
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST05-017": {
+   "fingerprint": "343e83d5621236de",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle",
+       "trait_contains": "FILM"
+      },
+      {
+       "op": "cannot_be_ko",
+       "target_kind": "own_character",
+       "battle_only": true,
+       "duration": "turn",
+       "same_target_as_buffed": true,
+       "optional": false
+      },
+      {
+       "op": "cannot_be_ko",
+       "target_kind": "own_character",
+       "same_target_as_buffed": true,
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Protection covers battle and the opponent's effects for the rest of the turn."
+  },
+  "ST06-001": {
+   "fingerprint": "9d987957d8437eb5",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 3,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_eq": 0
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST06-002": {
+   "fingerprint": "7eea312f3f4c24f7",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_eq": 0
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST06-003": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST06-004": {
+   "fingerprint": "24fe64e509bc2833",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "cannot_be_ko",
+       "target_kind": "self",
+       "any_source": true,
+       "optional": false
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "cannot_be_ko",
+       "target_kind": "self",
+       "any_source": true,
+       "optional": false
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "require_don_attached_gte": 1,
+     "require_field_char_cost_eq": 0,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "double_attack",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_don_attached_gte": 1,
+     "require_field_char_cost_eq": 0,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "double_attack",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ],
+   "notes": "Effects of your own cards cannot K.O. it either."
+  },
+  "ST06-005": {
+   "fingerprint": "59dd939f39eb550b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "ops": [
+      {
+       "op": "reduce_cost",
+       "amount": -4,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST06-006": {
+   "fingerprint": "b4287455842a70f3",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "rest_self": true,
+     "ops": [
+      {
+       "op": "reduce_cost",
+       "amount": -2,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST06-007": {
+   "fingerprint": "8ab506e84f0862e4",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ]
+  },
+  "ST06-008": {
+   "fingerprint": "986d3f3978e20d4c",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "reduce_cost",
+       "amount": -4,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST06-009": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST06-010": {
+   "fingerprint": "ffb2b08311f6a11b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "reduce_cost",
+       "amount": -3,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST06-011": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST06-012": {
+   "fingerprint": "ff155447e487cf54",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "rest_character",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 4
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST06-013": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST06-014": {
+   "fingerprint": "9a55ebdf376da55c",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_active",
+       "cost_lte": 3
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 4
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST06-015": {
+   "fingerprint": "e56c14eae243ec63",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "reduce_cost",
+       "amount": -2,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "opponent",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST06-016": {
+   "fingerprint": "76dfdfa13782f75f",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "cannot_be_ko",
+       "target_kind": "own_character",
+       "all": true,
+       "battle_only": true,
+       "duration": "turn",
+       "optional": false
+      },
+      {
+       "op": "cannot_be_ko",
+       "target_kind": "own_character",
+       "all": true,
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Covers the Characters on the field when it resolves, against battle and the opponent's effects."
+  },
+  "ST06-017": {
+   "fingerprint": "bdf56eb5739bd6f0",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "reduce_cost",
+       "amount": -1,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "rest_self": true,
+     "ops": [
+      {
+       "op": "reduce_cost",
+       "amount": -1,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn",
+       "require_leader_trait": "Navy"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST07-001": {
+   "fingerprint": "77f84314cf8e650f",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "require_don_attached_gte": 2,
+     "optional": true,
+     "ops": [
+      {
+       "op": "life_to_hand",
+       "count": 1,
+       "position": "top_or_bottom",
+       "owner": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "hand_to_life",
+       "count": 1,
+       "optional": true,
+       "position": "top",
+       "require_life_lte": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST07-002": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST07-003": {
+   "fingerprint": "8b746c9e2db124c2",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "reorder_life",
+       "owner": "self_or_opponent",
+       "look_top": true,
+       "count": 1,
+       "optional": true
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "turn",
+       "require_life_less_than_opponent": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST07-004": {
+   "fingerprint": "957ff8400581153b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "require_don_attached_gte": 1,
+     "optional": true,
+     "ops": [
+      {
+       "op": "life_to_hand",
+       "count": 1,
+       "position": "top_or_bottom",
+       "owner": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "banish",
+       "target_kind": "self",
+       "duration": "battle"
+      },
+      {
+       "op": "buff_self",
+       "amount": 1000,
+       "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST07-005": {
+   "fingerprint": "04d15000c07895f2",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "require_don_attached_gte": 1,
+     "optional": true,
+     "ops": [
+      {
+       "op": "life_to_hand",
+       "count": 1,
+       "position": "top_or_bottom",
+       "owner": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "add_life",
+       "count": 1,
+       "optional": true,
+       "position": "top"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST07-006": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST07-007": {
+   "fingerprint": "7a90b972733273cb",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST07-008": {
+   "fingerprint": "e750857354feb732",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "reorder_life",
+       "owner": "self_or_opponent",
+       "look_top": true,
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST07-009": {
+   "fingerprint": "96f0573912194716",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_character",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "life_to_hand",
+       "count": 1,
+       "position": "top_or_bottom",
+       "owner": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 3
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST07-010": {
+   "fingerprint": "2abaedd154f4d683",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "choose_one",
+       "chooser": "opponent",
+       "optional": false,
+       "options": [
+        {
+         "id": "life",
+         "label": "Trash 1 card from the top of your Life cards",
+         "ops": [
+          {
+           "op": "trash_life",
+           "count": 1,
+           "position": "top",
+           "owner": "opponent",
+           "optional": false
+          }
+         ]
+        },
+        {
+         "id": "add",
+         "label": "Your opponent adds 1 card from the top of their deck to the top of their Life cards",
+         "ops": [
+          {
+           "op": "add_life",
+           "count": 1,
+           "optional": false,
+           "position": "top"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST07-011": {
+   "fingerprint": "34a1358bbdd6d2a8",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "rest_self": true,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "banish",
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "name_contains": "Charlotte Linlin",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST07-012": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST07-013": {
+   "fingerprint": "3742cd9d397684f2",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "rest_self": true,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "double_attack",
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "name_contains": "Charlotte Linlin",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST07-014": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST07-015": {
+   "fingerprint": "211808e454ae2caf",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "choose_one",
+       "chooser": "opponent",
+       "optional": false,
+       "options": [
+        {
+         "id": "life",
+         "label": "Trash 1 card from the top of your Life cards",
+         "ops": [
+          {
+           "op": "trash_life",
+           "count": 1,
+           "position": "top",
+           "owner": "opponent",
+           "optional": false
+          }
+         ]
+        },
+        {
+         "id": "add",
+         "label": "Your opponent adds 1 card from the top of their deck to the top of their Life cards",
+         "ops": [
+          {
+           "op": "add_life",
+           "count": 1,
+           "optional": false,
+           "position": "top"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "activate_timing",
+       "timing": "on_play"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST07-016": {
+   "fingerprint": "7c6ec6e374462722",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "reorder_life",
+       "owner": "self_or_opponent",
+       "look_top": true,
+       "count": 1,
+       "optional": true
+      },
+      {
+       "op": "buff",
+       "amount": 2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "reorder_life",
+       "owner": "self_or_opponent",
+       "look_top": true,
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST07-017": {
+   "fingerprint": "d717fd3a9dbc8f09",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "rest_self": true,
+     "ops": [
+      {
+       "op": "life_to_hand",
+       "count": 1,
+       "position": "top_or_bottom",
+       "owner": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "place_on_life",
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_character",
+       "cost_eq": 3,
+       "owner": "card_owner",
+       "position": "top",
+       "face": "up"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST08-001": {
+   "fingerprint": "0bd950162a1b3f08",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "on_any_ko": true,
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_rested": true,
+       "target_kind": "leader"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Either player's Character."
+  },
+  "ST08-002": {
+   "fingerprint": "082f160f86cf198b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "cannot_be_ko",
+       "target_kind": "self",
+       "battle_only": true,
+       "vs_leader_only": true,
+       "optional": false
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "cannot_be_ko",
+       "target_kind": "self",
+       "battle_only": true,
+       "vs_leader_only": true,
+       "optional": false
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "rest_self": true,
+     "ops": [
+      {
+       "op": "reduce_cost",
+       "amount": -2,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST08-003": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST08-004": {
+   "fingerprint": "317576efd3f354d2",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "rest_self": true,
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST08-005": {
+   "fingerprint": "7518ed57b3407ebf",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "ko",
+       "all": true,
+       "target_kind": "any_character",
+       "cost_lte": 1,
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Both players' Characters."
+  },
+  "ST08-006": {
+   "fingerprint": "1f6f5b4bcba81817",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "reduce_cost",
+       "amount": -4,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST08-007": {
+   "fingerprint": "7a90b972733273cb",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "trash",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST08-008": {
+   "fingerprint": "969666b9640304f1",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "reduce_cost",
+       "amount": -2,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST08-009": {
+   "fingerprint": "6229590502c0d837",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_field_char_cost_eq": 0,
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Either player's Character."
+  },
+  "ST08-010": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST08-011": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST08-012": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST08-013": {
+   "fingerprint": "3ef98323f23cc9a8",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "on_battle_end_vs_char": true,
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "choose_one",
+       "chooser": "self",
+       "optional": false,
+       "options": [
+        {
+         "id": "ko",
+         "label": "K.O. the Character this Character battled, then K.O. this Character",
+         "ops": [
+          {
+           "op": "ko",
+           "count": 1,
+           "optional": false,
+           "target": "battled_opponent"
+          },
+          {
+           "op": "ko",
+           "count": 1,
+           "optional": false,
+           "target": "battled_self"
+          }
+         ]
+        },
+        {
+         "id": "skip",
+         "label": "Do not K.O.",
+         "ops": []
+        }
+       ]
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "on_battle_end_vs_char": true,
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "choose_one",
+       "chooser": "self",
+       "optional": false,
+       "options": [
+        {
+         "id": "ko",
+         "label": "K.O. the Character this Character battled, then K.O. this Character",
+         "ops": [
+          {
+           "op": "ko",
+           "count": 1,
+           "optional": false,
+           "target": "battled_opponent"
+          },
+          {
+           "op": "ko",
+           "count": 1,
+           "optional": false,
+           "target": "battled_self"
+          }
+         ]
+        },
+        {
+         "id": "skip",
+         "label": "Do not K.O.",
+         "ops": []
+        }
+       ]
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ],
+   "notes": "Works whether it attacked or was attacked. If that Character cannot be K.O.'d, this Character is still K.O.'d (simplified)."
+  },
+  "ST08-014": {
+   "fingerprint": "28acabe7d374da32",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "life_to_hand",
+       "count": 1,
+       "position": "top",
+       "owner": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "reduce_cost",
+       "amount": -7,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "add_from_trash",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "color": "black",
+       "cost_lte": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST08-015": {
+   "fingerprint": "a1b26d76f2199917",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 2
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST09-001": {
+   "fingerprint": "3d652ee8a58d8fd0",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "opponent_turn",
+     "require_don_attached_gte": 1,
+     "require_life_lte": 2,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 1000
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST09-002": {
+   "fingerprint": "1dec7cccc7a31f53",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 2
+      },
+      {
+       "op": "trigger_card_to_hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST09-003": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST09-004": {
+   "fingerprint": "50dffc0d05c060e0",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_don_attached_gte": 1,
+     "require_life_lte": 2,
+     "ops": [
+      {
+       "op": "cannot_be_ko",
+       "target_kind": "self",
+       "battle_only": true,
+       "optional": false
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_don_attached_gte": 1,
+     "require_life_lte": 2,
+     "ops": [
+      {
+       "op": "cannot_be_ko",
+       "target_kind": "self",
+       "battle_only": true,
+       "optional": false
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "ST09-005": {
+   "fingerprint": "9d5fb5ae75a1a335",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "double_attack",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "double_attack",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 2,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "add_life",
+       "count": 1,
+       "optional": true,
+       "position": "top"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST09-006": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST09-007": {
+   "fingerprint": "12bd8ae54886436c",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_block",
+     "optional": true,
+     "ops": [
+      {
+       "op": "life_to_hand",
+       "count": 1,
+       "position": "top_or_bottom",
+       "owner": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "buff_self",
+       "amount": 4000,
+       "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST09-008": {
+   "fingerprint": "bd710ffc5ad98f0f",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "require_don_attached_gte": 1,
+     "optional": true,
+     "ops": [
+      {
+       "op": "life_to_hand",
+       "count": 1,
+       "position": "top_or_bottom",
+       "owner": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "color": "yellow",
+       "trait_contains": "Land of Wano",
+       "cost_lte": 4
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST09-009": {
+   "fingerprint": "1e3864bd2762afe4",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 1
+      },
+      {
+       "op": "trigger_card_to_hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST09-010": {
+   "fingerprint": "72b597831517f501",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "once": true,
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "ko",
+       "target": "self",
+       "cost": "trash_life",
+       "life_position": "top_or_bottom",
+       "optional": true
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "once": true,
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "ko",
+       "target": "self",
+       "cost": "trash_life",
+       "life_position": "top_or_bottom",
+       "optional": true
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "ST09-011": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST09-012": {
+   "fingerprint": "b7791fd65a9cbcc7",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "optional": true,
+     "ops": [
+      {
+       "op": "life_to_hand",
+       "count": 1,
+       "position": "top_or_bottom",
+       "owner": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "buff_self",
+       "amount": 2000,
+       "duration": "until_opp_turn_end"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST09-013": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "ST09-014": {
+   "fingerprint": "e013cd925778c637",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "require_life_lte": 2,
+     "ops": [
+      {
+       "op": "buff",
+       "amount": -3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_leader_or_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 2,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "add_life",
+       "count": 1,
+       "optional": true,
+       "position": "top"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST09-015": {
+   "fingerprint": "762ffc2e48ac0a79",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      },
+      {
+       "op": "place_on_life",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 3,
+       "owner": "card_owner",
+       "position": "top_or_bottom",
+       "face": "up",
+       "require_life_lte": 2
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST10-001": {
+   "fingerprint": "ce840514d41475d7",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 3,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "return_to_bottom",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "power_lte": 3000
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "cost_lte": 4
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST10-002": {
+   "fingerprint": "1defc5cc696cde23",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "require_don_field_0_or_gte": 8,
+     "ops": [
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST10-003": {
+   "fingerprint": "bef323d8d40fd223",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "require_life_gte": 4,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": -1000
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "when_attacking",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "buff_self",
+       "amount": 2000,
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST10-004": {
+   "fingerprint": "75666ac15d569b44",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_opp_char_power_gte": 5000,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST10-005": {
+   "fingerprint": "2a59671275d0b70c",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "buff",
+       "amount": -2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST10-006": {
+   "fingerprint": "5a275367d71a61e8",
+   "status": "reviewed",
+   "keywords": [
+    "rush"
+   ],
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "on_opp_blocker": true,
+     "once": true,
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "power_lte": 8000
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST10-007": {
+   "fingerprint": "1a42be6f51214257",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_don_returned",
+     "once": true,
+     "require_your_turn": true,
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_rested",
+       "cost_lte": 3
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST10-008": {
+   "fingerprint": "e5ac2504b716fea6",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_don_field_lte": 3,
+     "ops": [
+      {
+       "op": "gain_don",
+       "count": 2,
+       "optional": true,
+       "as_rested": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST10-009": {
+   "fingerprint": "dd3a1f6875557079",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST10-010": {
+   "fingerprint": "64261bc51d54618c",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "trash_hand",
+       "count": 2,
+       "owner": "opponent",
+       "optional": false,
+       "chooser": "random",
+       "require_opp_hand_gte": 7
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "You choose from the opponent's face-down hand (modelled as random), as in the OP03-078 Q&A."
+  },
+  "ST10-011": {
+   "fingerprint": "5f86c32d6ffa4e2b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_don_returned",
+     "once": true,
+     "require_your_turn": true,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 2000,
+       "duration": "until_opp_turn_end"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST10-012": {
+   "fingerprint": "ccb84bc55bb06175",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_don_field_deficit_gte": 1,
+     "ops": [
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true,
+       "as_rested": true
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "when_attacking",
+     "require_don_field_deficit_gte": 1,
+     "ops": [
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true,
+       "as_rested": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST10-013": {
+   "fingerprint": "17c4247848ad147e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "buff",
+       "amount": 1000,
+       "target_kind": "leader",
+       "duration": "until_opp_turn_end",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "when_attacking",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "buff",
+       "amount": 1000,
+       "target_kind": "leader",
+       "duration": "until_opp_turn_end",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST10-014": {
+   "fingerprint": "de430861fa47a92d",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_don_returned",
+     "once": true,
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST10-015": {
+   "fingerprint": "7f3257b8c1a0b746",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "power_lte": 2000
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST10-016": {
+   "fingerprint": "3fc8a62a8d274453",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "power_lte": 7000
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 1000,
+       "target_kind": "leader",
+       "duration": "until_own_next_turn_end",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST10-017": {
+   "fingerprint": "5b940d0131ac29d5",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 2
+      },
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true,
+       "as_rested": true
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  }
+ }
+}

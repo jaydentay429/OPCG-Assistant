@@ -1,0 +1,1743 @@
+{
+ "set": "EB-02",
+ "source": "Official card text (en.onepiece-cardgame.com card list). Each reviewed card has a runtime test in battle/tests/scripts/.",
+ "cards": {
+  "EB02-001": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "EB02-002": {
+   "fingerprint": "f495d02522745306",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "rest_self": true,
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_character",
+       "duration": "turn",
+       "trait_contains": "Revolutionary Army",
+       "exclude_name": "Sabo"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-003": {
+   "fingerprint": "ba2976171120e4ed",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "opponent_turn",
+     "require_don_attached_gte": 2,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 2000
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "require_leader_trait": "Straw Hat Crew",
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_rested": true,
+       "target_kind": "own_leader_or_character"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-004": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "EB02-005": {
+   "fingerprint": "a2539da8e7493cc9",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 2000
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "opponent_turn",
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": -2000
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-006": {
+   "fingerprint": "0a3882426aee468b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "require_leader_name_or_trait": true,
+     "require_leader_name": "Portgas.D.Ace",
+     "require_leader_trait": "Land of Wano",
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_rested": true,
+       "target_kind": "leader"
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: Rush also needs the Leader condition."
+  },
+  "EB02-007": {
+   "fingerprint": "dc8d4be651837ff9",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 1000,
+       "count": 3,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "turn"
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "power_lte": 3000
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "power_lte": 4000
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-008": {
+   "fingerprint": "c2da55d898b6d2d7",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 4,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "cost_gte": 4
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "activate_timing",
+       "timing": "on_play"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-009": {
+   "fingerprint": "23fd6b297b32de82",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "rest_self": true,
+     "ops": [
+      {
+       "op": "move_given_don",
+       "optional": true,
+       "trait_contains": "Straw Hat Crew"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-010": {
+   "fingerprint": "b205e3627763f1b1",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 2,
+       "as_cost": true,
+       "owner": "self",
+       "optional": true
+      },
+      {
+       "op": "active_don",
+       "count": 2,
+       "optional": true,
+       "require_only_own_chars_trait": "Straw Hat Crew"
+      },
+      {
+       "op": "buff",
+       "amount": 1000,
+       "target_kind": "leader",
+       "duration": "until_opp_turn_end",
+       "optional": false,
+       "require_only_own_chars_trait": "Straw Hat Crew"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: with no Characters, the 2 DON!! are still returned and nothing else happens."
+  },
+  "EB02-011": {
+   "fingerprint": "ee1cbe1f63f14a61",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "Fish-Man|East Blue",
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_rested": true,
+       "target_kind": "leader"
+      },
+      {
+       "op": "deny_rest",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 5,
+       "duration": "until_opp_turn_end"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: both parts need the Leader condition."
+  },
+  "EB02-012": {
+   "fingerprint": "324d1f73990d73ab",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_own_name_on_field": "Sarfunkel",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_own_name_on_field": "Sarfunkel",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-013": {
+   "fingerprint": "43906bf2d5b65784",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_don_field_gte": 3,
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 7,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "name_contains": "Zou"
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "stage",
+       "name_contains": "Zou",
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-014": {
+   "fingerprint": "da4d7303af1ff123",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "name_contains": "Gaimon"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-015": {
+   "fingerprint": "7c749f4a9b3bc459",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "skip_untap",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character_rested"
+      },
+      {
+       "op": "active_don",
+       "count": 1,
+       "optional": true,
+       "at_end_of_turn": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-016": {
+   "fingerprint": "279c7e4c0ee89129",
+   "status": "reviewed",
+   "also_named": [
+    "Tony Tony.Chopper"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "trait_contains": "Animal",
+       "cost_lte": 3
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-017": {
+   "fingerprint": "64fea9b628208793",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "exclude_name": "Nami",
+       "trait_contains": "Straw Hat Crew"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-018": {
+   "fingerprint": "a144abb5d4ab13ab",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_no_other_name": "Buggy",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "double_attack",
+       "count": 1,
+       "optional": true,
+       "target_kind": "leader",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 4,
+       "target_kind": "opponent_character_active"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-019": {
+   "fingerprint": "c9cd40a0b526d31f",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "require_opp_chars_count_gte": 2,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "rush_character",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "require_leader_trait": "Straw Hat Crew",
+     "ops": [
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 4,
+       "target_kind": "opponent_character_active"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-020": {
+   "fingerprint": "c2da55d898b6d2d7",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 4,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "cost_gte": 4
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "activate_timing",
+       "timing": "on_play"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-021": {
+   "fingerprint": "7630bf2ad58f80dc",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 6000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_character",
+       "trait_contains": "Straw Hat Crew",
+       "duration": "turn"
+      },
+      {
+       "op": "skip_untap",
+       "target_kind": "own_character",
+       "same_target_as_prior": true,
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "rest_character",
+       "count": 1,
+       "optional": true,
+       "cost_lte": 4,
+       "target_kind": "opponent_character_active"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-022": {
+   "fingerprint": "ae7ac38518a26a83",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_chars_power_count_lte": 2,
+     "require_chars_power_count_threshold": 5000,
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "power_lte": 6000,
+       "require_no_effect": true
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: this Usopp counts toward the 2."
+  },
+  "EB02-023": {
+   "fingerprint": "b802812845d1e203",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "once": true,
+     "trigger_on": "opp_char_returned_to_hand",
+     "ops": [
+      {
+       "op": "look_deck",
+       "count": 3,
+       "position": "top_or_bottom"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-024": {
+   "fingerprint": "bdcca48b9653c23f",
+   "status": "reviewed",
+   "also_named": [
+    "Usopp"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 2
+      },
+      {
+       "op": "hand_to_deck",
+       "count": 2,
+       "position": "bottom",
+       "optional": false
+      },
+      {
+       "op": "return_to_hand",
+       "count": 1,
+       "optional": true,
+       "target_kind": "any_character",
+       "cost_lte": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-025": {
+   "fingerprint": "0026cdb3662c1c93",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "rest_self": true,
+     "require_leader_name": "Donquixote Rosinante",
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self",
+       "optional": true
+      },
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "play",
+       "reveal_adds": false,
+       "card_type": "character",
+       "cost_lte": 2,
+       "as_rested": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-026": {
+   "fingerprint": "8a7257dd2bb0f5b2",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_multicolor": true,
+     "require_hand_lte": 5,
+     "ops": [
+      {
+       "op": "draw",
+       "count": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-027": {
+   "fingerprint": "9ac3529c90372924",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "return_to_bottom",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "power_lte": 1000
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-028": {
+   "fingerprint": "6e365e10efeced8f",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "~Whitebeard Pirates",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "card_type": "character",
+       "cost_eq": 2
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "cost_eq": 2,
+       "as_rested": true
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: needs a Leader whose type includes Whitebeard Pirates."
+  },
+  "EB02-029": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "EB02-030": {
+   "fingerprint": "de3c552788baed83",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "replace_battle_ko"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: only Characters on the field when this resolves are covered."
+  },
+  "EB02-031": {
+   "fingerprint": "c2da55d898b6d2d7",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 4,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "cost_gte": 4
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "activate_timing",
+       "timing": "on_play"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-032": {
+   "fingerprint": "24344f29812541b6",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_don_field_gte": 3,
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 7,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "name_contains": "Galley-La Company"
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "stage",
+       "name_contains": "Galley-La Company",
+       "from_zone": "hand"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-033": {
+   "fingerprint": "b98c1d2209dd1c6b",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_own_name_on_field": "Merry Go",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_own_name_on_field": "Merry Go",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-034": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "EB02-035": {
+   "fingerprint": "94db1e59587c1206",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_don_returned",
+     "once": true,
+     "require_your_turn": true,
+     "on_return_don_from_field_gte": 2,
+     "ops": [
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_play",
+     "require_don_field_deficit_gte": 0,
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: 2 or more DON!! must be returned at the same time."
+  },
+  "EB02-036": {
+   "fingerprint": "d7dfe07db21ade6c",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "Straw Hat Crew"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-037": {
+   "fingerprint": "b0c379331dba9037",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "Straw Hat Crew",
+     "require_don_field_deficit_gte": 0,
+     "ops": [
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true,
+       "as_rested": true
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "when_attacking",
+     "require_leader_trait": "Straw Hat Crew",
+     "require_don_field_deficit_gte": 0,
+     "ops": [
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true,
+       "as_rested": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-038": {
+   "fingerprint": "a2ab018673c79e41",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "trait_contains": "Impel Down",
+       "cost_lte": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-039": {
+   "fingerprint": "b82fa7f35adf2348",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self",
+       "trait_contains": "GERMA 66",
+       "card_type": "character",
+       "power_lte": 4000
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "trash",
+       "base_power_gte": 5000,
+       "base_power_lte": 7000,
+       "same_name_as_trashed": true,
+       "require_don_field_deficit_gte": 0
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-040": {
+   "fingerprint": "c2da55d898b6d2d7",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 4,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "cost_gte": 4
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "activate_timing",
+       "timing": "on_play"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-041": {
+   "fingerprint": "262b3f59c43beeab",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "Straw Hat Crew",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "rest_self": true,
+     "require_don_field_deficit_gte": 0,
+     "ops": [
+      {
+       "op": "grant_cost",
+       "amount": 2,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_character",
+       "trait_contains": "Straw Hat Crew",
+       "duration": "until_opp_turn_end"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-042": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "EB02-043": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
+  "EB02-044": {
+   "fingerprint": "0d05d79509546608",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "trash",
+       "trait_contains": "Navy",
+       "color": "black",
+       "cost_lte": 4,
+       "as_rested": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-045": {
+   "fingerprint": "9e9bc997d7986761",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_to_bottom",
+       "count": 2,
+       "owner": "self",
+       "card_type": "any",
+       "as_cost": true
+      },
+      {
+       "op": "choose_one",
+       "chooser": "self",
+       "options": [
+        {
+         "id": "draw",
+         "label": "Draw 1 card",
+         "ops": [
+          {
+           "op": "draw",
+           "count": 1
+          }
+         ]
+        },
+        {
+         "id": "trash",
+         "label": "If your opponent has 5 or more cards in hand, they trash 1",
+         "ops": [
+          {
+           "op": "trash_hand",
+           "count": 1,
+           "owner": "opponent",
+           "optional": false,
+           "require_opp_hand_gte": 5
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-046": {
+   "fingerprint": "796f98ff78328269",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "trash_deck_top",
+       "count": 2
+      },
+      {
+       "op": "reduce_cost",
+       "amount": -1,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-047": {
+   "fingerprint": "f152d6a8fe7161a5",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "trash",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "trash",
+       "trait_contains": "~CP",
+       "cost_lte": 5,
+       "exclude_name": "Blueno"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-048": {
+   "fingerprint": "328c059298f6e5fb",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "add_from_trash",
+       "count": 1,
+       "optional": true,
+       "name_contains": "Laboon",
+       "destination": "hand"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "name_contains": "Laboon",
+       "cost_lte": 4
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-049": {
+   "fingerprint": "b8abbba99bbb1d5d",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 2,
+       "optional": true,
+       "from_rested": true,
+       "target_kind": "leader"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "rest_self": true,
+     "require_leader_name": "Monkey.D.Garp",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-050": {
+   "fingerprint": "c2da55d898b6d2d7",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 4,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "cost_gte": 4
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "activate_timing",
+       "timing": "on_play"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-051": {
+   "fingerprint": "6143a03aaf62c7d6",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "choose_one",
+       "chooser": "self",
+       "options": [
+        {
+         "id": "ko",
+         "label": "K.O. up to 1 opponent Character with cost 2 or less",
+         "ops": [
+          {
+           "op": "ko",
+           "count": 1,
+           "optional": true,
+           "target_kind": "opponent_character",
+           "cost_lte": 2
+          }
+         ]
+        },
+        {
+         "id": "cost",
+         "label": "Give up to 1 opponent Character -4 cost this turn",
+         "ops": [
+          {
+           "op": "reduce_cost",
+           "amount": -4,
+           "count": 1,
+           "optional": true,
+           "target_kind": "opponent_character",
+           "duration": "turn"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-052": {
+   "fingerprint": "311995571b762c0c",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_leader_trait": "Sky Island",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_leader_trait": "Sky Island",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    },
+    {
+     "timing": "when_attacking",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "buff_self",
+       "amount": 1000,
+       "duration": "turn",
+       "require_life_lte": 1
+      },
+      {
+       "op": "add_life",
+       "count": 1,
+       "optional": true,
+       "position": "top",
+       "require_life_lte": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: the +1000 only happens when the Life condition is met (checked before adding Life)."
+  },
+  "EB02-053": {
+   "fingerprint": "ad98afee44ac3b5d",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "reorder_life",
+       "owner": "self_or_opponent",
+       "look_top": true,
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "reorder_life",
+       "owner": "self_or_opponent",
+       "look_top": true,
+       "count": 1,
+       "optional": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-054": {
+   "fingerprint": "7a23d04804009e9f",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_life_lte": 2,
+     "ops": [
+      {
+       "op": "draw",
+       "count": 2
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-055": {
+   "fingerprint": "97b308ee0bacd318",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "trigger",
+     "require_leader_trait": "Fish-Man|Merfolk",
+     "require_life_lte": 2,
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "self_card": true,
+       "from_zone": "hand",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: the Life count does not include this card."
+  },
+  "EB02-056": {
+   "fingerprint": "d9c40ef5af9f18cb",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "play",
+       "reveal_adds": false,
+       "card_type": "character",
+       "cost_lte": 5,
+       "exclude_name": "Vegapunk",
+       "trait_contains": "Scientist"
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "self",
+       "optional": false,
+       "require_opp_chars_count_lte": 2
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-057": {
+   "fingerprint": "62f2608bb0ce2c5f",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "when_attacking",
+     "optional": true,
+     "ops": [
+      {
+       "op": "life_to_hand",
+       "count": 1,
+       "position": "top_or_bottom",
+       "as_cost": true,
+       "owner": "self",
+       "optional": true
+      },
+      {
+       "op": "place_on_life",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 3,
+       "owner": "card_owner",
+       "position": "top_or_bottom",
+       "face": "up"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-058": {
+   "fingerprint": "c2da55d898b6d2d7",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 4,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "cost_gte": 4
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "activate_timing",
+       "timing": "on_play"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-059": {
+   "fingerprint": "4d8e2af085e33c68",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 1000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "color": "yellow",
+       "trait_contains": "Straw Hat Crew",
+       "name_contains": "Sanji",
+       "name_or_trait": true,
+       "cost_lte": 5,
+       "require_life_lte": 1
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: a [Sanji] must also be yellow."
+  },
+  "EB02-060": {
+   "fingerprint": "92d243b8c3854ea6",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "rest_self": true,
+     "ops": [
+      {
+       "op": "flip_life",
+       "face": "up",
+       "position": "top",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "buff",
+       "amount": 1000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_character",
+       "trait_contains": "Straw Hat Crew",
+       "duration": "until_opp_turn_end"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "EB02-061": {
+   "fingerprint": "53aa0d27ed46d243",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "your_turn",
+     "require_leader_multicolor": true,
+     "require_opp_don_field_gte": 5,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "when_attacking",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_don",
+       "count": 2,
+       "as_cost": true,
+       "owner": "self",
+       "active_only": true,
+       "optional": true
+      },
+      {
+       "op": "set_character_active",
+       "target_kind": "self",
+       "optional": false
+      },
+      {
+       "op": "life_to_hand",
+       "count": 1,
+       "position": "top",
+       "owner": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: if the opponent drops below 5 DON!!, this Character can no longer attack via Rush."
+  }
+ }
+}

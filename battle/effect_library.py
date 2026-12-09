@@ -31,6 +31,7 @@ from battle.effects import (
     parse_trigger_ops,
 )
 from battle.state import MatchState, PendingEffect, new_iid
+from battle.card_scripts import script_entry, scripts_mode
 
 CatalogFn = Callable[[str], dict[str, Any]]
 LlmFn = Callable[[str], str] | None
@@ -186,6 +187,8 @@ def get_card_entry(card_id: str) -> dict[str, Any]:
     Parallel art ids (``-P1`` / ``-P2`` / ``-R1``) with no runnable abilities inherit
     the base card's compiled effects. Variant-specific overrides still win.
     """
+    if scripts_mode():
+        return script_entry(card_id)
     ensure_loaded()
     with _lock:
         entry = _get_card_entry_exact(card_id)
@@ -669,6 +672,12 @@ def static_power_abilities(card_id: str, info: dict[str, Any] | None = None) -> 
             # Only self power buffs
             if not any(o.get("op") == "buff_self" for o in (ability.get("ops") or [])):
                 continue
+            # Event watchers on your_turn (opponent's Blocker, …) are one-shot, not continuous (OP15-119).
+            if any(ability.get(k) for k in ("on_opp_blocker", "on_opp_blocker_or_event", "on_own_play_character",
+                                             "on_opp_play_character", "on_life_leave", "on_opp_ko", "on_any_ko", "on_battle_end_vs_char", "trigger_on")):
+                continue
+            if any(o.get("per_revealed_cost") for o in (ability.get("ops") or [])):
+                continue
             key = (
                 ability.get("timing"),
                 ability.get("require_don_attached_gte"),
@@ -694,7 +703,7 @@ def static_power_abilities(card_id: str, info: dict[str, Any] | None = None) -> 
             out.append(ability)
     if out:
         return out
-    if info is None:
+    if info is None or scripts_mode():
         return []
     templated = parse_don_static_power(info)
     if templated and ability_is_runnable(templated):
@@ -723,7 +732,7 @@ def continuous_base_power_abilities(card_id: str, info: dict[str, Any] | None = 
             out.append(ability)
     if out:
         return out
-    if info is None:
+    if info is None or scripts_mode():
         return []
     from battle.effects import parse_continuous_base_power_copy
 
@@ -745,7 +754,7 @@ def static_cost_abilities(card_id: str, info: dict[str, Any] | None = None) -> l
         out.append(ability)
     if out:
         return out
-    if info is None:
+    if info is None or scripts_mode():
         return []
     from battle.effects import parse_static_opp_cost_reduce
 
@@ -767,7 +776,7 @@ def hand_cost_abilities(card_id: str, info: dict[str, Any] | None = None) -> lis
         out.append(ability)
     if out:
         return out
-    if info is None:
+    if info is None or scripts_mode():
         return []
     from battle.effects import parse_board_hand_cost_aura, parse_hand_cost_reduce
 
@@ -800,6 +809,9 @@ def _annotate_ops(ops: list[dict[str, Any]], card_id: str, source_iid: str, summ
 
 def _from_templates(card_id: str, timing: str, info: dict[str, Any]) -> dict[str, Any] | None:
     """Deterministic parsers → ability-shaped dict."""
+    if scripts_mode():
+        # Script mode never guesses effects from card text.
+        return None
     if timing == "on_play":
         blob = effect_blob(info)
         # Never invent On Play from Activate: Main / Trigger / When Attacking-only text
@@ -1516,6 +1528,9 @@ def ability_needs_confirm(ability: dict[str, Any] | None, info: dict[str, Any] |
         for o in ability.get("ops") or []:
             if isinstance(o, dict) and o.get("op") == "return_don" and o.get("as_cost"):
                 return True
+    if scripts_mode():
+        # Scripts say "optional": true where the card says "you may"; no text guessing.
+        return False
     summary = str(ability.get("summary") or "")
     if re.search(
         r"可以發動|可以发动|this effect can be activated|you may activate|you may trash|may trash self",
@@ -1639,10 +1654,20 @@ def resolve_ability(
     # Negation gates
     if timing == "on_play" and player.negate_on_play:
         return None
-    try:
-        from battle.engine import inst_effects_negated
+    if timing == "on_play":
+        from battle import card_scripts as _cs_mod
+        from battle.engine import on_play_negated
 
-        if inst_effects_negated(player, source_iid):
+        if _cs_mod.scripts_mode() and on_play_negated(state, seat):
+            return None
+    from battle.engine import inst_effects_negated
+
+    if inst_effects_negated(player, source_iid):
+        return None
+    try:
+        from battle.engine import negated_by_own_aura
+
+        if catalog is not None and negated_by_own_aura(state, seat, source_iid, catalog):
             return None
     except Exception:
         if source_iid == "leader" and player.leader_effects_negated:
@@ -1651,6 +1676,14 @@ def resolve_ability(
             inst_neg = next((c for c in player.characters if c.iid == source_iid), None)
             if inst_neg and inst_neg.effects_negated:
                 return None
+
+    def _left_don(iid: str) -> int:
+        """DON!! that was given to a Character that has just left the field (its [On K.O.])."""
+        for holder in (state, player):
+            left = getattr(holder, "_left_don", None)
+            if isinstance(left, dict) and iid in left:
+                return int(left[iid] or 0)
+        return 0
 
     def _leader_trait_ok(ability: dict[str, Any]) -> bool:
         trait = str(ability.get("require_leader_trait") or "").strip()
@@ -1675,7 +1708,7 @@ def resolve_ability(
                 don = int(state.player(seat).leader_don or 0)
             else:
                 inst = next((c for c in state.player(seat).characters if c.iid == source_iid), None)
-                don = int(inst.don_attached or 0) if inst else 0
+                don = int(inst.don_attached or 0) if inst else _left_don(source_iid)
             return _ability_board_conditions_ok(
                 state, seat, ability, catalog, don_attached=don, source_iid=source_iid
             )
@@ -1690,12 +1723,16 @@ def resolve_ability(
         if source_iid == "leader":
             return player.leader_don >= need
         inst = next((c for c in player.characters if c.iid == source_iid), None)
-        return bool(inst and inst.don_attached >= need)
+        if inst is None:
+            return _left_don(source_iid) >= need
+        return inst.don_attached >= need
 
     def _once_ok(ability: dict[str, Any]) -> bool:
         if not ability.get("once"):
             return True
         player = state.player(seat)
+        if ability.get("once_tag"):
+            return f"{source_iid}|{ability['once_tag']}" not in player.once_tags_used
         if source_iid == "leader":
             return not player.leader_once_used
         inst = next((c for c in player.characters if c.iid == source_iid), None)
@@ -1705,10 +1742,18 @@ def resolve_ability(
         return bool(stage is None or not stage.once_used)
 
     def _trigger_on_ok(ability: dict[str, Any]) -> bool:
+        # 「When this Character battles and K.O.'s your opponent's Character」is not its own [On K.O.] (OP04-086).
+        if ability.get("on_ko_caused_by_battle") or trigger_on == "caused_battle_ko":
+            return bool(ability.get("on_ko_caused_by_battle")) and trigger_on == "caused_battle_ko"
+        # "When this Character is K.O.'d by your opponent's effect" is not an [On K.O.].
+        if ability.get("on_ko_by_opponent_effect") or trigger_on == "ko_by_opponent_effect":
+            return bool(ability.get("on_ko_by_opponent_effect")) and trigger_on == "ko_by_opponent_effect"
         # self_rested abilities only fire when trigger_on="self_rested" is passed.
         want = str(ability.get("trigger_on") or "").strip().lower()
         if trigger_on == "self_rested":
             return want == "self_rested"
+        if trigger_on in {"rested_by_opp_char", "rested_by_opp_effect"}:
+            return want == trigger_on
         if trigger_on == "opp_blocker":
             return bool(ability.get("on_opp_blocker") or ability.get("on_opp_blocker_or_event"))
         if trigger_on == "opp_blocker_or_event":
@@ -1736,11 +1781,13 @@ def resolve_ability(
             return False
         if ability.get("on_own_trait_leave_or_ko") or ability.get("on_char_leave_by_own_effect"):
             return False
+        if ability.get("on_any_ko") or ability.get("on_battle_end_vs_char") or ability.get("pre_draw"):
+            return False
         if ability.get("on_opp_ko") or any(
             isinstance(o, dict) and o.get("on_opp_ko") for o in (ability.get("ops") or [])
         ):
             return False
-        return want != "self_rested"
+        return want not in {"self_rested", "rested_by_opp_char", "rested_by_opp_effect", "opp_char_returned_to_hand", "char_rested_by_own_effect"}
 
     # 1) Curated library / overrides — scan ALL abilities for this timing.
     # lookup_runnable_ability only returns the first; cards like OP15-119 pair a
@@ -1761,6 +1808,7 @@ def resolve_ability(
                 ops=ops,
                 uncertain=ability_needs_confirm(ability, info),
                 once=bool(ability.get("once")),
+                once_tag=str(ability.get("once_tag") or ""),
             )
     if lib_abilities:
         # Curated entry exists for this timing; do not fall through to templates.
@@ -1806,7 +1854,7 @@ def resolve_activate_spec(card_id: str, info: dict[str, Any]) -> dict[str, Any] 
     from battle.effect_schema import _copy_ability_gates
 
     ability = lookup_runnable_ability(card_id, "activate_main")
-    parsed = parse_activate_main(info)
+    parsed = None if scripts_mode() else parse_activate_main(info)
     if ability:
         out = {
             "cost_don": int(ability.get("cost_don") or (parsed or {}).get("cost_don") or 0),
@@ -1839,6 +1887,8 @@ def resolve_trigger_ops(card_id: str, info: dict[str, Any]) -> list[dict[str, An
     templated = _from_templates(card_id, "trigger", info)
     if templated:
         return list(templated.get("ops") or [])
+    if scripts_mode():
+        return []
     return parse_trigger_ops(info)
 
 

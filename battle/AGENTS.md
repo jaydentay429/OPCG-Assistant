@@ -12,7 +12,17 @@
 
 ## 效果数据
 
-人工覆盖写在 `index/card_effect_overrides.json`，由 `effect_library.py` 读取。用 `rg` 查单卡，不要整份打开。
+默认是脚本模式（环境变量 `BATTLE_EFFECT_SOURCE` 没设或设成 `scripts`）：
+
+- 每张卡的效果写在 `battle/card_scripts/<系列>.json`，由 `card_scripts.py` 读取。对局时不再解析卡面文字，也不读旧的覆盖和 `card_effects.json`。
+- 每条脚本带 `fingerprint`（官方英文卡面文字的指纹，没有英文就用繁中）。官方改了文字，指纹对不上，这张卡就不能放进卡组，直到有人重新核对。
+- 有文字的卡要有 `"status": "reviewed"` 的脚本才能进卡组；白板卡直接可用；`"unsupported"` 的卡在 `notes` 写原因，暂时挡下。平行卡（`-P1`、`-R1` 等）沿用本卡脚本。
+- 脚本在进程启动时读一次，之后不热重载，所以进行中的对局效果不会中途改变。卡表热重载（PR 83）不受影响。
+- 脚本用引擎现有的 timing 和 op 词汇。卡面写「可以」的地方用 `"optional": true`，不要靠文字猜。
+- 写法和流程：`python scripts/card_script_tool.py draft <卡号>` 看官方文字、指纹和旧版猜测（只作参考），脚本写在 `battle/card_scripts/src/<系列>.py`（共用写法在 `src/common.py`），用 `python scripts/build_card_scripts.py <系列>` 生成 JSON（会盖上当前官方文字的指纹）；写好后在 `battle/tests/scripts/test_script_<系列>_<颜色>.py` 加 `test_<卡号>_*` 运行测试。`test_card_scripts_valid.py` 会检查指纹、schema 有没有丢键、卡面每个【时机】都有对应脚本、每张 reviewed 卡都有测试。
+- 顺序：按发行从新到旧写（Jayden 2026-12-08 决定）。
+
+旧模式（`BATTLE_EFFECT_SOURCE=legacy`）保留原来的文字解析：人工覆盖写在 `index/card_effect_overrides.json`，由 `effect_library.py` 读取。用 `rg` 查单卡，不要整份打开。旧测试在 `battle/tests/conftest.py` 里固定跑旧模式，`battle/tests/scripts/` 下跑脚本模式。
 
 ## 测试
 
@@ -21,6 +31,7 @@
 ```bash
 python -m pytest battle/tests
 python -m pytest battle/tests/test_rules_checkpoints.py
+python -m pytest battle/tests/scripts   # 卡牌脚本
 ```
 
 改某张卡的效果后，跑对应的 `battle/tests/test_<id>.py`。改时机或规则处理点时，再跑 `test_rules_checkpoints.py`。根目录 `tests/` 测的是 API 和同步，不能代替这里的对局测试。

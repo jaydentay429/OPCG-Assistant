@@ -22,6 +22,8 @@ class CardInst:
     power_until_end: list[dict[str, Any]] = field(default_factory=list)
     don_attached: int = 0
     summoning_sick: bool = True
+    # Turn number this Character entered the field (-1 = unknown / set up by a test).
+    played_turn: int = -1
     keywords: list[str] = field(default_factory=list)
     # Keywords granted "during this turn" (cleared at turn end).
     turn_keywords: list[str] = field(default_factory=list)
@@ -38,6 +40,8 @@ class CardInst:
     # Battle-only K.O. shields that last until expire_seat's End Phase.
     # Entries: {expire_seat: int}
     battle_ko_shields: list[dict[str, Any]] = field(default_factory=list)
+    # cannot be K.O.'d by opponent's effects until an End Phase (OP10-070).
+    effect_ko_shields: list[dict[str, Any]] = field(default_factory=list)
     # Continuous / this-turn: cannot be rested by opponent effects.
     cannot_be_rested: bool = False
     # Broader: cannot leave field by opponent effects (bounce/bottom/trash/KO).
@@ -52,6 +56,8 @@ class CardInst:
     taunt: bool = False
     # This-turn cost modification (e.g. −10 cost from OP14-079).
     cost_mod: int = 0
+    # Cost changes lasting until a seat's End Phase. Entries: {amount: int, expire_seat: int}
+    cost_until_end: list[dict[str, Any]] = field(default_factory=list)
     # Attributes granted this turn / permanently (e.g. Slash from OP15-093).
     turn_attributes: list[str] = field(default_factory=list)
     granted_attributes: list[str] = field(default_factory=list)
@@ -107,6 +113,10 @@ class PlayerState:
     mulligan_done: bool = False
     # Leader 【每回合1次】 used this turn (Activate: Main, When Attacking, On Opponent's Attack, …)
     leader_once_used: bool = False
+    # 【每回合1次】abilities that keep their own once flag ("once_tag"), as "<source iid>|<tag>".
+    # 「your opponent rests 1 of their active DON!! cards at the start of their next Main Phase」(PRB02-005)
+    rest_don_at_main_start: int = 0
+    once_tags_used: list[str] = field(default_factory=list)
     # AI: Activate: Main sources skipped (declined optional cost) this turn — do not re-open.
     skipped_activate_iids: list[str] = field(default_factory=list)
     # This-turn: character/leader iids that may attack active (non-rested) Characters.
@@ -120,6 +130,9 @@ class PlayerState:
     hand_trashed_by_effect_this_turn: bool = False
     # True after a card left opponent Life this turn (P-120 hand-cost etc.).
     opp_life_left_this_turn: bool = False
+    opp_char_koed_this_turn: bool = False
+    # OP15-022: deck hit 0 this turn under a 「lose at end of turn」 rule.
+    deck_zero_this_turn: bool = False
     # This-turn: may trash 1 hand card instead of battle-KO for own Characters.
     replace_battle_ko: bool = False
     # This-turn: cannot add Life cards to hand via own effects / battle damage take.
@@ -161,6 +174,13 @@ class PlayerState:
     cannot_attack_opp_leader: bool = False
     # OP12-020-style: after Activate, untap Leader when it battles an opponent Character.
     untap_on_char_battle: bool = False
+    # OP12-020: this turn the Leader battled an opponent's Character (attacked one, or was blocked by one).
+    leader_battled_opp_char: bool = False
+    cannot_draw_by_effect: bool = False
+    # OP10-030: this turn, Character effects cannot set DON!! active (Leader/Stage/Event effects still can).
+    cannot_active_don_by_character: bool = False
+    # OP09-081: this player's [On Play] effects are negated until the listed End Phase ({"expire_seat": int}).
+    negate_on_play_until: list[dict[str, Any]] = field(default_factory=list)
     # Armed by Activate: Main — when you activate an Event this turn matching cost_gte, draw.
     # Entries: {cost_gte: int, count: int, source_iid?: str}
     draw_on_event_rules: list[dict[str, Any]] = field(default_factory=list)
@@ -214,6 +234,8 @@ class PendingTrigger:
     remaining_hits: int = 0
     banish: bool = False
     summary: str = ""
+    # The Life card was face-up (ST13-003: goes to the deck bottom instead of the hand).
+    face_up: bool = False
 
 
 @dataclass
@@ -227,6 +249,8 @@ class PendingEffect:
     confirmations: dict[int, bool] = field(default_factory=dict)
     uncertain: bool = True
     once: bool = False
+    # A second 【每回合1次】 on the same card keeps its own flag (OP13-002).
+    once_tag: str = ""
 
 
 @dataclass
@@ -280,6 +304,8 @@ class PendingSearch:
     reveal_adds: bool = False
     # Card ids added this search (public when reveal_adds).
     added_card_ids: list[str] = field(default_factory=list)
+    # destination=play: play the picked card rested (EB02-025).
+    play_rested: bool = False
 
 
 @dataclass
@@ -353,6 +379,18 @@ class MatchState:
     # double-attack hits so combat can finish when interactive clears.
     # Shape: {"seat": int, "remaining_hits": int, "banish": bool}
     trigger_resume: dict[str, Any] | None = None
+    # Seat whose Event paused on a choice: opponent "when your opponent activates an Event" watchers fire after it (OP11-012).
+    deferred_opp_event_seat: int | None = None
+    # Event paused on a choice (scripts mode): the rest of its after-effects run once it clears.
+    # Shape: {"seat": int, "cid": str, "step": int} (0 armed draw, 1 own on_event watchers, 2 opponent watchers).
+    deferred_event_tail: dict[str, Any] | None = None
+    # 「When a [Trigger] activates」watchers waiting for the Trigger's own choices (OP05-109).
+    # Shape: {"seat": int, "pre_iids": list[str]}
+    deferred_trigger_watchers: dict[str, Any] | None = None
+    deferred_don_returned: dict[str, Any] | None = None
+    # Seat whose turn paused in the Refresh Phase on a 「start of your turn」 effect (OP11-040):
+    # draw, DON!! Phase and the main-phase hooks run once it clears.
+    deferred_turn_finish: int | None = None
     # Last search add disclosure for the opponent (restricted → ids; else count only).
     # Shape: {"seat": int, "n": int, "ids": list[str]}
     public_search_adds: dict[str, Any] | None = None
@@ -366,6 +404,8 @@ class MatchState:
     mulligan_seat: int | None = None
     # End phase pipeline (6-6): your_end → opp_end → cleanup
     end_phase_step: str | None = None
+    # 「Take an extra turn after this one」(OP05-119): seat that takes the next turn again
+    pending_extra_turn_seat: int | None = None
     # Seats that meet defeat conditions pending Ch.9 rule processing
     pending_defeats: dict[int, dict[str, Any]] = field(default_factory=dict)
     rng_seed: int = 0

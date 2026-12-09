@@ -31,7 +31,7 @@ OPTCG 工具站：Python API 加 Next.js 前端，界面为繁中、简中、英
 
 卡图 WebP 由 `scripts/generate_card_webp.py` 从 PNG 另存到 R2（不覆盖原 PNG）。列表页和单卡页异画缩略图用 manifest 里同一个 `?h=` 拼缩略图地址；单卡页主图用全尺寸 WebP。WebP 还没有时回退到 PNG。sitemap、og:image、twitter:image、JSON-LD 仍用 PNG。
 
-效果文本另外走 `scripts/compile_card_effects.py` 与审计脚本，人工修正落在 `index/card_effect_overrides.json`，对战引擎从这里读。界面简中卡名由 `frontend/scripts/generate-hans-names.mjs` 写入 locale 生成文件和 `meta/name_hans_by_en.json`。
+对战效果默认读 `battle/card_scripts/*.json`（每卡人工脚本加测试，见 `battle/AGENTS.md`）。旧的文字解析路径（`scripts/compile_card_effects.py`、审计脚本、`index/card_effect_overrides.json`）只在 `BATTLE_EFFECT_SOURCE=legacy` 时使用。界面简中卡名由 `frontend/scripts/generate-hans-names.mjs` 写入 locale 生成文件和 `meta/name_hans_by_en.json`。
 
 sitemap 的单卡 `<lastmod>` 来自 `index/card_lastmod.json`：`scripts/update_card_lastmod.py` 对每张卡的索引行加图片 hash 取指纹，指纹变了才更新日期。改了 `index/cards_by_id.json` 或卡图 manifest 之后在仓库根跑一次再提交；`tests/test_card_lastmod_fresh.py` 会在过期时失败。构建时 `frontend/scripts/generate-card-ids.mjs` 把它写成 `frontend/src/generated/card-lastmod.json`。
 

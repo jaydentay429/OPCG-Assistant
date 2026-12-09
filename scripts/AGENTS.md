@@ -10,6 +10,7 @@
 - 卡图：`build_card_image_manifest.py`、`copy_new_pack_images_to_r2.py`、`fill_missing_pack_images_from_r2.py`、`generate_card_webp.py`。
 - AI 评测：`build_ai_eval_pool.py`、`ai_selfplay_eval.py`、`ai_stuck_diagnose.py`，写出 `meta/ai_eval_*.json`。
 - 卡名：`compare_don_character_names.py` 只读比较咚卡译名和角色卡译名，不写索引。
+- 对战卡牌脚本：`card_script_tool.py`（`status <系列>`、`draft <卡号>`、`order`），帮忙写 `battle/card_scripts/*.json`，流程见 `battle/AGENTS.md`。
 
 新增根目录 `sync_*.py` 时，改 `docs/INDEX.md` 的数据流，并在上面补一行分类。
 

@@ -133,7 +133,9 @@ def test_restricted_cap_counts_variants_together():
     assert len(hits) == 1 and hits[0].kind == "restricted"
 
 
-def test_ranked_and_deck_save_reject_banned_decks():
+def test_ranked_and_deck_save_reject_banned_decks(monkeypatch):
+    # This test is about the ban list; the old effect path still runs every older card.
+    monkeypatch.setenv("BATTLE_EFFECT_SOURCE", "legacy")
     appmod.load_cards_index()
     err = ranked_deck_ban_error("OP14-020", {"OP01-016": 4})
     assert err and "Banned card OP14-020" in err and "2026-10-12" in err
@@ -155,3 +157,10 @@ def test_ranked_and_deck_save_reject_banned_decks():
     leader, cards = _validate_deck_contents("ST01-001", {"OP01-016": 4})
     assert leader == "ST01-001"
     assert cards["OP01-016"] == 4
+
+
+def test_script_mode_blocks_unscripted_cards(monkeypatch):
+    monkeypatch.setenv("BATTLE_EFFECT_SOURCE", "scripts")
+    err = ranked_deck_ban_error("OP17-001", {"OP01-016": 4})
+    assert err and "battle effect data is missing" in err
+    assert ranked_deck_ban_error("OP18-060", {"OP18-119": 4}) is None

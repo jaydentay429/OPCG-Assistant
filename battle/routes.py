@@ -298,6 +298,9 @@ def mount_battle(
         )
         return None
     ensure_loaded()
+    from battle import card_scripts
+
+    card_scripts.set_catalog(catalog)
     manager = RoomManager(catalog, ask_llm=ask_llm)
     matchmaker = Matchmaker(manager)
     ranked_matchmaker = RankedMatchmaker(manager)
@@ -484,9 +487,16 @@ def mount_battle(
             return
         asyncio.create_task(_paced_advance_ai(room_obj, push_state))
 
+    def _playable_ai_decks() -> list[dict[str, Any]]:
+        # Only offer AI decks whose every card can run (script mode blocks unreviewed cards).
+        return [
+            d for d in load_ai_decks()
+            if casual_deck_legality_error(str(d["leader_card_id"]), dict(d["cards"])) is None
+        ]
+
     @router.get("/battle/ai-decks")
     def list_ai_decks() -> dict[str, Any]:
-        decks = load_ai_decks()
+        decks = _playable_ai_decks()
         return {
             "battle_date": battle_today().isoformat(),
             "decks": [
@@ -538,7 +548,7 @@ def mount_battle(
                 spec = _resolve_player_deck(user, deck_id=payload.deck_id, inline=payload.deck)
                 ai_spec = _ai_deck_payload(payload.ai_deck_id)
                 if ai_spec is None:
-                    pool = load_ai_decks()
+                    pool = _playable_ai_decks()
                     if pool:
                         ai_spec = _ai_deck_payload(str(pool[0]["id"]))
                 room = manager.create_room(

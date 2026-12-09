@@ -33,9 +33,10 @@ def _has_trait(info: dict[str, Any], trait: str) -> bool:
         "超新星": ("supernovas", "超新星"),
         "film": ("film", "FILM"),
     }
-    keys = aliases.get(needle, (trait,))
-    blob = _trait_blob(info)
-    return any(k.lower() in blob for k in keys)
+    from battle.engine import trait_keys_hit
+
+    keys = aliases.get(needle.lstrip("~").strip(), (trait,))
+    return trait_keys_hit(info, trait, keys)
 
 
 def _printed_cost(info: dict[str, Any]) -> int:
@@ -125,6 +126,37 @@ def _rest_one_own_card(
     return True
 
 
+def _after_return_don_cost(state, seat: int, op: dict[str, Any], catalog, card_id: str = "") -> None:
+    """DON!! returned as a replacement cost still counts as returned (OP14-068 Trebol).
+
+    A hand card trashed as a replacement cost is trashed by that card's effect (Q&A OP12-040 / OP12-053).
+    """
+    if str(op.get("cost") or "") == "trash_hand" and catalog is not None and card_id:
+        from battle.card_scripts import scripts_mode
+
+        if scripts_mode():
+            from battle.engine import fire_hand_trash_by_effect
+
+            owner = state.player(seat)
+            owner.hand_trashed_by_effect_this_turn = True
+            owner._last_trash_hand_count = max(1, int(op.get("count") or 1))
+            fire_hand_trash_by_effect(state, seat, catalog, effect_card_id=card_id, by_own_effect=True,
+                                      trashed_count=owner._last_trash_hand_count)
+        return
+    if str(op.get("cost") or "") != "return_don" or catalog is None:
+        return
+    from battle.engine import _fire_don_returned
+
+    _fire_don_returned(state, seat, max(1, int(op.get("don_count") or op.get("count") or 1)), catalog)
+
+
+def _pay_src(op: dict[str, Any], src_inst: CardInst | None, victim: CardInst | None) -> CardInst | None:
+    """``apply_to: target`` (OP05-001): the −power goes on the Character that would be K.O.'d."""
+    if str(op.get("cost") or "") == "self_power_minus" and str(op.get("apply_to") or "") == "target" and victim is not None:
+        return victim
+    return src_inst
+
+
 def _pay_replace_cost(
     owner,
     op: dict[str, Any],
@@ -136,6 +168,18 @@ def _pay_replace_cost(
 ) -> bool:
     cost = str(op.get("cost") or "trash_life")
     pos = str(op.get("life_position") or "top")
+    if cost == "none":
+        # 「Once per turn, this Character cannot be K.O.'d by your opponent's effects」(OP10-118).
+        return True
+    if cost == "trash_hand" and op.get("also_rest_self"):
+        # 「rest this Character and trash 1 card from your hand instead」(OP12-048).
+        if src_inst is None or src_inst.rested:
+            return False
+        inner = {k: v for k, v in op.items() if k != "also_rest_self"}
+        if not _pay_replace_cost(owner, inner, src_inst, catalog=catalog, foe=foe, target_iid=target_iid):
+            return False
+        src_inst.rested = True
+        return True
     if cost == "trash_self":
         if src_inst is None:
             return False
@@ -144,6 +188,12 @@ def _pay_replace_cost(
         for i, c in enumerate(chars):
             if c.iid == src_inst.iid:
                 chars.pop(i)
+                owner.trash.append(src_inst.card_id)
+                return True
+        stages = getattr(owner, "stages", None) or []
+        for i, c in enumerate(stages):
+            if c.iid == src_inst.iid:
+                stages.pop(i)
                 owner.trash.append(src_inst.card_id)
                 return True
         return False
@@ -169,19 +219,23 @@ def _pay_replace_cost(
         n = max(1, min(5, int(op.get("don_count") or op.get("count") or 1)))
         if op.get("also_rest_self") and (src_inst is None or src_inst.rested):
             return False
-        returned = 0
-        # Prefer rested DON on field, then active.
-        for _ in range(n):
-            if getattr(owner, "don_rested", 0) > 0:
-                owner.don_rested -= 1
-                returned += 1
-            elif getattr(owner, "don_active", 0) > 0:
-                owner.don_active -= 1
-                returned += 1
-            else:
-                break
-        if returned < n:
+        # DON!! on the field: cost area (rested first, then active), then DON given to the Leader / Characters.
+        chars = list(getattr(owner, "characters", None) or [])
+        field = int(getattr(owner, "don_rested", 0) or 0) + int(getattr(owner, "don_active", 0) or 0)
+        field += int(getattr(owner, "leader_don", 0) or 0) + sum(int(c.don_attached or 0) for c in chars)
+        if field < n:
             return False
+        for _ in range(n):
+            if int(getattr(owner, "don_rested", 0) or 0) > 0:
+                owner.don_rested -= 1
+            elif int(getattr(owner, "don_active", 0) or 0) > 0:
+                owner.don_active -= 1
+            elif int(getattr(owner, "leader_don", 0) or 0) > 0:
+                owner.leader_don -= 1
+            else:
+                c = next(c for c in chars if int(c.don_attached or 0) > 0)
+                c.don_attached -= 1
+        owner.don_given = max(0, int(getattr(owner, "don_given", 0) or 0) - n)
         if op.get("also_rest_self") and src_inst is not None:
             src_inst.rested = True
         return True
@@ -208,6 +262,10 @@ def _pay_replace_cost(
         n = max(1, min(5, int(op.get("rest_count") or op.get("count") or 1)))
         parts = _name_parts(str(op.get("rest_name_contains") or ""))
         trait = str(op.get("rest_trait_contains") or "").strip()
+        if op.get("rest_leader_or_stage_name") and catalog is not None:
+            opts = _leader_or_stage_options(owner, catalog, str(op["rest_leader_or_stage_name"]))
+            pick = target_iid if target_iid in opts else (opts[0] if opts else "")
+            return bool(pick) and _rest_one_own_card(owner, pick, catalog=catalog)
         if target_iid:
             return _rest_one_own_card(owner, target_iid, catalog=catalog, parts=parts, trait=trait)
         rested = 0
@@ -270,6 +328,8 @@ def _pay_replace_cost(
                 return False
             if src_inst is not None and pick.iid == src_inst.iid:
                 return False
+            if not _rest_other_extra_ok(pick, catalog, op):
+                return False
             if trait_opts:
                 info = (catalog(pick.card_id) if catalog else {}) or {}
                 if not any(_has_trait(info, t) for t in trait_opts):
@@ -288,6 +348,8 @@ def _pay_replace_cost(
                 info = (catalog(c.card_id) if catalog else {}) or {}
                 if not any(_has_trait(info, t) for t in trait_opts):
                     continue
+            if not _rest_other_extra_ok(c, catalog, op):
+                continue
             c.rested = True
             rested += 1
         return rested >= n
@@ -439,6 +501,9 @@ def _pay_replace_cost(
             owner.life_face = [False] * len(owner.life)
         face = str(op.get("face") or "up")
         idx = 0 if pos != "bottom" else len(owner.life) - 1
+        if face != "down" and owner.life_face[idx]:
+            # Already face-up: it cannot be turned face-up again (OP13-109 Q&A).
+            return False
         owner.life_face[idx] = face != "down"
         return True
     if not owner.life:
@@ -469,11 +534,25 @@ def _replace_cost_payable(owner, op: dict[str, Any], src_inst: CardInst | None, 
     foe_c = copy.deepcopy(foe) if foe is not None else None
     src_c = None
     if src_inst is not None:
-        src_c = next((c for c in clone.characters if c.iid == src_inst.iid), None)
+        src_c = next((c for c in [*clone.characters, *(getattr(clone, "stages", None) or [])] if c.iid == src_inst.iid), None)
     return _pay_replace_cost(clone, op, src_c, catalog=catalog, foe=foe_c)
 
 
+def _leader_or_stage_options(owner, catalog: CatalogFn, stage_name: str) -> list[str]:
+    """「you may rest your Leader or 1 [Corrida Coliseum] instead」(OP04-082)."""
+    out: list[str] = [] if getattr(owner, "leader_rested", False) else ["leader"]
+    parts = _name_parts(stage_name)
+    for s in list(getattr(owner, "stages", None) or []):
+        if getattr(s, "rested", False):
+            continue
+        if _name_matches(catalog(s.card_id) or {}, s.card_id, parts):
+            out.append(s.iid)
+    return out
+
+
 def _rest_own_choice_options(owner, catalog: CatalogFn, op: dict[str, Any]) -> list[str]:
+    if op.get("rest_leader_or_stage_name"):
+        return _leader_or_stage_options(owner, catalog, str(op["rest_leader_or_stage_name"]))
     parts = _name_parts(str(op.get("rest_name_contains") or ""))
     trait = str(op.get("rest_trait_contains") or "").strip()
     out: list[str] = []
@@ -513,8 +592,28 @@ def _rest_other_choice_options(owner, foe, src_inst: CardInst | None, catalog: C
             info = catalog(c.card_id) or {}
             if not any(_has_trait(info, t) for t in trait_opts):
                 continue
+        if not _rest_other_extra_ok(c, catalog, op):
+            continue
         out.append(c.iid)
     return out
+
+
+def _rest_other_extra_ok(c: CardInst, catalog: CatalogFn | None, op: dict[str, Any]) -> bool:
+    """「rest 1 of your Characters with a cost of 3 or more other than [Pica]」(OP05-032)."""
+    if not catalog:
+        return True
+    info = catalog(c.card_id) or {}
+    excl = str(op.get("rest_exclude_name") or "").strip().lower()
+    if excl and excl in _info_name_blob(info, c.card_id):
+        return False
+    if op.get("rest_cost_gte") is not None:
+        try:
+            cost = int(info.get("cost") or 0) + int(getattr(c, "cost_mod", 0) or 0)
+        except (TypeError, ValueError):
+            cost = 0
+        if cost < int(op["rest_cost_gte"]):
+            return False
+    return True
 
 
 def _trash_hand_choice_options(owner, catalog: CatalogFn, op: dict[str, Any]) -> list[str]:
@@ -606,6 +705,8 @@ def _begin_optional_replace(
         options = [src_inst.iid]
     elif cost == "trash_hand":
         options = _trash_hand_choice_options(owner, catalog, op)
+        if op.get("also_rest_self") and (src_inst is None or src_inst.rested):
+            options = []
         target_kind = "hand_card"
     elif cost == "return_own_to_bottom":
         excl = str(op.get("exclude_name") or "").strip().lower()
@@ -670,12 +771,13 @@ def finish_optional_replace(
     victim = next((c for c in owner.characters if c.iid == pr.victim_iid), None)
     src = None
     if pr.source_iid and pr.source_iid != "leader":
-        src = next((c for c in owner.characters if c.iid == pr.source_iid), None)
+        src = next((c for c in [*owner.characters, *(getattr(owner, "stages", None) or [])] if c.iid == pr.source_iid), None)
     paid = False
     if accept and victim is not None:
         foe = state.player(state.other(pr.owner_seat))
-        paid = _pay_replace_cost(owner, pr.op, src, catalog=catalog, foe=foe, target_iid=target_iid)
+        paid = _pay_replace_cost(owner, pr.op, _pay_src(pr.op, src, victim), catalog=catalog, foe=foe, target_iid=target_iid)
         if paid:
+            _after_return_don_cost(state, pr.owner_seat, pr.op, catalog, pr.card_id)
             if pr.once:
                 if src is not None:
                     src.once_used = True
@@ -872,6 +974,8 @@ def try_replace_leave(
         (c.card_id, c.iid, c) for c in owner.characters
     ]
     sources.append((owner.leader_card_id, "leader", None))
+    # 「…you may trash this Stage instead」(P-142 Merry Go).
+    sources.extend((s.card_id, s.iid, s) for s in list(getattr(owner, "stages", None) or []))
 
     def _mark_once(src: CardInst | None, once: bool) -> None:
         if not once:
@@ -887,6 +991,24 @@ def try_replace_leave(
         if src is not None:
             return bool(src.once_used)
         return bool(getattr(owner, "leader_once_used", False))
+
+    covered = getattr(owner, "_replace_battle_ko_iids", None)
+    if (
+        bool(getattr(owner, "replace_battle_ko", False))
+        and by_ko
+        and not by_effect
+        and owner.hand
+        and isinstance(covered, set)
+        and victim.iid in covered
+    ):
+        # 「[Counter] If any of your Characters would be K.O.'d in battle during this turn,
+        # you may trash 1 card from your hand instead.」(EB02-030), scripts mode only.
+        rbk = {"op": "replace_leave", "trigger": "ko", "target": "own_filtered", "cost": "trash_hand", "optional": True,
+               "summary": "replace_battle_ko"}
+        if _begin_optional_replace(
+            state, owner_seat, victim, None, "leader", owner.leader_card_id, rbk, False, catalog, kind="leave"
+        ):
+            return True
 
     for card_id, source_iid, src_inst in sources:
         for ab in get_abilities(card_id):
@@ -922,6 +1044,22 @@ def try_replace_leave(
                 elif trigger == "opp_effect":
                     # Opponent's effect (KO or bounce), not a battle K.O.
                     if not by_opponent or not by_effect:
+                        continue
+                elif trigger == "ko_or_opp_effect":
+                    # 「would be K.O.'d or would be removed from the field by your opponent's effect」(OP13-046).
+                    if not by_ko and not (by_opponent and by_effect):
+                        continue
+                elif trigger == "battle_ko":
+                    # 「If this Character would be K.O.'d in battle」(OP10-034).
+                    if not by_ko or by_effect:
+                        continue
+                elif trigger == "effect_ko":
+                    # 「would be K.O.'d by an effect」(OP09-012): any player's effect, not battle.
+                    if not by_effect or not by_ko:
+                        continue
+                elif trigger == "opp_effect_ko":
+                    # 「would be K.O.'d by your opponent's effect」(EB04-043): effect K.O. only.
+                    if not by_opponent or not by_effect or not by_ko:
                         continue
                 else:
                     if not by_ko:
@@ -977,6 +1115,12 @@ def try_replace_leave(
                     if op.get("base_power_gte") is not None:
                         if _victim_base_power(victim, vinfo) < int(op["base_power_gte"]):
                             continue
+                    if op.get("power_gte") is not None:
+                        # Current power (OP05-001 Q&A: Counter boosts count).
+                        from battle.engine import inst_power
+
+                        if inst_power(state, owner_seat, victim.iid, catalog) < int(op["power_gte"]):
+                            continue
                     if op.get("base_power_lte") is not None:
                         if _victim_base_power(victim, vinfo) > int(op["base_power_lte"]):
                             continue
@@ -988,6 +1132,11 @@ def try_replace_leave(
                             continue
                     if op.get("base_cost_gte") is not None:
                         if _victim_base_cost(victim, vinfo) < int(op["base_cost_gte"]):
+                            continue
+                    if op.get("cost_lte") is not None:
+                        from battle.engine import effective_character_cost
+
+                        if effective_character_cost(state, owner_seat, victim, catalog) > int(op["cost_lte"]):
                             continue
                     if op.get("attr_contains"):
                         attrs = " ".join(
@@ -1017,7 +1166,7 @@ def try_replace_leave(
                     continue
                 cost = str(op.get("cost") or "trash_life")
                 if bool(op.get("optional", True)):
-                    if cost != "to_life" and not _replace_cost_payable(owner, op, src_inst, catalog, foe):
+                    if cost != "to_life" and not _replace_cost_payable(owner, op, _pay_src(op, src_inst, victim), catalog, foe):
                         continue
                     if _begin_optional_replace(
                         state,
@@ -1050,9 +1199,10 @@ def try_replace_leave(
                         id=victim.card_id,
                     )
                     return True
-                if not _pay_replace_cost(owner, op, src_inst, catalog=catalog, foe=foe):
+                if not _pay_replace_cost(owner, op, _pay_src(op, src_inst, victim), catalog=catalog, foe=foe):
                     continue
                 _mark_once(src_inst, once)
+                _after_return_don_cost(state, owner_seat, op, catalog, card_id)
                 if str(op.get("cost") or "") == "ko_self" and src_inst is not None:
                     try:
                         from battle.effects import _victim_on_ko_ops, apply_ops

@@ -10081,6 +10081,8 @@ def _battle_catalog(card_id: str) -> dict[str, Any]:
     if not out.get("colors_en"):
         out["colors_en"] = out.get("colors") or []
     out["id"] = cid or str(card_id or "")
+    # Battle scripts look cards up by card_id; many index rows do not store it.
+    out.setdefault("card_id", out["id"])
     return out
 
 
