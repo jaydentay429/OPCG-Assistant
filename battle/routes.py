@@ -40,6 +40,7 @@ LlmFn = Callable[[str], str] | None
 EmailFn = Callable[..., None]
 
 AI_STEP_DELAY_SEC = 2.0
+AI_QUICK_STEP_DELAY_SEC = 0.25
 GUEST_TOKEN_TTL_SEC = 24 * 3600
 
 # Ephemeral guests for unauthenticated battle rooms.
@@ -480,6 +481,10 @@ def mount_battle(
                 # The AI looks ahead before some moves; count that thinking toward the
                 # next pause so moves keep the same rhythm for the player.
                 delay = max(0.3, AI_STEP_DELAY_SEC - (time.monotonic() - t0))
+                if manager.ai_quick_step(room_obj):
+                    # Ordering cards to the deck bottom is one decision over several
+                    # steps; don't pause 2 s per card.
+                    delay = AI_QUICK_STEP_DELAY_SEC
                 if not advanced:
                     break
                 await push_state()

@@ -117,3 +117,21 @@ def test_search_flag_is_per_thread():
     finally:
         ai_search._local.active = False
     assert seen == [False]
+
+
+def test_ai_quick_step_only_for_ai_ordering_cards_to_deck():
+    from battle.ai import ai_quick_step
+    from battle.state import PendingSearch
+
+    st = _board()
+    st.player(0).is_ai = True
+    assert not ai_quick_step(st)
+    st.pending_search = PendingSearch(
+        seat=0, card_id="X", source_iid="x", revealed=["V:1:1000", "V:2:2000"], eligible=[], phase="order"
+    )
+    assert ai_quick_step(st)
+    st.pending_search.phase = "pick"
+    assert not ai_quick_step(st)
+    st.pending_search.phase = "order"
+    st.player(0).is_ai = False
+    assert not ai_quick_step(st)

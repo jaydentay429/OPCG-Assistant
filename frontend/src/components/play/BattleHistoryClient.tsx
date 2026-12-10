@@ -6,6 +6,7 @@ import { CardImg } from "@/components/CardImg";
 import { fetchBattleReplays, type BattleReplaySummary } from "@/lib/api";
 import { BattleAvailabilityGate } from "@/components/play/BattleAvailability";
 import { useAuth } from "@/lib/auth";
+import { localizeBattleUsername } from "@/lib/battleNames";
 import { useI18n } from "@/lib/i18n";
 
 function formatWhen(ts: number, lang: string): string {
@@ -86,7 +87,11 @@ function BattleHistoryLive() {
       <ul className="play-history-list">
         {rows.map((row) => {
           const winnerName =
-            row.winner_seat === 0 ? row.p0_username : row.winner_seat === 1 ? row.p1_username : "—";
+            row.winner_seat === 0
+              ? localizeBattleUsername(row.p0_username, lang)
+              : row.winner_seat === 1
+                ? localizeBattleUsername(row.p1_username, lang)
+                : "—";
           return (
             <li key={row.id} className="play-history-item">
               <Link href={`/play/history/${encodeURIComponent(row.id)}`} className="play-history-link">
@@ -97,7 +102,7 @@ function BattleHistoryLive() {
                 </div>
                 <div className="play-history-meta">
                   <strong>
-                    {row.p0_username} vs {row.p1_username}
+                    {localizeBattleUsername(row.p0_username, lang)} vs {localizeBattleUsername(row.p1_username, lang)}
                   </strong>
                   <span className="muted">
                     {modeLabel(row.mode, t)} · {formatWhen(row.created_at, lang)} · {t("play.history_turns", { n: row.turn_number })}

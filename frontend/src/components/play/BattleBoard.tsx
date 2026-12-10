@@ -6,6 +6,7 @@ import { CardImg } from "@/components/CardImg";
 import { fetchCardBrief } from "@/lib/api";
 import type { BattleAction, BattleChar, BattleChatMessage, BattleLogEntry, BattlePlayerView, BattleState } from "@/lib/battleWs";
 import { BATTLE_CARD_ID_ONE, BATTLE_CARD_ID_RE } from "@/lib/battleLogCards";
+import { useLocalizedBattleNames } from "@/lib/battleNames";
 import { effectLogKey, humanizeBattleUnit, humanizeEffectSummary } from "@/lib/battleLogText";
 import { displayCardId } from "@/lib/cardId";
 import { hasCjk, localizeCardName, localizeCardText, preferLangText } from "@/lib/cardLocale";
@@ -1706,7 +1707,7 @@ function PlayerPlate({
 }
 
 export function BattleBoard({
-  state,
+  state: rawState,
   names,
   onAction,
   onLeave,
@@ -1726,10 +1727,11 @@ export function BattleBoard({
   chatSelfUserId = null,
   onSendChat,
 }: Props) {
+  const { t, lang } = useI18n();
+  const state = useLocalizedBattleNames(rawState, lang);
   const readOnly = replayMode || spectatorMode;
   const effectiveReplayMode =
     replayMode || (spectatorMode && Boolean(state.spectator_show_hands || state.replay_mode));
-  const { t, lang } = useI18n();
   const playerEliteLabel = useCallback(
     (player: BattlePlayerView) => eliteLabelForTitle(player.elite_title, t, player.elite_title_zh),
     [t],

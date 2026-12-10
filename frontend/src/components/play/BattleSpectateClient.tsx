@@ -18,6 +18,7 @@ import { useAuth } from "@/lib/auth";
 import { collectCardIdsFromLogs } from "@/lib/battleLogCards";
 import { isBattleDisabledError } from "@/lib/battleAvailability";
 import { connectBattleWs, type BattleChatMessage, type BattleState } from "@/lib/battleWs";
+import { localizeBattleUsername } from "@/lib/battleNames";
 import { useI18n } from "@/lib/i18n";
 
 const GUEST_TOKEN_KEY = "opcg_battle_guest_token";
@@ -25,7 +26,7 @@ const GUEST_TOKEN_KEY = "opcg_battle_guest_token";
 type ModeFilter = "all" | "ai" | "pvp" | "hotseat";
 
 function BattleSpectateLive() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const router = useRouter();
   const { token, ready } = useAuth();
   const [guestToken, setGuestToken] = useState<string | null>(null);
@@ -267,7 +268,7 @@ function BattleSpectateLive() {
           {rooms.map((room) => {
             const p0 = room.players[0];
             const p1 = room.players[1];
-            const label = `${p0?.username || "?"} vs ${p1?.username || "?"}`;
+            const label = `${p0?.username ? localizeBattleUsername(p0.username, lang) : "?"} vs ${p1?.username ? localizeBattleUsername(p1.username, lang) : "?"}`;
             return (
               <li key={room.room_code} className="play-spectate-item">
                 <button
