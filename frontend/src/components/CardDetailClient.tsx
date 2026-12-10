@@ -31,6 +31,7 @@ import {
   variantThumbAlt,
   type CardTitleLang,
 } from "@/lib/cardPageView";
+import { seedHansConversions } from "@/lib/openccLazy";
 import { localizeCardList, localizeCardName, localizeCardSources, localizeCardText, localizeDonCardName, preferLangText, toSimplifiedText } from "@/lib/cardLocale";
 import { bannedBadgeText, restrictedBadgeText } from "@/lib/restriction";
 import { usePinnedDocumentTitle } from "@/lib/pinnedDocumentTitle";
@@ -235,6 +236,7 @@ export function CardDetailClient({
   initialMarketPrice = null,
   initialPriceCardId = "",
   initialTournaments,
+  hansSeed,
 }: {
   cardId: string;
   picked?: string;
@@ -247,7 +249,10 @@ export function CardDetailClient({
   initialMarketPrice?: Record<string, unknown> | null;
   initialPriceCardId?: string;
   initialTournaments?: { items: CardTournamentAppearance[]; total: number };
+  /** /zh-hans only: server-converted Simplified card text for the first render. */
+  hansSeed?: Record<string, string>;
 }) {
+  seedHansConversions(hansSeed);
   const { t, lang } = useI18n();
   const router = useRouter();
   const { token, isLoggedIn, ready, requestLogin } = useAuth();
@@ -396,7 +401,7 @@ export function CardDetailClient({
     titleLang === "en"
       ? String(card?.name_en || card?.name || "").trim()
       : titleLang === "zh-Hans"
-        ? toSimplifiedText(card?.name || card?.name_en || "")
+        ? localizeCardName(card?.name, card?.name_en, "zh-Hans") || toSimplifiedText(card?.name || card?.name_en || "")
         : String(card?.name || card?.name_en || "").trim();
   usePinnedDocumentTitle(card ? cardDocumentTitle(titleName, shownId, titleLang) : "");
 
@@ -556,7 +561,10 @@ export function CardDetailClient({
   }
 
   const leaderCard = isLeaderCardType(card.card_type, card.card_type_en);
-  const headingZh = lang === "zh-Hans" ? toSimplifiedText(card.name || "") : String(card.name || "");
+  const headingZh =
+    lang === "zh-Hans"
+      ? (isDonCard ? "" : localizeCardName(card.name, card.name_en, "zh-Hans")) || toSimplifiedText(card.name || "")
+      : String(card.name || "");
   const heading = cardHeadingText(headingZh, String(card.name_en || ""), shownId, titleLang);
   // Official printed name for the info row; the site's common name is listed separately when it differs.
   const officialName = isDonCard ? name : lang === "en" ? name : headingZh.trim() || name;

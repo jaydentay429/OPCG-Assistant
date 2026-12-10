@@ -1,5 +1,5 @@
 import type { Lang } from "@/lib/i18n";
-import { convertToHansSync, ensureHansConverter } from "@/lib/openccLazy";
+import { convertToHansSync, ensureHansConverter, seededHans } from "@/lib/openccLazy";
 import { HANS_PHRASE_FIXES } from "@/locales/hansPhraseFixes.generated";
 import NAME_ALIASES from "@/locales/nameAliases.generated";
 import NAME_HANS_BY_EN from "@/locales/nameHansByEn.generated";
@@ -103,7 +103,7 @@ export function toSimplifiedText(text: string | null | undefined): string {
   const converted = convertToHansSync(raw);
   if (converted == null) {
     void ensureHansConverter();
-    return raw;
+    return seededHans(raw) ?? raw;
   }
   return applyHansPhraseFixes(converted);
 }

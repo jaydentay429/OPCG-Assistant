@@ -258,3 +258,25 @@ export function marketPriceToResponse(
     message: raw.message == null ? undefined : String(raw.message),
   };
 }
+
+/**
+ * Price fact for the card FAQ: current Yuyu-tei JPY price and the day it was
+ * last seen. Omitted when there is no price or it is older than `maxAgeDays`,
+ * so a stale number is never stated as the answer.
+ */
+export function cardPriceFaqFact(
+  raw: Record<string, unknown> | null | undefined,
+  now: Date = new Date(),
+  maxAgeDays = 60,
+): { yen: number; date: string } | null {
+  if (!raw || typeof raw !== "object") return null;
+  const currency = String(raw.currency || "JPY").toUpperCase();
+  if (currency !== "JPY") return null;
+  const price = raw.current_price == null || raw.current_price === "" ? NaN : Number(raw.current_price);
+  if (!Number.isFinite(price) || price <= 0) return null;
+  const seen = String(raw.last_seen || raw.last_checked || "").trim();
+  const seenMs = Date.parse(seen);
+  if (!seen || !Number.isFinite(seenMs)) return null;
+  if (now.getTime() - seenMs > maxAgeDays * 86_400_000) return null;
+  return { yen: Math.round(price), date: new Date(seenMs).toISOString().slice(0, 10) };
+}

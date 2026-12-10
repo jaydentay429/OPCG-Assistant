@@ -194,6 +194,30 @@ export function convertToHansSync(text: string): string | null {
   }
 }
 
+/**
+ * Server-converted Simplified strings for the first render of a /zh-hans page.
+ * The server sends `{traditional: simplified}` pairs (already with phrase
+ * fixes) so server HTML and the first client render match before the
+ * dictionary chunk arrives. Values are deterministic, so sharing across
+ * requests on the server is safe; the map is capped.
+ */
+const HANS_SEED_LIMIT = 20000;
+const hansSeed = new Map<string, string>();
+
+export function seedHansConversions(pairs: Record<string, string> | null | undefined): void {
+  if (!pairs) return;
+  for (const [from, to] of Object.entries(pairs)) {
+    if (!from || typeof to !== "string") continue;
+    if (hansSeed.size >= HANS_SEED_LIMIT && !hansSeed.has(from)) hansSeed.clear();
+    hansSeed.set(from, to);
+  }
+}
+
+/** Seeded final Simplified text (phrase fixes included), or `undefined`. */
+export function seededHans(text: string): string | undefined {
+  return hansSeed.get(text);
+}
+
 /** Sync Mainland→Taiwan. `null` means the dictionary is not ready. */
 export function convertToHantSync(text: string): string | null {
   if (!hantConvert) return null;

@@ -96,6 +96,8 @@ export function hreflangAlternates(path: string, origin: string): Record<string,
     "zh-TW": hant,
     "zh-Hans": hans,
     "zh-CN": hans,
+    "zh-SG": hans,
+    "zh-MY": hans,
     en,
     "x-default": hant,
   };
