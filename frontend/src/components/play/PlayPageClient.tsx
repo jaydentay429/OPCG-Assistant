@@ -624,6 +624,18 @@ function PlayPageLive() {
     }
   }
 
+  // The AI's cards are hidden until played, so their names would only be fetched after
+  // the log line naming them appears; load the whole AI deck's names up front instead.
+  function prefetchAiDeckNames(aiDeckId: string) {
+    const deck = aiDecks.find((d) => d.id === aiDeckId);
+    if (!deck) return;
+    const ids = [deck.leader_card_id, ...Object.keys(deck.cards || {})].filter((id) => id && !names[id]);
+    if (!ids.length) return;
+    fetchDeckStatsBatch(ids)
+      .then((res) => setNames((prev) => ({ ...prev, ...res })))
+      .catch(() => undefined);
+  }
+
   async function handleStartAi(pick: PlayDeckPick, aiDeckId: string) {
     const blocked = dateBlockMessage(pick, "casual");
     if (blocked) {
@@ -634,6 +646,7 @@ function PlayPageLive() {
     setError(null);
     try {
       lastAiRef.current = { pick, aiDeckId };
+      prefetchAiDeckNames(aiDeckId);
       lastSelfRef.current = null;
       lastMatchRef.current = null;
       const sp = readBattleSpectatorPrefs();

@@ -15,6 +15,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { collectCardIdsFromLogs } from "@/lib/battleLogCards";
 import type { BattleLogEntry, BattleState } from "@/lib/battleWs";
+import { localizeBattleUsername } from "@/lib/battleNames";
 import { useI18n } from "@/lib/i18n";
 
 type Props = {
@@ -135,7 +136,7 @@ function collectCardIdsFromFrame(
 }
 
 function BattleReplayLive({ replayId }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const router = useRouter();
   const { token, isLoggedIn, ready } = useAuth();
   const [payload, setPayload] = useState<BattleReplayPayload | null>(null);
@@ -209,11 +210,11 @@ function BattleReplayLive({ replayId }: Props) {
     if (!payload || !state) return null;
     const ws = payload.header.winner_seat;
     if (ws == null) return null;
-    const winner = ws === 0 ? payload.header.p0.username : payload.header.p1.username;
+    const winner = localizeBattleUsername(ws === 0 ? payload.header.p0.username : payload.header.p1.username, lang);
     const atEnd = frameIndex >= payload.frames.length - 1;
     if (!atEnd && state.status !== "finished") return null;
     return t("play.replay_winner", { name: winner });
-  }, [payload, state, frameIndex, t]);
+  }, [payload, state, frameIndex, t, lang]);
 
   const noop = useCallback(() => undefined, []);
   const leaveReplay = useCallback(() => {
@@ -280,8 +281,8 @@ function BattleReplayLive({ replayId }: Props) {
             onSeek={seek}
             perspective={perspective}
             onPerspectiveChange={setPerspective}
-            p0Name={payload.header.p0.username}
-            p1Name={payload.header.p1.username}
+            p0Name={localizeBattleUsername(payload.header.p0.username, lang)}
+            p1Name={localizeBattleUsername(payload.header.p1.username, lang)}
           />
         }
       />

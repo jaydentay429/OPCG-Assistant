@@ -8,7 +8,7 @@ from typing import Any, Callable
 
 from fastapi import WebSocket
 
-from battle.ai import _acting_seat, ai_must_act, step_ai_once
+from battle.ai import _acting_seat, ai_must_act, ai_quick_step, step_ai_once
 from battle.engine import apply_action, public_view, start_match
 from battle.replay import (
     attach_replay_id_to_view,
@@ -608,6 +608,12 @@ class RoomManager:
             return False
         with room.lock:
             return ai_must_act(room.match)
+
+    def ai_quick_step(self, room: Room) -> bool:
+        if not room.match:
+            return False
+        with room.lock:
+            return ai_quick_step(room.match)
 
     def advance_ai_one_step(self, room: Room) -> bool:
         """Apply one heuristic AI action. Returns True if a step was taken."""

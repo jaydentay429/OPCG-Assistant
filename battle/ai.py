@@ -1809,6 +1809,18 @@ def ai_must_act(state: MatchState) -> bool:
     return bool(state.player(seat).is_ai)
 
 
+def ai_quick_step(state: MatchState) -> bool:
+    """True when the AI's next step is bookkeeping (ordering cards to the deck bottom).
+
+    The UI paces AI moves about 2 s apart so players can follow them; ordering N cards
+    is one decision spread over N steps, so those steps should not each get a full pause.
+    """
+    pending = state.pending_search
+    if pending is None or pending.phase not in ("order", "choose_dest"):
+        return False
+    return ai_must_act(state) and _acting_seat(state) == pending.seat
+
+
 def step_ai_once(
     state: MatchState,
     catalog: CatalogFn,
