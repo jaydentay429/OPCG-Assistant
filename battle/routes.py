@@ -472,9 +472,14 @@ def mount_battle(
             return
         async with _ai_pace_lock(room_obj.code):
             steps = 0
+            delay = AI_STEP_DELAY_SEC
             while steps < 40 and manager.ai_should_act(room_obj):
-                await asyncio.sleep(AI_STEP_DELAY_SEC)
+                await asyncio.sleep(delay)
+                t0 = time.monotonic()
                 advanced = await asyncio.to_thread(manager.advance_ai_one_step, room_obj)
+                # The AI looks ahead before some moves; count that thinking toward the
+                # next pause so moves keep the same rhythm for the player.
+                delay = max(0.3, AI_STEP_DELAY_SEC - (time.monotonic() - t0))
                 if not advanced:
                     break
                 await push_state()

@@ -1244,14 +1244,32 @@ def _when_attacking_worth(state: MatchState, seat: int, card_id: str, catalog: C
         return 0.0
 
 
-def pick_ai_action(state: MatchState, seat: int, catalog: CatalogFn) -> dict[str, Any] | None:
+def _best(
+    picks: list[dict[str, Any]],
+    fn: Callable[[dict[str, Any]], float],
+    ranked_out: list[tuple[float, dict[str, Any]]] | None,
+) -> dict[str, Any]:
+    """First highest-scoring pick (same as ``max``); optionally report the full ranking."""
+    scored = sorted(((fn(a), a) for a in picks), key=lambda sa: sa[0], reverse=True)
+    if ranked_out is not None:
+        ranked_out.extend(scored)
+    return scored[0][1]
+
+
+def pick_ai_action(
+    state: MatchState,
+    seat: int,
+    catalog: CatalogFn,
+    ranked_out: list[tuple[float, dict[str, Any]]] | None = None,
+) -> dict[str, Any] | None:
+    """Heuristic pick. ``ranked_out`` receives every (score, action), best first."""
     actions = [a for a in legal_actions(state, seat, catalog) if a.get("type") != "concede"]
     if not actions:
         return None
     if state.pending_choice:
         picks = [a for a in actions if a.get("type") in {"select_choice", "skip_choice"}]
         if picks:
-            return max(picks, key=lambda a: _score_choice(state, seat, a, catalog))
+            return _best(picks, lambda a: _score_choice(state, seat, a, catalog), ranked_out)
         return None
     if state.pending_search:
         search_kinds = {
@@ -1264,10 +1282,13 @@ def pick_ai_action(state: MatchState, seat: int, catalog: CatalogFn) -> dict[str
         }
         picks = [a for a in actions if a.get("type") in search_kinds]
         if picks:
-            return max(picks, key=lambda a: _score_search(state, a, catalog))
+            return _best(picks, lambda a: _score_search(state, a, catalog), ranked_out)
         return None
     if state.pending_effect:
-        return {"type": "confirm_effect", "accept": True}
+        accept = {"type": "confirm_effect", "accept": True}
+        if ranked_out is not None:
+            ranked_out.extend([(1.0, accept), (0.0, {"type": "confirm_effect", "accept": False})])
+        return accept
 
     player = state.player(seat)
     foe = state.player(state.other(seat))
@@ -1721,8 +1742,10 @@ def pick_ai_action(state: MatchState, seat: int, catalog: CatalogFn) -> dict[str
             return 3.0
         return 0.0
 
-    ranked = sorted(actions, key=score, reverse=True)
-    return ranked[0]
+    scored = sorted(((score(a), a) for a in actions), key=lambda sa: sa[0], reverse=True)
+    if ranked_out is not None:
+        ranked_out.extend(scored)
+    return scored[0][1]
 
 
 def pick_ai_action_smart(
@@ -1731,7 +1754,15 @@ def pick_ai_action_smart(
     catalog: CatalogFn,
     ask_llm: Callable[[str], str] | None = None,
 ) -> dict[str, Any] | None:
-    heuristic = pick_ai_action(state, seat, catalog)
+    ranked: list[tuple[float, dict[str, Any]]] = []
+    heuristic = pick_ai_action(state, seat, catalog, ranked_out=ranked)
+    if heuristic is not None and ranked:
+        from battle import ai_search
+
+        if not ai_search.searching():
+            better = ai_search.search_main_action(state, seat, catalog, ranked)
+            if better is not None:
+                heuristic = better
     actions = legal_actions(state, seat, catalog)
     if not ask_llm or not actions or state.pending_effect or state.phase in {"mulligan", "trigger"}:
         return heuristic

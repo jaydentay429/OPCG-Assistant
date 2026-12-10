@@ -94,3 +94,4 @@ frontend/package-lock 2.json
 
 # itchyme 和 OPCG 要完全分开，不提交
 itchyme-content-agents/
+.ai_snapshots/

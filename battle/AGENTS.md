@@ -7,7 +7,8 @@
 - 对局：`engine.py` 处理动作与合法性，`state.py` 保存局面。`rooms.py`、`routes.py`、`matchmaking.py` 管房间和接口。另有 `replay.py`、`spectator.py`、`rank.py`。
 - 卡组合法：`official_restriction.py` 读取 `index/official_restriction_list.json`。玩家提交的卡组若含已生效的官方禁用卡、超过张数的限制卡或禁用组合，房间、匹配、排位和卡组写入都会拒绝。`index/set_legality.json` 里的发售日和比赛合法日不再挡休闲、房间、AI 或排位；卡库里的卡任意一天都能打。列在该表里的系列仍然要有可执行的对战效果数据，没有效果数据的卡继续挡下。指定的 AI 卡组在开房时走同一条效果检查。`OPCG_BATTLE_TODAY` 不再改变日期，设了也无效。
 - 效果：`effects.py`、`effect_library.py`、`effect_schema.py`、`effect_fidelity.py`、`effect_audit.py`。
-- AI：`ai.py`、`ai_decks.py`。
+- AI：`ai.py`（启发式打分）、`ai_search.py`（前瞻搜索）、`ai_decks.py`。`ai.pick_ai_action_smart` 先让启发式给所有合法动作打分，再交给 `ai_search.search_main_action`：取前 4 个候选，各复制局面（每个候选试 2 种随机发牌）、把对手手牌/牌库/背面生命和自己牌库重新随机发（不偷看），用启发式替双方下到当前回合结束（防守和效果选择下到自己下回合开始），按 `_WEIGHTS` 胜率预测打分，取平均最好的。自己主要阶段、挡格/反击、效果选目标/检索/可选效果都会搜。每步最多 0.8 秒（`_BUDGET_SEC`），时间到只比较完整抽样过的结果。环境变量 `OPCG_AI_SEARCH=0` 可以整个关掉搜索，退回纯启发式。
+- AI 调参：`scripts/ai_arena.py`（先 `snapshot <名>` 冻结当前 AI，再让工作区版本和它换座位对打；结果 JSONL 可续跑，`<out>.feats` 可用来重训 `_WEIGHTS`）。
 - 规则：`rules/catalog.py` 记录规则条目和实现状态，`rules/checkpoints.py` 是规则处理点，`rules/timings.py` 把关键词时机映射到引擎 timing。
 
 ## 效果数据

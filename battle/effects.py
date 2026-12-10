@@ -1634,7 +1634,7 @@ def _merge_continuous_self_keyword_grants(
     """Append live self grant_keyword from your_turn/opponent_turn continuous gates."""
     out = list(keys)
     try:
-        from battle.effect_library import ability_is_runnable, get_abilities
+        from battle.effect_library import ability_is_runnable, get_abilities_readonly
 
         want = {"blocker", "rush", "rush_character", "double_attack", "banish", "blockerless"}
         missing = [k for k in want if k not in out]
@@ -1731,7 +1731,7 @@ def _merge_continuous_self_keyword_grants(
                     continue
                 if timing == "opponent_turn" and my_turn_self:
                     continue
-            for ab in get_abilities(inst.card_id, timing):
+            for ab in get_abilities_readonly(inst.card_id, timing):
                 if not _ability_ok(ab, src_iid=inst.iid, src_don=don):
                     continue
                 for o in ab.get("ops") or []:
@@ -1765,7 +1765,7 @@ def _merge_continuous_self_keyword_grants(
                         continue
                     if timing == "opponent_turn" and my_turn:
                         continue
-                    for ab in get_abilities(cid, timing):
+                    for ab in get_abilities_readonly(cid, timing):
                         if not _ability_ok(ab, src_iid=src_iid, src_don=src_don):
                             continue
                         for o in ab.get("ops") or []:
