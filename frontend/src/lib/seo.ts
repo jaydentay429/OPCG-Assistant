@@ -231,8 +231,13 @@ export function visibleCardEffect(text: string): string {
 }
 
 /** Root structured data: WebSite + SearchAction + Organization + WebApplication. */
-export function rootJsonLd(): Record<string, unknown> {
+export function rootJsonLd(
+  lang: UrlLang = "zh-Hant",
+  hans: (text: string) => string = (text) => text,
+): Record<string, unknown> {
   const aliases = [...SITE_BRAND_ALIASES];
+  /** Traditional source text; Simplified is converted from it on /zh-hans. */
+  const L = (hant: string, en: string) => (lang === "en" ? en : lang === "zh-Hans" ? hans(hant) : hant);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -274,17 +279,19 @@ export function rootJsonLd(): Record<string, unknown> {
         operatingSystem: "Web",
         inLanguage: ["zh-HK", "zh-CN", "en"],
         isPartOf: { "@id": `${SITE_URL}/#website` },
-        description:
+        description: L(
           "ONE PIECE CARD GAME（OPCG）工具網站 optcgassistant.com：卡牌資料庫、卡組構築、賽事卡組（最新環境 deck list）、收藏與卡冊、市場價格，以及瀏覽器即時對戰（房間對戰與 AI 對戰）。",
+          "ONE PIECE CARD GAME (OPCG) tools at optcgassistant.com: card database, deck builder, tournament deck lists (latest format), collection and binder, market prices, and browser battles (rooms and AI).",
+        ),
         featureList: [
-          "卡牌搜索與篩選",
-          "卡組構築 / deck builder",
-          "賽事卡組 / tournament deck lists",
-          "收藏管理",
-          "卡冊排版",
-          "市場價格",
-          "即時對戰（房間 PvP）",
-          "AI 對戰",
+          L("卡牌搜索與篩選", "Card search and filters"),
+          L("卡組構築 / deck builder", "Deck builder"),
+          L("賽事卡組 / tournament deck lists", "Tournament deck lists"),
+          L("收藏管理", "Collection tracker"),
+          L("卡冊排版", "Binder layout"),
+          L("市場價格", "Market prices"),
+          L("即時對戰（房間 PvP）", "Live battles (PvP rooms)"),
+          L("AI 對戰", "Battles against AI"),
         ],
         offers: {
           "@type": "Offer",
@@ -298,26 +305,35 @@ export function rootJsonLd(): Record<string, unknown> {
         mainEntity: [
           {
             "@type": "Question",
-            name: "OPCG 卡牌助手是官方網站嗎？",
+            name: L("OPCG 卡牌助手是官方網站嗎？", "Is OPCG Card Assistant an official site?"),
             acceptedAnswer: {
               "@type": "Answer",
-              text: "不是。optcgassistant.com 是非官方粉絲工具，與 BANDAI / 東映動畫無關聯。卡名、效果與卡圖屬權利人所有。",
+              text: L(
+                "不是。optcgassistant.com 是非官方粉絲工具，與 BANDAI / 東映動畫無關聯。卡名、效果與卡圖屬權利人所有。",
+                "No. optcgassistant.com is an unofficial fan tool, not affiliated with BANDAI or Toei Animation. Card names, effects and artwork belong to their rights holders.",
+              ),
             },
           },
           {
             "@type": "Question",
-            name: "怎麼查航海王卡牌效果與卡號？",
+            name: L("怎麼查航海王卡牌效果與卡號？", "How do I look up a ONE PIECE card's effect and number?"),
             acceptedAnswer: {
               "@type": "Answer",
-              text: "打開卡牌搜索，輸入卡號（如 OP01-001）或中文／英文卡名即可篩選顏色、費用、系列與效果關鍵字。",
+              text: L(
+                "打開卡牌搜索，輸入卡號（如 OP01-001）或中文／英文卡名即可篩選顏色、費用、系列與效果關鍵字。",
+                "Open Card search and type a card number (such as OP01-001) or a Chinese or English card name, then filter by color, cost, set and effect keywords.",
+              ),
             },
           },
           {
             "@type": "Question",
-            name: "哪裡看 OP18、EB05 等系列全卡表？",
+            name: L("哪裡看 OP18、EB05 等系列全卡表？", "Where can I see full card lists for sets like OP18 and EB05?"),
             acceptedAnswer: {
               "@type": "Answer",
-              text: "系列卡表在 /sets，例如 /sets/OP18、/sets/EB05，可點進每張卡查看效果與價格。",
+              text: L(
+                "系列卡表在 /sets，例如 /sets/OP18、/sets/EB05，可點進每張卡查看效果與價格。",
+                "Set lists are under /en/sets, for example /en/sets/OP18 and /en/sets/EB05. Open any card for its effect and price.",
+              ),
             },
           },
         ],
