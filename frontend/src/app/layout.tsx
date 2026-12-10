@@ -7,6 +7,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { FooterNote } from "@/components/FooterNote";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE_NAME, SITE_NAME_EN, SITE_URL, defaultOgImage, rootJsonLd } from "@/lib/seo";
+import { serverHansConverter } from "@/lib/serverHans";
 import { htmlLangAttr, localizedPath, ogLocale, type UrlLang } from "@/lib/localeRouting";
 import { getRequestLang } from "@/lib/requestLang";
 import { GoogleAnalytics } from "@next/third-parties/google";
@@ -144,6 +145,7 @@ export const viewport = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const lang = await getRequestLang();
+  const hans = await serverHansConverter(lang);
   return (
     <html lang={htmlLangAttr(lang)} className={syne.variable}>
       <head>
@@ -151,7 +153,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <link rel="dns-prefetch" href="https://api.optcgassistant.com" />
       </head>
       <body>
-        <JsonLd data={rootJsonLd()} />
+        <JsonLd data={rootJsonLd(lang, hans)} />
         <Providers initialLang={lang}>
           <ChunkLoadRecovery />
           <div className="app-shell">

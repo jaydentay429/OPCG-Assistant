@@ -127,3 +127,15 @@ test("a page with a visible FAQ can still opt in to one FAQPage", () => {
   assert.match(raw, /"@type":"FAQPage"/);
   assert.match(raw, /這是官方網站嗎/);
 });
+
+test("root JSON-LD language", async (t) => {
+  await t.test("uses the converter on /zh-hans and English text on /en", () => {
+    const hans = (text: string) => text.replace(/網站/g, "网站");
+    const zh = JSON.stringify(rootJsonLd("zh-Hans", hans));
+    assert.ok(zh.includes("工具网站"));
+    assert.ok(!zh.includes("工具網站"));
+    const en = JSON.stringify(rootJsonLd("en"));
+    assert.ok(!en.includes("工具網站"));
+    assert.ok(en.includes("Card search and filters"));
+  });
+});
