@@ -29,9 +29,11 @@ OPTCG 工具站：Python API 加 Next.js 前端，界面为繁中、简中、英
 
 `app.py` 运行中会发现 `index/cards_by_id.json` 被改写：每个请求最多每 60 秒看一次文件时间，变了就在后台线程重新载入（`reload_cards_index_if_changed`），读坏了保留旧资料。所以每日官方同步加的新卡不用重启就会出现。卡组页、系列列表、sitemap 用的 `frontend/src/generated/*` 仍是部署时生成的。
 
-卡图 WebP 由 `scripts/generate_card_webp.py` 从 PNG 另存到 R2（不覆盖原 PNG）。列表页和单卡页异画缩略图用 manifest 里同一个 `?h=` 拼缩略图地址；单卡页主图用全尺寸 WebP。WebP 还没有时回退到 PNG。sitemap、og:image、twitter:image、JSON-LD 仍用 PNG。
+卡图 WebP 由 `scripts/generate_card_webp.py` 从 PNG 另存到 R2（不覆盖原 PNG）。列表页和单卡页异画缩略图用 manifest 里同一个 `?h=` 拼缩略图地址；单卡页主图用全尺寸 WebP。WebP 还没有时回退到 PNG。og:image、twitter:image、JSON-LD 仍用 PNG。sitemap 不列卡图（不加 `<image:image>`，避免把官方卡图送进图片搜索）。
 
 对战效果默认读 `battle/card_scripts/*.json`（每卡人工脚本加测试，见 `battle/AGENTS.md`）。旧的文字解析路径（`scripts/compile_card_effects.py`、审计脚本、`index/card_effect_overrides.json`）只在 `BATTLE_EFFECT_SOURCE=legacy` 时使用。界面简中卡名由 `frontend/scripts/generate-hans-names.mjs` 写入 locale 生成文件和 `meta/name_hans_by_en.json`。
+
+sitemap 分成 4 份：`/sitemap.xml` 是索引（`frontend/src/app/sitemap.xml/route.ts`），指向 `/sitemap/pages.xml`（功能页、系列、领袖）和 `/sitemap/cards-zh-hant.xml`、`cards-zh-hans.xml`、`cards-en.xml`（`frontend/src/app/sitemap.ts` 的 `generateSitemaps`，分区名在 `frontend/src/lib/sitemapSections.ts`）。每个多语言网址带 hreflang（繁、简、英、x-default）。DON!! 卡和异画卡页面不列。Search Console 里分开看每份的收录。
 
 sitemap 的单卡 `<lastmod>` 来自 `index/card_lastmod.json`：`scripts/update_card_lastmod.py` 对每张卡的索引行加图片 hash 取指纹，指纹变了才更新日期。改了 `index/cards_by_id.json` 或卡图 manifest 之后在仓库根跑一次再提交；`tests/test_card_lastmod_fresh.py` 会在过期时失败。构建时 `frontend/scripts/generate-card-ids.mjs` 把它写成 `frontend/src/generated/card-lastmod.json`。
 

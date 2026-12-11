@@ -105,29 +105,3 @@ export function resolveCardImage(
   return null;
 }
 
-/**
- * Sitemap `<image:loc>`. Only step ①. A hash that exists only on an alternate
- * does not emit `<image:image>`.
- */
-export function sitemapCardImageLoc(
-  card: CardImageInput | null | undefined,
-  options?: ResolveCardImageOptions,
-): string | null {
-  const resolved = resolveCardImage(card, options);
-  if (resolved?.kind !== "base") return null;
-  return resolved.url;
-}
-
-/** Non-parallel sitemap ids that have their own manifest hash. */
-export function manifestOwnImageCount(
-  cardIds: readonly string[],
-  options?: ResolveCardImageOptions,
-): number {
-  let count = 0;
-  for (const raw of cardIds) {
-    const id = normalizeCardId(raw);
-    if (!id || isParallelArtId(id)) continue;
-    if (hashFor(id, options?.hashes)) count += 1;
-  }
-  return count;
-}
