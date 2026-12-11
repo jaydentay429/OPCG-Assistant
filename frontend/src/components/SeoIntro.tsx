@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fetchTopdecksMeta } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import { BATTLE_ENABLED } from "@/lib/siteFlags";
 import { formatMetaLabel, latestTournamentMetaKeys, tournamentSetsFallback } from "@/lib/tournamentMeta";
 
 /** Short "about this page" copy, collapsed at the bottom of the page. Kept visible (not
@@ -37,8 +38,12 @@ export function HomeSeoIntro() {
         {" · "}
         <Link href="/tournaments">{t("nav.tournaments")}</Link>
         {" · "}
-        <Link href="/play">{t("nav.play")}</Link>
-        {" · "}
+        {BATTLE_ENABLED ? (
+          <>
+            <Link href="/play">{t("nav.play")}</Link>
+            {" · "}
+          </>
+        ) : null}
         <Link href="/sets">{t("nav.sets")}</Link>
         {" · "}
         <Link href="/prices">{t("nav.prices")}</Link>

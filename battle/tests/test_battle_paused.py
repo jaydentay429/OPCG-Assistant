@@ -108,8 +108,6 @@ PAUSED_CALLS = [
     ("POST", "/battle/ranked/join"),
     ("POST", "/battle/ranked/leave"),
     ("GET", "/battle/rank/me"),
-    ("GET", "/battle/rank/leaderboard"),
-    ("GET", "/battle/rank/elite"),
     ("GET", "/battle/rank/history"),
     ("GET", "/battle/rank/appeal/status?room_code=OLDROOM"),
     ("GET", "/battle/rank/appeal/review"),
@@ -444,4 +442,19 @@ def test_ai_decks_battle_date_ignores_env_override(monkeypatch) -> None:
     assert len(body["battle_date"]) == 10 and body["battle_date"][4] == "-"
     leaders = {deck["name"]: deck["leader_card_id"] for deck in body["decks"]}
     assert leaders["绿鹰眼"] == "OP12-020"
+    client.close()
+
+
+def test_paused_leaderboard_stays_readable(monkeypatch) -> None:
+    monkeypatch.setattr("battle.routes.leaderboard", lambda limit=50: [{"username": "jay", "rating": 1234}][:limit])
+    monkeypatch.setattr("battle.routes.elite_roster", lambda: {"king": [], "emperors": [], "warlords": []})
+    client, manager = _client(monkeypatch, enabled=False)
+    assert manager is None
+    board = client.get("/battle/rank/leaderboard?limit=10")
+    assert board.status_code == 200
+    assert board.json() == {"entries": [{"username": "jay", "rating": 1234}]}
+    assert client.get("/battle/rank/elite").status_code == 200
+    # Writes and personal ranked routes stay paused.
+    assert client.post("/battle/rank/appeal", json={}).status_code == 404
+    assert client.get("/battle/rank/me").status_code == 404
     client.close()

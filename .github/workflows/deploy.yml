@@ -12,6 +12,8 @@ concurrency:
 env:
   NEXT_PUBLIC_API_BASE_URL: https://api.optcgassistant.com
   NEXT_PUBLIC_PACKS_CDN_URL: https://img.optcgassistant.com
+  # Rules-practice board on/off. Set repo variable BATTLE_ENABLED=0 to hide /play links at the next deploy.
+  NEXT_PUBLIC_BATTLE_ENABLED: ${{ vars.BATTLE_ENABLED || '1' }}
 
 jobs:
   deploy:

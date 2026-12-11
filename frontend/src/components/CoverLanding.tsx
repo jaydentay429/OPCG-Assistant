@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { CardImg } from "@/components/CardImg";
 import { CoverUpdates } from "@/components/CoverUpdates";
 import { useI18n } from "@/lib/i18n";
+import { BATTLE_ENABLED } from "@/lib/siteFlags";
 import { homeDocumentTitle, usePinnedDocumentTitle } from "@/lib/pinnedDocumentTitle";
 import { markTabNavScrollReset } from "@/lib/scrollRestore";
 import { useLocalizedHref } from "@/lib/langNav";
@@ -47,13 +48,15 @@ export function CoverLanding() {
             >
               {t("cover.cta_builder")}
             </Link>
-            <Link
-              href="/play"
-              className="cover-cta cover-cta-secondary"
-              onClick={() => markTabNavScrollReset()}
-            >
-              {t("cover.cta_play")}
-            </Link>
+            {BATTLE_ENABLED ? (
+              <Link
+                href="/play"
+                className="cover-cta cover-cta-secondary"
+                onClick={() => markTabNavScrollReset()}
+              >
+                {t("cover.cta_play")}
+              </Link>
+            ) : null}
           </div>
           <p className="cover-unofficial">
             <Link href="/legal/disclaimer">{t("cover.unofficial")}</Link>

@@ -2,19 +2,21 @@
 
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
+import { LEGAL_EMAIL } from "@/lib/contact";
+import { COMMUNITY_RULES_THREAD_ID } from "@/components/community/communityRulesI18n";
 
 type DocId = "disclaimer" | "terms" | "privacy";
 
 const PARA_COUNTS: Record<DocId, number> = {
   disclaimer: 8,
-  terms: 8,
+  terms: 9,
   privacy: 5,
 };
 
 export function LegalDoc({ doc }: { doc: DocId }) {
   const { t } = useI18n();
   const n = PARA_COUNTS[doc];
-  const paragraphs = Array.from({ length: n }, (_, i) => t(`legal.${doc}.p${i + 1}`));
+  const paragraphs = Array.from({ length: n }, (_, i) => t(`legal.${doc}.p${i + 1}`, { email: LEGAL_EMAIL }));
 
   return (
     <article className="legal-doc stack">
@@ -30,6 +32,14 @@ export function LegalDoc({ doc }: { doc: DocId }) {
           {text}
         </p>
       ))}
+      {doc === "terms" ? (
+        <p className="legal-para">
+          <Link href={`/community/${COMMUNITY_RULES_THREAD_ID}`}>{t("legal.terms.rules_link")}</Link>
+        </p>
+      ) : null}
+      <p className="legal-para">
+        <a href={`mailto:${LEGAL_EMAIL}`}>{LEGAL_EMAIL}</a>
+      </p>
       <p className="legal-links">
         <Link href="/legal/disclaimer">{t("legal.disclaimer.title")}</Link>
         <span aria-hidden="true"> · </span>

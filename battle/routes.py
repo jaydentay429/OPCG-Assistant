@@ -247,7 +247,8 @@ def _mount_paused_battle(
     ``POST /battle/bug-report`` stays registered with the same handler used
     when battle is enabled. Queue-status GETs return ``{"status": "idle"}``
     so an old tab already waiting for a match clears its queue and stops the
-    1.5s poll. Every other ``/battle/*`` HTTP route is 404.
+    1.5s poll. The public leaderboard GETs stay readable. Every other
+    ``/battle/*`` HTTP route is 404.
     """
     router = APIRouter(tags=["battle"])
     _register_bug_report(router, _bind_try_auth_user(auth_from_request), send_email)
@@ -261,6 +262,15 @@ def _mount_paused_battle(
     @router.get("/battle/ranked/status", include_in_schema=False)
     def paused_ranked_status() -> dict[str, str]:
         return {"status": "idle"}
+
+    # The ELO leaderboard stays readable while play is paused (history only, no new games).
+    @router.get("/battle/rank/leaderboard", include_in_schema=False)
+    def paused_rank_leaderboard(limit: int = Query(50, ge=1, le=200)) -> dict[str, Any]:
+        return {"entries": leaderboard(limit=limit)}
+
+    @router.get("/battle/rank/elite", include_in_schema=False)
+    def paused_rank_elite() -> dict[str, Any]:
+        return elite_roster()
 
     @router.api_route(
         "/battle/{path:path}",

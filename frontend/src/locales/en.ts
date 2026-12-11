@@ -27,8 +27,8 @@ const dict: Record<string, string> = {
   "page.binder": "Card Binder",
   "page.prices": "Card Prices",
   "page.play": "Live Battle",
-  "play.unavailable_title": "Battle is temporarily unavailable",
-  "play.unavailable_body": "Live battle is turned off right now. Search, deck building, tournament lists, collection, and prices stay available.",
+  "play.unavailable_title": "Rules practice is paused",
+  "play.unavailable_body": "Rules practice is paused right now. Search, deck building, tournament lists, collection, prices, the forum and the leaderboard stay available.",
   "play.unavailable_retry": "Try again",
   "play.unavailable_builder": "Deck builder",
   "play.unavailable_search": "Card search",
@@ -78,7 +78,7 @@ const dict: Record<string, string> = {
   "nav.collector": "Collection",
   "nav.binder": "My Binder",
   "nav.prices": "Prices",
-  "nav.play": "Play",
+  "nav.play": "Rules practice",
   "nav.community": "Community",
   "nav.more": "More",
   "nav.more_close": "Close more menu",
@@ -518,19 +518,19 @@ const dict: Record<string, string> = {
   "legal.updated": "This notice is provided for transparency and may be updated over time.",
   "legal.disclaimer.title": "Disclaimer",
   "legal.disclaimer.p1":
-    "OPCG Card Assistant is an unofficial, fan-made website and browser tool. It is not produced, endorsed, sponsored or approved by BANDAI CO., LTD., Bandai Namco, Shueisha, Toei Animation or Eiichiro Oda, and it is not officially connected with the ONE PIECE CARD GAME.",
+    "optcgassistant.com is an unofficial, fan-made tool. It is not produced, endorsed, sponsored or approved by BANDAI CO., LTD., Bandai Namco, Shueisha, Toei Animation or Eiichiro Oda.",
   "legal.disclaimer.p2":
-    "ONE PIECE and the ONE PIECE CARD GAME, including card names, card text, card images, logos and game terms, are trademarks and copyrighted works of their respective owners. We use them only so players can look up cards, build decks, track collections and practise the rules.",
+    "ONE PIECE and the ONE PIECE CARD GAME, including card names, card text, card images and logos, are trademarks and copyrighted works of their respective owners.",
   "legal.disclaimer.p3":
-    "Card images are copies of images published on official ONE PIECE CARD GAME sources. We keep them on our own image server (img.optcgassistant.com) so pages load quickly, and show them only to identify cards. We do not sell card images.",
+    "Card images are shown for identification and reference only. They are copies of images published by official sources, cached on our image server (img.optcgassistant.com) so pages load faster. We do not sell or distribute them.",
   "legal.disclaimer.p4":
-    "Market price figures (when shown) are third-party references such as Yuyu-tei and may be incomplete or outdated. Always confirm prices on the original source before buying or selling.",
+    "The practice board is a rules-learning aid, not a digital version of the ONE PIECE CARD GAME, and it may differ from tournament or paper rulings. Please support the official game.",
   "legal.disclaimer.p5":
-    "The practice board is a rules-learning aid for turn structure and card effects. It is not a digital version of the ONE PIECE CARD GAME or an official client, and it may differ from tournament or printed rulings.",
+    "Rights holders: email {email} and we will review and remove material within 48 hours.",
   "legal.disclaimer.p6":
-    "This project accepts voluntary sponsorship to help with hosting costs. Sponsorship does not purchase advertising inventory for rights-holder brands, and sponsors are not endorsed by BANDAI or related parties.",
+    "Market prices shown (if any) come from third-party reference sources (for example Yuyu-tei) and may be incomplete or out of date; check the original source before buying or selling.",
   "legal.disclaimer.p7":
-    "Rights holders: email legal@optcgassistant.com with the material or page address you want removed. We reply within 48 hours and remove the named card images, pages or features within 48 hours of a valid notice. Please support the official game.",
+    "This project accepts voluntary sponsorship to help with hosting costs. Sponsorship is not advertising space for the rights holders' brands, and sponsors are not endorsed by BANDAI or related parties.",
   "legal.disclaimer.p8":
     "This page is not legal advice.",
   "legal.terms.title": "Terms of Use",
@@ -539,17 +539,21 @@ const dict: Record<string, string> = {
   "legal.terms.p2":
     "Accounts are for your own use. Do not attempt to disrupt the service, abuse multiplayer rooms, scrape the site aggressively, or use the service to misrepresent affiliation with rights holders.",
   "legal.terms.p3":
-    "Posts, comments, deck names and other content you submit are your responsibility. You keep any rights you have in it and let us display it on this site. Do not post official card image files or scans, unreleased card leaks, counterfeit or proxy cards (or where to buy or make them), other people's personal data, spam, or anything that pretends to be official, BANDAI staff, a shop or a moderator. We may remove such content and warn, mute or suspend the account.",
+    "User content: you are responsible for the posts, comments, deck names and other content you publish. You keep your rights and allow us to display that content on the site. Do not upload official card image files or scans, unreleased cards (leaks), other people's personal data or spam, and do not impersonate the official game, BANDAI staff, shops or moderators.",
   "legal.terms.p4":
-    "The Cards & Trade forum is a place to talk. We do not handle money or cards, do not hold payments and do not guarantee any trade, so you trade at your own risk. Trade posts should state the card number, condition, price in RM and area. Meeting in person or using a platform with buyer protection is safer.",
+    "Forum rules: read the pinned \"Community rules and disclaimer\" thread before posting. Content that breaks the rules may be removed, and accounts may be warned, muted or suspended.",
   "legal.terms.p5":
-    "Takedown notices: if you believe content on this site infringes your rights, email legal@optcgassistant.com with your name, the material, the page address and how you hold the rights. We reply within 48 hours and remove material named in a valid notice within 48 hours. If your post was removed and you think that was a mistake, reply to our notice email. Accounts that repeatedly post infringing material will be suspended.",
+    "Card trading board: we only provide a place to talk. We do not handle money or cards, do not hold payments and do not guarantee any trade; you trade at your own risk. Selling or promoting counterfeit cards, proxy cards or fake cards, including where to buy or make them, is not allowed. In trade posts, state the card number, condition, price (RM) and area; meeting in person or using a platform with buyer protection is safer.",
   "legal.terms.p6":
-    "Features are provided as-is without warranty. Card text encoding, AI opponents, and price data may contain errors. You are responsible for verifying official materials when accuracy matters.",
+    "Rights-holder notices and takedown: if you believe content on this site infringes your rights, email {email} with the work concerned, the URL and how to contact you. We act within 48 hours and may take the content down first while we review it. If your post was removed and you think that was a mistake, reply to our notice email. Accounts that repeatedly post infringing content will be suspended.",
   "legal.terms.p7":
-    "We may suspend access that harms other users or the service. We may update these terms; continued use after changes means you accept the updated terms.",
+    "Features are provided as is, without warranty. Card effect encoding, the AI opponent and price data may be wrong; check official sources when accuracy matters.",
   "legal.terms.p8":
-    "Questions about these terms: legal@optcgassistant.com.",
+    "We may suspend access that harms others or the service. Continued use after the terms change means you accept the updated terms.",
+  "legal.terms.p9":
+    "Questions about these terms: {email}.",
+  "legal.terms.rules_link":
+    "Read the community rules",
   "legal.privacy.title": "Privacy",
   "legal.privacy.p1":
     "We process account information you provide (such as username and email) to operate login, password reset, and synced features like decks, collection, and binder data.",
@@ -558,15 +562,15 @@ const dict: Record<string, string> = {
   "legal.privacy.p3":
     "We do not sell personal data. We do not run third-party display ad networks on this site as a revenue product.",
   "legal.privacy.p4":
-    "If you are in Malaysia or elsewhere with personal-data laws, you may request access or deletion of account data by emailing legal@optcgassistant.com, subject to security checks and legal exceptions.",
+    "If you are in Malaysia or another place with personal data protection laws, email {email} to request access to or deletion of your account data (subject to security checks and legal exceptions).",
   "legal.privacy.p5":
     "This notice may change as the service evolves. Contact the same email for privacy questions.",
-  "play.title": "Live Battle",
+  "play.title": "Rules Practice",
   "play.subtitle": "Queue for PvP, create a room, fight AI, or play against yourself.",
-  "play.seo_intro_aria": "About live battle",
-  "play.seo_title": "OPCG Live Battle",
+  "play.seo_intro_aria": "About rules practice",
+  "play.seo_title": "OPCG Rules Practice",
   "play.seo_intro":
-    "Play ONE PIECE Card Game battles in the browser with OPCG Card Assistant: create a room to invite an opponent, or choose AI for solo practice. Load a Leader plus a 50-card main deck to start, and rehearse playing cards, attaching DON!!, attacking, blocking, countering, and Triggers. Features are still improving — great for pre-event practice and learning the rules.",
+    "Rules practice is OPCG Card Assistant's aid for learning the turn flow. It is not a digital version of the ONE PIECE CARD GAME and not an official client. Open a room to practice with a friend, or practice alone against the AI. Load a Leader plus a 50-card main deck to start, and rehearse playing cards, attaching DON!!, attacking, blocking, countering and Triggers. Effects may resolve differently from official rulings; the official rules always win.",
   "play.mode_featured": "Recommended",
   "play.mode_match": "Player match",
   "play.mode_match_hint": "Pick a deck and spectator options, then wait for another player.",
