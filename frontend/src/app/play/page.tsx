@@ -5,20 +5,20 @@ import { SITE_URL, jsonLdScript } from "@/lib/seo";
 import { playPageMetadata } from "@/lib/playSeo";
 
 export const metadata: Metadata = playPageMetadata({
-  title: "即時對戰（房間 / AI）| OPCG 卡牌助手",
+  title: "規則練習（房間 / AI）| OPCG 卡牌助手",
   description:
-    "在瀏覽器進行 OPCG / 航海王卡牌即時對戰：建立房間與好友對戰，或挑戰 AI。載入自製卡組，練習回合、阻擋、反擊與卡牌效果，方便賽前練牌與熟悉規則。",
+    "非官方的 OPCG 規則練習工具：開房間和朋友練習，或與 AI 練習。載入自製卡組，熟悉回合、阻擋、反擊與卡牌效果流程。不是 ONE PIECE CARD GAME 的數位版本。",
   path: "/play",
 });
 
 const playJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "OPCG 即時對戰",
+  name: "OPCG 規則練習",
   url: `${SITE_URL}/play`,
-  applicationCategory: "GameApplication",
+  applicationCategory: "EducationalApplication",
   operatingSystem: "Web",
-  description: "ONE PIECE CARD GAME 瀏覽器即時對戰：房間對戰與 AI 對戰，支援自製卡組載入。",
+  description: "學習 OPCG 回合流程的非官方規則練習工具：可開房間或與 AI 練習，支援載入自製卡組。不是 ONE PIECE CARD GAME 的數位版本。",
   isPartOf: {
     "@type": "WebSite",
     name: "OPCG 卡牌助手",

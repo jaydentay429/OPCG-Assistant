@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { fetchAiBattleDecks } from "@/lib/api";
 import { probeBattleService, type BattleServiceStatus } from "@/lib/battleAvailability";
 import { useI18n } from "@/lib/i18n";
+import { stripLangPrefix } from "@/lib/localeRouting";
+import { BATTLE_ENABLED } from "@/lib/siteFlags";
 
 export function BattleUnavailableNotice({ onRetry }: { onRetry?: () => void }) {
   const { t } = useI18n();
@@ -59,4 +62,14 @@ export function BattleAvailabilityGate({ children }: { children: ReactNode }) {
     return <BattleUnavailableNotice onRetry={() => setNonce((value) => value + 1)} />;
   }
   return children;
+}
+
+/**
+ * Build-time switch (NEXT_PUBLIC_BATTLE_ENABLED). Off: every /play page shows the
+ * paused notice, except the read-only leaderboard at /play/rank.
+ */
+export function PlayFlagGate({ children }: { children: ReactNode }) {
+  const path = stripLangPrefix(usePathname() || "/play");
+  if (BATTLE_ENABLED || path.startsWith("/play/rank")) return children;
+  return <BattleUnavailableNotice />;
 }

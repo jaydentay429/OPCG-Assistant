@@ -211,7 +211,14 @@ HTTPS 与反代
     sudo bash /opt/opcg/app/deploy/optcgassistant/battle_switch.sh off
   重新打开：同一条命令把 off 换成 on。只看现况：换成 status。
   脚本只改 .env 里的 BATTLE_ENABLED 一行并重启 opcg-api；搜索、组牌、价格、论坛照常。
-  关掉后 /battle/* 回 404，WebSocket 拒绝握手，/play 显示「暂停」提示，不必重新部署前端。
+  关掉后 /battle/* 回 404（排行榜 /battle/rank/leaderboard、/battle/rank/elite 仍可读），WebSocket 拒绝握手，
+  /play 显示「對戰練習暫停中」，不必重新部署前端。404 而不是 503：旧版对战页只在 404 时清掉房间、停止轮询。
+  未设置 BATTLE_ENABLED 时后端视为关闭（宁可关着也不要误开）。
+
+  前端开关（可选，隐藏导航里的「規則練習」入口）：GitHub 仓库 Settings → Secrets and variables → Actions →
+  Variables，新增 BATTLE_ENABLED，值 0。下次部署时前端以 NEXT_PUBLIC_BATTLE_ENABLED=0 构建：导航、页脚、首页
+  不再显示 /play，所有 /play 页面显示暂停提示（/play/rank 排行榜照常可看）。改回 1 或删除变量再部署即恢复。
+  前端开关要重新部署才生效；紧急时先跑上面的服务器脚本（立即生效），前端开关等下次部署。
 
 部署后的卡表补回
   GitHub Actions 部署会用仓库里的 index/cards_by_id.json 覆盖服务器那份。重启服务后，workflow 会在后台

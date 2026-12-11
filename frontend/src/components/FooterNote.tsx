@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { useLocalizedHref } from "@/lib/langNav";
+import { BATTLE_ENABLED } from "@/lib/siteFlags";
 
 export function FooterNote() {
   const { t } = useI18n();
@@ -16,7 +17,7 @@ export function FooterNote() {
         <Link href={href("/leaders")}>{t("nav.leaders")}</Link>
         <Link href={href("/beginner")}>{t("nav.beginner")}</Link>
         <Link href={href("/prices")}>{t("nav.prices")}</Link>
-        <Link href={href("/play")}>{t("nav.play")}</Link>
+        {BATTLE_ENABLED ? <Link href={href("/play")}>{t("nav.play")}</Link> : null}
         <Link href={href("/sets")}>{t("nav.sets")}</Link>
         <Link href={href("/collector")}>{t("nav.collector")}</Link>
         <Link href={href("/binder")}>{t("nav.binder")}</Link>

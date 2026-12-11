@@ -47,7 +47,7 @@ export const BRAND_KEYWORDS = [
   "卡組構築",
   "卡牌搜索",
   "賽事卡組",
-  "即時對戰",
+  "規則練習",
 ] as const;
 
 /** Absolute URL helper. */
@@ -280,7 +280,7 @@ export function rootJsonLd(
         inLanguage: ["zh-HK", "zh-CN", "en"],
         isPartOf: { "@id": `${SITE_URL}/#website` },
         description: L(
-          "ONE PIECE CARD GAME（OPCG）工具網站 optcgassistant.com：卡牌資料庫、卡組構築、賽事卡組（最新環境 deck list）、收藏與卡冊、市場價格，以及瀏覽器即時對戰（房間對戰與 AI 對戰）。",
+          "ONE PIECE CARD GAME（OPCG）工具網站 optcgassistant.com：卡牌資料庫、卡組構築、賽事卡組（最新環境 deck list）、收藏與卡冊、市場價格，以及規則練習（房間與 AI）。",
           "ONE PIECE CARD GAME (OPCG) tools at optcgassistant.com: card database, deck builder, tournament deck lists (latest format), collection and binder, market prices, and browser battles (rooms and AI).",
         ),
         featureList: [
@@ -290,8 +290,8 @@ export function rootJsonLd(
           L("收藏管理", "Collection tracker"),
           L("卡冊排版", "Binder layout"),
           L("市場價格", "Market prices"),
-          L("即時對戰（房間 PvP）", "Live battles (PvP rooms)"),
-          L("AI 對戰", "Battles against AI"),
+          L("規則練習（房間）", "Rules practice (rooms)"),
+          L("與 AI 練習", "Practice against AI"),
         ],
         offers: {
           "@type": "Offer",

@@ -4,7 +4,7 @@ import { playPageMetadata } from "@/lib/playSeo";
 
 export const metadata: Metadata = playPageMetadata({
   title: "觀戰 | OPCG 卡牌助手",
-  description: "觀看進行中的 OPCG 即時對戰。",
+  description: "觀看進行中的 OPCG 規則練習。",
   path: "/play/spectate",
 });
 

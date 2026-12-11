@@ -28,23 +28,23 @@ const ROOT_COPY: Record<UrlLang, { name: string; description: string; og: string
   "zh-Hant": {
     name: SITE_NAME,
     description:
-      "航海王卡牌（OPCG）一站式助手：卡牌搜索、卡組構築、收藏與卡冊、市場價格，以及瀏覽器即時對戰（房間 PvP / AI）。",
-    og: "航海王 OPCG 工具站：搜索、構築、收藏、市場價格與即時對戰（房間 / AI）。",
-    twitter: "航海王 OPCG：卡牌搜索、卡組構築、收藏管理與即時對戰。",
+      "航海王卡牌（OPCG）一站式助手：卡牌搜索、卡組構築、收藏與卡冊、市場價格，以及規則練習（房間 / AI）。",
+    og: "航海王 OPCG 工具站：搜索、構築、收藏、市場價格與規則練習（房間 / AI）。",
+    twitter: "航海王 OPCG：卡牌搜索、卡組構築、收藏管理與規則練習。",
   },
   "zh-Hans": {
     name: "OPCG 卡牌助手",
     description:
-      "航海王卡牌（OPCG）一站式助手：卡牌搜索、卡组构筑、收藏与卡册、市场价格，以及浏览器实时对战（房间 PvP / AI）。",
-    og: "航海王 OPCG 工具站：搜索、构筑、收藏、市场价格与实时对战（房间 / AI）。",
-    twitter: "航海王 OPCG：卡牌搜索、卡组构筑、收藏管理与实时对战。",
+      "航海王卡牌（OPCG）一站式助手：卡牌搜索、卡组构筑、收藏与卡册、市场价格，以及规则练习（房间 / AI）。",
+    og: "航海王 OPCG 工具站：搜索、构筑、收藏、市场价格与规则练习（房间 / AI）。",
+    twitter: "航海王 OPCG：卡牌搜索、卡组构筑、收藏管理与规则练习。",
   },
   en: {
     name: SITE_NAME_EN,
     description:
-      "All-in-one ONE PIECE Card Game (OPCG) assistant: card search, deck builder, collection and binder, market prices, and live browser battles (rooms / AI).",
-    og: "ONE PIECE Card Game tools: search, deck building, collection, market prices and live battles.",
-    twitter: "ONE PIECE Card Game: card search, deck builder, collection and live battles.",
+      "All-in-one ONE PIECE Card Game (OPCG) assistant: card search, deck builder, collection and binder, market prices, and a rules practice board (rooms / AI).",
+    og: "ONE PIECE Card Game tools: search, deck building, collection, market prices and rules practice.",
+    twitter: "ONE PIECE Card Game: card search, deck builder, collection and rules practice.",
   },
 };
 
@@ -74,7 +74,7 @@ const baseMetadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "航海王卡牌（OPCG）一站式助手：卡牌搜索、卡組構築、收藏與卡冊、市場價格，以及瀏覽器即時對戰（房間 PvP / AI）。",
+    "航海王卡牌（OPCG）一站式助手：卡牌搜索、卡組構築、收藏與卡冊、市場價格，以及規則練習（房間 / AI）。",
   applicationName: SITE_NAME,
   keywords: [
     "OPCG",
@@ -89,9 +89,7 @@ const baseMetadata: Metadata = {
     "opcg assistant",
     "optcg assistant",
     "optcgassistant.com",
-    "即時對戰",
-    "線上對戰",
-    "OPCG 對戰",
+    "規則練習",
     "卡組構築",
     "卡牌搜索",
     "收藏管理",
@@ -106,14 +104,14 @@ const baseMetadata: Metadata = {
     type: "website",
     title: SITE_NAME,
     description:
-      "航海王 OPCG 工具站：搜索、構築、收藏、市場價格與即時對戰（房間 / AI）。",
+      "航海王 OPCG 工具站：搜索、構築、收藏、市場價格與規則練習（房間 / AI）。",
     url: SITE_URL,
     images: [og],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_NAME,
-    description: "航海王 OPCG：卡牌搜索、卡組構築、收藏管理與即時對戰。",
+    description: "航海王 OPCG：卡牌搜索、卡組構築、收藏管理與規則練習。",
     images: [og.url],
   },
   alternates: {

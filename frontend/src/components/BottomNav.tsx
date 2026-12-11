@@ -7,6 +7,7 @@ import { useI18n } from "@/lib/i18n";
 import { markTabNavScrollReset } from "@/lib/scrollRestore";
 import { useLocalizedHref } from "@/lib/langNav";
 import { stripLangPrefix } from "@/lib/localeRouting";
+import { withoutPlayWhenOff } from "@/lib/siteFlags";
 
 const PRIMARY = [
   { href: "/search", key: "nav.search", icon: IconSearch },
@@ -16,13 +17,14 @@ const PRIMARY = [
   { href: "/prices", key: "nav.prices", icon: IconPrice },
 ] as const;
 
-const MORE = [
+const MORE_ALL = [
   { href: "/beginner", key: "nav.beginner", icon: IconGuide },
   { href: "/sets", key: "nav.sets", icon: IconSets },
   { href: "/photo", key: "search.photo_btn", icon: IconCamera },
   { href: "/binder", key: "nav.binder", icon: IconBinder },
   { href: "/play", key: "nav.play", icon: IconPlay },
 ] as const;
+const MORE = withoutPlayWhenOff(MORE_ALL);
 
 function tabRoot(rawPathname: string): string {
   const pathname = stripLangPrefix(rawPathname);

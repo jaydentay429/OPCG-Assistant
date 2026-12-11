@@ -30,6 +30,9 @@
 - `index/card_effects.json` 在服务器上生成，仓库里只留 0 字节占位文件，不要提交内容。
 - 卡图：官方还没出图可以先用其他来源；官方出了就换成官方图，**优先日文版**。人工换过的图（Robin、大和、山梶）不要被同步覆盖。
 - 对战功能 `/play`：因 Bandai 版权风险曾下线，2026-10-13 他说要重开；现在 noindex、不进 sitemap。
+- 对战对外叫「規則練習」，不写「即時對戰」「線上玩 OPTCG」。一键关闭：服务器 `sudo bash /opt/opcg/app/deploy/optcgassistant/battle_switch.sh off`（立即生效，后端 `BATTLE_ENABLED`）；要连导航入口一起隐藏，再在 GitHub 仓库 Actions Variables 设 `BATTLE_ENABLED=0` 并重新部署（前端 `NEXT_PUBLIC_BATTLE_ENABLED`）。详见 `deploy/optcgassistant/README.txt`。
+- 法律/版权联络信箱 `legal@optcgassistant.com`，前端常量在 `frontend/src/lib/contact.ts`，文案用 `{email}` 占位。
+- 官网卡图不能热链：官网回 `cross-origin-resource-policy: same-site`，浏览器会挡（2026-12-11 测过，curl 200 不代表浏览器能载）。
 - 卡牌效果、规则一定要准确，不确定就标出来，不要编。
 
 ## 现况（PR #81 已上线）

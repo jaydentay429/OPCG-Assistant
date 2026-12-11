@@ -3,12 +3,13 @@ import { SITE_URL, faqPageJsonLd, jsonLdScript } from "@/lib/seo";
 import { serverCopy } from "@/lib/serverCopy";
 import { allSets, setLabel as setLabelHant, setLabelEn } from "@/lib/sets";
 import { formatMetaLabel, loadLatestTournamentMetaKeys } from "@/lib/tournamentMeta";
+import { BATTLE_ENABLED, withoutPlayWhenOff } from "@/lib/siteFlags";
 
 export async function HomeIndex() {
   const { L, href, lang, hans } = await serverCopy();
   const setLabel = (code: string) => (lang === "en" ? setLabelEn(code) : hans(setLabelHant(code)));
   /** Visible homepage FAQ. JSON-LD must use these strings verbatim. */
-  const HOME_FAQ = [
+  const HOME_FAQ_ALL = [
     {
       question: L("這是官方網站嗎？", "Is this the official site?"),
       answer: L(
@@ -26,17 +27,18 @@ export async function HomeIndex() {
     {
       question: L("可以練牌嗎？", "Can I practise games here?"),
       answer: L(
-        "可以。到 即時對戰 用範例卡組對 AI，或開房間。",
-        "Yes. Open Play to battle the AI with a sample deck, or open a room.",
+        "可以。到 規則練習 用範例卡組和 AI 練習，或開房間。",
+        "Yes. Open Rules practice to practise against the AI with a sample deck, or open a room.",
       ),
     },
   ] as const;
+  const HOME_FAQ = BATTLE_ENABLED ? HOME_FAQ_ALL : HOME_FAQ_ALL.slice(0, 2);
   const sets = allSets().filter((s) => s.code !== "DON");
   const latestOp = [...sets.filter((s) => s.code.startsWith("OP"))].pop();
   const latestEb = [...sets.filter((s) => s.code.startsWith("EB"))].pop();
   const tournamentSets =
     formatMetaLabel(await loadLatestTournamentMetaKeys()) || L("最新環境", "the latest format");
-  const hubs = [
+  const hubs = withoutPlayWhenOff([
     {
       href: "/search",
       title: L("卡牌搜索", "Card search"),
@@ -49,8 +51,8 @@ export async function HomeIndex() {
     },
     {
       href: "/play",
-      title: L("即時對戰", "Live battles"),
-      body: L("房間對戰或 AI 練牌；訪客可用範例卡組一鍵開戰。", "Room battles or AI practice; guests can start with a sample deck."),
+      title: L("規則練習", "Rules practice"),
+      body: L("開房間或和 AI 練習回合流程；訪客可用範例卡組直接開始。", "Practise the turn flow in a room or against the AI; guests can start with a sample deck."),
     },
     {
       href: "/tournaments",
@@ -72,7 +74,7 @@ export async function HomeIndex() {
       title: L("拍照識卡", "Photo scan"),
       body: L("上傳或拍攝卡面，辨識卡號後直接看效果。", "Snap or upload a card to identify it and read its effect."),
     },
-  ];
+  ]);
   const featured = [
     ...sets.filter((s) => s.code.startsWith("OP")).slice(-8).reverse(),
     ...sets.filter((s) => s.code.startsWith("EB")).slice(-4).reverse(),
@@ -154,11 +156,15 @@ export async function HomeIndex() {
           <Link href="/photo">{L("拍照識卡", "Photo scan")}</Link>
           {L("。", ".")}
         </dd>
-        <dt>{HOME_FAQ[2].question}</dt>
-        <dd>
-          {L("可以。到", "Yes. Open")} <Link href="/play">{L("即時對戰", "Play")}</Link>{" "}
-          {L("用範例卡組對 AI，或開房間。", "to battle the AI with a sample deck, or open a room.")}
-        </dd>
+        {BATTLE_ENABLED ? (
+          <>
+            <dt>{HOME_FAQ_ALL[2].question}</dt>
+            <dd>
+              {L("可以。到", "Yes. Open")} <Link href="/play">{L("規則練習", "Rules practice")}</Link>{" "}
+              {L("用範例卡組和 AI 練習，或開房間。", "to practise against the AI with a sample deck, or open a room.")}
+            </dd>
+          </>
+        ) : null}
       </dl>
     </section>
   );

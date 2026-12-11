@@ -8,6 +8,7 @@ import { useI18n, type Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { useLocalizedHref, useSwitchLang } from "@/lib/langNav";
 import { stripLangPrefix } from "@/lib/localeRouting";
+import { withoutPlayWhenOff } from "@/lib/siteFlags";
 
 // Language names are shown in their own language, so they are not translated.
 const LANG_SHORT: Record<Lang, string> = { "zh-Hant": "繁體", "zh-Hans": "简体", en: "EN" };
@@ -23,7 +24,7 @@ function GlobeIcon() {
 }
 const LANG_NAME: Record<Lang, string> = { "zh-Hant": "繁體中文", "zh-Hans": "简体中文", en: "English" };
 
-const DESKTOP_NAV = [
+const DESKTOP_NAV_ALL = [
   { href: "/search", key: "nav.search", match: ["/search", "/cards", "/photo", "/sets"] },
   { href: "/builder", key: "nav.builder", match: ["/builder"] },
   { href: "/tournaments", key: "nav.tournaments", match: ["/tournaments", "/leaders"] },
@@ -32,6 +33,7 @@ const DESKTOP_NAV = [
   { href: "/binder", key: "nav.binder", match: ["/binder"] },
   { href: "/play", key: "nav.play", match: ["/play"] },
 ] as const;
+const DESKTOP_NAV = withoutPlayWhenOff(DESKTOP_NAV_ALL);
 
 export function TopBar() {
   const { t, lang } = useI18n();
