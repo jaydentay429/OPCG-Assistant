@@ -3,12 +3,11 @@ import path from "path";
 import type { MetadataRoute } from "next";
 import bundledCardIds from "@/generated/card-ids.json";
 import cardLastmod from "@/generated/card-lastmod.json";
-import { normalizeCardId, toBaseCardId } from "@/lib/cardId";
 import { LEADER_INDEX_MIN_DECKS, fetchLeaders } from "@/lib/leaders";
 import { localizedPath, type UrlLang } from "@/lib/localeRouting";
 import { sitemapCardIds } from "@/lib/parallelArts";
-import { manifestOwnImageCount, sitemapCardImageLoc } from "@/lib/resolveCardImage";
 import { SITE_URL } from "@/lib/seo";
+import { SITEMAP_SECTIONS, type SitemapSection, sitemapCardLang } from "@/lib/sitemapSections";
 import { allSets } from "@/lib/sets";
 
 // Leader rows come from the API; refresh hourly instead of freezing them at build.
@@ -67,8 +66,59 @@ function urlFor(route: string, lang: UrlLang): string {
   return new URL(localizedPath(route, lang), `${SITE_URL}/`).toString();
 }
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const listed = sitemapCardIds(loadCardIds());
+/** hreflang links between the three language copies of one route. */
+function languageAlternates(route: string): { languages: Record<string, string> } {
+  return {
+    languages: {
+      "zh-Hant": urlFor(route, "zh-Hant"),
+      "zh-Hans": urlFor(route, "zh-Hans"),
+      en: urlFor(route, "en"),
+      "x-default": urlFor(route, "zh-Hant"),
+    },
+  };
+}
+
+/** DON!! cards are identical game pieces; their pages stay reachable but are not listed. */
+function isDonCardId(cardId: string): boolean {
+  return /^DON/i.test(cardId);
+}
+
+/**
+ * One sitemap per section so Search Console reports indexing per section:
+ * /sitemap/pages.xml and /sitemap/cards-<lang>.xml. /sitemap.xml is the index
+ * (app/sitemap.xml/route.ts).
+ */
+export async function generateSitemaps(): Promise<Array<{ id: SitemapSection }>> {
+  return SITEMAP_SECTIONS.map((id) => ({ id }));
+}
+
+export default async function sitemap({ id }: { id: SitemapSection }): Promise<MetadataRoute.Sitemap> {
+  const cardLang = sitemapCardLang(id);
+  if (cardLang) return cardEntries(cardLang);
+  return pageEntries();
+}
+
+function listedCardIds(): string[] {
+  return sitemapCardIds(loadCardIds()).filter((id) => !isDonCardId(id));
+}
+
+function cardEntries(lang: UrlLang): MetadataRoute.Sitemap {
+  const entries: MetadataRoute.Sitemap = [];
+  for (const cardId of listedCardIds()) {
+    const route = `/cards/${encodeURIComponent(cardId)}`;
+    entries.push({
+      url: urlFor(route, lang),
+      lastModified: cardLastModified(cardId) ?? BUILD_TIME,
+      changeFrequency: "weekly",
+      priority: lang === "zh-Hant" ? 0.72 : 0.67,
+      alternates: languageAlternates(route),
+    });
+  }
+  return entries;
+}
+
+async function pageEntries(): Promise<MetadataRoute.Sitemap> {
+  const listed = listedCardIds();
   const allCardsDate = latest(listed.map((id) => cardLastModified(id))) ?? BUILD_TIME;
 
   let leaders: Array<{ leader: string; decks: number; last_date: string }> = [];
@@ -127,59 +177,37 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: route.lastModified,
         changeFrequency: route.changeFrequency,
         priority: lang === "zh-Hant" ? route.priority : Math.max(0.1, route.priority - 0.05),
+        ...(route.localized ? { alternates: languageAlternates(route.path) } : {}),
       });
     }
   }
 
   for (const set of allSets()) {
     const setDate = latest(set.cards.map((c) => cardLastModified(c.id))) ?? BUILD_TIME;
+    const route = `/sets/${encodeURIComponent(set.code)}`;
     for (const lang of LANGS) {
       entries.push({
-        url: urlFor(`/sets/${encodeURIComponent(set.code)}`, lang),
+        url: urlFor(route, lang),
         lastModified: setDate,
         changeFrequency: "weekly",
         priority: lang === "zh-Hant" ? 0.85 : 0.8,
+        alternates: languageAlternates(route),
       });
     }
   }
 
   for (const row of leaders) {
     const d = row.last_date ? new Date(`${row.last_date}T00:00:00Z`) : null;
+    const route = `/leaders/${encodeURIComponent(row.leader)}`;
     for (const lang of LANGS) {
       entries.push({
-        url: urlFor(`/leaders/${encodeURIComponent(row.leader)}`, lang),
+        url: urlFor(route, lang),
         lastModified: d && Number.isFinite(d.getTime()) ? d : (tournamentsDate ?? BUILD_TIME),
         changeFrequency: "weekly",
         priority: lang === "zh-Hant" ? 0.75 : 0.7,
+        alternates: languageAlternates(route),
       });
     }
-  }
-
-  let imageCount = 0;
-  for (const cardId of listed) {
-    const id = normalizeCardId(cardId);
-    const base = toBaseCardId(id);
-    const isParallel = base !== id;
-    const image = sitemapCardImageLoc({ id });
-    if (image) imageCount += 1;
-    const lastModified = cardLastModified(cardId) ?? BUILD_TIME;
-    for (const lang of LANGS) {
-      entries.push({
-        url: urlFor(`/cards/${encodeURIComponent(cardId)}`, lang),
-        lastModified,
-        changeFrequency: "weekly",
-        priority: (isParallel ? 0.55 : 0.72) - (lang === "zh-Hant" ? 0 : 0.05),
-        // The card art is the same file in every language; list it once.
-        ...(image && lang === "zh-Hant" ? { images: [image] } : {}),
-      });
-    }
-  }
-
-  const floor = manifestOwnImageCount(listed);
-  if (imageCount < floor) {
-    throw new Error(
-      `sitemap image:loc count ${imageCount} is below ${floor} own manifest hashes`,
-    );
   }
 
   return entries;
