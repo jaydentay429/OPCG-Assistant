@@ -27,7 +27,10 @@ describe("language URLs", () => {
     for (const p of ["/", "/search", "/cards/OP01-001", "/sets", "/sets/OP18", "/leaders", "/leaders/OP01-001", "/tournaments", "/prices", "/builder"]) {
       assert.equal(isLocalizedRoute(p), true, p);
     }
-    for (const p of ["/play", "/community", "/collector", "/legal/privacy", "/cards/", "/binder"]) {
+    for (const p of ["/play", "/legal/disclaimer", "/legal/terms", "/legal/privacy"]) {
+      assert.equal(isLocalizedRoute(p), true, p);
+    }
+    for (const p of ["/play/rank", "/community", "/collector", "/legal", "/cards/", "/binder"]) {
       assert.equal(isLocalizedRoute(p), false, p);
     }
   });
@@ -37,7 +40,8 @@ describe("language URLs", () => {
     assert.equal(localizedPath("/", "zh-Hans"), "/zh-hans");
     assert.equal(localizedPath("/en/search", "zh-Hant"), "/search");
     assert.equal(localizedPath("/zh-hans/search", "en"), "/en/search");
-    assert.equal(localizedPath("/play", "en"), "/play");
+    assert.equal(localizedPath("/play", "en"), "/en/play");
+    assert.equal(localizedPath("/play/rank", "en"), "/play/rank");
     assert.equal(localizedPath("https://example.com/x", "en"), "https://example.com/x");
   });
 
