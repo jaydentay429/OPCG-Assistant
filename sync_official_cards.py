@@ -740,11 +740,13 @@ def merge_index(existing: dict[str, Any], parsed_cards: dict[str, ParsedCard], b
             # suppress_pack_image until an official image download replaces
             # a known-bad packs file (see sync_card_images.py).
             current.pop("manual_source", None)
-            # Leaked pre-release rows (ST37/ST38) carry an "unconfirmed" label
-            # and their reveal links; official text removes both. temp_image /
+            # Pre-release rows carry provisional labels and links (ST37/ST38:
+            # Japanese-list text with our own translation); official text
+            # removes them. temp_image /
             # image_source stay until sync_card_images gets the official art.
             for provisional in (
                 "text_origin",
+                "text_source",
                 "unconfirmed",
                 "reveal_source",
                 "reveal_announcement",
