@@ -74,3 +74,25 @@ def test_replace_prompt_survives_optional_effect_confirm():
     assert len(st.player(0).trash) == 2
     acts = {a.get("type") for a in legal_actions(st, 1, catalog)}
     assert "end_turn" in acts
+
+
+def _da_vs_replacer(opp_life: int):
+    me = player(0, "VL:5000", characters=[ch("a", DA)])
+    foe = player(1, "VL:5000", life=["V:1:1000"] * opp_life, characters=[ch("g", "EB05-052")])
+    st = match(me, foe)
+    attack_unblocked(st, 0, "a", "leader")
+    assert st.pending_choice is not None and st.pending_choice.purpose == "replace_life_damage"
+    choose(st, 1, "g")
+    return st
+
+
+def test_double_attack_zero_life_first_hit_replaced_second_hit_still_wins():
+    # The replaced first hit took no Life card, so the second hit at 0 Life still defeats.
+    st = _da_vs_replacer(0)
+    assert st.status == "finished"
+
+
+def test_double_attack_one_life_first_hit_replaced_second_hit_takes_life():
+    st = _da_vs_replacer(1)
+    assert st.status == "playing"
+    assert st.player(1).life == []

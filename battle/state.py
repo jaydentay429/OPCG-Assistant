@@ -218,6 +218,8 @@ class PendingAttack:
     combat_phase: str = "block"
     opp_attack_watchers_done: bool = False
     combat_entered: bool = False
+    # True once this attack's damage has taken a Life card (FAQ Q36/Q400).
+    life_taken: bool = False
 
     @property
     def counter_bonus(self) -> int:

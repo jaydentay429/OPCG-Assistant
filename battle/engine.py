@@ -6518,7 +6518,10 @@ def _deal_one_life_damage(
     the damage is not dealt, so the player does not lose from it.
     """
     player = state.player(seat)
-    if extra_hit and not player.life:
+    # Skip only when an earlier hit of this attack took the last Life card;
+    # if that hit was replaced (no Life taken), this one is dealt normally.
+    life_taken = bool(state.attack.life_taken) if state.attack is not None else True
+    if extra_hit and not player.life and life_taken:
         return False
     if not skip_replace and _offer_replace_life_damage(
         state, seat, catalog, banish=banish, remaining_hits=remaining_hits, extra_hit=extra_hit
@@ -6530,6 +6533,8 @@ def _deal_one_life_damage(
         rule_process(state)
         return False
     card_id = player.life.pop(0)
+    if state.attack is not None:
+        state.attack.life_taken = True
     face_up = bool(player.life_face and player.life_face[0])
     # Keep life_face aligned with remaining Life (index 0 = top / damage order).
     if player.life_face:
