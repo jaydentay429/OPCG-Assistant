@@ -7,6 +7,7 @@ import {
   langFromPathname,
   localizedPath,
   preferredLangForVisitor,
+  redirectsByPreference,
   stripLangPrefix,
 } from "./localeRouting";
 
@@ -91,5 +92,26 @@ describe("visitor language on unprefixed URLs", () => {
     assert.equal(preferredLangForVisitor(null, "en-US,en;q=0.9"), "en");
     assert.equal(preferredLangForVisitor(null, "ms-MY,en;q=0.8"), "zh-Hans");
     assert.equal(preferredLangForVisitor(null, "en;q=0.5,zh-CN;q=0.9"), "zh-Hans");
+  });
+});
+
+describe("preference redirect skips routes that used to 308", () => {
+  it("never auto-redirects /play or legal pages (old cached 308 would loop)", () => {
+    for (const p of ["/play", "/play/", "/legal/disclaimer", "/legal/terms", "/legal/privacy", "/en/play"]) {
+      assert.equal(redirectsByPreference(p), false, p);
+    }
+  });
+  it("still auto-redirects long-localized routes", () => {
+    for (const p of ["/", "/search", "/cards/OP01-001", "/sets/OP18", "/leaders"]) {
+      assert.equal(redirectsByPreference(p), true, p);
+    }
+  });
+  it("prefixed copies of /play and legal pages still exist", () => {
+    assert.equal(isLocalizedRoute("/play"), true);
+    assert.equal(localizedPath("/play", "en"), "/en/play");
+  });
+  it("routes without language copies never redirect", () => {
+    assert.equal(redirectsByPreference("/binder"), false);
+    assert.equal(redirectsByPreference("/play/rank"), false);
   });
 });
