@@ -6002,7 +6002,7 @@ def _resume_trigger_tail(state: MatchState, catalog: CatalogFn) -> bool:
     state.trigger_resume = None
 
     if remaining > 0:
-        paused = _deal_leader_damage_batch(state, seat, catalog, hits=remaining, banish=banish)
+        paused = _deal_leader_damage_batch(state, seat, catalog, hits=remaining, banish=banish, continuing=True)
         if paused or _pending_interactive(state):
             return True
 
@@ -6425,13 +6425,20 @@ def _deal_leader_damage_batch(
     catalog: CatalogFn,
     hits: int,
     banish: bool,
+    continuing: bool = False,
 ) -> bool:
-    """Deal up to `hits` life damage. Returns True if paused on Trigger choice."""
+    """Deal up to `hits` life damage. Returns True if paused on Trigger choice.
+
+    ``continuing`` is True when these hits are the rest of an attack whose first
+    damage was already dealt (e.g. after a Trigger or a replacement choice).
+    """
     for i in range(hits):
         if state.status != "playing":
             return False
         remaining = hits - 1 - i
-        paused = _deal_one_life_damage(state, seat, catalog, banish=banish, remaining_hits=remaining)
+        paused = _deal_one_life_damage(
+            state, seat, catalog, banish=banish, remaining_hits=remaining, extra_hit=continuing or i > 0
+        )
         if paused:
             return True
     return False
@@ -6444,6 +6451,7 @@ def _offer_replace_life_damage(
     *,
     banish: bool,
     remaining_hits: int,
+    extra_hit: bool = False,
 ) -> bool:
     """Optional 「即將受到傷害時，可廢棄這張角色卡代替」. True if paused for a choice."""
     if state.pending_choice or state.pending_trigger or state.pending_search or state.pending_effect:
@@ -6481,6 +6489,7 @@ def _offer_replace_life_damage(
                 "seat": seat,
                 "banish": banish,
                 "remaining_hits": int(remaining_hits or 0),
+                "extra_hit": bool(extra_hit),
             }
         ],
         optional=True,
@@ -6499,13 +6508,23 @@ def _deal_one_life_damage(
     banish: bool = False,
     remaining_hits: int = 0,
     skip_replace: bool = False,
+    extra_hit: bool = False,
 ) -> bool:
     """
     Returns True if the game paused for optional Trigger (10-1-5).
+
+    ``extra_hit``: the 2nd+ damage of one attack ([Double Attack]). Official
+    FAQ Q36/Q400: when the first damage took the last Life card, the rest of
+    the damage is not dealt, so the player does not lose from it.
     """
     player = state.player(seat)
+    # Skip only when an earlier hit of this attack took the last Life card;
+    # if that hit was replaced (no Life taken), this one is dealt normally.
+    life_taken = bool(state.attack.life_taken) if state.attack is not None else True
+    if extra_hit and not player.life and life_taken:
+        return False
     if not skip_replace and _offer_replace_life_damage(
-        state, seat, catalog, banish=banish, remaining_hits=remaining_hits
+        state, seat, catalog, banish=banish, remaining_hits=remaining_hits, extra_hit=extra_hit
     ):
         return True
     if not player.life:
@@ -6514,6 +6533,8 @@ def _deal_one_life_damage(
         rule_process(state)
         return False
     card_id = player.life.pop(0)
+    if state.attack is not None:
+        state.attack.life_taken = True
     face_up = bool(player.life_face and player.life_face[0])
     # Keep life_face aligned with remaining Life (index 0 = top / damage order).
     if player.life_face:
@@ -6754,7 +6775,7 @@ def _resolve_trigger(state: MatchState, seat: int, accept: bool, catalog: Catalo
         return {"ok": True}
     # Continue remaining double-attack hits
     if remaining > 0 and state.status == "playing" and not _pending_interactive(state):
-        paused = _deal_leader_damage_batch(state, seat, catalog, hits=remaining, banish=banish)
+        paused = _deal_leader_damage_batch(state, seat, catalog, hits=remaining, banish=banish, continuing=True)
         if paused:
             return {"ok": True}
     # Finish battle
@@ -6839,7 +6860,10 @@ def _confirm_effect(state: MatchState, seat: int, accept: bool, catalog: Catalog
         state.add_log(line)
     if not state.pending_search and not state.pending_choice:
         state.add_log("play.log.effect_applied", id=pending.card_id, summary=pending.summary)
-    state.pending_effect = None
+    # Only clear the prompt we just resolved: its ops may have raised a new one
+    # (e.g. a K.O. offering an optional replacement), which must stay.
+    if state.pending_effect is pending:
+        state.pending_effect = None
     state.touch()
     if state.status == "playing" and not _pending_interactive(state):
         _finish_cleared_interactive(state, catalog)
@@ -6882,7 +6906,7 @@ def _resolve_choice(state: MatchState, seat: int, target_iid: str | None, catalo
                 )
             if remaining > 0 and state.status == "playing":
                 paused = _deal_leader_damage_batch(
-                    state, dmg_seat, catalog, hits=remaining, banish=banish
+                    state, dmg_seat, catalog, hits=remaining, banish=banish, continuing=True
                 )
                 if paused:
                     state.touch()
@@ -6895,13 +6919,14 @@ def _resolve_choice(state: MatchState, seat: int, target_iid: str | None, catalo
                 banish=banish,
                 remaining_hits=remaining,
                 skip_replace=True,
+                extra_hit=bool(resume.get("extra_hit")),
             )
             if paused:
                 state.touch()
                 return {"ok": True}
             if remaining > 0 and state.status == "playing":
                 paused = _deal_leader_damage_batch(
-                    state, dmg_seat, catalog, hits=remaining, banish=banish
+                    state, dmg_seat, catalog, hits=remaining, banish=banish, continuing=True
                 )
                 if paused:
                     state.touch()
@@ -6936,7 +6961,7 @@ def _resolve_choice(state: MatchState, seat: int, target_iid: str | None, catalo
                 state.touch()
                 return {"ok": True}
             if remaining > 0 and state.status == "playing":
-                if _deal_leader_damage_batch(state, dmg_seat, catalog, hits=remaining, banish=banish):
+                if _deal_leader_damage_batch(state, dmg_seat, catalog, hits=remaining, banish=banish, continuing=True):
                     state.touch()
                     return {"ok": True}
         state.touch()
