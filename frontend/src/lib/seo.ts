@@ -281,7 +281,7 @@ export function rootJsonLd(
         isPartOf: { "@id": `${SITE_URL}/#website` },
         description: L(
           "ONE PIECE CARD GAME（OPCG）工具網站 optcgassistant.com：卡牌資料庫、卡組構築、賽事卡組（最新環境 deck list）、收藏與卡冊、市場價格，以及規則練習（房間與 AI）。",
-          "ONE PIECE CARD GAME (OPCG) tools at optcgassistant.com: card database, deck builder, tournament deck lists (latest format), collection and binder, market prices, and browser battles (rooms and AI).",
+          "ONE PIECE CARD GAME (OPCG) tools at optcgassistant.com: card database, deck builder, tournament deck lists (latest format), collection and binder, market prices, and a rules practice board (rooms and AI).",
         ),
         featureList: [
           L("卡牌搜索與篩選", "Card search and filters"),

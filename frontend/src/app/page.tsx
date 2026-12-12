@@ -20,12 +20,12 @@ export async function generateMetadata(): Promise<Metadata> {
   ].filter(Boolean);
   return buildPageMetadata({
     title: L(
-      "OPCG 卡牌助手 (optcgassistant) | OPCG Assistant 卡牌搜索・構築・賽事卡組・對戰",
-      "OPCG Card Assistant (optcgassistant) | ONE PIECE Card Game database, deck builder, tournament decks & battles",
+      "OPCG 卡牌助手 (optcgassistant) | OPCG Assistant 卡牌搜索・構築・賽事卡組・規則練習",
+      "OPCG Card Assistant (optcgassistant) | ONE PIECE Card Game database, deck builder, tournament decks & rules practice",
     ),
     description: L(
-      `optcgassistant.com（OPCG Card Assistant / OPCG Assistant）是航海王 ONE PIECE CARD GAME 工具站：卡牌資料庫、卡組構築、${sets} 賽事卡組、系列卡表、收藏卡冊、市場價格，以及瀏覽器即時對戰。搜尋 optcgassistant 即可找到本站。`,
-      `optcgassistant.com (OPCG Card Assistant) is a free ONE PIECE CARD GAME toolkit: card database, deck builder, ${sets} tournament deck lists, set lists, collection binder, Japanese market prices and live browser battles.`,
+      `optcgassistant.com（OPCG Card Assistant / OPCG Assistant）是航海王 ONE PIECE CARD GAME 工具站：卡牌資料庫、卡組構築、${sets} 賽事卡組、系列卡表、收藏卡冊、市場價格，以及規則練習。搜尋 optcgassistant 即可找到本站。`,
+      `optcgassistant.com (OPCG Card Assistant) is a free ONE PIECE CARD GAME toolkit: card database, deck builder, ${sets} tournament deck lists, set lists, collection binder, Japanese market prices and a rules practice board.`,
     ),
     path: "/",
     absoluteTitle: true,

@@ -35,6 +35,10 @@ const LOCALIZED_EXACT = new Set([
   "/sets",
   "/leaders",
   "/beginner",
+  "/play",
+  "/legal/disclaimer",
+  "/legal/terms",
+  "/legal/privacy",
 ]);
 const LOCALIZED_PREFIXES = ["/cards/", "/sets/", "/leaders/"];
 

@@ -15,8 +15,14 @@ describe("play page metadata", () => {
       assert.equal(robots.follow, true, route);
       assert.equal(robots.googleBot.index, false, route);
       assert.equal(robots.googleBot.follow, true, route);
-      assert.equal(meta.alternates && "canonical" in meta.alternates ? meta.alternates.canonical : "", route);
+      const canonical = String(meta.alternates && "canonical" in meta.alternates ? meta.alternates.canonical : "");
+      assert.ok(canonical === route || canonical.endsWith(route), route);
     }
+  });
+
+  it("uses the language copy as canonical for /play", () => {
+    const meta = playPageMetadata({ title: "x", description: "y", path: "/play", lang: "en" });
+    assert.match(String(meta.alternates?.canonical), /\/en\/play$/);
   });
 });
 

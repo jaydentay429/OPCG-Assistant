@@ -164,9 +164,9 @@ async function pageEntries(): Promise<MetadataRoute.Sitemap> {
     { path: "/community", priority: 0.85, changeFrequency: "daily", lastModified: BUILD_TIME, localized: false },
     { path: "/photo", priority: 0.6, changeFrequency: "monthly", lastModified: BUILD_TIME, localized: false },
     { path: "/sets", priority: 0.92, changeFrequency: "weekly", lastModified: allCardsDate, localized: true },
-    { path: "/legal/privacy", priority: 0.2, changeFrequency: "yearly", lastModified: BUILD_TIME, localized: false },
-    { path: "/legal/terms", priority: 0.2, changeFrequency: "yearly", lastModified: BUILD_TIME, localized: false },
-    { path: "/legal/disclaimer", priority: 0.2, changeFrequency: "yearly", lastModified: BUILD_TIME, localized: false },
+    { path: "/legal/privacy", priority: 0.2, changeFrequency: "yearly", lastModified: BUILD_TIME, localized: true },
+    { path: "/legal/terms", priority: 0.2, changeFrequency: "yearly", lastModified: BUILD_TIME, localized: true },
+    { path: "/legal/disclaimer", priority: 0.2, changeFrequency: "yearly", lastModified: BUILD_TIME, localized: true },
   ];
 
   const entries: MetadataRoute.Sitemap = [];
