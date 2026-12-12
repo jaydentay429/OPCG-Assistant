@@ -6,6 +6,7 @@ import {
   internalRewriteUrl,
   isLocalizedRoute,
   langFromPathname,
+  redirectsByPreference,
   localizedPath,
   preferredLangForVisitor,
   stripLangPrefix,
@@ -79,7 +80,7 @@ export function middleware(request: NextRequest) {
   if (plan) return NextResponse.redirect(plan.location, plan.status);
   // Unprefixed = Traditional. Send a visitor who chose (or whose browser asks
   // for) Simplified or English to that copy. Temporary redirect, never cached.
-  if (request.method === "GET" && isLocalizedRoute(pathname)) {
+  if (request.method === "GET" && redirectsByPreference(pathname)) {
     const want = preferredLangForVisitor(
       request.cookies.get(LANG_COOKIE)?.value,
       request.headers.get("accept-language"),

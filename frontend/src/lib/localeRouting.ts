@@ -42,6 +42,27 @@ const LOCALIZED_EXACT = new Set([
 ]);
 const LOCALIZED_PREFIXES = ["/cards/", "/sets/", "/leaders/"];
 
+/**
+ * Localized routes that do NOT auto-redirect by cookie / Accept-Language.
+ * Before PR #100 these paths had no language copies, and middleware sent
+ * /en/... and /zh-hans/... to the bare path with a permanent 308 that browsers
+ * cache. An automatic 307 from the bare path back to the prefixed one would loop
+ * in those browsers (ERR_TOO_MANY_REDIRECTS), so visitors reach the prefixed
+ * copies only through links. Keep until old 308s have aged out of caches.
+ */
+const NO_PREFERENCE_REDIRECT = new Set([
+  "/play",
+  "/legal/disclaimer",
+  "/legal/terms",
+  "/legal/privacy",
+]);
+
+/** True when middleware may 307 a bare URL to the visitor's preferred language copy. */
+export function redirectsByPreference(pathname: string): boolean {
+  const path = stripLangPrefix(String(pathname || "").split(/[?#]/)[0] || "/").replace(/\/+$/, "") || "/";
+  return isLocalizedRoute(path) && !NO_PREFERENCE_REDIRECT.has(path);
+}
+
 export function isUrlLang(value: unknown): value is UrlLang {
   return value === "zh-Hant" || value === "zh-Hans" || value === "en";
 }
