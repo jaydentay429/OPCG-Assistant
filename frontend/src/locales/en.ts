@@ -537,7 +537,7 @@ const dict: Record<string, string> = {
   "legal.terms.p1":
     "By using OPCG Card Assistant you agree to use it as an unofficial fan tool for personal, non-infringing purposes such as searching cards, building decks, tracking a collection, and practicing rules.",
   "legal.terms.p2":
-    "Accounts are for your own use. Do not attempt to disrupt the service, abuse multiplayer rooms, scrape the site aggressively, or use the service to misrepresent affiliation with rights holders.",
+    "Accounts are for your own use. Do not attempt to disrupt the service, abuse practice rooms, scrape the site aggressively, or use the service to misrepresent affiliation with rights holders.",
   "legal.terms.p3":
     "User content: you are responsible for the posts, comments, deck names and other content you publish. You keep your rights and allow us to display that content on the site. Do not upload official card image files or scans, unreleased cards (leaks), other people's personal data or spam, and do not impersonate the official game, BANDAI staff, shops or moderators.",
   "legal.terms.p4":

@@ -50,7 +50,7 @@ export function CoverLanding() {
             </Link>
             {BATTLE_ENABLED ? (
               <Link
-                href="/play"
+                href={href("/play")}
                 className="cover-cta cover-cta-secondary"
                 onClick={() => markTabNavScrollReset()}
               >
@@ -59,7 +59,7 @@ export function CoverLanding() {
             ) : null}
           </div>
           <p className="cover-unofficial">
-            <Link href="/legal/disclaimer">{t("cover.unofficial")}</Link>
+            <Link href={href("/legal/disclaimer")}>{t("cover.unofficial")}</Link>
           </p>
           <CoverUpdates />
         </div>

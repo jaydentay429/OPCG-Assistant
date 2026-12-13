@@ -153,14 +153,14 @@ export async function HomeIndex() {
         <dd>
           {L("到", "Open")} <Link href={href("/search")}>{L("卡牌搜索", "Card search")}</Link>{" "}
           {L("輸入卡號或卡名，也可", "and type a card number or name, or use")}{" "}
-          <Link href="/photo">{L("拍照識卡", "Photo scan")}</Link>
+          <Link href={href("/photo")}>{L("拍照識卡", "Photo scan")}</Link>
           {L("。", ".")}
         </dd>
         {BATTLE_ENABLED ? (
           <>
             <dt>{HOME_FAQ_ALL[2].question}</dt>
             <dd>
-              {L("可以。到", "Yes. Open")} <Link href="/play">{L("規則練習", "Rules practice")}</Link>{" "}
+              {L("可以。到", "Yes. Open")} <Link href={href("/play")}>{L("規則練習", "Rules practice")}</Link>{" "}
               {L("用範例卡組和 AI 練習，或開房間。", "to practise against the AI with a sample deck, or open a room.")}
             </dd>
           </>
