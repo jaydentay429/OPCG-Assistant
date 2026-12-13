@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
-# Daily VPS job: sweep every yuyu family (miss/ghost first), checkpoint on 429.
+# VPS job, every 2 hours: sweep yuyu families (oldest last_checked first), checkpoint on 429.
 # Official cardlist + images are a separate cron (run_daily_official_sync.sh).
+#
+# Why slow + often (2026-12-13): after one 3-hour run at 0.9 s/request on 11-27
+# (4,936 cards), yuyu-tei started answering 429 after only 12-300 cards per run.
+# With two runs a day, priced cards took over a month to come round again.
+# Now: ~4 s between requests, 30 s between batches, 12 short runs a day,
+# each stops itself after 95 minutes (timeout 110m as a backstop) so runs never overlap.
 set -uo pipefail
 
 APP_ROOT=/opt/opcg/app
@@ -24,20 +30,21 @@ export PYTHONUNBUFFERED=1
 
 {
   echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] ======== DAILY PRICE SYNC START ========"
-  echo "Daily: rotate all families, expand members, stop+checkpoint on 429 (no two-pass)."
+  echo "Every 2h: rotate all families, expand members, stop+checkpoint on 429 (no two-pass); 4s/request, 95 min cap."
 
   echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] STEP1: yuyutei rotate-families"
-  "$PY" -u sync_yuyutei_prices.py \
+  timeout --kill-after=60 110m "$PY" -u sync_yuyutei_prices.py \
     --rotate-families \
     --strict-variant \
     --by-family \
     --expand-family \
     --stop-on-429 \
     --batch-size 40 \
-    --batch-sleep 2 \
-    --request-sleep 0.9 \
+    --batch-sleep 30 \
+    --request-sleep 4 \
     --cooldown-on-429 120 \
     --retry-sleep-on-429 60 \
+    --max-minutes 95 \
     --progress-every 25
   rc=$?
   echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] STEP1 rc=$rc"
