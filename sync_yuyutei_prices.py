@@ -2314,6 +2314,12 @@ def main() -> None:
         help="同步多个卡号（逗号分隔），例如 OP15-002,OP15-002-P1,ST30-001",
     )
     parser.add_argument("--limit", type=int, default=0, help="只同步前 N 张卡（调试用）")
+    parser.add_argument(
+        "--max-minutes",
+        type=float,
+        default=0.0,
+        help="家族模式下本轮最多跑 N 分钟，到时写盘和 checkpoint 后正常结束（0=不限）",
+    )
     parser.add_argument("--batch-size", type=int, default=80, help="每批家族数量（--by-family 时），默认 80")
     parser.add_argument("--batch-sleep", type=float, default=4.0, help="批次之间休眠秒数，默认 4")
     parser.add_argument("--retry-sleep-on-429", type=float, default=45.0, help="遇到 429 后额外休眠秒数")
@@ -2719,6 +2725,9 @@ def main() -> None:
         print(label)
 
     stopped_on_429 = False
+    stopped_on_deadline = False
+    max_minutes = float(getattr(args, "max_minutes", 0.0) or 0.0)
+    run_deadline = time.monotonic() + max_minutes * 60.0 if max_minutes > 0 else None
     if args.by_family:
         print(f"家族模式：{len(family_keys)} 个基础卡号 / {len(card_ids)} 张卡", flush=True)
         print(
@@ -2729,6 +2738,23 @@ def main() -> None:
         for start in range(0, len(family_keys), batch_size):
             batch_bases = family_keys[start:start + batch_size]
             for base in batch_bases:
+                if run_deadline is not None and time.monotonic() >= run_deadline:
+                    stopped_on_deadline = True
+                    print(
+                        f"[时限] 已跑满 {max_minutes:.0f} 分钟 → 结束本轮，下一班 cron 从 checkpoint 续跑",
+                        flush=True,
+                    )
+                    _persist(
+                        f"时限中断: 卡 {checked}/{len(card_ids)} "
+                        f"(ok={found}, miss={not_found}, err={errors}, http_429={hit_429})"
+                    )
+                    if args.rotate_families:
+                        save_yuyu_cursor(
+                            date=cursor_date,
+                            done=sorted(done_bases),
+                            stopped_on_429=False,
+                        )
+                    break
                 members = families[base]
                 ts = now_iso()
                 results = fetch_family_prices_from_yuyutei(
@@ -2790,7 +2816,7 @@ def main() -> None:
                     adaptive_sleep = max(request_sleep, adaptive_sleep * 0.97)
                     time.sleep(adaptive_sleep)
 
-            if stopped_on_429:
+            if stopped_on_429 or stopped_on_deadline:
                 break
             _persist(
                 f"批次完成: {min(start + batch_size, len(family_keys))}/{len(family_keys)} 家族 "
@@ -2916,6 +2942,8 @@ def main() -> None:
         )
         if stopped_on_429:
             print("本轮因 429 提前结束，checkpoint 已写入，下一班 cron 续跑。")
+        elif stopped_on_deadline:
+            print("本轮跑满时限，checkpoint 已写入，下一班 cron 续跑。")
         else:
             print(f"checkpoint 完成：今日已扫家族 {len(done_bases)}")
 

@@ -122,15 +122,17 @@ HTTPS 与反代
     python sync_official_cards.py --with-images
     python sync_card_images.py --overwrite-preview
 
-每日价格同步（VPS cron，全库家族扫；遇 429 写 checkpoint，下午续跑）
+价格同步（VPS cron，每 2 小时一次，全库家族扫；遇 429 写 checkpoint，下一班续跑）
+  2026-12-13 起：每次请求间隔约 4 秒、批次间 30 秒，每班跑满 95 分钟自己收尾（--max-minutes 95，外层 timeout 110 分钟保底）。
+  原因：11-27 用 0.9 秒间隔连跑 3 小时后，yuyu-tei 每班只给 12–300 张就回 429，一天两班轮一圈要一个多月。
   每个基础号一天搜一次，同页写入该号全部成员。漏价/幽灵价优先，其余按最旧 last_checked。
   不跑 two-pass 异图哈希；官方卡表+卡图拆到另一条 cron。
   bash /opt/opcg/app/deploy/optcgassistant/run_daily_price_sync.sh
   日志：/opt/opcg/logs/daily_price_latest.log
   checkpoint：/opt/opcg/app/meta/yuyu_sync_cursor.json（VPS 本地；rsync 须排除）
   crontab:（用 bash，避免脚本丢 +x）
-    0 4 * * * bash /opt/opcg/app/deploy/optcgassistant/run_daily_price_sync.sh >> /opt/opcg/logs/daily_price_cron.log 2>&1
-    0 8 * * * bash /opt/opcg/app/deploy/optcgassistant/run_daily_price_sync.sh >> /opt/opcg/logs/daily_price_cron.log 2>&1
+    20 */2 * * * bash /opt/opcg/app/deploy/optcgassistant/run_daily_price_sync.sh >> /opt/opcg/logs/daily_price_cron.log 2>&1
+  （:20 分开跑，避开 02:00 官方卡表、06:00 赛事卡组、16:05 分析邮件这几条整点任务。）
 
 每日官方卡表+卡图（VPS cron，10:00 HKT / 02:00 UTC）
   与抓价分开，避免 429 或官网超时把另一半一起杀掉。
