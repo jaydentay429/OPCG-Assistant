@@ -1,4 +1,5 @@
 import { HANS_PHRASE_FIXES } from "@/locales/hansPhraseFixes.generated";
+import { restoreHansYao } from "@/lib/hansYao";
 
 /**
  * Taiwan Traditional → Mainland Simplified for server-rendered metadata and
@@ -78,7 +79,7 @@ export async function serverHansConverter(lang: string): Promise<(text: string) 
   return (text) => {
     if (!text) return text;
     try {
-      return applyFixes(convert(text));
+      return applyFixes(restoreHansYao(convert(text)));
     } catch {
       return text;
     }

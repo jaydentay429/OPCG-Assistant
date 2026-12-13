@@ -1,3 +1,4 @@
+import { restoreHansYao } from "./hansYao";
 import { OPENCC_READY_EVENT } from "@/lib/openccEvents";
 
 /**
@@ -149,7 +150,8 @@ export function ensureHansConverter(): Promise<Convert | null> {
   if (!hansPromise) {
     hansState = "loading";
     hansPromise = loadHansConverter()
-      .then((convert) => {
+      .then((raw) => {
+        const convert: Convert = (text) => restoreHansYao(raw(text));
         hansConvert = convert;
         hansState = "ready";
         notify();

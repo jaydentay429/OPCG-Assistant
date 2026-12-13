@@ -12,7 +12,7 @@ import { WatchlistPanel } from "./prices/WatchlistPanel";
 
 type TabId = PricesTab;
 
-export function PricesPageClient() {
+export function PricesPageClient({ updatedNote = "" }: { updatedNote?: string } = {}) {
   const { t } = useI18n();
   const { isLoggedIn, ready } = useAuth();
   const [tab, setTab] = useState<TabId | null>(null);
@@ -51,6 +51,7 @@ export function PricesPageClient() {
     <div className="stack">
       <h1 className="page-title">{t("prices.title")}</h1>
       <p className="muted">{t("prices.subtitle")}</p>
+      {updatedNote ? <p className="muted prices-updated-note">{updatedNote}</p> : null}
 
       <div className="prices-tabs" role="tablist">
         {tabs.map((item) => (

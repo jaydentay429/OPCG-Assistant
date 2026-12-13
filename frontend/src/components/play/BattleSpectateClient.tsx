@@ -20,6 +20,7 @@ import { isBattleDisabledError } from "@/lib/battleAvailability";
 import { connectBattleWs, type BattleChatMessage, type BattleState } from "@/lib/battleWs";
 import { localizeBattleUsername } from "@/lib/battleNames";
 import { useI18n } from "@/lib/i18n";
+import { useLocalizedHref } from "@/lib/langNav";
 
 const GUEST_TOKEN_KEY = "opcg_battle_guest_token";
 
@@ -27,6 +28,7 @@ type ModeFilter = "all" | "ai" | "pvp" | "hotseat";
 
 function BattleSpectateLive() {
   const { t, lang } = useI18n();
+  const href = useLocalizedHref();
   const router = useRouter();
   const { token, ready } = useAuth();
   const [guestToken, setGuestToken] = useState<string | null>(null);
@@ -226,7 +228,7 @@ function BattleSpectateLive() {
     <section className="play-lobby play-spectate-lobby">
       <div className="play-lobby-head">
         <h1 className="page-title">{t("play.spectate_title")}</h1>
-        <Link href="/play" className="play-back-link-btn">{t("play.back")}</Link>
+        <Link href={href("/play")} className="play-back-link-btn">{t("play.back")}</Link>
       </div>
       <p className="muted">{t("play.spectate_subtitle")}</p>
       {error ? <p className="error-text">{error}</p> : null}

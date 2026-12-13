@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const extra = [
     latestOp ? L(`${latestOp.code} 卡表`, `${latestOp.code} card list`) : "",
     latestEb ? L(`${latestEb.code} 卡表`, `${latestEb.code} card list`) : "",
-    L("OPCG 線上對戰", "OPCG online battle"),
+    L("OPCG 規則練習", "OPCG rules practice"),
   ].filter(Boolean);
   return buildPageMetadata({
     title: L(

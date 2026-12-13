@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { PricesPageClient } from "@/components/PricesPageClient";
+import { fetchPricesMeta } from "@/lib/api";
+import { formatDataDate } from "@/lib/dataFreshness";
 import { buildPageMetadata } from "@/lib/seo";
 import { serverCopy } from "@/lib/serverCopy";
 
@@ -19,10 +21,22 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PricesPage() {
-  const { L } = await serverCopy();
+  const { lang, L } = await serverCopy();
+  let updatedOn = "";
+  try {
+    updatedOn = formatDataDate((await fetchPricesMeta()).updated_at, lang);
+  } catch {
+    updatedOn = "";
+  }
+  const updatedNote = updatedOn
+    ? L(
+        `價格資料更新於 ${updatedOn}（Yuyu-tei 日圓參考價）。每張卡輪流重查，個別卡的最後確認日期寫在卡頁。`,
+        `Price data updated ${updatedOn} (Yuyu-tei yen reference prices). Cards are rechecked in rotation; each card page shows when its price was last confirmed.`,
+      )
+    : "";
   return (
     <>
-      <PricesPageClient />
+      <PricesPageClient updatedNote={updatedNote} />
       <details className="page-about page-seo-intro">
         <summary>{L("關於本頁", "About this page")}</summary>
         <p>
