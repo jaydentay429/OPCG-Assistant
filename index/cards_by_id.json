@@ -211750,13 +211750,8 @@
   },
   "ST37-001": {
     "preview": true,
-    "manual_source": "screenshot",
+    "manual_source": "official_jp",
     "text_origin": "self_translated_temporary",
-    "unconfirmed": true,
-    "temp_image": true,
-    "image_source": "https://akihabara-cardshop.com/ST-37/",
-    "reveal_source": "https://www.youtube.com/watch?v=JZFCeHhv_nY",
-    "reveal_announcement": "https://x.com/ONEPIECE_tcg/status/2124030779189833765",
     "img_url": "",
     "img_full_url": "",
     "block_number": 5,
@@ -211802,17 +211797,13 @@
     ],
     "attributes_en": [
       "Strike"
-    ]
+    ],
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550037"
   },
   "ST37-006": {
     "preview": true,
-    "manual_source": "screenshot",
+    "manual_source": "official_jp",
     "text_origin": "self_translated_temporary",
-    "unconfirmed": true,
-    "temp_image": true,
-    "image_source": "https://akihabara-cardshop.com/ST-37/",
-    "reveal_source": "https://www.youtube.com/watch?v=JZFCeHhv_nY",
-    "reveal_announcement": "https://x.com/ONEPIECE_tcg/status/2124030779189833765",
     "img_url": "",
     "img_full_url": "",
     "block_number": 5,
@@ -211856,17 +211847,13 @@
     ],
     "attributes_en": [
       "Special"
-    ]
+    ],
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550037"
   },
   "ST37-007": {
     "preview": true,
-    "manual_source": "screenshot",
+    "manual_source": "official_jp",
     "text_origin": "self_translated_temporary",
-    "unconfirmed": true,
-    "temp_image": true,
-    "image_source": "https://akihabara-cardshop.com/ST-37/",
-    "reveal_source": "https://www.youtube.com/watch?v=JZFCeHhv_nY",
-    "reveal_announcement": "https://x.com/ONEPIECE_tcg/status/2124030779189833765",
     "img_url": "",
     "img_full_url": "",
     "block_number": 5,
@@ -211910,17 +211897,13 @@
     ],
     "attributes_en": [
       "Strike"
-    ]
+    ],
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550037"
   },
   "ST37-015": {
     "preview": true,
-    "manual_source": "screenshot",
+    "manual_source": "official_jp",
     "text_origin": "self_translated_temporary",
-    "unconfirmed": true,
-    "temp_image": true,
-    "image_source": "https://akihabara-cardshop.com/ST-37/",
-    "reveal_source": "https://www.youtube.com/watch?v=JZFCeHhv_nY",
-    "reveal_announcement": "https://x.com/ONEPIECE_tcg/status/2124030779189833765",
     "img_url": "",
     "img_full_url": "",
     "block_number": 5,
@@ -211958,17 +211941,13 @@
     "effect": "【反擊】若自己場上的角色卡只有擁有《阿拉巴斯坦王國》特徵的角色卡時，最多1張自己的領航卡或角色卡，在這場對戰中，力量值+4000。\n【觸發器】將最多1張對手力量值5000以下的角色卡放置到廢棄區。",
     "effect_hans": "【反击】若自己场上的角色卡只有拥有《阿拉巴斯坦王国》特征的角色卡时，最多1张自己的领航卡或角色卡，在这场对战中，力量值+4000。\n【触发器】将最多1张对手力量值5000以下的角色卡放置到废弃区。",
     "effect_en": "[Counter] If the only Characters on your field are {Alabasta} type Characters, up to 1 of your Leader or Character cards gains +4000 power during this battle.\n[Trigger] Trash up to 1 of your opponent's Characters with 5000 power or less.",
-    "effect_ja": "【カウンター】自分のキャラが特徴《アラバスタ王国》を持つキャラのみの場合、自分のリーダーかキャラ1枚までを、このバトル中、パワー+4000。\n【トリガー】相手のパワー5000以下のキャラ1枚までを、トラッシュに置く。"
+    "effect_ja": "【カウンター】自分のキャラが特徴《アラバスタ王国》を持つキャラのみの場合、自分のリーダーかキャラ1枚までを、このバトル中、パワー+4000。\n【トリガー】相手のパワー5000以下のキャラ1枚までを、トラッシュに置く。",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550037"
   },
   "ST38-001": {
     "preview": true,
-    "manual_source": "screenshot",
+    "manual_source": "official_jp",
     "text_origin": "self_translated_temporary",
-    "unconfirmed": true,
-    "temp_image": true,
-    "image_source": "https://akihabara-cardshop.com/st-38/",
-    "reveal_source": "https://www.youtube.com/watch?v=JZFCeHhv_nY",
-    "reveal_announcement": "https://x.com/ONEPIECE_tcg/status/2124030779189833765",
     "img_url": "",
     "img_full_url": "",
     "block_number": 5,
@@ -212014,17 +211993,13 @@
     ],
     "attributes_en": [
       "Special"
-    ]
+    ],
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550038"
   },
   "ST38-004": {
     "preview": true,
-    "manual_source": "screenshot",
+    "manual_source": "official_jp",
     "text_origin": "self_translated_temporary",
-    "unconfirmed": true,
-    "temp_image": true,
-    "image_source": "https://akihabara-cardshop.com/st-38/",
-    "reveal_source": "https://www.youtube.com/watch?v=JZFCeHhv_nY",
-    "reveal_announcement": "https://x.com/ONEPIECE_tcg/status/2124030779189833765",
     "img_url": "",
     "img_full_url": "",
     "block_number": 5,
@@ -212066,17 +212041,13 @@
     ],
     "attributes_en": [
       "Wisdom"
-    ]
+    ],
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550038"
   },
   "ST38-008": {
     "preview": true,
-    "manual_source": "screenshot",
+    "manual_source": "official_jp",
     "text_origin": "self_translated_temporary",
-    "unconfirmed": true,
-    "temp_image": true,
-    "image_source": "https://akihabara-cardshop.com/st-38/",
-    "reveal_source": "https://www.youtube.com/watch?v=JZFCeHhv_nY",
-    "reveal_announcement": "https://x.com/ONEPIECE_tcg/status/2124030779189833765",
     "img_url": "",
     "img_full_url": "",
     "block_number": 5,
@@ -212120,17 +212091,13 @@
     ],
     "attributes_en": [
       "Special"
-    ]
+    ],
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550038"
   },
   "ST38-015": {
     "preview": true,
-    "manual_source": "screenshot",
+    "manual_source": "official_jp",
     "text_origin": "self_translated_temporary",
-    "unconfirmed": true,
-    "temp_image": true,
-    "image_source": "https://akihabara-cardshop.com/st-38/",
-    "reveal_source": "https://www.youtube.com/watch?v=JZFCeHhv_nY",
-    "reveal_announcement": "https://x.com/ONEPIECE_tcg/status/2124030779189833765",
     "img_url": "",
     "img_full_url": "",
     "block_number": 5,
@@ -212168,7 +212135,8 @@
     "effect": "【主要】若自己的領航卡擁有包含『B・W』特徵時，將最多1張費用2以下的角色卡放回持有者的手牌或卡組下面。\n【反擊】自己的領航卡，在這場對戰中，力量值+3000。",
     "effect_hans": "【主要】若自己的领航卡拥有包含『B・W』特征时，将最多1张费用2以下的角色卡放回持有者的手牌或卡组下面。\n【反击】自己的领航卡，在这场对战中，力量值+3000。",
     "effect_en": "[Main] If your Leader's type includes \"Baroque Works\", return up to 1 Character with a cost of 2 or less to the owner's hand or the bottom of their deck.\n[Counter] Your Leader gains +3000 power during this battle.",
-    "effect_ja": "【メイン】自分のリーダーが『B・W』を含む特徴を持つ場合、コスト2以下のキャラ1枚までを、持ち主の手札かデッキの下に戻す。\n【カウンター】自分のリーダーを、このバトル中、パワー+3000。"
+    "effect_ja": "【メイン】自分のリーダーが『B・W』を含む特徴を持つ場合、コスト2以下のキャラ1枚までを、持ち主の手札かデッキの下に戻す。\n【カウンター】自分のリーダーを、このバトル中、パワー+3000。",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550038"
   },
   "P-162": {
     "card_id": "P-162",
@@ -212217,5 +212185,1271 @@
     ],
     "text_origin": "self_translated_temporary",
     "effect_ja": "ルール上、このカードはカード名を「サンジ」としても扱う。\n【登場時】自分のデッキの上から5枚を見て、特徴《アラバスタ王国》を持つカード1枚までを公開し、手札に加え、残りを好きな順番でデッキの下に置く。その後、自分の手札1枚を捨てる。"
+  },
+  "ST37-002": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550037",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 沙漠的王女與海賊們【ST-37】"
+    ],
+    "card_id": "ST37-002",
+    "name": "騙人布",
+    "name_hans": "乌索普",
+    "name_en": "Usopp",
+    "name_ja": "ウソップ",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 2,
+    "life": null,
+    "power": 1000,
+    "counter": 1000,
+    "rarity": "C",
+    "traits": [
+      "阿拉巴斯坦王國",
+      "草帽一行人"
+    ],
+    "traits_en": [
+      "Alabasta",
+      "Straw Hat Crew"
+    ],
+    "effect": "【防禦】(對手攻擊後，將這張卡片置為休息狀態即可使攻擊的對象換成這張卡片) 【KO時】KO最多1張對手力量值2000以下的角色卡。",
+    "effect_hans": "【防御】(对手攻击后，将这张卡片置为休息状态即可使攻击的对象换成这张卡片) 【KO时】KO最多1张对手力量值2000以下的角色卡。",
+    "effect_en": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [On K.O.] K.O. up to 1 of your opponent's Characters with 2000 power or less.",
+    "effect_ja": "【ブロッカー】(相手のアタックの後、このカードをレストにし、アタックの対象をこのカードにできる) 【KO時】相手のパワー2000以下のキャラ1枚までを、KOする。",
+    "attributes": [
+      "射"
+    ],
+    "attributes_en": [
+      "Ranged"
+    ]
+  },
+  "ST37-003": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550037",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 沙漠的王女與海賊們【ST-37】"
+    ],
+    "card_id": "ST37-003",
+    "name": "香吉士",
+    "name_hans": "山治",
+    "name_en": "Sanji",
+    "name_ja": "サンジ",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 2,
+    "life": null,
+    "power": 3000,
+    "counter": 2000,
+    "rarity": "C",
+    "traits": [
+      "阿拉巴斯坦王國",
+      "草帽一行人"
+    ],
+    "traits_en": [
+      "Alabasta",
+      "Straw Hat Crew"
+    ],
+    "effect": "【登場時】若自己的領航卡擁有《阿拉巴斯坦王國》特徵時，KO最多1張對手原本力量值4000以下的角色卡。",
+    "effect_hans": "【登场时】若自己的领航卡拥有《阿拉巴斯坦王国》特征时，KO最多1张对手原本力量值4000以下的角色卡。",
+    "effect_en": "[On Play] If your Leader has the {Alabasta} type, K.O. up to 1 of your opponent's Characters with a base power of 4000 or less.",
+    "effect_ja": "【登場時】自分のリーダーが特徴《アラバスタ王国》を持つ場合、相手の元々のパワー4000以下のキャラ1枚までを、KOする。",
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ]
+  },
+  "ST37-004": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550037",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 沙漠的王女與海賊們【ST-37】"
+    ],
+    "card_id": "ST37-004",
+    "name": "多尼多尼・喬巴",
+    "name_hans": "托尼托尼・乔巴",
+    "name_en": "Tony Tony.Chopper",
+    "name_ja": "トニートニー・チョッパー",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 4,
+    "life": null,
+    "power": 6000,
+    "counter": 1000,
+    "rarity": "C",
+    "traits": [
+      "動物",
+      "阿拉巴斯坦王國",
+      "草帽一行人"
+    ],
+    "traits_en": [
+      "Animal",
+      "Alabasta",
+      "Straw Hat Crew"
+    ],
+    "effect": "-",
+    "effect_hans": "-",
+    "effect_en": "-",
+    "effect_ja": "-",
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ]
+  },
+  "ST37-005": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550037",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 沙漠的王女與海賊們【ST-37】"
+    ],
+    "card_id": "ST37-005",
+    "name": "娜美",
+    "name_hans": "娜美",
+    "name_en": "Nami",
+    "name_ja": "ナミ",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 1,
+    "life": null,
+    "power": 1000,
+    "counter": 2000,
+    "rarity": "C",
+    "traits": [
+      "阿拉巴斯坦王國",
+      "草帽一行人"
+    ],
+    "traits_en": [
+      "Alabasta",
+      "Straw Hat Crew"
+    ],
+    "effect": "【啟動主要】可將這張角色卡放置在廢棄區：若自己的領航卡擁有《阿拉巴斯坦王國》特徵時，最多1張對手的角色卡，在這個回合，力量值-2000。",
+    "effect_hans": "【启动主要】可将这张角色卡放置在废弃区：若自己的领航卡拥有《阿拉巴斯坦王国》特征时，最多1张对手的角色卡，在这个回合，力量值-2000。",
+    "effect_en": "[Activate: Main] You may trash this Character: If your Leader has the {Alabasta} type, give up to 1 of your opponent's Characters −2000 power during this turn.",
+    "effect_ja": "【起動メイン】このキャラをトラッシュに置くことができる：自分のリーダーが特徴《アラバスタ王国》を持つ場合、相手のキャラ1枚までを、このターン中、パワー-2000。",
+    "attributes": [
+      "知"
+    ],
+    "attributes_en": [
+      "Wisdom"
+    ]
+  },
+  "ST37-008": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550037",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 沙漠的王女與海賊們【ST-37】"
+    ],
+    "card_id": "ST37-008",
+    "name": "羅羅亞・索隆",
+    "name_hans": "罗罗诺亚・索隆",
+    "name_en": "Roronoa Zoro",
+    "name_ja": "ロロノア・ゾロ",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 2,
+    "life": null,
+    "power": 4000,
+    "counter": null,
+    "rarity": "C",
+    "traits": [
+      "阿拉巴斯坦王國",
+      "草帽一行人"
+    ],
+    "traits_en": [
+      "Alabasta",
+      "Straw Hat Crew"
+    ],
+    "effect": "【咚‼×1】這張角色卡的力量值+1000。",
+    "effect_hans": "【咚‼×1】这张角色卡的力量值+1000。",
+    "effect_en": "[DON!! x1] This Character gains +1000 power.",
+    "effect_ja": "【ドン!!×1】このキャラのパワー+1000。",
+    "attributes": [
+      "斬"
+    ],
+    "attributes_en": [
+      "Slash"
+    ]
+  },
+  "ST37-009": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550037",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 沙漠的王女與海賊們【ST-37】"
+    ],
+    "card_id": "ST37-009",
+    "name": "尹卡蘭姆",
+    "name_hans": "尹卡兰姆",
+    "name_en": "Igaram",
+    "name_ja": "イガラム",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "藍"
+    ],
+    "colors_en": [
+      "Blue"
+    ],
+    "cost": 1,
+    "life": null,
+    "power": 2000,
+    "counter": 2000,
+    "rarity": "C",
+    "traits": [
+      "阿拉巴斯坦王國"
+    ],
+    "traits_en": [
+      "Alabasta"
+    ],
+    "effect": "若自己擁有《阿拉巴斯坦王國》特徵的角色卡因對手的效果即將離開場上時，可以替換成將這張角色卡放置到持有者的卡組下面。",
+    "effect_hans": "若自己拥有《阿拉巴斯坦王国》特征的角色卡因对手的效果即将离开场上时，可以替换成将这张角色卡放置到持有者的卡组下面。",
+    "effect_en": "If your {Alabasta} type Character would be removed from the field by your opponent's effect, you may place this Character at the bottom of the owner's deck instead.",
+    "effect_ja": "自分の特徴《アラバスタ王国》を持つキャラが相手の効果で場を離れる場合、代わりにこのキャラを持ち主のデッキの下に置くことができる。",
+    "attributes": [
+      "射"
+    ],
+    "attributes_en": [
+      "Ranged"
+    ]
+  },
+  "ST37-010": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550037",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 沙漠的王女與海賊們【ST-37】"
+    ],
+    "card_id": "ST37-010",
+    "name": "寇沙",
+    "name_hans": "寇沙",
+    "name_en": "Koza",
+    "name_ja": "コーザ",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "藍"
+    ],
+    "colors_en": [
+      "Blue"
+    ],
+    "cost": 2,
+    "life": null,
+    "power": 3000,
+    "counter": 1000,
+    "rarity": "C",
+    "traits": [
+      "阿拉巴斯坦王國"
+    ],
+    "traits_en": [
+      "Alabasta"
+    ],
+    "effect": "【登場時】抽1張卡片，並廢棄1張自己的手牌。 【KO時】對手廢棄1張自身的手牌。",
+    "effect_hans": "【登场时】抽1张卡片，并废弃1张自己的手牌。 【KO时】对手废弃1张自身的手牌。",
+    "effect_en": "[On Play] Draw 1 card and trash 1 card from your hand. [On K.O.] Your opponent trashes 1 card from their hand.",
+    "effect_ja": "【登場時】カード1枚を引き、自分の手札1枚を捨てる。 【KO時】相手は自身の手札1枚を捨てる。",
+    "attributes": [
+      "斬"
+    ],
+    "attributes_en": [
+      "Slash"
+    ]
+  },
+  "ST37-011": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550037",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 沙漠的王女與海賊們【ST-37】"
+    ],
+    "card_id": "ST37-011",
+    "name": "斯摩格",
+    "name_hans": "斯摩格",
+    "name_en": "Smoker",
+    "name_ja": "スモーカー",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "藍"
+    ],
+    "colors_en": [
+      "Blue"
+    ],
+    "cost": 6,
+    "life": null,
+    "power": 8000,
+    "counter": 1000,
+    "rarity": "C",
+    "traits": [
+      "阿拉巴斯坦王國",
+      "海軍"
+    ],
+    "traits_en": [
+      "Alabasta",
+      "Navy"
+    ],
+    "effect": "-",
+    "effect_hans": "-",
+    "effect_en": "-",
+    "effect_ja": "-",
+    "attributes": [
+      "特"
+    ],
+    "attributes_en": [
+      "Special"
+    ]
+  },
+  "ST37-012": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550037",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 沙漠的王女與海賊們【ST-37】"
+    ],
+    "card_id": "ST37-012",
+    "name": "加卡＆貝爾",
+    "name_hans": "加卡＆贝尔",
+    "name_en": "Chaka & Pell",
+    "name_ja": "チャカ＆ペル",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "藍"
+    ],
+    "colors_en": [
+      "Blue"
+    ],
+    "cost": 5,
+    "life": null,
+    "power": 6000,
+    "counter": null,
+    "rarity": "C",
+    "traits": [
+      "阿拉巴斯坦王國"
+    ],
+    "traits_en": [
+      "Alabasta"
+    ],
+    "effect": "【速攻】(這張卡片在登場的回合即可攻擊) 【對方攻擊時】【每回合1次】可以廢棄1張自己的手牌：若自己的領航卡擁有《阿拉巴斯坦王國》特徵時，攻擊的對象變更為這張角色卡。",
+    "effect_hans": "【速攻】(这张卡片在登场的回合即可攻击) 【对方攻击时】【每回合1次】可以废弃1张自己的手牌：若自己的领航卡拥有《阿拉巴斯坦王国》特征时，攻击的对象变更为这张角色卡。",
+    "effect_en": "[Rush] (This card can attack on the turn in which it is played.) [On Your Opponent's Attack] [Once Per Turn] You may trash 1 card from your hand: If your Leader has the {Alabasta} type, change the attack target to this Character.",
+    "effect_ja": "【速攻】(このカードは登場したターンにアタックできる) 【相手のアタック時】【ターン1回】自分の手札1枚を捨てることができる：自分のリーダーが特徴《アラバスタ王国》を持つ場合、アタックの対象をこのキャラにする。",
+    "attributes": [
+      "斬"
+    ],
+    "attributes_en": [
+      "Slash"
+    ]
+  },
+  "ST37-013": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550037",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 沙漠的王女與海賊們【ST-37】"
+    ],
+    "card_id": "ST37-013",
+    "name": "納菲魯塔利・薇薇＆飛毛腿",
+    "name_hans": "奈菲特丽・薇薇＆飞毛腿",
+    "name_en": "Nefeltari Vivi & Karoo",
+    "name_ja": "ネフェルタリ・ビビ＆カルー",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "藍"
+    ],
+    "colors_en": [
+      "Blue"
+    ],
+    "cost": 3,
+    "life": null,
+    "power": 0,
+    "counter": 1000,
+    "rarity": "SR",
+    "traits": [
+      "動物",
+      "阿拉巴斯坦王國"
+    ],
+    "traits_en": [
+      "Animal",
+      "Alabasta"
+    ],
+    "effect": "【KO時】使最多1張自己手牌中費用5以下的角色卡登場。 【啟動主要】【每回合1次】可以廢棄1張自己的手牌：附加最多1張休息狀態的咚‼卡在自己的領航卡或1張角色卡。之後，若對手的手牌在5張以上時，對手廢棄1張自身的手牌。",
+    "effect_hans": "【KO时】使最多1张自己手牌中费用5以下的角色卡登场。 【启动主要】【每回合1次】可以废弃1张自己的手牌：附加最多1张休息状态的咚‼卡在自己的领航卡或1张角色卡。之后，若对手的手牌在5张以上时，对手废弃1张自身的手牌。",
+    "effect_en": "[On K.O.] Play up to 1 Character card with a cost of 5 or less from your hand. [Activate: Main] [Once Per Turn] You may trash 1 card from your hand: Give your Leader or 1 of your Characters up to 1 rested DON!! card. Then, if your opponent has 5 or more cards in their hand, your opponent trashes 1 card from their hand.",
+    "effect_ja": "【KO時】自分の手札からコスト5以下のキャラカード1枚までを、登場させる。 【起動メイン】【ターン1回】自分の手札1枚を捨てることができる：自分のリーダーかキャラ1枚にレストのドン!!1枚までを、付与する。その後、相手の手札が5枚以上ある場合、相手は自身の手札1枚を捨てる。",
+    "attributes": [
+      "斬",
+      "打"
+    ],
+    "attributes_en": [
+      "Slash",
+      "Strike"
+    ]
+  },
+  "ST37-014": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550037",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 沙漠的王女與海賊們【ST-37】"
+    ],
+    "card_id": "ST37-014",
+    "name": "睫毛",
+    "name_hans": "睫毛",
+    "name_en": "Matsuge",
+    "name_ja": "マツゲ",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "藍"
+    ],
+    "colors_en": [
+      "Blue"
+    ],
+    "cost": 1,
+    "life": null,
+    "power": 1000,
+    "counter": 1000,
+    "rarity": "C",
+    "traits": [
+      "動物",
+      "阿拉巴斯坦王國"
+    ],
+    "traits_en": [
+      "Animal",
+      "Alabasta"
+    ],
+    "effect": "若自己場上的角色卡只有擁有《阿拉巴斯坦王國》特徵的角色卡時，這張角色卡獲得【防禦】。 (對手攻擊後，將這張卡片置為休息狀態即可使攻擊的對象換成這張卡片)",
+    "effect_hans": "若自己场上的角色卡只有拥有《阿拉巴斯坦王国》特征的角色卡时，这张角色卡获得【防御】。 (对手攻击后，将这张卡片置为休息状态即可使攻击的对象换成这张卡片)",
+    "effect_en": "If the only Characters on your field are {Alabasta} type Characters, this Character gains [Blocker]. (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+    "effect_ja": "自分のキャラが特徴《アラバスタ王国》を持つキャラのみの場合、このキャラは【ブロッカー】を得る。 (相手のアタックの後、このカードをレストにし、アタックの対象をこのカードにできる)",
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ]
+  },
+  "ST37-016": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550037",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 沙漠的王女與海賊們【ST-37】"
+    ],
+    "card_id": "ST37-016",
+    "name": "你什麼都不懂…!!!",
+    "name_hans": "你什么都不懂…!!!",
+    "name_en": "You Don't Understand Anything...!!!",
+    "name_ja": "お前は何もわかっちゃいねェ…!!!",
+    "card_type": "Event",
+    "category": "Event",
+    "card_type_en": "Event",
+    "category_en": "Event",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 1,
+    "life": null,
+    "power": null,
+    "counter": null,
+    "rarity": "C",
+    "traits": [
+      "阿拉巴斯坦王國",
+      "草帽一行人"
+    ],
+    "traits_en": [
+      "Alabasta",
+      "Straw Hat Crew"
+    ],
+    "effect": "【主要】若自己的領航卡擁有《阿拉巴斯坦王國》特徵時，KO最多1張對手原本力量值3000以下的角色卡。 【反擊】自己的領航卡，在這場對戰中，力量值+3000。",
+    "effect_hans": "【主要】若自己的领航卡拥有《阿拉巴斯坦王国》特征时，KO最多1张对手原本力量值3000以下的角色卡。 【反击】自己的领航卡，在这场对战中，力量值+3000。",
+    "effect_en": "[Main] If your Leader has the {Alabasta} type, K.O. up to 1 of your opponent's Characters with a base power of 3000 or less. [Counter] Your Leader gains +3000 power during this battle.",
+    "effect_ja": "【メイン】自分のリーダーが特徴《アラバスタ王国》を持つ場合、相手の元々のパワー3000以下のキャラ1枚までを、KOする。 【カウンター】自分のリーダーを、このバトル中、パワー+3000。",
+    "attributes": null,
+    "attributes_en": null
+  },
+  "ST37-017": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550037",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 沙漠的王女與海賊們【ST-37】"
+    ],
+    "card_id": "ST37-017",
+    "name": "我要超越你!!!!",
+    "name_hans": "我要超越你!!!!",
+    "name_en": "I'm Going to Surpass You!!!!",
+    "name_ja": "おれはお前を越えていく!!!!",
+    "card_type": "Event",
+    "category": "Event",
+    "card_type_en": "Event",
+    "category_en": "Event",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 6,
+    "life": null,
+    "power": null,
+    "counter": null,
+    "rarity": "C",
+    "traits": [
+      "阿拉巴斯坦王國",
+      "草帽一行人"
+    ],
+    "traits_en": [
+      "Alabasta",
+      "Straw Hat Crew"
+    ],
+    "effect": "【主要】若自己場上的角色卡只有擁有《阿拉巴斯坦王國》特徵的角色卡時，將最多1張對手原本力量值10000以下的角色卡放置到廢棄區。\n【觸發器】最多1張對手的領航卡或角色卡，在這個回合，力量值-3000。",
+    "effect_hans": "【主要】若自己场上的角色卡只有拥有《阿拉巴斯坦王国》特征的角色卡时，将最多1张对手原本力量值10000以下的角色卡放置到废弃区。\n【触发器】最多1张对手的领航卡或角色卡，在这个回合，力量值-3000。",
+    "effect_en": "[Main] If the only Characters on your field are {Alabasta} type Characters, trash up to 1 of your opponent's Characters with a base power of 10000 or less.\n[Trigger] Give up to 1 of your opponent's Leader or Character cards −3000 power during this turn.",
+    "effect_ja": "【メイン】自分のキャラが特徴《アラバスタ王国》を持つキャラのみの場合、相手の元々のパワー10000以下のキャラ1枚までを、トラッシュに置く。\n【トリガー】相手のリーダーかキャラ1枚までを、このターン中、パワー-3000。",
+    "attributes": null,
+    "attributes_en": null,
+    "trigger": "【觸發器】最多1張對手的領航卡或角色卡，在這個回合，力量值-3000。",
+    "trigger_hans": "【触发器】最多1张对手的领航卡或角色卡，在这个回合，力量值-3000。",
+    "trigger_en": "[Trigger] Give up to 1 of your opponent's Leader or Character cards −3000 power during this turn."
+  },
+  "ST38-002": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550038",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 巴洛克工作社【ST-38】"
+    ],
+    "card_id": "ST38-002",
+    "name": "Miss星期三",
+    "name_hans": "Miss星期三",
+    "name_en": "Ms. Wednesday",
+    "name_ja": "ミス・ウェンズデー",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "藍"
+    ],
+    "colors_en": [
+      "Blue"
+    ],
+    "cost": 5,
+    "life": null,
+    "power": 6000,
+    "counter": 2000,
+    "rarity": "C",
+    "traits": [
+      "B・W"
+    ],
+    "traits_en": [
+      "Baroque Works"
+    ],
+    "effect": "-",
+    "effect_hans": "-",
+    "effect_en": "-",
+    "effect_ja": "-",
+    "attributes": [
+      "斬"
+    ],
+    "attributes_en": [
+      "Slash"
+    ]
+  },
+  "ST38-003": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550038",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 巴洛克工作社【ST-38】"
+    ],
+    "card_id": "ST38-003",
+    "name": "Miss All星期天",
+    "name_hans": "Miss All星期天",
+    "name_en": "Ms. All Sunday",
+    "name_ja": "ミス・オールサンデー",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "藍"
+    ],
+    "colors_en": [
+      "Blue"
+    ],
+    "cost": 5,
+    "life": null,
+    "power": 6000,
+    "counter": null,
+    "rarity": "SR",
+    "traits": [
+      "B・W"
+    ],
+    "traits_en": [
+      "Baroque Works"
+    ],
+    "effect": "【登場時】對手廢棄1張自身的手牌。 【KO時】使最多1張自己手牌中除了「Miss All星期天」以外費用5以下擁有包含『B・W』特徵的角色卡登場。之後，最多1張對手的角色卡，在這個回合，力量值-2000。",
+    "effect_hans": "【登场时】对手废弃1张自身的手牌。 【KO时】使最多1张自己手牌中除了「Miss All星期天」以外费用5以下拥有包含『B・W』特征的角色卡登场。之后，最多1张对手的角色卡，在这个回合，力量值-2000。",
+    "effect_en": "[On Play] Your opponent trashes 1 card from their hand. [On K.O.] Play up to 1 Character card with a type including \"Baroque Works\" and a cost of 5 or less other than [Ms. All Sunday] from your hand. Then, give up to 1 of your opponent's Characters −2000 power during this turn.",
+    "effect_ja": "【登場時】相手は自身の手札1枚を捨てる。 【KO時】自分の手札から「ミス・オールサンデー」以外のコスト5以下の『B・W』を含む特徴を持つキャラカード1枚までを、登場させる。その後、相手のキャラ1枚までを、このターン中、パワー-2000。",
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ]
+  },
+  "ST38-005": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550038",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 巴洛克工作社【ST-38】"
+    ],
+    "card_id": "ST38-005",
+    "name": "Miss雙手指(薩菈)",
+    "name_hans": "Miss双手指(萨菈)",
+    "name_en": "Miss Doublefinger(Zala)",
+    "name_ja": "ミス・ダブルフィンガー(ザラ)",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "藍"
+    ],
+    "colors_en": [
+      "Blue"
+    ],
+    "cost": 4,
+    "life": null,
+    "power": 6000,
+    "counter": null,
+    "rarity": "C",
+    "traits": [
+      "B・W"
+    ],
+    "traits_en": [
+      "Baroque Works"
+    ],
+    "effect": "【防禦】(對手攻擊後，將這張卡片置為休息狀態即可使攻擊的對象換成這張卡片) 【登場時】/【KO時】從自己的卡組上面查看3張卡片，依任意順序重新排列後，放到卡組上面或下面。之後，抽1張卡片，並廢棄1張自己的手牌。",
+    "effect_hans": "【防御】(对手攻击后，将这张卡片置为休息状态即可使攻击的对象换成这张卡片) 【登场时】/【KO时】从自己的卡组上面查看3张卡片，依任意顺序重新排列后，放到卡组上面或下面。之后，抽1张卡片，并废弃1张自己的手牌。",
+    "effect_en": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [On Play]/[On K.O.] Look at 3 cards from the top of your deck and place them at the top or bottom of the deck in any order. Then, draw 1 card and trash 1 card from your hand.",
+    "effect_ja": "【ブロッカー】(相手のアタックの後、このカードをレストにし、アタックの対象をこのカードにできる) 【登場時】/【KO時】自分のデッキの上から3枚を見て、好きな順番に並び替え、デッキの上か下に置く。その後、カード1枚を引き、自分の手札1枚を捨てる。",
+    "attributes": [
+      "斬"
+    ],
+    "attributes_en": [
+      "Slash"
+    ]
+  },
+  "ST38-006": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550038",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 巴洛克工作社【ST-38】"
+    ],
+    "card_id": "ST38-006",
+    "name": "Miss情人節(米琪塔)",
+    "name_hans": "Miss情人节(米琪塔)",
+    "name_en": "Miss.Valentine(Mikita)",
+    "name_ja": "ミス・バレンタイン(ミキータ)",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "藍"
+    ],
+    "colors_en": [
+      "Blue"
+    ],
+    "cost": 4,
+    "life": null,
+    "power": 5000,
+    "counter": 1000,
+    "rarity": "C",
+    "traits": [
+      "B・W"
+    ],
+    "traits_en": [
+      "Baroque Works"
+    ],
+    "effect": "【KO時】若自己的領航卡擁有包含『B・W』特徵時，抽2張卡片。",
+    "effect_hans": "【KO时】若自己的领航卡拥有包含『B・W』特征时，抽2张卡片。",
+    "effect_en": "[On K.O.] If your Leader's type includes \"Baroque Works\", draw 2 cards.",
+    "effect_ja": "【KO時】自分のリーダーが『B・W』を含む特徴を持つ場合、カード2枚を引く。",
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ]
+  },
+  "ST38-007": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550038",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 巴洛克工作社【ST-38】"
+    ],
+    "card_id": "ST38-007",
+    "name": "Miss聖誕節(多蘿菲)",
+    "name_hans": "Miss圣诞节(多萝菲)",
+    "name_en": "Miss.MerryChristmas(Drophy)",
+    "name_ja": "ミス・メリークリスマス(ドロフィー)",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "藍"
+    ],
+    "colors_en": [
+      "Blue"
+    ],
+    "cost": 3,
+    "life": null,
+    "power": 2000,
+    "counter": 1000,
+    "rarity": "C",
+    "traits": [
+      "B・W"
+    ],
+    "traits_en": [
+      "Baroque Works"
+    ],
+    "effect": "【防禦】(對手攻擊後，將這張卡片置為休息狀態即可使攻擊的對象換成這張卡片) 【KO時】若自己的手牌在4張以下時，抽1張卡片。",
+    "effect_hans": "【防御】(对手攻击后，将这张卡片置为休息状态即可使攻击的对象换成这张卡片) 【KO时】若自己的手牌在4张以下时，抽1张卡片。",
+    "effect_en": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [On K.O.] If you have 4 or less cards in your hand, draw 1 card.",
+    "effect_ja": "【ブロッカー】(相手のアタックの後、このカードをレストにし、アタックの対象をこのカードにできる) 【KO時】自分の手札が4枚以下の場合、カード1枚を引く。",
+    "attributes": [
+      "斬"
+    ],
+    "attributes_en": [
+      "Slash"
+    ]
+  },
+  "ST38-009": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550038",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 巴洛克工作社【ST-38】"
+    ],
+    "card_id": "ST38-009",
+    "name": "Mr.1(達茲・波涅士)",
+    "name_hans": "Mr.1(达斯・波尼斯)",
+    "name_en": "Mr.1(Daz.Bonez)",
+    "name_ja": "Mr.1(ダズ・ボーネス)",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "黑"
+    ],
+    "colors_en": [
+      "Black"
+    ],
+    "cost": 5,
+    "life": null,
+    "power": 6000,
+    "counter": null,
+    "rarity": "C",
+    "traits": [
+      "B・W"
+    ],
+    "traits_en": [
+      "Baroque Works"
+    ],
+    "effect": "若自己廢棄區有10張以上卡片時，這張角色卡獲得【速攻】。 (這張卡片在登場的回合即可攻擊)",
+    "effect_hans": "若自己废弃区有10张以上卡片时，这张角色卡获得【速攻】。 (这张卡片在登场的回合即可攻击)",
+    "effect_en": "If you have 10 or more cards in your trash, this Character gains [Rush]. (This card can attack on the turn in which it is played.)",
+    "effect_ja": "自分のトラッシュが10枚以上ある場合、このキャラは【速攻】を得る。 (このカードは登場したターンにアタックできる)",
+    "attributes": [
+      "斬"
+    ],
+    "attributes_en": [
+      "Slash"
+    ]
+  },
+  "ST38-010": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550038",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 巴洛克工作社【ST-38】"
+    ],
+    "card_id": "ST38-010",
+    "name": "Mr.2・馮・克雷(班薩姆)",
+    "name_hans": "Mr.2・冯・克雷(班萨姆)",
+    "name_en": "Mr.2.Bon.Kurei(Bentham)",
+    "name_ja": "Mr.2・ボン・クレー(ベンサム)",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "黑"
+    ],
+    "colors_en": [
+      "Black"
+    ],
+    "cost": 4,
+    "life": null,
+    "power": 2000,
+    "counter": 2000,
+    "rarity": "C",
+    "traits": [
+      "B・W"
+    ],
+    "traits_en": [
+      "Baroque Works"
+    ],
+    "effect": "【KO時】使最多1張自己手牌中費用5以下擁有包含『B・W』特徵的角色卡登場。",
+    "effect_hans": "【KO时】使最多1张自己手牌中费用5以下拥有包含『B・W』特征的角色卡登场。",
+    "effect_en": "[On K.O.] Play up to 1 Character card with a type including \"Baroque Works\" and a cost of 5 or less from your hand.",
+    "effect_ja": "【KO時】自分の手札からコスト5以下の『B・W』を含む特徴を持つキャラカード1枚までを、登場させる。",
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ]
+  },
+  "ST38-011": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550038",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 巴洛克工作社【ST-38】"
+    ],
+    "card_id": "ST38-011",
+    "name": "Mr.3(賈爾迪諾)",
+    "name_hans": "Mr.3(加尔基诺)",
+    "name_en": "Mr.3(Galdino)",
+    "name_ja": "Mr.3(ギャルディーノ)",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "黑"
+    ],
+    "colors_en": [
+      "Black"
+    ],
+    "cost": 3,
+    "life": null,
+    "power": 2000,
+    "counter": 2000,
+    "rarity": "C",
+    "traits": [
+      "B・W"
+    ],
+    "traits_en": [
+      "Baroque Works"
+    ],
+    "effect": "【登場時】抽1張卡片，並廢棄1張自己的手牌。 【KO時】KO最多1張對手費用2以下的角色卡。",
+    "effect_hans": "【登场时】抽1张卡片，并废弃1张自己的手牌。 【KO时】KO最多1张对手费用2以下的角色卡。",
+    "effect_en": "[On Play] Draw 1 card and trash 1 card from your hand. [On K.O.] K.O. up to 1 of your opponent's Characters with a cost of 2 or less.",
+    "effect_ja": "【登場時】カード1枚を引き、自分の手札1枚を捨てる。 【KO時】相手のコスト2以下のキャラ1枚までを、KOする。",
+    "attributes": [
+      "特"
+    ],
+    "attributes_en": [
+      "Special"
+    ]
+  },
+  "ST38-012": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550038",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 巴洛克工作社【ST-38】"
+    ],
+    "card_id": "ST38-012",
+    "name": "Mr.4(貝布)",
+    "name_hans": "Mr.4(贝布)",
+    "name_en": "Mr.4(Babe)",
+    "name_ja": "Mr.4(ベーブ)",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "黑"
+    ],
+    "colors_en": [
+      "Black"
+    ],
+    "cost": 5,
+    "life": null,
+    "power": 6000,
+    "counter": 1000,
+    "rarity": "C",
+    "traits": [
+      "B・W"
+    ],
+    "traits_en": [
+      "Baroque Works"
+    ],
+    "effect": "【啟動主要】【每回合1次】可將2張自己廢棄區中擁有包含『B・W』特徵的卡片依任意順序放置在卡組下面：這張角色卡，在下一個對手結束階段結束前，力量值+2000。",
+    "effect_hans": "【启动主要】【每回合1次】可将2张自己废弃区中拥有包含『B・W』特征的卡片依任意顺序放置在卡组下面：这张角色卡，在下一个对手结束阶段结束前，力量值+2000。",
+    "effect_en": "[Activate: Main] [Once Per Turn] You may place 2 cards with a type including \"Baroque Works\" from your trash at the bottom of your deck in any order: This Character gains +2000 power until the end of your opponent's next End Phase.",
+    "effect_ja": "【起動メイン】【ターン1回】自分のトラッシュから『B・W』を含む特徴を持つカード2枚を好きな順番でデッキの下に置くことができる：このキャラは、次の相手のエンドフェイズ終了時まで、パワー+2000。",
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ]
+  },
+  "ST38-013": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550038",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 巴洛克工作社【ST-38】"
+    ],
+    "card_id": "ST38-013",
+    "name": "Mr.5(傑姆)",
+    "name_hans": "Mr.5(杰姆)",
+    "name_en": "Mr.5(Gem)",
+    "name_ja": "Mr.5(ジェム)",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "黑"
+    ],
+    "colors_en": [
+      "Black"
+    ],
+    "cost": 6,
+    "life": null,
+    "power": 7000,
+    "counter": 1000,
+    "rarity": "C",
+    "traits": [
+      "B・W"
+    ],
+    "traits_en": [
+      "Baroque Works"
+    ],
+    "effect": "【登場時】若自己的領航卡擁有包含『B・W』特徵、對手有2張以上原本費用4以上的角色卡時，KO最多1張對手費用5以下的角色卡。 【KO時】若對手的手牌在6張以上時，對手廢棄2張自身的手牌。",
+    "effect_hans": "【登场时】若自己的领航卡拥有包含『B・W』特征、对手有2张以上原本费用4以上的角色卡时，KO最多1张对手费用5以下的角色卡。 【KO时】若对手的手牌在6张以上时，对手废弃2张自身的手牌。",
+    "effect_en": "[On Play] If your Leader's type includes \"Baroque Works\" and your opponent has 2 or more Characters with a base cost of 4 or more, K.O. up to 1 of your opponent's Characters with a cost of 5 or less. [On K.O.] If your opponent has 6 or more cards in their hand, your opponent trashes 2 cards from their hand.",
+    "effect_ja": "【登場時】自分のリーダーが『B・W』を含む特徴を持ち、相手の元々のコスト4以上のキャラが2枚以上いる場合、相手のコスト5以下のキャラ1枚までを、KOする。 【KO時】相手の手札が6枚以上ある場合、相手は自身の手札2枚を捨てる。",
+    "attributes": [
+      "特"
+    ],
+    "attributes_en": [
+      "Special"
+    ]
+  },
+  "ST38-014": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550038",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 巴洛克工作社【ST-38】"
+    ],
+    "card_id": "ST38-014",
+    "name": "Mr.9",
+    "name_hans": "Mr.9",
+    "name_en": "Mr.9",
+    "name_ja": "Mr.9",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "黑"
+    ],
+    "colors_en": [
+      "Black"
+    ],
+    "cost": 4,
+    "life": null,
+    "power": 6000,
+    "counter": 1000,
+    "rarity": "C",
+    "traits": [
+      "B・W"
+    ],
+    "traits_en": [
+      "Baroque Works"
+    ],
+    "effect": "-",
+    "effect_hans": "-",
+    "effect_en": "-",
+    "effect_ja": "-",
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ]
+  },
+  "ST38-016": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550038",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 巴洛克工作社【ST-38】"
+    ],
+    "card_id": "ST38-016",
+    "name": "你以為我是誰啊!!!",
+    "name_hans": "你以为我是谁啊!!!",
+    "name_en": "Who Do You Think I Am!!!",
+    "name_ja": "このおれを誰だと思ってやがる!!!",
+    "card_type": "Event",
+    "category": "Event",
+    "card_type_en": "Event",
+    "category_en": "Event",
+    "colors": [
+      "黑"
+    ],
+    "colors_en": [
+      "Black"
+    ],
+    "cost": 1,
+    "life": null,
+    "power": null,
+    "counter": null,
+    "rarity": "C",
+    "traits": [
+      "王下七武海",
+      "B・W"
+    ],
+    "traits_en": [
+      "The Seven Warlords of the Sea",
+      "Baroque Works"
+    ],
+    "effect": "【主要】可將1張自己的咚‼卡置為休息狀態：將最多1張自己廢棄區中擁有包含『B・W』特徵的卡片，加入手牌。 【反擊】若自己廢棄區有10張以上卡片時，最多1張自己的領航卡或角色卡，在這場對戰中，力量值+4000。",
+    "effect_hans": "【主要】可将1张自己的咚‼卡置为休息状态：将最多1张自己废弃区中拥有包含『B・W』特征的卡片，加入手牌。 【反击】若自己废弃区有10张以上卡片时，最多1张自己的领航卡或角色卡，在这场对战中，力量值+4000。",
+    "effect_en": "[Main] You may rest 1 of your DON!! cards: Add up to 1 card with a type including \"Baroque Works\" from your trash to your hand. [Counter] If you have 10 or more cards in your trash, up to 1 of your Leader or Character cards gains +4000 power during this battle.",
+    "effect_ja": "【メイン】自分のドン!!1枚をレストにできる：自分のトラッシュから『B・W』を含む特徴を持つカード1枚までを、手札に加える。 【カウンター】自分のトラッシュが10枚以上ある場合、自分のリーダーかキャラ1枚までを、このバトル中、パワー+4000。",
+    "attributes": null,
+    "attributes_en": null
+  },
+  "ST38-017": {
+    "preview": true,
+    "manual_source": "official_jp",
+    "text_origin": "self_translated_temporary",
+    "text_source": "https://www.onepiece-cardgame.com/cardlist/?series=550038",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "起始牌組 巴洛克工作社【ST-38】"
+    ],
+    "card_id": "ST38-017",
+    "name": "勝負已分 毒很快就會流遍全身",
+    "name_hans": "胜负已分 毒很快就会流遍全身",
+    "name_en": "It's Over. The Poison Will Soon Course Through Your Body",
+    "name_ja": "勝負ありだ 直 毒が体をめぐる",
+    "card_type": "Event",
+    "category": "Event",
+    "card_type_en": "Event",
+    "category_en": "Event",
+    "colors": [
+      "黑"
+    ],
+    "colors_en": [
+      "Black"
+    ],
+    "cost": 5,
+    "life": null,
+    "power": null,
+    "counter": null,
+    "rarity": "C",
+    "traits": [
+      "王下七武海",
+      "B・W"
+    ],
+    "traits_en": [
+      "The Seven Warlords of the Sea",
+      "Baroque Works"
+    ],
+    "effect": "【主要】KO最多1張對手費用5以下的角色卡。之後，KO最多1張自己擁有包含『B・W』特徵的角色卡。\n【觸發器】發動這張卡片的【主要】效果。",
+    "effect_hans": "【主要】KO最多1张对手费用5以下的角色卡。之后，KO最多1张自己拥有包含『B・W』特征的角色卡。\n【触发器】发动这张卡片的【主要】效果。",
+    "effect_en": "[Main] K.O. up to 1 of your opponent's Characters with a cost of 5 or less. Then, K.O. up to 1 of your Characters with a type including \"Baroque Works\".\n[Trigger] Activate this card's [Main] effect.",
+    "effect_ja": "【メイン】相手のコスト5以下のキャラ1枚までを、KOする。その後、自分の『B・W』を含む特徴を持つキャラ1枚までを、KOする。\n【トリガー】このカードの【メイン】効果を発動する。",
+    "attributes": null,
+    "attributes_en": null,
+    "trigger": "【觸發器】發動這張卡片的【主要】效果。",
+    "trigger_hans": "【触发器】发动这张卡片的【主要】效果。",
+    "trigger_en": "[Trigger] Activate this card's [Main] effect."
   }
 }

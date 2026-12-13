@@ -190,11 +190,13 @@ def test_committed_snapshot_matches_known_cdn_bytes():
     assert data["P-160"] == "aee899d7"
     assert data["OP18-106"] == "d1808e60"
     assert data["EB05-049"] == "16be5f3f"
-    # ST37 / ST38 unconfirmed previews: temporary shop scans until the
-    # official Japanese art is published (sync_card_images replaces them).
-    assert data["ST37-001"] == "01b96f26"
-    assert data["ST38-001"] == "095e52f6"
-    assert len(data) == 5395
+    # ST37 / ST38: official Japanese art (2026-12-11), same bytes as the
+    # Japanese card list files.
+    assert data["ST37-001"] == "e40b4edf"
+    assert data["ST37-013"] == "a881e4e8"
+    assert data["ST38-001"] == "0ec15202"
+    assert data["ST38-017"] == "fdb17756"
+    assert len(data) == 5421
     for missing in ("OP18-021-P1", "OP16-098-P2"):
         assert missing not in data
 
