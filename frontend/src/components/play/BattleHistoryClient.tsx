@@ -8,6 +8,7 @@ import { BattleAvailabilityGate } from "@/components/play/BattleAvailability";
 import { useAuth } from "@/lib/auth";
 import { localizeBattleUsername } from "@/lib/battleNames";
 import { useI18n } from "@/lib/i18n";
+import { useLocalizedHref } from "@/lib/langNav";
 
 function formatWhen(ts: number, lang: string): string {
   try {
@@ -28,6 +29,7 @@ function modeLabel(mode: string, t: (k: string) => string): string {
 
 function BattleHistoryLive() {
   const { t, lang } = useI18n();
+  const href = useLocalizedHref();
   const { token, isLoggedIn, ready } = useAuth();
   const [rows, setRows] = useState<BattleReplaySummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -64,7 +66,7 @@ function BattleHistoryLive() {
         <h1 className="page-title">{t("play.history_title")}</h1>
         <p className="muted">{t("play.history_login")}</p>
         <div className="play-actions">
-          <Link href="/play" className="secondary">
+          <Link href={href("/play")} className="secondary">
             {t("play.back")}
           </Link>
         </div>
@@ -77,7 +79,7 @@ function BattleHistoryLive() {
       <h1 className="page-title">{t("play.history_title")}</h1>
       <p className="muted">{t("play.history_subtitle")}</p>
       <div className="play-actions">
-        <Link href="/play" className="play-back-link-btn">
+        <Link href={href("/play")} className="play-back-link-btn">
           {t("play.back")}
         </Link>
       </div>

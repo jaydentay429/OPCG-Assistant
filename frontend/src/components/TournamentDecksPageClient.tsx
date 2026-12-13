@@ -86,7 +86,16 @@ function deckListText(row: TopdeckDetail): string {
   return lines.join("\n");
 }
 
-export function TournamentDecksPageClient({ hideTitle = false }: { hideTitle?: boolean } = {}) {
+export function TournamentDecksPageClient({
+  hideTitle = false,
+  initialItems = [],
+  initialTotal = 0,
+}: {
+  hideTitle?: boolean;
+  /** First page rendered on the server so crawlers see real decks instead of "0 decks". */
+  initialItems?: TopdeckBrief[];
+  initialTotal?: number;
+} = {}) {
   const { t, lang } = useI18n();
   const { token, requestLogin } = useAuth();
   const router = useRouter();
@@ -104,8 +113,10 @@ export function TournamentDecksPageClient({ hideTitle = false }: { hideTitle?: b
   const [panelQ, setPanelQ] = useState("");
   const [q, setQ] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
-  const [items, setItems] = useState<TopdeckBrief[]>([]);
-  const [total, setTotal] = useState(0);
+  const [items, setItems] = useState<TopdeckBrief[]>(initialItems);
+  const [total, setTotal] = useState(initialTotal);
+  // The server already fetched the unfiltered first page; skip the identical mount fetch.
+  const skipFirstFetchRef = useRef(initialItems.length > 0);
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -218,6 +229,10 @@ export function TournamentDecksPageClient({ hideTitle = false }: { hideTitle?: b
   }, [filters, debouncedQ]);
 
   useEffect(() => {
+    if (skipFirstFetchRef.current) {
+      skipFirstFetchRef.current = false;
+      return;
+    }
     let cancelled = false;
     setLoading(true);
     setError("");

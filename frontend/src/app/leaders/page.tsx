@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { displayCardId } from "@/lib/cardId";
+import { formatDataDate } from "@/lib/dataFreshness";
 import {
   LEADER_INDEX_MIN_DECKS,
   fetchLeaders,
@@ -45,6 +46,7 @@ export default async function LeadersPage() {
   }
   const rows = (data?.items || []).filter((r) => r.decks >= LEADER_INDEX_MIN_DECKS);
   const small = (data?.items || []).length - rows.length;
+  const syncedOn = formatDataDate(data?.synced_at, lang);
   const listLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -86,6 +88,7 @@ export default async function LeadersPage() {
         {small > 0
           ? L(` 另有 ${small} 個領袖上榜少於 ${LEADER_INDEX_MIN_DECKS} 套。`, ` ${small} more leaders have fewer than ${LEADER_INDEX_MIN_DECKS} decks.`)
           : ""}
+        {syncedOn ? L(` 資料更新於 ${syncedOn}。`, ` Data updated ${syncedOn}.`) : ""}
       </p>
       {rows.length ? (
         <div className="leader-table-wrap">

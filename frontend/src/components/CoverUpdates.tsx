@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { useI18n } from "@/lib/i18n";
+import { useLocalizedHref } from "@/lib/langNav";
 import { formatUpdateDate, latestSiteUpdates } from "@/lib/siteUpdates";
 import { markTabNavScrollReset } from "@/lib/scrollRestore";
 
 export function CoverUpdates() {
   const { t, lang } = useI18n();
+  const href = useLocalizedHref();
   const items = latestSiteUpdates();
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -50,7 +52,7 @@ export function CoverUpdates() {
               <li key={item.id}>
                 {item.href ? (
                   <Link
-                    href={item.href}
+                    href={href(item.href)}
                     className="cover-updates-item is-link"
                     onClick={() => markTabNavScrollReset()}
                   >

@@ -31,13 +31,17 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function TournamentsPage() {
   const { lang, L, href, hans } = await serverCopy();
   const keys = await loadLatestTournamentMetaKeys();
-  let decks: Awaited<ReturnType<typeof fetchTopdecksDecks>>["items"] = [];
+  // Same query as the client's first page, so the server HTML lists real decks and the total.
+  let firstPage: Awaited<ReturnType<typeof fetchTopdecksDecks>>["items"] = [];
+  let firstTotal = 0;
   try {
-    const res = await fetchTopdecksDecks({ limit: 8, offset: 0 });
-    decks = res.items || [];
+    const res = await fetchTopdecksDecks({ format: "all", limit: 40, offset: 0 });
+    firstPage = res.items || [];
+    firstTotal = res.total || 0;
   } catch {
-    decks = [];
+    firstPage = [];
   }
+  const decks = firstPage.slice(0, 8);
   const intro =
     lang === "en" ? tournamentPageDescription("en", keys) : L(tournamentSeoIntro(keys), "");
 
@@ -52,7 +56,7 @@ export default async function TournamentsPage() {
       {/* Reserve the viewport while the client list loads so the footer does not jump (CLS). */}
       <div className="route-fill">
         <Suspense fallback={<div className="page-loading" role="status" aria-busy="true"><span className="page-spinner" /></div>}>
-          <TournamentDecksPageClient />
+          <TournamentDecksPageClient initialItems={firstPage} initialTotal={firstTotal} />
         </Suspense>
       </div>
       <details className="page-about page-seo-intro">

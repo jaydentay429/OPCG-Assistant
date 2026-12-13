@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { searchTermForAnalytics, trackEvent } from "@/lib/gaEvents";
 import { fetchFilterCards, fetchFilterOptions } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -157,6 +158,15 @@ export function SearchPageClient({
     const tmr = setTimeout(() => setDebouncedQ(q), 220);
     return () => clearTimeout(tmr);
   }, [q, restored]);
+
+  // One GA "search" event per distinct typed term (filters alone are not counted).
+  const lastTrackedQRef = useRef("");
+  useEffect(() => {
+    const term = searchTermForAnalytics(debouncedQ);
+    if (!term || term === lastTrackedQRef.current) return;
+    lastTrackedQRef.current = term;
+    trackEvent("search", { search_term: term });
+  }, [debouncedQ]);
 
   useEffect(() => {
     fetchFilterOptions()

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { trackEvent } from "@/lib/gaEvents";
 import { cardWallImageFetchPriority, cardWallImageLoading } from "@/lib/cardImageFrame";
 import { displayCardId, isDonCardId } from "@/lib/cardId";
 import { localizeCardName, localizeDonCardName } from "@/lib/cardLocale";
@@ -63,7 +64,10 @@ export function PriceWallTile({ card, price, lastChecked, watched, onToggleWatch
         title={t("prices.open_detail")}
         scroll={false}
         onPointerDown={() => flushCurrentScroll(card.id)}
-        onClick={() => flushCurrentScroll(card.id)}
+        onClick={() => {
+          flushCurrentScroll(card.id);
+          trackEvent("price_card_click", { card_id: card.id });
+        }}
       >
         <div className="price-tile-art">
           <CardImg

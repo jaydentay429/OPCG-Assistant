@@ -1,3 +1,4 @@
+import { trackEvent } from "./gaEvents";
 import type {
   BinderResponse,
   BinderShareCreateResponse,
@@ -594,11 +595,15 @@ export async function deleteCardComment(token: string, commentId: number): Promi
 }
 
 export async function login(loginId: string, password: string): Promise<LoginResponse> {
-  return apiSend<LoginResponse>("/auth/login", "POST", { login: loginId, password }, null, { timeoutMs: 12000 });
+  const res = await apiSend<LoginResponse>("/auth/login", "POST", { login: loginId, password }, null, { timeoutMs: 12000 });
+  trackEvent("login", { method: "password" });
+  return res;
 }
 
 export async function register(email: string, username: string, password: string): Promise<unknown> {
-  return apiSend("/auth/register", "POST", { email, username, password });
+  const res = await apiSend("/auth/register", "POST", { email, username, password });
+  trackEvent("sign_up", { method: "password" });
+  return res;
 }
 
 export async function forgotPassword(email: string): Promise<{ status?: string; message?: string }> {
@@ -721,7 +726,7 @@ export async function createBattleRoom(
 ): Promise<BattleRoomInfo> {
   const vsAi = Boolean(opts.vsAi);
   const hotseat = Boolean(opts.hotseat);
-  return apiSend<BattleRoomInfo>(
+  const room = await apiSend<BattleRoomInfo>(
     "/battle/rooms",
     "POST",
     {
@@ -737,6 +742,8 @@ export async function createBattleRoom(
     },
     token,
   );
+  trackEvent("battle_start", { mode: vsAi ? "ai" : hotseat ? "hotseat" : "room" });
+  return room;
 }
 
 export async function submitBattleBugReport(
@@ -1058,7 +1065,9 @@ export async function createDeck(
   token: string,
   payload: { name: string; leader_card_id?: string | null; cards?: Record<string, number> },
 ): Promise<Deck> {
-  return apiSend<Deck>("/decks", "POST", payload, token);
+  const deck = await apiSend<Deck>("/decks", "POST", payload, token);
+  trackEvent("save_deck", { mode: "create" });
+  return deck;
 }
 
 export async function updateDeck(
@@ -1066,7 +1075,9 @@ export async function updateDeck(
   deckId: string,
   payload: { name?: string | null; leader_card_id?: string | null; cards?: Record<string, number> },
 ): Promise<Deck> {
-  return apiSend<Deck>(`/decks/${encodeURIComponent(deckId)}`, "PUT", payload, token);
+  const deck = await apiSend<Deck>(`/decks/${encodeURIComponent(deckId)}`, "PUT", payload, token);
+  trackEvent("save_deck", { mode: "update" });
+  return deck;
 }
 
 export async function deleteDeck(token: string, deckId: string): Promise<void> {
