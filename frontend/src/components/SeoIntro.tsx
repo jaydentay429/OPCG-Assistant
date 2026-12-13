@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fetchTopdecksMeta } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import { useLocalizedHref } from "@/lib/langNav";
 import { BATTLE_ENABLED } from "@/lib/siteFlags";
 import { formatMetaLabel, latestTournamentMetaKeys, tournamentSetsFallback } from "@/lib/tournamentMeta";
 
@@ -11,6 +12,7 @@ import { formatMetaLabel, latestTournamentMetaKeys, tournamentSetsFallback } fro
  * hidden text) so it stays within Google's spam policies. */
 export function HomeSeoIntro() {
   const { t, lang } = useI18n();
+  const href = useLocalizedHref();
   const [sets, setSets] = useState(tournamentSetsFallback(lang));
   useEffect(() => {
     let cancelled = false;
@@ -32,21 +34,21 @@ export function HomeSeoIntro() {
       <h2>{t("landing.brand_heading")}</h2>
       <p>{t("landing.intro", { sets })}</p>
       <p>
-        <Link href="/search">{t("nav.search")}</Link>
+        <Link href={href("/search")}>{t("nav.search")}</Link>
         {" · "}
-        <Link href="/builder">{t("nav.builder")}</Link>
+        <Link href={href("/builder")}>{t("nav.builder")}</Link>
         {" · "}
-        <Link href="/tournaments">{t("nav.tournaments")}</Link>
+        <Link href={href("/tournaments")}>{t("nav.tournaments")}</Link>
         {" · "}
         {BATTLE_ENABLED ? (
           <>
-            <Link href="/play">{t("nav.play")}</Link>
+            <Link href={href("/play")}>{t("nav.play")}</Link>
             {" · "}
           </>
         ) : null}
-        <Link href="/sets">{t("nav.sets")}</Link>
+        <Link href={href("/sets")}>{t("nav.sets")}</Link>
         {" · "}
-        <Link href="/prices">{t("nav.prices")}</Link>
+        <Link href={href("/prices")}>{t("nav.prices")}</Link>
       </p>
     </details>
   );
