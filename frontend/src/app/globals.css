@@ -10483,3 +10483,37 @@ a.community-nav-btn:active {
 .lang-globe {
   flex: 0 0 auto;
 }
+
+/* /banlist */
+.banlist-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.banlist-table th,
+.banlist-table td {
+  text-align: left;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--border, rgba(127, 127, 127, 0.25));
+  vertical-align: top;
+}
+.banlist-table th,
+.banlist-table td:last-child {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.banlist-table td:last-child {
+  font-weight: 400;
+}
+@media (max-width: 520px) {
+  .banlist-table {
+    font-size: 0.88rem;
+  }
+  .banlist-table th,
+  .banlist-table td {
+    padding: 0.45rem 0.35rem;
+  }
+}
+.banlist-table td.banlist-date-source {
+  white-space: normal;
+}

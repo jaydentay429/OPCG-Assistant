@@ -8,6 +8,7 @@ import { localizedPath, type UrlLang } from "@/lib/localeRouting";
 import { sitemapCardIds } from "@/lib/parallelArts";
 import { SITE_URL } from "@/lib/seo";
 import { SITEMAP_SECTIONS, type SitemapSection, sitemapCardLang } from "@/lib/sitemapSections";
+import { RESTRICTION_ENTRIES } from "@/lib/restriction";
 import { allSets } from "@/lib/sets";
 
 // Leader rows come from the API; refresh hourly instead of freezing them at build.
@@ -23,6 +24,12 @@ const LANGS: UrlLang[] = ["zh-Hant", "zh-Hans", "en"];
 
 /** When this build was made; used only for pages without a content date of their own. */
 const BUILD_TIME = new Date();
+/** Ban list page changes only when a new official entry takes effect. */
+const BANLIST_DATE = (() => {
+  const latest = RESTRICTION_ENTRIES.map((e) => e.effective_date).sort().at(-1);
+  const d = latest ? new Date(`${latest}T00:00:00Z`) : null;
+  return d && Number.isFinite(d.getTime()) ? d : BUILD_TIME;
+})();
 
 function readCardIndex(): Record<string, unknown> | null {
   for (const file of INDEX_CANDIDATES) {
@@ -164,6 +171,7 @@ async function pageEntries(): Promise<MetadataRoute.Sitemap> {
     { path: "/community", priority: 0.85, changeFrequency: "daily", lastModified: BUILD_TIME, localized: false },
     { path: "/photo", priority: 0.6, changeFrequency: "monthly", lastModified: BUILD_TIME, localized: false },
     { path: "/sets", priority: 0.92, changeFrequency: "weekly", lastModified: allCardsDate, localized: true },
+    { path: "/banlist", priority: 0.88, changeFrequency: "weekly", lastModified: BANLIST_DATE, localized: true },
     { path: "/legal/privacy", priority: 0.2, changeFrequency: "yearly", lastModified: BUILD_TIME, localized: true },
     { path: "/legal/terms", priority: 0.2, changeFrequency: "yearly", lastModified: BUILD_TIME, localized: true },
     { path: "/legal/disclaimer", priority: 0.2, changeFrequency: "yearly", lastModified: BUILD_TIME, localized: true },
