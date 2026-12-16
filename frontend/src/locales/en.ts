@@ -85,6 +85,7 @@ const dict: Record<string, string> = {
   "nav.leaders": "Leader stats",
   "nav.beginner": "Beginner guide",
   "nav.sets": "Set lists",
+  "nav.banlist": "Ban list",
   "app.about_page": "About this page",
   "nav.main": "Main navigation",
   "sponsor.title": "Sponsorship",

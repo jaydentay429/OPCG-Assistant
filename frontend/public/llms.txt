@@ -16,6 +16,7 @@ The main pages below exist in three languages with the same path:
 - [Tournament decklists](https://optcgassistant.com/en/tournaments): recent tournament results and full decklists for the current format.
 - [Leader stats](https://optcgassistant.com/en/leaders): per leader, tournament appearances, winning decks and the cards those decks play most (`/leaders/{CARD_ID}`).
 - [Deck builder](https://optcgassistant.com/en/builder): build and share 50-card decks with one leader, checked against the official ban and restriction list.
+- [Ban list](https://optcgassistant.com/en/banlist): the official banned cards, restricted cards and banned pairs, with effective dates and links to the official notices.
 - [Beginner guide](https://optcgassistant.com/en/beginner): how a game works, based on the official rule manual.
 
 ## Prices
