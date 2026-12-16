@@ -10514,3 +10514,6 @@ a.community-nav-btn:active {
     padding: 0.45rem 0.35rem;
   }
 }
+.banlist-table td.banlist-date-source {
+  white-space: normal;
+}

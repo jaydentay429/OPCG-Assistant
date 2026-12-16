@@ -168,7 +168,7 @@ export default async function BanListPage() {
   return (
     <div className="stack banlist-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(itemListLd) }} />
-      {faqLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqLd) }} /> : null}
+      {faqLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqLd, { allowFaq: true }) }} /> : null}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -265,8 +265,7 @@ export default async function BanListPage() {
             <tr>
               <th>{L("卡牌 A", "Card A")}</th>
               <th>{L("卡牌 B", "Card B")}</th>
-              <th>{L("生效日", "Effective")}</th>
-              <th>{L("來源", "Source")}</th>
+              <th>{L("生效日 / 來源", "Effective / source")}</th>
             </tr>
           </thead>
           <tbody>
@@ -278,10 +277,9 @@ export default async function BanListPage() {
                 <td>
                   <CardLink copy={copy} id={e.card_ids![1]} />
                 </td>
-                <td>
+                <td className="banlist-date-source">
                   <DateCell copy={copy} entry={e} />
-                </td>
-                <td>
+                  <br />
                   <SourceCell copy={copy} entry={e} />
                 </td>
               </tr>
