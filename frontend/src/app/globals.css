@@ -10497,9 +10497,13 @@ a.community-nav-btn:active {
   border-bottom: 1px solid var(--border, rgba(127, 127, 127, 0.25));
   vertical-align: top;
 }
-.banlist-table th {
+.banlist-table th,
+.banlist-table td:last-child {
   font-weight: 600;
   white-space: nowrap;
+}
+.banlist-table td:last-child {
+  font-weight: 400;
 }
 @media (max-width: 520px) {
   .banlist-table {
