@@ -135,8 +135,8 @@ export default async function SetPage({ params }: { params: Promise<{ code: stri
         <p className="set-unconfirmed-note" role="note">
           <span className="set-card-unconfirmed">{L("未確認 Unconfirmed", "Unconfirmed")}</span>{" "}
           {L(
-            `官方卡表尚未公開本系列。標示「未確認」的 ${unconfirmedCount} 張取自官方直播公開畫面與第三方發售前卡表，中文為本站暫譯，卡圖為暫用圖，官方公開後會更新。`,
-            `This set is not on the official card list yet. The ${unconfirmedCount} cards marked "Unconfirmed" come from official stream reveals and pre-release lists; text and images are provisional and will be updated.`,
+            `官方卡表尚未公開本系列。標示「未確認」的 ${unconfirmedCount} 張取自官方公開的卡圖（官方 X 或直播），中文為本站暫譯，效果以發售後的官方卡表為準；卡圖為發售前的暫用圖，官方卡表公開後會更新。`,
+            `This set is not on the official card list yet. The ${unconfirmedCount} cards marked "Unconfirmed" come from official reveals (the official X account or stream); text and images are provisional, and the official card list after release is the final word.`,
           )}
           {copy.lang === "en" ? null : " Not on the official card list yet; these cards may change."}
         </p>
