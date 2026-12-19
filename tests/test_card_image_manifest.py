@@ -196,7 +196,12 @@ def test_committed_snapshot_matches_known_cdn_bytes():
     assert data["ST37-013"] == "a881e4e8"
     assert data["ST38-001"] == "0ec15202"
     assert data["ST38-017"] == "fdb17756"
-    assert len(data) == 5421
+    # EB06 previews: official Japanese preview art from the official X posts
+    # (printed SAMPLE), replaced by the daily sync once the card list has it.
+    assert data["EB06-001"] == "e73f4a58"
+    assert data["EB06-044"] == "d5491a02"
+    assert data["EB06-056"] == "9cbd34ec"
+    assert len(data) == 5442
     for missing in ("OP18-021-P1", "OP16-098-P2"):
         assert missing not in data
 
