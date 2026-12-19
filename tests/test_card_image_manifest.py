@@ -200,7 +200,8 @@ def test_committed_snapshot_matches_known_cdn_bytes():
     # (printed SAMPLE), replaced by the daily sync once the card list has it.
     assert data["EB06-001"] == "e73f4a58"
     assert data["EB06-044"] == "d5491a02"
-    assert len(data) == 5441
+    assert data["EB06-056"] == "9cbd34ec"
+    assert len(data) == 5442
     for missing in ("OP18-021-P1", "OP16-098-P2"):
         assert missing not in data
 

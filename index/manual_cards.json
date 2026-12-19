@@ -6557,6 +6557,64 @@
       "effect_ja": "【登場時】自分の手札から特徴《海軍》を持つカード2枚を捨てることができる：自分のリーダーが特徴《海軍》を持つ場合、カード4枚を引く。",
       "trigger": "",
       "trigger_en": ""
+    },
+    "EB06-056": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2134106442374561814",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2134106442374561814",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2134106618828652724",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-056",
+      "pack_id": "EB-06",
+      "name": "吉隆",
+      "name_hans": "吉隆",
+      "name_en": "Jiron",
+      "name_ja": "ジロン",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "黃"
+      ],
+      "colors_en": [
+        "Yellow"
+      ],
+      "cost": 4,
+      "life": null,
+      "power": 5000,
+      "counter": 1000,
+      "rarity": "C",
+      "attributes": [
+        "打"
+      ],
+      "attributes_en": [
+        "Strike"
+      ],
+      "traits": [
+        "革命軍"
+      ],
+      "traits_en": [
+        "Revolutionary Army"
+      ],
+      "effect": "【攻擊時】可將1張自己生命值區上面的卡片加入手牌：最多1張對手的角色卡，在這個回合，力量值-3000。",
+      "effect_hans": "【攻击时】可将1张自己生命值区上面的卡片加入手牌：最多1张对手的角色卡，在这个回合，力量值-3000。",
+      "effect_en": "[When Attacking] You may add 1 card from the top of your Life cards to your hand: Give up to 1 of your opponent's Characters −3000 power during this turn.",
+      "effect_ja": "【アタック時】自分のライフの上から1枚を手札に加えることができる：相手のキャラ1枚までを、このターン中、パワー-3000。",
+      "trigger": "【觸發器】若自己的領航卡擁有《革命軍》特徵，且雙方的生命值卡合計張數在5張以下時，使這張卡片登場。",
+      "trigger_en": "[Trigger] If your Leader has the {Revolutionary Army} type and you and your opponent have a total of 5 or less Life cards, play this card.",
+      "trigger_hans": "【触发器】若自己的领航卡拥有《革命军》特征，且双方的生命值卡合计张数在5张以下时，使这张卡片登场。",
+      "trigger_ja": "【トリガー】自分のリーダーが特徴《革命軍》を持ち、お互いのライフの合計枚数が5枚以下の場合、このカードを登場させる。"
     }
   }
 }

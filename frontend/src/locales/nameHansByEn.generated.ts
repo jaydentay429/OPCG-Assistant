@@ -806,6 +806,7 @@ const NAME_HANS_BY_EN: Record<string, string> = {
   "Jewelry Bonney": "珠宝・波妮",
   "Jigoro of the Wind": "风之治五郎",
   "Jinbe": "甚平",
+  "Jiron": "吉隆",
   "John Giant": "约翰・巨人",
   "Johnny": "强尼",
   "Jonathan": "强纳森",
