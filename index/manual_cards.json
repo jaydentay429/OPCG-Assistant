@@ -5391,6 +5391,1286 @@
       "trigger": "【觸發器】發動這張卡片的【主要】效果。",
       "trigger_hans": "【触发器】发动这张卡片的【主要】效果。",
       "trigger_en": "[Trigger] Activate this card's [Main] effect."
+    },
+    "EB06-001": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2127009689401430155",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2127009689401430155",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2127211665292689782",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-001",
+      "pack_id": "EB-06",
+      "name": "蒙其・D・魯夫",
+      "name_hans": "蒙奇・D・路飞",
+      "name_en": "Monkey.D.Luffy",
+      "name_ja": "モンキー・D・ルフィ",
+      "card_type": "Leader",
+      "category": "Leader",
+      "card_type_en": "Leader",
+      "category_en": "Leader",
+      "colors": [
+        "紅",
+        "黑"
+      ],
+      "colors_en": [
+        "Red",
+        "Black"
+      ],
+      "cost": null,
+      "life": 4,
+      "power": 5000,
+      "counter": null,
+      "rarity": "L",
+      "attributes": [
+        "打"
+      ],
+      "attributes_en": [
+        "Strike"
+      ],
+      "traits": [
+        "東方藍",
+        "草帽一行人"
+      ],
+      "traits_en": [
+        "East Blue",
+        "Straw Hat Crew"
+      ],
+      "effect": "【啟動主要】可將1張自己的咚‼卡置為休息狀態：若自己場上有5張卡名不同、同時擁有《東方藍》和《草帽一行人》特徵的角色卡時，在這個回合，自己所有角色卡的原本力量值，變成和對手的領航卡相同的力量值。",
+      "effect_hans": "【启动主要】可将1张自己的咚‼卡置为休息状态：若自己场上有5张卡名不同、同时拥有《东方蓝》和《草帽一行人》特征的角色卡时，在这个回合，自己所有角色卡的原本力量值，变成和对手的领航卡相同的力量值。",
+      "effect_en": "[Activate: Main] You may rest 1 of your DON!! cards: If you have 5 Characters with both the {East Blue} and {Straw Hat Crew} types and different card names, all of your Characters' base power becomes the same as your opponent's Leader's power during this turn.",
+      "effect_ja": "【起動メイン】自分のドン!!1枚をレストにできる：自分のカード名の異なる特徴《東の海》と《麦わらの一味》を両方持つキャラが5枚いる場合、自分のキャラすべての元々のパワーを、このターン中、相手のリーダーと同じパワーにする。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-007": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2127221075922801041",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2127221075922801041",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2127221107937701970",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-007",
+      "pack_id": "EB-06",
+      "name": "耶穌布",
+      "name_hans": "耶稣布",
+      "name_en": "Yasopp",
+      "name_ja": "ヤソップ",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "紅"
+      ],
+      "colors_en": [
+        "Red"
+      ],
+      "cost": 3,
+      "life": null,
+      "power": 4000,
+      "counter": 1000,
+      "rarity": "C",
+      "attributes": [
+        "射"
+      ],
+      "attributes_en": [
+        "Ranged"
+      ],
+      "traits": [
+        "東方藍",
+        "紅髮海賊團"
+      ],
+      "traits_en": [
+        "East Blue",
+        "Red-Haired Pirates"
+      ],
+      "effect": "【登場時】若自己的領航卡擁有《紅髮海賊團》特徵時，從自己的卡組上面查看5張卡片，公開最多2張擁有《紅髮海賊團》特徵的卡片，並加入手牌。之後，將其餘卡片依任意順序放到卡組下面。",
+      "effect_hans": "【登场时】若自己的领航卡拥有《红发海贼团》特征时，从自己的卡组上面查看5张卡片，公开最多2张拥有《红发海贼团》特征的卡片，并加入手牌。之后，将其余卡片依任意顺序放到卡组下面。",
+      "effect_en": "[On Play] If your Leader has the {Red-Haired Pirates} type, look at 5 cards from the top of your deck; reveal up to 2 {Red-Haired Pirates} type cards and add them to your hand. Then, place the rest at the bottom of your deck in any order.",
+      "effect_ja": "【登場時】自分のリーダーが特徴《赤髪海賊団》を持つ場合、自分のデッキの上から5枚を見て、特徴《赤髪海賊団》を持つカード2枚までを公開し、手札に加える。その後、残りを好きな順番でデッキの下に置く。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-017": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2127583461922009196",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2127583461922009196",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2127583516313395678",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-017",
+      "pack_id": "EB-06",
+      "name": "瑪姬",
+      "name_hans": "玛琪诺",
+      "name_en": "Makino",
+      "name_ja": "マキノ",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "綠"
+      ],
+      "colors_en": [
+        "Green"
+      ],
+      "cost": 1,
+      "life": null,
+      "power": 0,
+      "counter": 2000,
+      "rarity": "C",
+      "attributes": [
+        "知"
+      ],
+      "attributes_en": [
+        "Wisdom"
+      ],
+      "traits": [
+        "東方藍",
+        "佛夏村"
+      ],
+      "traits_en": [
+        "East Blue",
+        "Windmill Village"
+      ],
+      "effect": "【登場時】將最多1張對手費用3以下的角色卡置為休息狀態。",
+      "effect_hans": "【登场时】将最多1张对手费用3以下的角色卡置为休息状态。",
+      "effect_en": "[On Play] Rest up to 1 of your opponent's Characters with a cost of 3 or less.",
+      "effect_ja": "【登場時】相手のコスト3以下のキャラ1枚までを、レストにする。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-018": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2134468835243856146",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2134468835243856146",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2134468926612336731",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-018",
+      "pack_id": "EB-06",
+      "name": "莉姆",
+      "name_hans": "莉姆",
+      "name_en": "Lim",
+      "name_ja": "リム",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "綠"
+      ],
+      "colors_en": [
+        "Green"
+      ],
+      "cost": 5,
+      "life": null,
+      "power": 3000,
+      "counter": 1000,
+      "rarity": "C",
+      "attributes": [
+        "知"
+      ],
+      "attributes_en": [
+        "Wisdom"
+      ],
+      "traits": [
+        "ODYSSEY"
+      ],
+      "traits_en": [
+        "ODYSSEY"
+      ],
+      "effect": "【登場時】/【KO時】從自己的卡組上面查看5張卡片，公開最多2張擁有《ODYSSEY》特徵的卡片，並加入手牌。之後，將其餘卡片依任意順序放到卡組下面。\n【啟動主要】【每回合1次】若自己的場上沒有其他原本費用為5的「莉姆」時，將最多2張自己的咚‼卡置為活動狀態。",
+      "effect_hans": "【登场时】/【KO时】从自己的卡组上面查看5张卡片，公开最多2张拥有《ODYSSEY》特征的卡片，并加入手牌。之后，将其余卡片依任意顺序放到卡组下面。\n【启动主要】【每回合1次】若自己的场上没有其他原本费用为5的「莉姆」时，将最多2张自己的咚‼卡置为活动状态。",
+      "effect_en": "[On Play]/[On K.O.] Look at 5 cards from the top of your deck; reveal up to 2 {ODYSSEY} type cards and add them to your hand. Then, place the rest at the bottom of your deck in any order.\n[Activate: Main] [Once Per Turn] If you have no other [Lim] with a base cost of 5, set up to 2 of your DON!! cards as active.",
+      "effect_ja": "【登場時】/【KO時】自分のデッキの上から5枚を見て、特徴《ODYSSEY》を持つカード2枚までを公開し、手札に加える。その後、残りを好きな順番でデッキの下に置く。\n【起動メイン】【ターン1回】自分の他の元々のコスト5の「リム」がいない場合、自分のドン!!2枚までを、アクティブにする。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-024": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2127945855512842728",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2127945855512842728",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2127945871731900890",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-024",
+      "pack_id": "EB-06",
+      "name": "巴其",
+      "name_hans": "巴基",
+      "name_en": "Buggy",
+      "name_ja": "バギー",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "藍"
+      ],
+      "colors_en": [
+        "Blue"
+      ],
+      "cost": 3,
+      "life": null,
+      "power": 5000,
+      "counter": null,
+      "rarity": "C",
+      "attributes": [
+        "斬"
+      ],
+      "attributes_en": [
+        "Slash"
+      ],
+      "traits": [
+        "東方藍",
+        "巴其海賊團"
+      ],
+      "traits_en": [
+        "East Blue",
+        "Buggy Pirates"
+      ],
+      "effect": "因為這張角色卡的攻擊，而對對手造成傷害時，可將自己或對手卡組上面的3張卡片放置到廢棄區。\n【KO時】可將自己或對手卡組上面的4張卡片放置到廢棄區。",
+      "effect_hans": "因为这张角色卡的攻击，而对对手造成伤害时，可将自己或对手卡组上面的3张卡片放置到废弃区。\n【KO时】可将自己或对手卡组上面的4张卡片放置到废弃区。",
+      "effect_en": "When this Character's attack deals damage to your opponent, you may trash 3 cards from the top of your or your opponent's deck.\n[On K.O.] You may trash 4 cards from the top of your or your opponent's deck.",
+      "effect_ja": "このキャラのアタックによって、相手にダメージを与えた時、自分か相手のデッキの上から3枚をトラッシュに置くことができる。\n【KO時】自分か相手のデッキの上から4枚をトラッシュに置くことができる。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-033": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2128308245270044812",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2128308245270044812",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2128308260050550812",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-033",
+      "pack_id": "EB-06",
+      "name": "可雅&梅利",
+      "name_hans": "可雅&梅利",
+      "name_en": "Kaya & Merry",
+      "name_ja": "カヤ&メリー",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "紫"
+      ],
+      "colors_en": [
+        "Purple"
+      ],
+      "cost": 1,
+      "life": null,
+      "power": 0,
+      "counter": 1000,
+      "rarity": "C",
+      "attributes": [
+        "知"
+      ],
+      "attributes_en": [
+        "Wisdom"
+      ],
+      "traits": [
+        "東方藍"
+      ],
+      "traits_en": [
+        "East Blue"
+      ],
+      "effect": "【登場時】從自己的卡組上面查看5張卡片，公開最多1張舞台卡，並加入手牌。之後，將其餘卡片依任意順序放到卡組下面。",
+      "effect_hans": "【登场时】从自己的卡组上面查看5张卡片，公开最多1张舞台卡，并加入手牌。之后，将其余卡片依任意顺序放到卡组下面。",
+      "effect_en": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 Stage card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+      "effect_ja": "【登場時】自分のデッキの上から5枚を見て、ステージカード1枚までを公開し、手札に加える。その後、残りを好きな順番でデッキの下に置く。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-042": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2128670624847364225",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2128670624847364225",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2128670651221156300",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-042",
+      "pack_id": "EB-06",
+      "name": "騙人布海賊團",
+      "name_hans": "乌索普海贼团",
+      "name_en": "Usopp's Pirate Crew",
+      "name_ja": "ウソップ海賊団",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "黑"
+      ],
+      "colors_en": [
+        "Black"
+      ],
+      "cost": 3,
+      "life": null,
+      "power": 0,
+      "counter": 1000,
+      "rarity": "C",
+      "attributes": [
+        "知"
+      ],
+      "attributes_en": [
+        "Wisdom"
+      ],
+      "traits": [
+        "東方藍",
+        "騙人布海賊團"
+      ],
+      "traits_en": [
+        "East Blue",
+        "Usopp's Pirate Crew"
+      ],
+      "effect": "【防禦】\n【啟動主要】可將這張角色卡放置在廢棄區：使最多1張自己廢棄區中力量值1000的「騙人布」登場。",
+      "effect_hans": "【防御】\n【启动主要】可将这张角色卡放置在废弃区：使最多1张自己废弃区中力量值1000的「骗人布」登场。",
+      "effect_en": "[Blocker]\n[Activate: Main] You may trash this Character: Play up to 1 [Usopp] with 1000 power from your trash.",
+      "effect_ja": "【ブロッカー】\n【起動メイン】このキャラをトラッシュに置くことができる：自分のトラッシュからパワー1000の「ウソップ」1枚までを、登場させる。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-052": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2129033014416216461",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2129033014416216461",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2129033041448247621",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-052",
+      "pack_id": "EB-06",
+      "name": "烏西亞諾",
+      "name_hans": "乌西亚诺",
+      "name_en": "Ushiano",
+      "name_ja": "ウシアーノ",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "黃"
+      ],
+      "colors_en": [
+        "Yellow"
+      ],
+      "cost": 4,
+      "life": null,
+      "power": 5000,
+      "counter": 1000,
+      "rarity": "C",
+      "attributes": [
+        "打"
+      ],
+      "attributes_en": [
+        "Strike"
+      ],
+      "traits": [
+        "純毛族",
+        "革命軍"
+      ],
+      "traits_en": [
+        "Minks",
+        "Revolutionary Army"
+      ],
+      "effect": "【KO時】將最多1張自己卡組上面的卡片加入生命值區上面。",
+      "effect_hans": "【KO时】将最多1张自己卡组上面的卡片加入生命值区上面。",
+      "effect_en": "[On K.O.] Add up to 1 card from the top of your deck to the top of your Life cards.",
+      "effect_ja": "【KO時】自分のデッキの上から1枚までを、ライフの上に加える。",
+      "trigger": "【觸發器】若自己的領航卡擁有《革命軍》特徵，且雙方的生命值卡合計張數在5張以下時，使這張卡片登場。",
+      "trigger_en": "[Trigger] If your Leader has the {Revolutionary Army} type and you and your opponent have a total of 5 or less Life cards, play this card.",
+      "trigger_hans": "【触发器】若自己的领航卡拥有《革命军》特征，且双方的生命值卡合计张数在5张以下时，使这张卡片登场。",
+      "trigger_ja": "【トリガー】自分のリーダーが特徴《革命軍》を持ち、お互いのライフの合計枚数が5枚以下の場合、このカードを登場させる。"
+    },
+    "EB06-003": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2129395403787485603",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2129395403787485603",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2129395424846889322",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-003",
+      "pack_id": "EB-06",
+      "name": "傑克",
+      "name_hans": "红发香克斯",
+      "name_en": "Shanks",
+      "name_ja": "シャンクス",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "紅"
+      ],
+      "colors_en": [
+        "Red"
+      ],
+      "cost": 7,
+      "life": null,
+      "power": 8000,
+      "counter": null,
+      "rarity": "SR",
+      "attributes": [
+        "斬"
+      ],
+      "attributes_en": [
+        "Slash"
+      ],
+      "traits": [
+        "東方藍",
+        "紅髮海賊團"
+      ],
+      "traits_en": [
+        "East Blue",
+        "Red-Haired Pirates"
+      ],
+      "effect": "【登場時】若自己的領航卡擁有《紅髮海賊團》特徵時，使最多1張自己手牌中力量值7000、擁有《紅髮海賊團》特徵的角色卡登場。\n【對方攻擊時】可以廢棄2張自己的手牌：在這個回合，自己的領航卡原本的力量值變更成7000。",
+      "effect_hans": "【登场时】若自己的领航卡拥有《红发海贼团》特征时，使最多1张自己手牌中力量值7000、拥有《红发海贼团》特征的角色卡登场。\n【对方攻击时】可以废弃2张自己的手牌：在这个回合，自己的领航卡原本的力量值变更成7000。",
+      "effect_en": "[On Play] If your Leader has the {Red-Haired Pirates} type, play up to 1 {Red-Haired Pirates} type Character card with 7000 power from your hand.\n[On Your Opponent's Attack] You may trash 2 cards from your hand: Your Leader's base power becomes 7000 during this turn.",
+      "effect_ja": "【登場時】自分のリーダーが特徴《赤髪海賊団》を持つ場合、自分の手札からパワー7000の特徴《赤髪海賊団》を持つキャラカード1枚までを、登場させる。\n【相手のアタック時】自分の手札2枚を捨てることができる：自分のリーダーを、このターン中、元々のパワー7000にする。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-016": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2129757788863914445",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2129757788863914445",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2129757927271489753",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-016",
+      "pack_id": "EB-06",
+      "name": "克洛",
+      "name_hans": "克洛",
+      "name_en": "Kuro",
+      "name_ja": "クロ",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "綠"
+      ],
+      "colors_en": [
+        "Green"
+      ],
+      "cost": 5,
+      "life": null,
+      "power": 6000,
+      "counter": 1000,
+      "rarity": "SR",
+      "attributes": [
+        "斬"
+      ],
+      "attributes_en": [
+        "Slash"
+      ],
+      "traits": [
+        "東方藍",
+        "黑貓海賊團"
+      ],
+      "traits_en": [
+        "East Blue",
+        "Black Cat Pirates"
+      ],
+      "effect": "【我方回合結束時】將最多1張自己擁有《東方藍》特徵的角色卡置為活動狀態。\n【啟動主要】【每回合1次】可將1張對手休息狀態的咚‼卡附加在1張對手的角色卡：將最多1張自己的咚‼卡置為活動狀態。",
+      "effect_hans": "【我方回合结束时】将最多1张自己拥有《东方蓝》特征的角色卡置为活动状态。\n【启动主要】【每回合1次】可将1张对手休息状态的咚‼卡附加在1张对手的角色卡：将最多1张自己的咚‼卡置为活动状态。",
+      "effect_en": "[End of Your Turn] Set up to 1 of your {East Blue} type Characters as active.\n[Activate: Main] [Once Per Turn] You may give 1 of your opponent's rested DON!! cards to 1 of your opponent's Characters: Set up to 1 of your DON!! cards as active.",
+      "effect_ja": "【自分のターン終了時】自分の特徴《東の海》を持つキャラ1枚までを、アクティブにする。\n【起動メイン】【ターン1回】相手のキャラ1枚に相手のレストのドン!!1枚を付与できる：自分のドン!!1枚までを、アクティブにする。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-022": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2130120182903259138",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2130120182903259138",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2130120286515208618",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-022",
+      "pack_id": "EB-06",
+      "name": "惡龍",
+      "name_hans": "阿龙",
+      "name_en": "Arlong",
+      "name_ja": "アーロン",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "藍"
+      ],
+      "colors_en": [
+        "Blue"
+      ],
+      "cost": 7,
+      "life": null,
+      "power": 8000,
+      "counter": null,
+      "rarity": "SR",
+      "attributes": [
+        "斬"
+      ],
+      "attributes_en": [
+        "Slash"
+      ],
+      "traits": [
+        "魚人族",
+        "東方藍",
+        "惡龍海賊團"
+      ],
+      "traits_en": [
+        "Fish-Man",
+        "East Blue",
+        "Arlong Pirates"
+      ],
+      "effect": "若自己的領航卡擁有《魚人族》特徵時，這張角色卡獲得【速攻】。\n【登場時】抽3張卡片，並使最多1張自己手牌中費用1、擁有《魚人族》特徵的角色卡登場。",
+      "effect_hans": "若自己的领航卡拥有《鱼人族》特征时，这张角色卡获得【速攻】。\n【登场时】抽3张卡片，并使最多1张自己手牌中费用1、拥有《鱼人族》特征的角色卡登场。",
+      "effect_en": "If your Leader has the {Fish-Man} type, this Character gains [Rush].\n[On Play] Draw 3 cards and play up to 1 {Fish-Man} type Character card with a cost of 1 from your hand.",
+      "effect_ja": "自分のリーダーが特徴《魚人族》を持つ場合、このキャラは【速攻】を得る。\n【登場時】カード3枚を引き、自分の手札からコスト1の特徴《魚人族》を持つキャラカード1枚までを、登場させる。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-037": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2130482572324962339",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2130482572324962339",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2130482592969351327",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-037",
+      "pack_id": "EB-06",
+      "name": "斯摩格",
+      "name_hans": "斯摩格",
+      "name_en": "Smoker",
+      "name_ja": "スモーカー",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "紫"
+      ],
+      "colors_en": [
+        "Purple"
+      ],
+      "cost": 4,
+      "life": null,
+      "power": 5000,
+      "counter": 1000,
+      "rarity": "SR",
+      "attributes": [
+        "特"
+      ],
+      "attributes_en": [
+        "Special"
+      ],
+      "traits": [
+        "東方藍",
+        "海軍"
+      ],
+      "traits_en": [
+        "East Blue",
+        "Navy"
+      ],
+      "effect": "【每回合1次】自己的角色卡因對手的效果即將遭到KO時，可以替換成咚‼-1。\n【登場時】可以廢棄1張自己手牌中擁有《海軍》特徵的卡片：抽2張卡片，並從咚‼卡組追加最多1張活動狀態的咚‼卡。",
+      "effect_hans": "【每回合1次】自己的角色卡因对手的效果即将遭到KO时，可以替换成咚‼-1。\n【登场时】可以废弃1张自己手牌中拥有《海军》特征的卡片：抽2张卡片，并从咚‼卡组追加最多1张活动状态的咚‼卡。",
+      "effect_en": "[Once Per Turn] If your Character would be K.O.'d by your opponent's effect, you may DON!! −1 instead.\n[On Play] You may trash 1 {Navy} type card from your hand: Draw 2 cards, and add up to 1 DON!! card as active from your DON!! deck.",
+      "effect_ja": "【ターン1回】自分のキャラが相手の効果でKOされる場合、代わりにドン!!－1できる。\n【登場時】自分の手札から特徴《海軍》を持つカード1枚を捨てることができる：カード2枚を引き、ドン!!デッキからドン!!1枚までを、アクティブで追加する。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-045": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2130844959918146031",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2130844959918146031",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2130844994227319178",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-045",
+      "pack_id": "EB-06",
+      "name": "娜美",
+      "name_hans": "娜美",
+      "name_en": "Nami",
+      "name_ja": "ナミ",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "黑"
+      ],
+      "colors_en": [
+        "Black"
+      ],
+      "cost": 5,
+      "life": null,
+      "power": 1000,
+      "counter": 1000,
+      "rarity": "SR",
+      "attributes": [
+        "知"
+      ],
+      "attributes_en": [
+        "Wisdom"
+      ],
+      "traits": [
+        "東方藍",
+        "草帽一行人"
+      ],
+      "traits_en": [
+        "East Blue",
+        "Straw Hat Crew"
+      ],
+      "effect": "【登場時】若自己的領航卡擁有《草帽一行人》特徵時，選擇下列其中一項。\n・使最多2張自己廢棄區中除了「娜美」以外力量值1000的角色卡登場。\n・將最多3張自己廢棄區中費用4以下的角色卡加入手牌。",
+      "effect_hans": "【登场时】若自己的领航卡拥有《草帽一行人》特征时，选择下列其中一项。\n・使最多2张自己废弃区中除了「娜美」以外力量值1000的角色卡登场。\n・将最多3张自己废弃区中费用4以下的角色卡加入手牌。",
+      "effect_en": "[On Play] If your Leader has the {Straw Hat Crew} type, choose one:\n• Play up to 2 Character cards with 1000 power other than [Nami] from your trash.\n• Add up to 3 Character cards with a cost of 4 or less from your trash to your hand.",
+      "effect_ja": "【登場時】自分のリーダーが特徴《麦わらの一味》を持つ場合、以下から1つを選ぶ。\n・自分のトラッシュから「ナミ」以外のパワー1000のキャラカード2枚までを、登場させる。\n・自分のトラッシュからコスト4以下のキャラカード3枚までを、手札に加える。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-058": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2131207343538938111",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2131207343538938111",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2131207382029992270",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-058",
+      "pack_id": "EB-06",
+      "name": "蒙其・D・多拉格",
+      "name_hans": "蒙奇・D・龙",
+      "name_en": "Monkey.D.Dragon",
+      "name_ja": "モンキー・D・ドラゴン",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "黃"
+      ],
+      "colors_en": [
+        "Yellow"
+      ],
+      "cost": 9,
+      "life": null,
+      "power": 11000,
+      "counter": null,
+      "rarity": "SR",
+      "attributes": [
+        "特"
+      ],
+      "attributes_en": [
+        "Special"
+      ],
+      "traits": [
+        "東方藍",
+        "革命軍"
+      ],
+      "traits_en": [
+        "East Blue",
+        "Revolutionary Army"
+      ],
+      "effect": "【速攻：角色】\n【登場時】若自己的領航卡是「蒙其・D・魯夫」或擁有《革命軍》特徵時，附加最多3張休息狀態的咚‼卡在自己的領航卡。之後，將最多1張對手生命值區上面的卡片放置到廢棄區。",
+      "effect_hans": "【速攻：角色】\n【登场时】若自己的领航卡是「蒙其・D・鲁夫」或拥有《革命军》特征时，附加最多3张休息状态的咚‼卡在自己的领航卡。之后，将最多1张对手生命值区上面的卡片放置到废弃区。",
+      "effect_en": "[Rush: Character]\n[On Play] If your Leader is [Monkey.D.Luffy] or has the {Revolutionary Army} type, give up to 3 rested DON!! cards to your Leader. Then, trash up to 1 card from the top of your opponent's Life cards.",
+      "effect_ja": "【速攻：キャラ】\n【登場時】自分のリーダーが「モンキー・D・ルフィ」か特徴《革命軍》を持つ場合、自分のリーダーにレストのドン!!3枚までを、付与する。その後、相手のライフの上から1枚までを、トラッシュに置く。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-009": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2131569729307345309",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2131569729307345309",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2131569747787383168",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-009",
+      "pack_id": "EB-06",
+      "name": "羅羅亞・索隆",
+      "name_hans": "罗罗诺亚・索隆",
+      "name_en": "Roronoa Zoro",
+      "name_ja": "ロロノア・ゾロ",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "紅"
+      ],
+      "colors_en": [
+        "Red"
+      ],
+      "cost": 2,
+      "life": null,
+      "power": 1000,
+      "counter": 1000,
+      "rarity": "SR",
+      "attributes": [
+        "斬"
+      ],
+      "attributes_en": [
+        "Slash"
+      ],
+      "traits": [
+        "東方藍",
+        "草帽一行人"
+      ],
+      "traits_en": [
+        "East Blue",
+        "Straw Hat Crew"
+      ],
+      "effect": "【每回合1次】自己的角色卡因對手的效果即將離開場上時，可以替換成廢棄2張自己的手牌。\n【登場時】可以廢棄2張自己手牌中力量值2000以下的角色卡：若自己的領航卡擁有《草帽一行人》特徵時，抽4張卡片。",
+      "effect_hans": "【每回合1次】自己的角色卡因对手的效果即将离开场上时，可以替换成废弃2张自己的手牌。\n【登场时】可以废弃2张自己手牌中力量值2000以下的角色卡：若自己的领航卡拥有《草帽一行人》特征时，抽4张卡片。",
+      "effect_en": "[Once Per Turn] If your Character would be removed from the field by your opponent's effect, you may trash 2 cards from your hand instead.\n[On Play] You may trash 2 Character cards with 2000 power or less from your hand: If your Leader has the {Straw Hat Crew} type, draw 4 cards.",
+      "effect_ja": "【ターン1回】自分のキャラが相手の効果で場を離れる場合、代わりに自分の手札2枚を捨てることができる。\n【登場時】自分の手札からパワー2000以下のキャラカード2枚を捨てることができる：自分のリーダーが特徴《麦わらの一味》を持つ場合、カード4枚を引く。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-055": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2131932121124204655",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2131932121124204655",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2131932140824596588",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-055",
+      "pack_id": "EB-06",
+      "name": "喬拉可爾・密佛格",
+      "name_hans": "鹰眼米霍克",
+      "name_en": "Dracule Mihawk",
+      "name_ja": "ジュラキュール・ミホーク",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "黃"
+      ],
+      "colors_en": [
+        "Yellow"
+      ],
+      "cost": 7,
+      "life": null,
+      "power": 8000,
+      "counter": null,
+      "rarity": "SR",
+      "attributes": [
+        "斬"
+      ],
+      "attributes_en": [
+        "Slash"
+      ],
+      "traits": [
+        "東方藍",
+        "王下七武海"
+      ],
+      "traits_en": [
+        "East Blue",
+        "The Seven Warlords of the Sea"
+      ],
+      "effect": "【登場時】可公開3張自己手牌中持有【觸發器】的卡片：抽3張卡片。",
+      "effect_hans": "【登场时】可公开3张自己手牌中持有【触发器】的卡片：抽3张卡片。",
+      "effect_en": "[On Play] You may reveal 3 cards with a [Trigger] from your hand: Draw 3 cards.",
+      "effect_ja": "【登場時】自分の手札から【トリガー】を持つカード3枚を公開できる：カード3枚を引く。",
+      "trigger": "【觸發器】KO最多1張對手費用7以下擁有(斬)屬性的角色卡，或最多1張對手費用5以下的角色卡。",
+      "trigger_en": "[Trigger] K.O. up to 1 of your opponent's <Slash> attribute Characters with a cost of 7 or less or up to 1 of your opponent's Characters with a cost of 5 or less.",
+      "trigger_hans": "【触发器】KO最多1张对手费用7以下拥有(斩)属性的角色卡，或最多1张对手费用5以下的角色卡。",
+      "trigger_ja": "【トリガー】相手の、コスト7以下の属性(斬)を持つキャラかコスト5以下のキャラ1枚までを、KOする。"
+    },
+    "EB06-008": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2132294508339773498",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2132294508339773498",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2132294604254822882",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-008",
+      "pack_id": "EB-06",
+      "name": "拉奇・魯",
+      "name_hans": "拉奇・鲁",
+      "name_en": "Lucky.Roux",
+      "name_ja": "ラッキー・ルウ",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "紅"
+      ],
+      "colors_en": [
+        "Red"
+      ],
+      "cost": 5,
+      "life": null,
+      "power": 5000,
+      "counter": 2000,
+      "rarity": "C",
+      "attributes": [
+        "射"
+      ],
+      "attributes_en": [
+        "Ranged"
+      ],
+      "traits": [
+        "東方藍",
+        "紅髮海賊團"
+      ],
+      "traits_en": [
+        "East Blue",
+        "Red-Haired Pirates"
+      ],
+      "effect": "【對方攻擊時】可將這張角色卡放置在廢棄區：將最多1張對手力量值6000以下的角色卡放置到廢棄區。",
+      "effect_hans": "【对方攻击时】可将这张角色卡放置在废弃区：将最多1张对手力量值6000以下的角色卡放置到废弃区。",
+      "effect_en": "[On Your Opponent's Attack] You may trash this Character: Trash up to 1 of your opponent's Characters with 6000 power or less.",
+      "effect_ja": "【相手のアタック時】このキャラをトラッシュに置くことができる：相手のパワー6000以下のキャラ1枚までを、トラッシュに置く。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-013": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2132656896737943838",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2132656896737943838",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2132656915427524980",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-013",
+      "pack_id": "EB-06",
+      "name": "亞爾麗塔",
+      "name_hans": "阿尔维达",
+      "name_en": "Alvida",
+      "name_ja": "アルビダ",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "綠"
+      ],
+      "colors_en": [
+        "Green"
+      ],
+      "cost": 2,
+      "life": null,
+      "power": 1000,
+      "counter": 1000,
+      "rarity": "C",
+      "attributes": [
+        "打"
+      ],
+      "attributes_en": [
+        "Strike"
+      ],
+      "traits": [
+        "東方藍",
+        "亞爾麗塔海賊團"
+      ],
+      "traits_en": [
+        "East Blue",
+        "Alvida Pirates"
+      ],
+      "effect": "除了這張角色卡以外，自己擁有《東方藍》特徵的角色卡因對手的效果即將離開場上時，可以替換成將這張角色卡置為休息狀態。\n【防禦】",
+      "effect_hans": "除了这张角色卡以外，自己拥有《东方蓝》特征的角色卡因对手的效果即将离开场上时，可以替换成将这张角色卡置为休息状态。\n【防御】",
+      "effect_en": "If your {East Blue} type Character other than this Character would be removed from the field by your opponent's effect, you may rest this Character instead.\n[Blocker]",
+      "effect_ja": "このキャラ以外の自分の特徴《東の海》を持つキャラが相手の効果で場を離れる場合、代わりにこのキャラをレストにできる。\n【ブロッカー】",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-025": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2133019279943442924",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2133019279943442924",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2133019299941859779",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-025",
+      "pack_id": "EB-06",
+      "name": "小八",
+      "name_hans": "小八",
+      "name_en": "Hatchan",
+      "name_ja": "はっちゃん",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "藍"
+      ],
+      "colors_en": [
+        "Blue"
+      ],
+      "cost": 1,
+      "life": null,
+      "power": 2000,
+      "counter": 2000,
+      "rarity": "C",
+      "attributes": [
+        "斬"
+      ],
+      "attributes_en": [
+        "Slash"
+      ],
+      "traits": [
+        "魚人族",
+        "東方藍",
+        "惡龍海賊團"
+      ],
+      "traits_en": [
+        "Fish-Man",
+        "East Blue",
+        "Arlong Pirates"
+      ],
+      "effect": "【KO時】抽2張卡片，並廢棄1張自己的手牌。\n【啟動主要】可將這張角色卡放置在廢棄區：抽2張卡片，並將2張自己的手牌依任意順序放置在卡組下面。",
+      "effect_hans": "【KO时】抽2张卡片，并废弃1张自己的手牌。\n【启动主要】可将这张角色卡放置在废弃区：抽2张卡片，并将2张自己的手牌依任意顺序放置在卡组下面。",
+      "effect_en": "[On K.O.] Draw 2 cards and trash 1 card from your hand.\n[Activate: Main] You may trash this Character: Draw 2 cards and place 2 cards from your hand at the bottom of your deck in any order.",
+      "effect_ja": "【KO時】カード2枚を引き、自分の手札1枚を捨てる。\n【起動メイン】このキャラをトラッシュに置くことができる：カード2枚を引き、自分の手札2枚を好きな順番でデッキの下に置く。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-034": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2133381669654519818",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2133381669654519818",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2133381688226967913",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-034",
+      "pack_id": "EB-06",
+      "name": "可樂克斯",
+      "name_hans": "可乐克斯",
+      "name_en": "Crocus",
+      "name_ja": "クロッカス",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "紫"
+      ],
+      "colors_en": [
+        "Purple"
+      ],
+      "cost": 2,
+      "life": null,
+      "power": 1000,
+      "counter": 1000,
+      "rarity": "C",
+      "attributes": [
+        "知"
+      ],
+      "attributes_en": [
+        "Wisdom"
+      ],
+      "traits": [
+        "前羅傑海賊團"
+      ],
+      "traits_en": [
+        "Former Roger Pirates"
+      ],
+      "effect": "若自己的領航卡擁有包含『羅傑海賊團』的特徵時，這張角色卡獲得【防禦】。\n【登場時】若有自己已附加的咚‼卡時，從咚‼卡組追加最多1張休息狀態的咚‼卡。",
+      "effect_hans": "若自己的领航卡拥有包含『罗杰海贼团』的特征时，这张角色卡获得【防御】。\n【登场时】若有自己已附加的咚‼卡时，从咚‼卡组追加最多1张休息状态的咚‼卡。",
+      "effect_en": "If your Leader's type includes \"Roger Pirates\", this Character gains [Blocker].\n[On Play] If you have any DON!! cards given, add up to 1 DON!! card as rested from your DON!! deck.",
+      "effect_ja": "自分のリーダーが『ロジャー海賊団』を含む特徴を持つ場合、このキャラは【ブロッカー】を得る。\n【登場時】自分の付与されているドン!!がある場合、ドン!!デッキからドン!!1枚までを、レストで追加する。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-044": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2133744059542122990",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2133744059542122990",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2133744078286155999",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-044",
+      "pack_id": "EB-06",
+      "name": "克比",
+      "name_hans": "科比",
+      "name_en": "Koby",
+      "name_ja": "コビー",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "黑"
+      ],
+      "colors_en": [
+        "Black"
+      ],
+      "cost": 3,
+      "life": null,
+      "power": 4000,
+      "counter": 1000,
+      "rarity": "C",
+      "attributes": [
+        "打"
+      ],
+      "attributes_en": [
+        "Strike"
+      ],
+      "traits": [
+        "東方藍",
+        "海軍"
+      ],
+      "traits_en": [
+        "East Blue",
+        "Navy"
+      ],
+      "effect": "【登場時】可以廢棄2張自己手牌中擁有《海軍》特徵的卡片：若自己的領航卡擁有《海軍》特徵時，抽4張卡片。",
+      "effect_hans": "【登场时】可以废弃2张自己手牌中拥有《海军》特征的卡片：若自己的领航卡拥有《海军》特征时，抽4张卡片。",
+      "effect_en": "[On Play] You may trash 2 {Navy} type cards from your hand: If your Leader has the {Navy} type, draw 4 cards.",
+      "effect_ja": "【登場時】自分の手札から特徴《海軍》を持つカード2枚を捨てることができる：自分のリーダーが特徴《海軍》を持つ場合、カード4枚を引く。",
+      "trigger": "",
+      "trigger_en": ""
+    },
+    "EB06-056": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2134106442374561814",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2134106442374561814",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2134106618828652724",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-056",
+      "pack_id": "EB-06",
+      "name": "吉隆",
+      "name_hans": "吉隆",
+      "name_en": "Jiron",
+      "name_ja": "ジロン",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "黃"
+      ],
+      "colors_en": [
+        "Yellow"
+      ],
+      "cost": 4,
+      "life": null,
+      "power": 5000,
+      "counter": 1000,
+      "rarity": "C",
+      "attributes": [
+        "打"
+      ],
+      "attributes_en": [
+        "Strike"
+      ],
+      "traits": [
+        "革命軍"
+      ],
+      "traits_en": [
+        "Revolutionary Army"
+      ],
+      "effect": "【攻擊時】可將1張自己生命值區上面的卡片加入手牌：最多1張對手的角色卡，在這個回合，力量值-3000。",
+      "effect_hans": "【攻击时】可将1张自己生命值区上面的卡片加入手牌：最多1张对手的角色卡，在这个回合，力量值-3000。",
+      "effect_en": "[When Attacking] You may add 1 card from the top of your Life cards to your hand: Give up to 1 of your opponent's Characters −3000 power during this turn.",
+      "effect_ja": "【アタック時】自分のライフの上から1枚を手札に加えることができる：相手のキャラ1枚までを、このターン中、パワー-3000。",
+      "trigger": "【觸發器】若自己的領航卡擁有《革命軍》特徵，且雙方的生命值卡合計張數在5張以下時，使這張卡片登場。",
+      "trigger_en": "[Trigger] If your Leader has the {Revolutionary Army} type and you and your opponent have a total of 5 or less Life cards, play this card.",
+      "trigger_hans": "【触发器】若自己的领航卡拥有《革命军》特征，且双方的生命值卡合计张数在5张以下时，使这张卡片登场。",
+      "trigger_ja": "【トリガー】自分のリーダーが特徴《革命軍》を持ち、お互いのライフの合計枚数が5枚以下の場合、このカードを登場させる。"
     }
   }
 }
