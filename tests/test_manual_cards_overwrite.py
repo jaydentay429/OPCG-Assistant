@@ -98,10 +98,10 @@ def test_seed_matches_index_and_ids_are_unique():
         "OP18-103",
         "OP18-108",
     } | {f"ST{s}-{n:03d}" for s in (37, 38) for n in range(1, 18)} | {
-        # EB06 previews read from the official X card images (2026-11-29 to 12-19).
+        # EB06 previews read from the official X card images (2026-11-29 to 12-20).
         f"EB06-{n}"
         for n in (
-            "001", "003", "007", "008", "009", "013", "016", "017", "022", "024",
+            "001", "003", "007", "008", "009", "013", "016", "017", "018", "022", "024",
             "025", "033", "034", "037", "042", "044", "045", "052", "055", "056", "058",
         )
     }
@@ -584,8 +584,8 @@ def test_seed_matches_index_and_ids_are_unique():
 
 def test_official_sync_overwrites_screenshot_row_without_duplicates():
     index: dict = {}
-    assert apply_manual_cards(index) == 134
-    assert apply_manual_cards(index) == 134
+    assert apply_manual_cards(index) == 135
+    assert apply_manual_cards(index) == 135
     assert list(index).count("EB05-046") == 1
     assert index["EB05-046"]["name"] == "大和"
 

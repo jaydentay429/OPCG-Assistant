@@ -5568,6 +5568,62 @@
       "trigger": "",
       "trigger_en": ""
     },
+    "EB06-018": {
+      "preview": true,
+      "manual_source": "screenshot",
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "unconfirmed": true,
+      "temp_image": true,
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2134468835243856146",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2134468835243856146",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2134468926612336731",
+      "img_url": "",
+      "img_full_url": "",
+      "block_number": 5,
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_id": "EB06-018",
+      "pack_id": "EB-06",
+      "name": "莉姆",
+      "name_hans": "莉姆",
+      "name_en": "Lim",
+      "name_ja": "リム",
+      "card_type": "Character",
+      "category": "Character",
+      "card_type_en": "Character",
+      "category_en": "Character",
+      "colors": [
+        "綠"
+      ],
+      "colors_en": [
+        "Green"
+      ],
+      "cost": 5,
+      "life": null,
+      "power": 3000,
+      "counter": 1000,
+      "rarity": "C",
+      "attributes": [
+        "知"
+      ],
+      "attributes_en": [
+        "Wisdom"
+      ],
+      "traits": [
+        "ODYSSEY"
+      ],
+      "traits_en": [
+        "ODYSSEY"
+      ],
+      "effect": "【登場時】/【KO時】從自己的卡組上面查看5張卡片，公開最多2張擁有《ODYSSEY》特徵的卡片，並加入手牌。之後，將其餘卡片依任意順序放到卡組下面。\n【啟動主要】【每回合1次】若自己的場上沒有其他原本費用為5的「莉姆」時，將最多2張自己的咚‼卡置為活動狀態。",
+      "effect_hans": "【登场时】/【KO时】从自己的卡组上面查看5张卡片，公开最多2张拥有《ODYSSEY》特征的卡片，并加入手牌。之后，将其余卡片依任意顺序放到卡组下面。\n【启动主要】【每回合1次】若自己的场上没有其他原本费用为5的「莉姆」时，将最多2张自己的咚‼卡置为活动状态。",
+      "effect_en": "[On Play]/[On K.O.] Look at 5 cards from the top of your deck; reveal up to 2 {ODYSSEY} type cards and add them to your hand. Then, place the rest at the bottom of your deck in any order.\n[Activate: Main] [Once Per Turn] If you have no other [Lim] with a base cost of 5, set up to 2 of your DON!! cards as active.",
+      "effect_ja": "【登場時】/【KO時】自分のデッキの上から5枚を見て、特徴《ODYSSEY》を持つカード2枚までを公開し、手札に加える。その後、残りを好きな順番でデッキの下に置く。\n【起動メイン】【ターン1回】自分の他の元々のコスト5の「リム」がいない場合、自分のドン!!2枚までを、アクティブにする。",
+      "trigger": "",
+      "trigger_en": ""
+    },
     "EB06-024": {
       "preview": true,
       "manual_source": "screenshot",
