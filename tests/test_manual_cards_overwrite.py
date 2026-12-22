@@ -37,6 +37,19 @@ def test_seed_matches_index_and_ids_are_unique():
         "EB05-040",
         "P-160",
         "P-162",
+        "P-122",
+        "P-123",
+        "P-124",
+        "P-125",
+        "P-126",
+        "P-127",
+        "P-128",
+        "P-129",
+        "P-130",
+        "P-131",
+        "P-132",
+        "P-133",
+        "P-134",
         "OP18-089",
         "OP18-076",
         "OP18-106",
@@ -584,8 +597,8 @@ def test_seed_matches_index_and_ids_are_unique():
 
 def test_official_sync_overwrites_screenshot_row_without_duplicates():
     index: dict = {}
-    assert apply_manual_cards(index) == 137
-    assert apply_manual_cards(index) == 137
+    assert apply_manual_cards(index) == 150
+    assert apply_manual_cards(index) == 150
     assert list(index).count("EB05-046") == 1
     assert index["EB05-046"]["name"] == "大和"
 

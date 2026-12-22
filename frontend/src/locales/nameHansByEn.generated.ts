@@ -674,6 +674,7 @@ const NAME_HANS_BY_EN: Record<string, string> = {
   "Gyogyo": "犰犰",
   "Gyro": "甲罗",
   "Gyukimaru": "牛鬼丸",
+  "Habitual Dine-and-Dasher": "吃霸王餐惯犯",
   "Haccha": "八茶",
   "Hack": "哈克",
   "Hair Removal Fist": "梦打击处里拳",

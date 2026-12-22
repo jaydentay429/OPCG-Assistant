@@ -214845,5 +214845,661 @@
     "effect_ja": "【登場時】自分の付与されているドン!!がある場合、自分の手札から「シルバーズ・レイリー」以外のパワー7000以下の『ロジャー海賊団』を含む特徴を持つキャラカード1枚までを、登場させる。",
     "trigger": "",
     "trigger_en": ""
+  },
+  "P-122": {
+    "card_id": "P-122",
+    "preview": true,
+    "manual_source": "official_jp_cardlist",
+    "text_origin": "self_translated_temporary",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "pack_id": "P",
+    "name": "艾斯＆薩波＆魯夫",
+    "name_hans": "艾斯＆萨博＆路飞",
+    "name_en": "Ace & Sabo & Luffy",
+    "name_ja": "エース＆サボ＆ルフィ",
+    "card_type": "Leader",
+    "category": "Leader",
+    "card_type_en": "Leader",
+    "category_en": "Leader",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": null,
+    "power": 5000,
+    "life": 5,
+    "counter": null,
+    "rarity": "P",
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ],
+    "traits": [
+      "海軍"
+    ],
+    "traits_en": [
+      "Navy"
+    ],
+    "effect": "【啟動主要】【每回合1次】自己的「薩波」、「波特卡斯・D・艾斯」和「蒙其・D・魯夫」各最多1張，在這個回合，力量值+1000。",
+    "effect_hans": "【启动主要】【每回合1次】自己的「萨波」、「波特卡斯・D・艾斯」和「蒙其・D・鲁夫」各最多1张，在这个回合，力量值+1000。",
+    "effect_en": "[Activate: Main] [Once Per Turn] Up to 1 each of your [Sabo], [Portgas.D.Ace] and [Monkey.D.Luffy] gains +1000 power during this turn.",
+    "effect_ja": "【起動メイン】【ターン1回】自分の、「サボ」と「ポートガス・Ｄ・エース」と「モンキー・Ｄ・ルフィ」それぞれ1枚ずつまでを、このターン中、パワー+1000。",
+    "trigger": "",
+    "trigger_en": "",
+    "card_sets": [
+      "週刊少年ジャンプ4・5合併特大号応募者全員サービス（2025年12月22日売）"
+    ]
+  },
+  "P-123": {
+    "card_id": "P-123",
+    "preview": true,
+    "manual_source": "official_jp_cardlist",
+    "text_origin": "self_translated_temporary",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "pack_id": "P",
+    "name": "艾德華・紐蓋特",
+    "name_hans": "爱德华・纽盖特",
+    "name_en": "Edward.Newgate",
+    "name_ja": "エドワード・ニューゲート",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 10,
+    "power": 12000,
+    "life": null,
+    "counter": 1000,
+    "rarity": "P",
+    "attributes": [
+      "特"
+    ],
+    "attributes_en": [
+      "Special"
+    ],
+    "traits": [
+      "四皇",
+      "白鬍子海賊團"
+    ],
+    "traits_en": [
+      "The Four Emperors",
+      "Whitebeard Pirates"
+    ],
+    "effect": "",
+    "effect_hans": "",
+    "effect_en": "",
+    "effect_ja": "",
+    "trigger": "",
+    "trigger_en": "",
+    "card_sets": [
+      "週刊少年ジャンプ4・5合併特大号応募者全員サービス（2025年12月22日売）"
+    ]
+  },
+  "P-124": {
+    "card_id": "P-124",
+    "preview": true,
+    "manual_source": "official_jp_cardlist",
+    "text_origin": "self_translated_temporary",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "pack_id": "P",
+    "name": "卡莉・達坦",
+    "name_hans": "卡莉・达旦",
+    "name_en": "Curly.Dadan",
+    "name_ja": "カーリー・ダダン",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 3,
+    "power": 5000,
+    "life": null,
+    "counter": 1000,
+    "rarity": "P",
+    "attributes": [
+      "斬"
+    ],
+    "attributes_en": [
+      "Slash"
+    ],
+    "traits": [
+      "山賊"
+    ],
+    "traits_en": [
+      "Mountain Bandits"
+    ],
+    "effect": "",
+    "effect_hans": "",
+    "effect_en": "",
+    "effect_ja": "",
+    "trigger": "",
+    "trigger_en": "",
+    "card_sets": [
+      "週刊少年ジャンプ4・5合併特大号応募者全員サービス（2025年12月22日売）"
+    ]
+  },
+  "P-125": {
+    "card_id": "P-125",
+    "preview": true,
+    "manual_source": "official_jp_cardlist",
+    "text_origin": "self_translated_temporary",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "pack_id": "P",
+    "name": "克比",
+    "name_hans": "科比",
+    "name_en": "Koby",
+    "name_ja": "コビー",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 4,
+    "power": 6000,
+    "life": null,
+    "counter": 1000,
+    "rarity": "P",
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ],
+    "traits": [
+      "海軍",
+      "SWORD"
+    ],
+    "traits_en": [
+      "Navy",
+      "SWORD"
+    ],
+    "effect": "",
+    "effect_hans": "",
+    "effect_en": "",
+    "effect_ja": "",
+    "trigger": "",
+    "trigger_en": "",
+    "card_sets": [
+      "週刊少年ジャンプ4・5合併特大号応募者全員サービス（2025年12月22日売）"
+    ]
+  },
+  "P-126": {
+    "card_id": "P-126",
+    "preview": true,
+    "manual_source": "official_jp_cardlist",
+    "text_origin": "self_translated_temporary",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "pack_id": "P",
+    "name": "薩波",
+    "name_hans": "萨博",
+    "name_en": "Sabo",
+    "name_ja": "サボ",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 4,
+    "power": 6000,
+    "life": null,
+    "counter": null,
+    "rarity": "P",
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ],
+    "traits": [
+      "海軍"
+    ],
+    "traits_en": [
+      "Navy"
+    ],
+    "effect": "【登場時】可將1張自己的咚‼卡置為休息狀態：這張角色卡和自己原本力量值6000的「波特卡斯・D・艾斯」和「蒙其・D・魯夫」各最多1張，在這個回合，獲得【速攻】。",
+    "effect_hans": "【登场时】可将1张自己的咚‼卡置为休息状态：这张角色卡和自己原本力量值6000的「波特卡斯・D・艾斯」和「蒙其・D・鲁夫」各最多1张，在这个回合，获得【速攻】。",
+    "effect_en": "[On Play] You may rest 1 of your DON!! cards: This Character and up to 1 each of your [Portgas.D.Ace] and [Monkey.D.Luffy] with a base power of 6000 gain [Rush] during this turn.",
+    "effect_ja": "【登場時】自分のドン‼1枚をレストにできる：このキャラと自分の元々のパワー6000の、「ポートガス・D・エース」と「モンキー・Ｄ・ルフィ」それぞれ1枚ずつまでは、このターン中、【速攻】を得る。",
+    "trigger": "",
+    "trigger_en": "",
+    "card_sets": [
+      "週刊少年ジャンプ4・5合併特大号応募者全員サービス（2025年12月22日売）"
+    ]
+  },
+  "P-127": {
+    "card_id": "P-127",
+    "preview": true,
+    "manual_source": "official_jp_cardlist",
+    "text_origin": "self_translated_temporary",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "pack_id": "P",
+    "name": "傑克",
+    "name_hans": "红发香克斯",
+    "name_en": "Shanks",
+    "name_ja": "シャンクス",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 6,
+    "power": 7000,
+    "life": null,
+    "counter": 2000,
+    "rarity": "P",
+    "attributes": [
+      "斬"
+    ],
+    "attributes_en": [
+      "Slash"
+    ],
+    "traits": [
+      "四皇",
+      "紅髮海賊團"
+    ],
+    "traits_en": [
+      "The Four Emperors",
+      "Red-Haired Pirates"
+    ],
+    "effect": "",
+    "effect_hans": "",
+    "effect_en": "",
+    "effect_ja": "",
+    "trigger": "",
+    "trigger_en": "",
+    "card_sets": [
+      "週刊少年ジャンプ4・5合併特大号応募者全員サービス（2025年12月22日売）"
+    ]
+  },
+  "P-128": {
+    "card_id": "P-128",
+    "preview": true,
+    "manual_source": "official_jp_cardlist",
+    "text_origin": "self_translated_temporary",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "pack_id": "P",
+    "name": "波特卡斯・D・艾斯",
+    "name_hans": "波特卡斯・D・艾斯",
+    "name_en": "Portgas.D.Ace",
+    "name_ja": "ポートガス・Ｄ・エース",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 5,
+    "power": 6000,
+    "life": null,
+    "counter": 1000,
+    "rarity": "P",
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ],
+    "traits": [
+      "海軍"
+    ],
+    "traits_en": [
+      "Navy"
+    ],
+    "effect": "【登場時】若自己有「薩波」或「蒙其・D・魯夫」的角色卡時，最多1張對手的角色卡，在這個回合，力量值-3000。",
+    "effect_hans": "【登场时】若自己有「萨波」或「蒙其・D・鲁夫」的角色卡时，最多1张对手的角色卡，在这个回合，力量值-3000。",
+    "effect_en": "[On Play] If you have a [Sabo] or [Monkey.D.Luffy] Character, give up to 1 of your opponent's Characters −3000 power during this turn.",
+    "effect_ja": "【登場時】自分のキャラの、「サボ」か「モンキー・Ｄ・ルフィ」がいる場合、相手のキャラ1枚までを、このターン中、パワー-3000。",
+    "trigger": "",
+    "trigger_en": "",
+    "card_sets": [
+      "週刊少年ジャンプ4・5合併特大号応募者全員サービス（2025年12月22日売）"
+    ]
+  },
+  "P-129": {
+    "card_id": "P-129",
+    "preview": true,
+    "manual_source": "official_jp_cardlist",
+    "text_origin": "self_translated_temporary",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "pack_id": "P",
+    "name": "瑪姬",
+    "name_hans": "玛琪诺",
+    "name_en": "Makino",
+    "name_ja": "マキノ",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 1,
+    "power": 0,
+    "life": null,
+    "counter": 2000,
+    "rarity": "P",
+    "attributes": [
+      "知"
+    ],
+    "attributes_en": [
+      "Wisdom"
+    ],
+    "traits": [
+      "佛夏村"
+    ],
+    "traits_en": [
+      "Windmill Village"
+    ],
+    "effect": "【登場時】最多1張自己原本力量值6000的角色卡，在這個回合，力量值+2000。",
+    "effect_hans": "【登场时】最多1张自己原本力量值6000的角色卡，在这个回合，力量值+2000。",
+    "effect_en": "[On Play] Up to 1 of your Characters with a base power of 6000 gains +2000 power during this turn.",
+    "effect_ja": "【登場時】自分の元々のパワー6000のキャラ1枚までを、このターン中、パワー+2000。",
+    "trigger": "",
+    "trigger_en": "",
+    "card_sets": [
+      "週刊少年ジャンプ4・5合併特大号応募者全員サービス（2025年12月22日売）"
+    ]
+  },
+  "P-130": {
+    "card_id": "P-130",
+    "preview": true,
+    "manual_source": "official_jp_cardlist",
+    "text_origin": "self_translated_temporary",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "pack_id": "P",
+    "name": "蒙其・D・卡普",
+    "name_hans": "蒙奇・D・卡普",
+    "name_en": "Monkey.D.Garp",
+    "name_ja": "モンキー・Ｄ・ガープ",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 1,
+    "power": 2000,
+    "life": null,
+    "counter": 1000,
+    "rarity": "P",
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ],
+    "traits": [
+      "海軍"
+    ],
+    "traits_en": [
+      "Navy"
+    ],
+    "effect": "【登場時】從自己的卡組上面查看5張卡片，公開最多1張擁有《海軍》特徵的卡片，並加入手牌，將其餘卡片依任意順序放到卡組下面。之後，廢棄1張自己的手牌。",
+    "effect_hans": "【登场时】从自己的卡组上面查看5张卡片，公开最多1张拥有《海军》特征的卡片，并加入手牌，将其余卡片依任意顺序放到卡组下面。之后，废弃1张自己的手牌。",
+    "effect_en": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Navy} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order and trash 1 card from your hand.",
+    "effect_ja": "【登場時】自分のデッキの上から5枚を見て、特徴《海軍》を持つカード1枚までを公開し、手札に加え、残りを好きな順番でデッキの下に置く。その後、自分の手札1枚を捨てる。",
+    "trigger": "【觸發器】發動這張卡片的【登場時】效果。",
+    "trigger_en": "[Trigger] Activate this card's [On Play] effect.",
+    "card_sets": [
+      "週刊少年ジャンプ4・5合併特大号応募者全員サービス（2025年12月22日売）"
+    ],
+    "trigger_hans": "【触发器】发动这张卡片的【登场时】效果。",
+    "trigger_ja": "【トリガー】このカードの【登場時】効果を発動する。"
+  },
+  "P-131": {
+    "card_id": "P-131",
+    "preview": true,
+    "manual_source": "official_jp_cardlist",
+    "text_origin": "self_translated_temporary",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "pack_id": "P",
+    "name": "蒙其・D・多拉格",
+    "name_hans": "蒙奇・D・龙",
+    "name_en": "Monkey.D.Dragon",
+    "name_ja": "モンキー・Ｄ・ドラゴン",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 5,
+    "power": 6000,
+    "life": null,
+    "counter": 2000,
+    "rarity": "P",
+    "attributes": [
+      "特"
+    ],
+    "attributes_en": [
+      "Special"
+    ],
+    "traits": [
+      "革命軍"
+    ],
+    "traits_en": [
+      "Revolutionary Army"
+    ],
+    "effect": "",
+    "effect_hans": "",
+    "effect_en": "",
+    "effect_ja": "",
+    "trigger": "",
+    "trigger_en": "",
+    "card_sets": [
+      "週刊少年ジャンプ4・5合併特大号応募者全員サービス（2025年12月22日売）"
+    ]
+  },
+  "P-132": {
+    "card_id": "P-132",
+    "preview": true,
+    "manual_source": "official_jp_cardlist",
+    "text_origin": "self_translated_temporary",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "pack_id": "P",
+    "name": "蒙其・D・魯夫",
+    "name_hans": "蒙奇・D・路飞",
+    "name_en": "Monkey.D.Luffy",
+    "name_ja": "モンキー・Ｄ・ルフィ",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 4,
+    "power": 6000,
+    "life": null,
+    "counter": null,
+    "rarity": "P",
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ],
+    "traits": [
+      "海軍"
+    ],
+    "traits_en": [
+      "Navy"
+    ],
+    "effect": "【登場時】可將4張自己的咚‼卡置為休息狀態：使自己手牌中力量值6000的「薩波」和「波特卡斯・D・艾斯」各最多1張登場。",
+    "effect_hans": "【登场时】可将4张自己的咚‼卡置为休息状态：使自己手牌中力量值6000的「萨波」和「波特卡斯・D・艾斯」各最多1张登场。",
+    "effect_en": "[On Play] You may rest 4 of your DON!! cards: Play up to 1 each of [Sabo] and [Portgas.D.Ace] with 6000 power from your hand.",
+    "effect_ja": "【登場時】自分のドン‼4枚をレストにできる：自分の手札からパワー6000の、「サボ」と「ポートガス・Ｄ・エース」それぞれ1枚ずつまでを、登場させる。",
+    "trigger": "",
+    "trigger_en": "",
+    "card_sets": [
+      "週刊少年ジャンプ4・5合併特大号応募者全員サービス（2025年12月22日売）"
+    ]
+  },
+  "P-133": {
+    "card_id": "P-133",
+    "preview": true,
+    "manual_source": "official_jp_cardlist",
+    "text_origin": "self_translated_temporary",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "pack_id": "P",
+    "name": "大和",
+    "name_hans": "大和",
+    "name_en": "Yamato",
+    "name_ja": "ヤマト",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 4,
+    "power": 5000,
+    "life": null,
+    "counter": 1000,
+    "rarity": "P",
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ],
+    "traits": [
+      "和之國"
+    ],
+    "traits_en": [
+      "Land of Wano"
+    ],
+    "effect": "若自己有原本沒有效果的角色卡時，這張角色卡的力量值+2000。",
+    "effect_hans": "若自己有原本没有效果的角色卡时，这张角色卡的力量值+2000。",
+    "effect_en": "If you have a Character with no base effect, this Character gains +2000 power.",
+    "effect_ja": "自分の元々の効果のないキャラがいる場合、このキャラのパワー+2000。",
+    "trigger": "",
+    "trigger_en": "",
+    "card_sets": [
+      "週刊少年ジャンプ4・5合併特大号応募者全員サービス（2025年12月22日売）"
+    ]
+  },
+  "P-134": {
+    "card_id": "P-134",
+    "preview": true,
+    "manual_source": "official_jp_cardlist",
+    "text_origin": "self_translated_temporary",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "pack_id": "P",
+    "name": "吃霸王餐慣犯",
+    "name_hans": "吃霸王餐惯犯",
+    "name_en": "Habitual Dine-and-Dasher",
+    "name_ja": "食い逃げ常習犯",
+    "card_type": "Event",
+    "category": "Event",
+    "card_type_en": "Event",
+    "category_en": "Event",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 1,
+    "power": null,
+    "life": null,
+    "counter": null,
+    "rarity": "P",
+    "attributes": [],
+    "attributes_en": [],
+    "traits": [
+      "哥雅王國"
+    ],
+    "traits_en": [
+      "Goa Kingdom"
+    ],
+    "effect": "【主要】從自己的卡組上面查看3張卡片，可公開最多1張「薩波」、「波特卡斯・D・艾斯」或「蒙其・D・魯夫」，並加入手牌。之後，將其餘卡片依任意順序放到卡組下面。若沒有加入手牌時，抽1張卡片。",
+    "effect_hans": "【主要】从自己的卡组上面查看3张卡片，可公开最多1张「萨波」、「波特卡斯・D・艾斯」或「蒙其・D・鲁夫」，并加入手牌。之后，将其余卡片依任意顺序放到卡组下面。若没有加入手牌时，抽1张卡片。",
+    "effect_en": "[Main] Look at 3 cards from the top of your deck; you may reveal up to 1 [Sabo], [Portgas.D.Ace] or [Monkey.D.Luffy] and add it to your hand. Then, place the rest at the bottom of your deck in any order. If you did not add a card to your hand, draw 1 card.",
+    "effect_ja": "【メイン】自分のデッキの上から3枚を見て、「サボ」か「ポートガス・Ｄ・エース」か「モンキー・Ｄ・ルフィ」1枚までを公開し、手札に加えてもよい。その後、残りを好きな順番でデッキの下に置く。加えなかった場合、カード1枚を引く。",
+    "trigger": "【觸發器】發動這張卡片的【主要】效果。",
+    "trigger_en": "[Trigger] Activate this card's [Main] effect.",
+    "card_sets": [
+      "週刊少年ジャンプ4・5合併特大号応募者全員サービス（2025年12月22日売）"
+    ],
+    "trigger_hans": "【触发器】发动这张卡片的【主要】效果。",
+    "trigger_ja": "【トリガー】このカードの【メイン】効果を発動する。"
   }
 }
