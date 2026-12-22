@@ -58,6 +58,12 @@ export function CoverLanding() {
               </Link>
             ) : null}
           </div>
+          <p className="cover-beginner">
+            {t("cover.beginner_lead")}{" "}
+            <Link href={href("/beginner")} onClick={() => markTabNavScrollReset()}>
+              {t("cover.beginner_link")}
+            </Link>
+          </p>
           <p className="cover-unofficial">
             <Link href={href("/legal/disclaimer")}>{t("cover.unofficial")}</Link>
           </p>

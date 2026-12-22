@@ -359,7 +359,12 @@ export function SearchPageClient({
         }}
       />
 
-      <FilterBar options={options} value={filters} onChange={setFilters} />
+      <FilterBar
+        options={options}
+        value={filters}
+        onChange={setFilters}
+        resultLabel={fetchedOnce && !loading ? t("filter.show_cards", { total }) : undefined}
+      />
 
       <div className="search-results" ref={resultsRef}>
         <p className="muted search-result-hint">

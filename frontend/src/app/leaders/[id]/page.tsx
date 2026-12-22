@@ -7,7 +7,9 @@ import type { TopdeckBrief } from "@/lib/api";
 import { displayCardId, normalizeCardId, toBaseCardId } from "@/lib/cardId";
 import {
   fetchLeader,
+  formatShare,
   leaderDisplayName,
+  leaderEnvironmentRows,
   leaderIsIndexable,
   topdeckDateIso,
   type LeaderDetail,
@@ -147,6 +149,8 @@ export default async function LeaderPage({ params }: { params: Promise<{ id: str
   const pageUrl = `${SITE_URL}${href(`/leaders/${encodeURIComponent(d.leader)}`)}`;
   const jp = Number(d.formats?.jp || 0);
   const en = Number(d.formats?.en || 0);
+  const envRows = leaderEnvironmentRows(d.metas).slice(0, 8);
+  const envTopShare = Math.max(0, ...envRows.map((r) => (r.total_decks ? r.decks / r.total_decks : 0)));
   const cardName = (c: { name: string; name_hans: string; name_en: string; id: string }) =>
     lang === "en" ? c.name_en || c.name || c.id : lang === "zh-Hans" ? c.name_hans || c.name : c.name;
 
@@ -211,6 +215,51 @@ export default async function LeaderPage({ params }: { params: Promise<{ id: str
           </p>
         </div>
       </div>
+
+      {envRows.length ? (
+        <section>
+          <h2>{L("各環境表現", "By environment")}</h2>
+          <p className="muted">
+            {L(
+              "佔比＝這個領袖的上榜卡組 ÷ 該環境全部上榜卡組（日本／亞洲與英文版合計）。",
+              "Share = this leader's decks ÷ all top-placing decks of that environment (Japan/Asia and English together).",
+            )}
+          </p>
+          <div className="leader-table-wrap">
+            <table className="leader-table leader-share-table">
+              <thead>
+                <tr>
+                  <th scope="col">{L("環境", "Environment")}</th>
+                  <th scope="col">{L("佔比", "Share")}</th>
+                  <th scope="col">{L("上榜", "Decks")}</th>
+                  <th scope="col">{L("冠軍", "Wins")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {envRows.map((r) => (
+                  <tr key={r.key}>
+                    <td>{r.key}</td>
+                    <td>
+                      <span className="share-cell">
+                        <span className="share-num">{formatShare(r.decks, r.total_decks)}</span>
+                        <span className="share-bar" aria-hidden="true">
+                          <span
+                            style={{
+                              width: `${envTopShare ? Math.max(2, (r.decks / (r.total_decks || 1) / envTopShare) * 100) : 0}%`,
+                            }}
+                          />
+                        </span>
+                      </span>
+                    </td>
+                    <td>{r.decks}</td>
+                    <td>{r.wins}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
 
       <section>
         <h2>{L("冠軍卡組", "Champion decks")}</h2>

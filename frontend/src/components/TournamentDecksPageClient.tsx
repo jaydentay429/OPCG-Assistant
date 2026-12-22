@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import {
+  fetchPricesBatch,
   fetchTopdecksDecks,
   fetchTopdecksDetail,
   fetchTopdecksMeta,
@@ -18,12 +19,14 @@ import { useAuth } from "@/lib/auth";
 import { localizeCardName } from "@/lib/cardLocale";
 import { cardIdSortKey, displayCardId } from "@/lib/cardId";
 import { copyTextToClipboard } from "@/lib/clipboard";
-import { buildDeckImage, downloadDeckImage } from "@/lib/deckExport";
+import { downloadDeckImage } from "@/lib/deckExport";
 import { buildDeckShareUrl } from "@/lib/deckShare";
+import { localizeFilterToken } from "@/lib/filterLabels";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { topdeckDateIso } from "@/lib/leaders";
 import { localizedPath } from "@/lib/localeRouting";
 import { usePinnedDocumentTitle } from "@/lib/pinnedDocumentTitle";
+import { formatYen } from "@/lib/priceCalc";
 import {
   displayAuthor,
   displayKeepingParens,
@@ -38,6 +41,8 @@ import {
 } from "@/lib/tournamentMeta";
 import { isSearchCommitKey } from "./SearchBar";
 import { CardImg } from "./CardImg";
+import { FilterSheet, FilterSheetButton } from "./FilterSheet";
+import { CurrencyPicker, LocalPrice } from "./LocalCurrency";
 
 type MetaCategory = {
   key: string;
@@ -80,6 +85,30 @@ function detailTitle(row: TopdeckDetail, lang: Lang): string {
   if (lang === "en") return row.name || row.leader_name_en || displayCardId(row.leader || "");
   const leader = localizeCardName(row.leader_name, row.leader_name_en, lang);
   return [leader, displayCardId(row.leader || "")].filter(Boolean).join(" ");
+}
+
+type DeckCard = NonNullable<TopdeckDetail["cards"]>[number];
+
+/** Section order of the deck list; anything else (unknown type) goes last. */
+const DECK_TYPE_ORDER = ["Leader", "Character", "Event", "Stage"];
+
+/** Cards of a deck grouped by type, in the source order inside each group. */
+export function deckSections(row: TopdeckDetail): Array<{ type: string; count: number; cards: DeckCard[] }> {
+  const groups = new Map<string, DeckCard[]>();
+  for (const c of row.cards || []) {
+    if (!c?.id || !c.qty) continue;
+    const type = c.is_leader || c.id === row.leader ? "Leader" : String(c.card_type || "").trim() || "Other";
+    const list = groups.get(type) || [];
+    list.push(c);
+    groups.set(type, list);
+  }
+  const rank = (type: string) => {
+    const i = DECK_TYPE_ORDER.indexOf(type);
+    return i < 0 ? DECK_TYPE_ORDER.length : i;
+  };
+  return [...groups.entries()]
+    .sort((a, b) => rank(a[0]) - rank(b[0]))
+    .map(([type, cards]) => ({ type, cards, count: cards.reduce((n, c) => n + c.qty, 0) }));
 }
 
 function deckListText(row: TopdeckDetail): string {
@@ -132,14 +161,16 @@ export function TournamentDecksPageClient({
   const [error, setError] = useState("");
   const [detail, setDetail] = useState<TopdeckDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState("");
-  const [previewTitle, setPreviewTitle] = useState("");
-  const [previewError, setPreviewError] = useState("");
+  /** Yuyu-tei yen price per card id of the open deck; null while loading or when the request failed. */
+  const [deckPrices, setDeckPrices] = useState<Record<string, number | null> | null>(null);
   const [exporting, setExporting] = useState(false);
   const [actionMsg, setActionMsg] = useState("");
-  const previewUrlRef = useRef("");
   const previewRunRef = useRef(0);
+  /** True when this page put ?deck= in the address itself, so closing can simply go back. */
+  const pushedDeckRef = useRef(false);
   const filterBarRef = useRef<HTMLDivElement | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const closeSheet = useCallback(() => setSheetOpen(false), []);
   const limit = 40;
 
   useEffect(() => {
@@ -417,21 +448,13 @@ export function TournamentDecksPageClient({
     }
   }
 
-  function clearPreview() {
-    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-    previewUrlRef.current = "";
-    setPreviewUrl("");
-    setPreviewTitle("");
-    setPreviewError("");
-  }
-
   function closeDetail() {
     previewRunRef.current += 1;
     setDetail(null);
     setDetailLoading(false);
     setExporting(false);
     setActionMsg("");
-    clearPreview();
+    setDeckPrices(null);
     if (returnTo) {
       // Came from card detail: pop tournaments so the next Back goes to search,
       // not an extra stacked card entry from router.push(returnTo).
@@ -449,48 +472,72 @@ export function TournamentDecksPageClient({
       }
       return;
     }
-    if (openDeckId) {
-      router.back();
+    if (pushedDeckRef.current) {
+      pushedDeckRef.current = false;
+      window.history.back();
+      return;
     }
+    if (openDeckId) {
+      // Arrived on a shared deck link: stay on the list instead of leaving the site.
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete("deck");
+      const qs = params.toString();
+      window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+    }
+  }
+
+  /** Puts the deck in the address, so Back from a card page returns to this deck. */
+  function openDeck(id: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("deck", id);
+    pushedDeckRef.current = true;
+    window.history.pushState(null, "", `${window.location.pathname}?${params.toString()}`);
   }
 
   async function openDetail(id: string) {
     const runId = previewRunRef.current + 1;
     previewRunRef.current = runId;
-    clearPreview();
     setDetail(null);
+    setDeckPrices(null);
     setDetailLoading(true);
-    setExporting(true);
     setActionMsg("");
     try {
       const row = await fetchTopdecksDetail(id, token);
       if (previewRunRef.current !== runId) return;
       setDetail(row);
       setDetailLoading(false);
-
       try {
-        const result = await buildDeckImage(exportPayload(row, false));
+        const ids = (row.cards || []).map((c) => c.id).filter(Boolean);
+        const batch = await fetchPricesBatch(ids);
         if (previewRunRef.current !== runId) return;
-        const url = URL.createObjectURL(result.blob);
-        previewUrlRef.current = url;
-        setPreviewUrl(url);
-        setPreviewTitle(result.title);
-        setPreviewError("");
-      } catch (e) {
-        if (previewRunRef.current !== runId) return;
-        setPreviewError(e instanceof Error ? e.message : String(e));
+        const prices: Record<string, number | null> = {};
+        for (const cid of ids) {
+          const p = batch[cid]?.current_price;
+          prices[cid] = typeof p === "number" && Number.isFinite(p) && p > 0 ? p : null;
+        }
+        setDeckPrices(prices);
+      } catch {
+        // The list is still useful without prices.
+        if (previewRunRef.current === runId) setDeckPrices({});
       }
     } catch (e) {
       if (previewRunRef.current !== runId) return;
       setError(e instanceof Error ? e.message : String(e));
       setDetailLoading(false);
-    } finally {
-      if (previewRunRef.current === runId) setExporting(false);
     }
   }
 
   useEffect(() => {
-    if (!openDeckId) return;
+    if (!openDeckId) {
+      // Back button took ?deck= away: close without touching history again.
+      previewRunRef.current += 1;
+      pushedDeckRef.current = false;
+      setDetail(null);
+      setDetailLoading(false);
+      setDeckPrices(null);
+      setActionMsg("");
+      return;
+    }
     void openDetail(openDeckId);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- open once per deck query
   }, [openDeckId, token]);
@@ -540,6 +587,24 @@ export function TournamentDecksPageClient({
       cards: cardMap,
     });
   }
+
+  const deckTotal = useMemo(() => {
+    if (!detail || !deckPrices) return null;
+    let yen = 0;
+    let priced = 0;
+    let missing = 0;
+    for (const c of detail.cards || []) {
+      if (!c?.id || !c.qty) continue;
+      const p = deckPrices[c.id];
+      if (p) {
+        yen += p * c.qty;
+        priced += c.qty;
+      } else {
+        missing += c.qty;
+      }
+    }
+    return { yen, priced, missing };
+  }, [detail, deckPrices]);
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const page = Math.floor(offset / limit) + 1;
@@ -595,7 +660,8 @@ export function TournamentDecksPageClient({
 
       <div className="filter-wrap tournaments-filter-wrap">
         <div className="filter-head-row">
-          <span className="muted">{t("filter.active", { count: activeChips.length })}</span>
+          <FilterSheetButton count={activeChips.length} onOpen={() => setSheetOpen(true)} />
+          <span className="muted filter-active-count">{t("filter.active", { count: activeChips.length })}</span>
           <button
             type="button"
             className="ghost filter-clear-btn"
@@ -627,6 +693,11 @@ export function TournamentDecksPageClient({
           </div>
         ) : null}
 
+        <FilterSheet
+          open={sheetOpen}
+          onClose={closeSheet}
+          resultLabel={loading ? undefined : t("filter.show_decks", { total })}
+        >
         <div className="filter-bar" ref={filterBarRef}>
           {filterGroups.map((group) => {
             const selected = filters[group.key] || [];
@@ -695,6 +766,7 @@ export function TournamentDecksPageClient({
             );
           })}
         </div>
+        </FilterSheet>
       </div>
 
       <p className="muted search-result-hint">
@@ -755,7 +827,7 @@ export function TournamentDecksPageClient({
                   displayCardId(row.leader) ||
                   "—";
                 return (
-                  <tr key={row.id} className="tournament-row" onClick={() => void openDetail(row.id)}>
+                  <tr key={row.id} className="tournament-row" onClick={() => openDeck(row.id)}>
                     <td className="tournament-col-leader">
                       <span className="tournament-leader-cell">
                         <span className="tournament-leader-art">
@@ -767,7 +839,7 @@ export function TournamentDecksPageClient({
                           aria-label={t("tournaments.open_deck", { name: leaderName })}
                           onClick={(e) => {
                             e.stopPropagation();
-                            void openDetail(row.id);
+                            openDeck(row.id);
                           }}
                         >
                           {leaderName}
@@ -805,6 +877,60 @@ export function TournamentDecksPageClient({
           </table>
         </div>
       )}
+
+      {items.length ? (
+        <ul className="tournament-cards">
+          {items.map((row) => {
+            const leaderName =
+              localizeCardName(row.leader_name, row.leader_name_en, lang) ||
+              row.leader_name ||
+              displayCardId(row.leader || "") ||
+              "—";
+            const placement = displayKeepingParens(lang, row.placement, row.placement_key, row.placement_labels);
+            const event = displayKeepingParens(lang, row.tournament, row.tournament_key, row.tournament_labels);
+            const facts = [
+              topdeckDateIso(row.date) || row.date,
+              pickFacetLabel(lang, row.country_key || row.country || "", row.country_labels),
+              row.author ? displayAuthor(row.author, t("tournaments.player_unknown")) : "",
+              row.host,
+            ].filter(Boolean);
+            return (
+              <li key={row.id} className="tournament-card">
+                <button
+                  type="button"
+                  className="tournament-card-main"
+                  aria-label={t("tournaments.open_deck", { name: leaderName })}
+                  onClick={() => openDeck(row.id)}
+                >
+                  <span className="tournament-card-art">
+                    {row.leader ? <CardImg cardId={row.leader} alt="" listThumb imageSizes="56px" /> : null}
+                  </span>
+                  <span className="tournament-card-text">
+                    <span className="tournament-card-name">
+                      {leaderName} <span className="tournament-card-id">{displayCardId(row.leader || "")}</span>
+                    </span>
+                    <span className="tournament-card-result">
+                      {placement ? <b>{placement}</b> : null}
+                      {event ? <span>{event}</span> : null}
+                    </span>
+                    <span className="tournament-card-facts">{facts.join(" · ")}</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className={`tournament-like-btn${row.liked_by_me ? " is-liked" : ""}`}
+                  aria-label={row.liked_by_me ? t("tournaments.unlike") : t("tournaments.like")}
+                  aria-pressed={Boolean(row.liked_by_me)}
+                  onClick={(e) => void onToggleLike(row, e)}
+                >
+                  <span aria-hidden="true">{row.liked_by_me ? "♥" : "♡"}</span>
+                  <span>{Number(row.like_count || 0)}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
 
       <p className="muted tournaments-attr">
         {t("tournaments.attribution")}{" "}
@@ -877,44 +1003,68 @@ export function TournamentDecksPageClient({
                 </div>
               ) : null}
 
-              <div className="deck-details-preview tournament-preview">
-                {previewUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={previewUrl} alt={previewTitle || t("deck.details")} />
-                ) : detail && !detailLoading && !exporting ? (
-                  <div className="tournament-preview-fallback">
-                    {detail.leader ? (
-                      <div className="tournament-preview-leader">
-                        <CardImg
-                          cardId={detail.leader}
-                          alt={detail.leader_name || displayCardId(detail.leader)}
-                          loading="eager"
-                          listThumb
-                          imageSizes="160px"
-                        />
-                      </div>
-                    ) : null}
-                    <div className="tournament-preview-grid">
-                      {(detail.cards || [])
-                        .filter((c) => c?.id && !c.is_leader && c.id !== detail.leader)
-                        .slice(0, 30)
-                        .map((c) => (
-                          <div key={c.id} className="tournament-preview-tile" title={`${displayCardId(c.id)}×${c.qty}`}>
-                            <CardImg cardId={c.id} alt={displayCardId(c.id)} listThumb imageSizes="100px" />
-                            <span>×{c.qty}</span>
-                          </div>
-                        ))}
-                    </div>
-                    {previewError ? (
-                      <p className="muted tournament-preview-fallback-note">{t("deck.export_fail")}</p>
+              {detail ? (
+                <div className="deck-list">
+                  <div className="deck-total">
+                    <span className="deck-total-label">{t("tournaments.deck_total")}</span>
+                    <span className="deck-total-value">
+                      {deckPrices === null ? (
+                        <span className="muted">{t("price.loading")}</span>
+                      ) : deckTotal && deckTotal.priced > 0 ? (
+                        <>
+                          <b>{formatYen(deckTotal.yen)}</b>
+                          <LocalPrice yen={deckTotal.yen} />
+                        </>
+                      ) : (
+                        <span className="muted">{t("detail.price_unavailable")}</span>
+                      )}
+                    </span>
+                    {deckTotal && deckTotal.priced > 0 ? (
+                      <p className="muted deck-total-note">
+                        {deckTotal.missing > 0
+                          ? t("tournaments.deck_total_missing", { missing: deckTotal.missing })
+                          : t("tournaments.deck_total_note")}
+                      </p>
                     ) : null}
                   </div>
-                ) : (
-                  <div className="deck-details-loading">
-                    {detailLoading || exporting ? t("deck.exporting") : t("tournaments.loading")}
-                  </div>
-                )}
-              </div>
+                  {deckSections(detail).map((section) => (
+                    <section key={section.type} className="deck-section">
+                      <h3>
+                        {localizeFilterToken("type", section.type, lang)}
+                        {section.type === "Leader" ? null : <span className="muted"> {section.count}</span>}
+                      </h3>
+                      <ul>
+                        {section.cards.map((c) => {
+                          const name = localizeCardName(c.name, c.name_en, lang) || displayCardId(c.id);
+                          const price = deckPrices?.[c.id];
+                          return (
+                            <li key={c.id} className="deck-row">
+                              <span className="deck-row-qty">{c.qty}×</span>
+                              <Link
+                                href={localizedPath(`/cards/${encodeURIComponent(c.id)}`, lang)}
+                                className="deck-row-card"
+                                prefetch={false}
+                              >
+                                <span className="deck-row-art">
+                                  <CardImg cardId={c.id} alt="" listThumb imageSizes="34px" />
+                                </span>
+                                <span className="deck-row-name">{name}</span>
+                                <span className="deck-row-id">{displayCardId(c.id)}</span>
+                              </Link>
+                              <span className="deck-row-price">
+                                {deckPrices === null ? "" : price ? formatYen(price) : "—"}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </section>
+                  ))}
+                  <CurrencyPicker />
+                </div>
+              ) : (
+                <div className="deck-details-loading">{t("tournaments.loading")}</div>
+              )}
             </div>
 
             {actionMsg ? <p className="muted tournament-action-msg">{actionMsg}</p> : null}

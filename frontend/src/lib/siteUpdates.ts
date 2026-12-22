@@ -17,6 +17,22 @@ export type SiteUpdate = {
  */
 export const SITE_UPDATES: SiteUpdate[] = [
   {
+    id: "deck-list-prices-2026-12-22",
+    date: "2026-12-22",
+    kind: "feature",
+    href: "/tournaments",
+    title: {
+      "zh-Hant": "賽事卡組改成可點的卡表，附價格；領袖統計按環境看佔比",
+      "zh-Hans": "赛事卡组改成可点的卡表，附价格；领袖统计按环境看占比",
+      en: "Tournament decks as clickable lists with prices; leader share by format",
+    },
+    body: {
+      "zh-Hant": "打開賽事卡組會看到每張卡的張數和 Yuyu-tei 參考價，點卡名可看卡片。搜尋結果也顯示價格，日圓旁可換算成當地貨幣（約值）。手機上的篩選收成一個按鈕。",
+      "zh-Hans": "打开赛事卡组会看到每张卡的张数和 Yuyu-tei 参考价，点卡名可看卡片。搜索结果也显示价格，日元旁可换算成当地货币（约值）。手机上的筛选收成一个按钮。",
+      en: "Open a tournament deck to see each card's count and Yuyu-tei reference price, and tap a card to view it. Search results show prices too, with an approximate local-currency amount beside yen. Phone filters now sit behind one button.",
+    },
+  },
+  {
     id: "releases-sets-2026-12-22",
     date: "2026-12-22",
     kind: "feature",

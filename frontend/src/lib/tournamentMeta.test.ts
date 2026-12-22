@@ -7,6 +7,7 @@ import {
   metaCategoryKey,
   metaCategoryRank,
   tournamentDocumentTitle,
+  tournamentEnvironments,
   tournamentMetaKeywords,
   tournamentPageDescription,
   tournamentSeoIntro,
@@ -126,5 +127,36 @@ describe("tournament copy", () => {
     assert.equal(tournamentSetsFallback("zh-Hant"), "最新環境");
     assert.equal(tournamentSetsFallback("zh-Hans"), "最新环境");
     assert.equal(tournamentSetsFallback("en"), "the latest meta");
+  });
+});
+
+describe("tournamentEnvironments", () => {
+  it("merges the JP and EN page of one environment and puts the newest first", () => {
+    const envs = tournamentEnvironments({
+      jp: {
+        metas: [
+          { slug: "japan-op17-deck-list-x", modified: "2026-10-02T03:55:40" },
+          { slug: "japan-eb05op18-deck-list-x", modified: "2026-12-14T08:48:35" },
+        ],
+      },
+      en: {
+        metas: [
+          { slug: "english-eb05op18-deck-list-x", modified: "2026-12-20T14:13:09" },
+          { slug: "english-op17-deck-list-x", modified: "2026-09-28T02:45:31" },
+        ],
+      },
+    });
+    assert.deepEqual(
+      envs.map((e) => [e.key, e.slugs]),
+      [
+        ["EB05+OP18", ["japan-eb05op18-deck-list-x", "english-eb05op18-deck-list-x"]],
+        ["OP17", ["japan-op17-deck-list-x", "english-op17-deck-list-x"]],
+      ],
+    );
+  });
+
+  it("falls back to the set number when dates are missing", () => {
+    const envs = tournamentEnvironments({ jp: { metas: [{ slug: "japan-op16-x" }, { slug: "japan-op17-x" }] } });
+    assert.deepEqual(envs.map((e) => e.key), ["OP17", "OP16"]);
   });
 });

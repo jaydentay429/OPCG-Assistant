@@ -7,7 +7,8 @@ import {
   filterGroupValueKind,
   localizeFilterToken,
 } from "@/lib/filterLabels";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FilterSheet, FilterSheetButton } from "./FilterSheet";
 
 const COLORS = ["Red", "Blue", "Green", "Purple", "Black", "Yellow"];
 const TYPES = ["Leader", "Character", "Event", "Stage", "Don"];
@@ -22,6 +23,8 @@ type Props = {
   options: FilterOptions | null;
   value: FilterState;
   onChange: (next: FilterState) => void;
+  /** Phone sheet close button, e.g. "Show 120 cards"; defaults to "Done". */
+  resultLabel?: string;
 };
 
 type FilterGroup = {
@@ -79,9 +82,11 @@ function toggleIn(list: string[], v: string): string[] {
   return list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
 }
 
-export function FilterBar({ options, value, onChange }: Props) {
+export function FilterBar({ options, value, onChange, resultLabel }: Props) {
   const { t, lang } = useI18n();
   const [openKey, setOpenKey] = useState<FilterKey | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const closeSheet = useCallback(() => setSheetOpen(false), []);
   const filterBarRef = useRef<HTMLDivElement | null>(null);
   const set = (patch: Partial<FilterState>) => onChange({ ...value, ...patch });
 
@@ -134,7 +139,8 @@ export function FilterBar({ options, value, onChange }: Props) {
   return (
     <div className="filter-wrap">
       <div className="filter-head-row">
-        <span className="muted">{t("filter.active", { count: chips.length })}</span>
+        <FilterSheetButton count={chips.length} onOpen={() => setSheetOpen(true)} />
+        <span className="muted filter-active-count">{t("filter.active", { count: chips.length })}</span>
         <button
           type="button"
           className="ghost filter-clear-btn"
@@ -165,6 +171,7 @@ export function FilterBar({ options, value, onChange }: Props) {
         </div>
       ) : null}
 
+      <FilterSheet open={sheetOpen} onClose={closeSheet} resultLabel={resultLabel}>
       <div className="filter-bar" ref={filterBarRef}>
         {groups.map((group) => (
           <MultiPop
@@ -189,6 +196,7 @@ export function FilterBar({ options, value, onChange }: Props) {
           />
         ))}
       </div>
+      </FilterSheet>
     </div>
   );
 }

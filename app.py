@@ -9652,6 +9652,7 @@ def compute_topdeck_leader_stats(decks: list[dict[str, Any]]) -> dict[str, dict[
                 "wins": 0,
                 "top_finishes": 0,
                 "formats": {},
+                "metas": {},
                 "last_date": "",
                 "first_date": "",
                 "champion_ids": [],
@@ -9670,12 +9671,21 @@ def compute_topdeck_leader_stats(decks: list[dict[str, Any]]) -> dict[str, dict[
             if not st["first_date"] or iso < st["first_date"]:
                 st["first_date"] = iso
         placement = norm_placement(row.get("placement"))
+        # Per meta page (one environment has a JP page and an EN page), for "share of this environment".
+        slug = str(row.get("meta_slug") or "").strip()
+        per_meta = st["metas"].setdefault(slug, {"decks": 0, "wins": 0, "top_finishes": 0}) if slug else None
+        if per_meta is not None:
+            per_meta["decks"] += 1
         if placement == "1st":
             st["wins"] += 1
+            if per_meta is not None:
+                per_meta["wins"] += 1
             if len(st["champion_ids"]) < LEADER_CHAMPION_LIMIT:
                 st["champion_ids"].append(did)
         if placement in _TOP_FINISH_KEYS:
             st["top_finishes"] += 1
+            if per_meta is not None:
+                per_meta["top_finishes"] += 1
         if len(st["recent_ids"]) < LEADER_RECENT_LIMIT:
             st["recent_ids"].append(did)
         if st["sample"] >= LEADER_COMMON_SAMPLE:
@@ -9717,6 +9727,30 @@ def _topdeck_leader_stats() -> dict[str, dict[str, Any]]:
     return stats
 
 
+def _leader_meta_totals(stats: dict[str, dict[str, Any]]) -> dict[str, int]:
+    """Decks per meta page across every leader (the denominator of a leader's share)."""
+    totals: dict[str, int] = {}
+    for st in stats.values():
+        for slug, row in (st.get("metas") or {}).items():
+            totals[slug] = totals.get(slug, 0) + int(row.get("decks") or 0)
+    return totals
+
+
+def _leader_summary_for_metas(st: dict[str, Any], slugs: set[str]) -> dict[str, Any] | None:
+    """Same shape as _leader_summary, counting only decks from the given meta pages."""
+    decks = wins = top = 0
+    for slug, row in (st.get("metas") or {}).items():
+        if slug in slugs:
+            decks += int(row.get("decks") or 0)
+            wins += int(row.get("wins") or 0)
+            top += int(row.get("top_finishes") or 0)
+    if not decks:
+        return None
+    out = {"leader": st["leader"], "decks": decks, "wins": wins, "top_finishes": top}
+    out.update(_leader_names(st["leader"]))
+    return out
+
+
 def _leader_summary(st: dict[str, Any]) -> dict[str, Any]:
     out = {
         "leader": st["leader"],
@@ -9735,16 +9769,32 @@ def _leader_summary(st: dict[str, Any]) -> dict[str, Any]:
 def topdecks_leaders(
     response: Response,
     min_decks: int = Query(1, ge=1, le=1000),
+    metas: str = Query("", max_length=2000),
 ) -> dict[str, Any]:
-    """Every tournament leader with deck and win counts (most decks first)."""
+    """Every tournament leader with deck and win counts (most decks first).
+
+    `metas` is a comma-separated list of meta page slugs: counts then cover only those
+    pages, and `total_decks` is their deck total, so decks / total_decks is the share.
+    """
     ensure_topdecks_data_fresh()
     stats = _topdeck_leader_stats()
-    rows = [_leader_summary(st) for st in stats.values() if st["decks"] >= min_decks]
+    # Direct calls (tests) leave the Query default object in place.
+    slugs = {x.strip() for x in (metas if isinstance(metas, str) else "").split(",") if x.strip()}
+    if slugs:
+        totals = _leader_meta_totals(stats)
+        rows = [r for r in (_leader_summary_for_metas(st, slugs) for st in stats.values()) if r]
+        rows = [r for r in rows if r["decks"] >= min_decks]
+        total_decks = sum(n for slug, n in totals.items() if slug in slugs)
+    else:
+        rows = [_leader_summary(st) for st in stats.values() if st["decks"] >= min_decks]
+        total_decks = len(topdecks_decks_sorted)
     rows.sort(key=lambda r: (-int(r["decks"]), -int(r["wins"]), str(r["leader"])))
     response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=600"
     return {
         "synced_at": topdecks_payload.get("synced_at"),
-        "total_decks": len(topdecks_decks_sorted),
+        "total_decks": total_decks,
+        # Echoed so a client can tell a filtered answer from an older API that ignores `metas`.
+        "metas": sorted(slugs),
         "items": rows,
     }
 
@@ -9787,6 +9837,17 @@ def topdecks_leader_detail(response: Response, leader_id: str) -> dict[str, Any]
             }
         )
     common.sort(key=lambda c: (-c["decks"], -c["avg_qty"], c["id"]))
+    totals = _leader_meta_totals(_topdeck_leader_stats())
+    out["metas"] = [
+        {
+            "slug": slug,
+            "decks": int(row.get("decks") or 0),
+            "wins": int(row.get("wins") or 0),
+            "top_finishes": int(row.get("top_finishes") or 0),
+            "total_decks": int(totals.get(slug) or 0),
+        }
+        for slug, row in (st.get("metas") or {}).items()
+    ]
     out["sample_decks"] = sample
     out["common_cards"] = common[:LEADER_COMMON_LIMIT]
     out["champion_decks"] = _briefs(st["champion_ids"])
