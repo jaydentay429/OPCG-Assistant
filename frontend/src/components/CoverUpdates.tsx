@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { useLocalizedHref } from "@/lib/langNav";
-import { formatUpdateDate, latestSiteUpdates } from "@/lib/siteUpdates";
+import { latestSiteUpdates } from "@/lib/siteUpdates";
 import { markTabNavScrollReset } from "@/lib/scrollRestore";
 
 export function CoverUpdates() {
@@ -42,7 +42,7 @@ export function CoverUpdates() {
               <>
                 <div className="cover-updates-meta">
                   <span className={`cover-updates-kind is-${item.kind}`}>{kindLabel}</span>
-                  <time dateTime={item.date}>{formatUpdateDate(item.date, lang)}</time>
+                  <time dateTime={item.date}>{item.date}</time>
                 </div>
                 <p className="cover-updates-item-title">{item.title[lang]}</p>
                 <p className="cover-updates-item-body">{item.body[lang]}</p>

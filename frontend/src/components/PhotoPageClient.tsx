@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { recognizePhoto } from "@/lib/api";
 import { displayCardId } from "@/lib/cardId";
 import { useI18n } from "@/lib/i18n";
+import { useLocalizedHref } from "@/lib/langNav";
 import type { PhotoRecognizeResponse } from "@/lib/types";
 import { CardImg } from "./CardImg";
 
@@ -84,6 +85,7 @@ function stageHintKey(stage?: string): string {
 
 export function PhotoPageClient() {
   const { t } = useI18n();
+  const href = useLocalizedHref();
   const router = useRouter();
   const [mode, setMode] = useState<"upload" | "camera">("upload");
   const [preview, setPreview] = useState<string>("");
@@ -197,14 +199,17 @@ export function PhotoPageClient() {
           await videoRef.current.play();
         }
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
+        console.warn("[photo] camera", e);
+        setError(t("photo.camera_fail"));
       }
     }
     startCam();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a language change must not restart the camera
   }, [mode]);
 
   function onFile(file: File | null) {
-    if (!file) return;
+    if (!file || !file.type.startsWith("image/")) return;
+    setError("");
     setBlob(file);
     setPreview(URL.createObjectURL(file));
     setResult(null);
@@ -248,7 +253,7 @@ export function PhotoPageClient() {
           res.stage === "visual_clear");
       const id = String(res.base_card_id || res.card_id || "").trim();
       if (auto && id) {
-        router.push(`/cards/${encodeURIComponent(id)}`);
+        router.push(href(`/cards/${encodeURIComponent(id)}`));
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : t("photo.fail"));
@@ -273,25 +278,38 @@ export function PhotoPageClient() {
 
   return (
     <div className="stack">
-      <Link href="/search">{t("photo.back")}</Link>
+      <Link href={href("/search")}>{t("photo.back")}</Link>
       <h1 className="page-title">{t("photo.title")}</h1>
       <p className="muted photo-guide-text">{t("photo.guide")}</p>
       <div className="row">
-        <button type="button" className={mode === "upload" ? undefined : "secondary"} onClick={() => setMode("upload")}>
+        <button type="button" className={mode === "upload" ? undefined : "secondary"} aria-pressed={mode === "upload"} onClick={() => setMode("upload")}>
           {t("photo.mode_upload")}
         </button>
-        <button type="button" className={mode === "camera" ? undefined : "secondary"} onClick={() => setMode("camera")}>
+        <button type="button" className={mode === "camera" ? undefined : "secondary"} aria-pressed={mode === "camera"} onClick={() => setMode("camera")}>
           {t("photo.mode_camera")}
         </button>
       </div>
-      <div className="photo-box">
+      <div
+        className="photo-box"
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          onFile(e.dataTransfer.files?.[0] || null);
+        }}
+      >
         {mode === "upload" ? (
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={(e) => onFile(e.target.files?.[0] || null)}
-          />
+          <div className="photo-pick">
+            <label className="photo-pick-btn">
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={(e) => onFile(e.target.files?.[0] || null)}
+              />
+              {t(blob ? "photo.choose_again" : "photo.choose")}
+            </label>
+            <span className="muted photo-drop-hint">{t("photo.drop_hint")}</span>
+          </div>
         ) : (
           <div className="stack">
             <div className="photo-camera-wrap">
@@ -321,22 +339,19 @@ export function PhotoPageClient() {
         )}
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img className="preview" src={preview} alt="preview" style={{ marginTop: 12 }} />
+          <img className="preview" src={preview} alt={t("photo.preview_alt")} style={{ marginTop: 12 }} />
         ) : null}
       </div>
-      <button type="button" onClick={onRecognize} disabled={busy}>
+      <button type="button" onClick={onRecognize} disabled={busy || !blob}>
         {busy ? t("photo.working") : t("photo.submit")}
       </button>
       {error ? <p style={{ color: "#fca5a5" }}>{error}</p> : null}
       {result && hintKey ? <p className="muted">{t(hintKey)}</p> : null}
-      {result?.message && result.stage && result.stage !== "ocr_card_id" ? (
-        <p className="muted photo-stage-msg">{result.message}</p>
-      ) : null}
       {singleId ? (
         <button
           type="button"
           className="secondary"
-          onClick={() => router.push(`/cards/${encodeURIComponent(singleId)}`)}
+          onClick={() => router.push(href(`/cards/${encodeURIComponent(singleId)}`))}
         >
           {displayCardId(singleId)}
         </button>
@@ -348,7 +363,7 @@ export function PhotoPageClient() {
               key={row.id}
               type="button"
               className="photo-candidate"
-              onClick={() => router.push(`/cards/${encodeURIComponent(row.id)}`)}
+              onClick={() => router.push(href(`/cards/${encodeURIComponent(row.id)}`))}
             >
               <CardImg cardId={row.id} alt={displayCardId(row.id)} />
               <span className="photo-candidate-meta">

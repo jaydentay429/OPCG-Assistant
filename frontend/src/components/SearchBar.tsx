@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useI18n } from "@/lib/i18n";
+import { useLocalizedHref } from "@/lib/langNav";
 
 /** True when Enter should commit search (ignore IME composition confirm). */
 export function isSearchCommitKey(e: ReactKeyboardEvent<HTMLInputElement>): boolean {
@@ -25,6 +26,7 @@ export function SearchBar({
 }) {
   const { t } = useI18n();
   const router = useRouter();
+  const href = useLocalizedHref();
 
   function commit(from?: HTMLInputElement | null) {
     onSubmit?.();
@@ -84,7 +86,7 @@ export function SearchBar({
         className="photo-btn photo-btn-labeled"
         title={t("search.photo_btn")}
         aria-label={t("search.photo_btn")}
-        onClick={() => router.push("/photo")}
+        onClick={() => router.push(href("/photo"))}
       >
         <span aria-hidden>📷</span>
         <span className="photo-btn-text">{t("search.photo_btn_short")}</span>

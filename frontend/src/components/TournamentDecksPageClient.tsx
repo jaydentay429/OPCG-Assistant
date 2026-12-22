@@ -20,7 +20,8 @@ import { cardIdSortKey, displayCardId } from "@/lib/cardId";
 import { copyTextToClipboard } from "@/lib/clipboard";
 import { buildDeckImage, downloadDeckImage } from "@/lib/deckExport";
 import { buildDeckShareUrl } from "@/lib/deckShare";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type Lang } from "@/lib/i18n";
+import { topdeckDateIso } from "@/lib/leaders";
 import { localizedPath } from "@/lib/localeRouting";
 import { usePinnedDocumentTitle } from "@/lib/pinnedDocumentTitle";
 import {
@@ -74,6 +75,13 @@ function mainDeckCards(row: TopdeckDetail): Record<string, number> {
   return out;
 }
 
+/** English keeps the source deck name; Chinese shows the leader's name instead of an English deck name. */
+function detailTitle(row: TopdeckDetail, lang: Lang): string {
+  if (lang === "en") return row.name || row.leader_name_en || displayCardId(row.leader || "");
+  const leader = localizeCardName(row.leader_name, row.leader_name_en, lang);
+  return [leader, displayCardId(row.leader || "")].filter(Boolean).join(" ");
+}
+
 function deckListText(row: TopdeckDetail): string {
   const lines: string[] = [];
   if (row.leader) lines.push(`Leader: ${displayCardId(row.leader)}`);
@@ -111,14 +119,16 @@ export function TournamentDecksPageClient({
   const [filters, setFilters] = useState<TFilters>(EMPTY_TFILTERS);
   const [openKey, setOpenKey] = useState<TFilterKey | null>(null);
   const [panelQ, setPanelQ] = useState("");
-  const [q, setQ] = useState("");
-  const [debouncedQ, setDebouncedQ] = useState("");
-  const [items, setItems] = useState<TopdeckBrief[]>(initialItems);
-  const [total, setTotal] = useState(initialTotal);
+  // Card pages link here with ?q=<card id> ("more tournament decks").
+  const initialQ = String(searchParams.get("q") || "").trim();
+  const [q, setQ] = useState(initialQ);
+  const [debouncedQ, setDebouncedQ] = useState(initialQ);
+  const [items, setItems] = useState<TopdeckBrief[]>(initialQ ? [] : initialItems);
+  const [total, setTotal] = useState(initialQ ? 0 : initialTotal);
   // The server already fetched the unfiltered first page; skip the identical mount fetch.
-  const skipFirstFetchRef = useRef(initialItems.length > 0);
+  const skipFirstFetchRef = useRef(!initialQ && initialItems.length > 0);
   const [offset, setOffset] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(Boolean(initialQ));
   const [error, setError] = useState("");
   const [detail, setDetail] = useState<TopdeckDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -751,11 +761,21 @@ export function TournamentDecksPageClient({
                         <span className="tournament-leader-art">
                           {row.leader ? <CardImg cardId={row.leader} alt={leaderName} listThumb imageSizes="40px" /> : null}
                         </span>
-                        <span className="tournament-leader-name">{leaderName}</span>
+                        <button
+                          type="button"
+                          className="tournament-leader-name"
+                          aria-label={t("tournaments.open_deck", { name: leaderName })}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void openDetail(row.id);
+                          }}
+                        >
+                          {leaderName}
+                        </button>
                       </span>
                     </td>
                     <td>{displayCardId(row.leader) || "—"}</td>
-                    <td>{row.date || "—"}</td>
+                    <td>{topdeckDateIso(row.date) || row.date || "—"}</td>
                     <td>{pickFacetLabel(lang, row.country_key || row.country || "", row.country_labels) || "—"}</td>
                     <td>{row.host || "—"}</td>
                     <td>{displayAuthor(row.author, t("tournaments.player_unknown")) || "—"}</td>
@@ -810,8 +830,20 @@ export function TournamentDecksPageClient({
             <div className="deck-details-head">
               <div className="tournament-details-title-wrap">
                 <h2 id="tournament-details-title">
-                  {detail?.name || detail?.leader_name || t("deck.details")}
+                  {detail ? detailTitle(detail, lang) || t("deck.details") : t("deck.details")}
                 </h2>
+                {detail ? (
+                  <p className="muted">
+                    {[
+                      topdeckDateIso(detail.date) || detail.date,
+                      displayKeepingParens(lang, detail.placement, detail.placement_key, detail.placement_labels),
+                      displayKeepingParens(lang, detail.tournament, detail.tournament_key, detail.tournament_labels),
+                      displayAuthor(detail.author, t("tournaments.player_unknown")),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                ) : null}
               </div>
               <button type="button" className="ghost" onClick={closeDetail} aria-label={t("tournaments.close")}>
                 ×

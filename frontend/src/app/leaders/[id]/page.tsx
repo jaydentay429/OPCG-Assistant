@@ -7,7 +7,6 @@ import type { TopdeckBrief } from "@/lib/api";
 import { displayCardId, normalizeCardId, toBaseCardId } from "@/lib/cardId";
 import {
   fetchLeader,
-  formatLeaderDate,
   leaderDisplayName,
   leaderIsIndexable,
   topdeckDateIso,
@@ -64,8 +63,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       `${name} (${displayCardId(d.leader)}) Leader Stats | ${d.decks} Tournament Decks, ${d.wins} Wins`,
     ),
     description: L(
-      `${name}（${displayCardId(d.leader)}）在公開賽事中上榜 ${d.decks} 次、奪冠 ${d.wins} 次，最近一次 ${formatLeaderDate(d.last_date, "zh-Hant")}。查看冠軍卡組與 ${d.sample_decks} 套近期卡組的常用卡與平均張數。`,
-      `${name} (${displayCardId(d.leader)}) has ${d.decks} public tournament decks and ${d.wins} wins, latest on ${formatLeaderDate(d.last_date, "en")}. See champion decks and the most played cards with average copies from ${d.sample_decks} recent decks.`,
+      `${name}（${displayCardId(d.leader)}）在公開賽事中上榜 ${d.decks} 次、奪冠 ${d.wins} 次，最近一次 ${d.last_date}。查看冠軍卡組與 ${d.sample_decks} 套近期卡組的常用卡與平均張數。`,
+      `${name} (${displayCardId(d.leader)}) has ${d.decks} public tournament decks and ${d.wins} wins, latest on ${d.last_date}. See champion decks and the most played cards with average copies from ${d.sample_decks} recent decks.`,
     ),
     path,
     absoluteTitle: true,
@@ -84,12 +83,14 @@ function deckRow(copy: ServerCopy, row: TopdeckBrief) {
   const placement = displayKeepingParens(lang, row.placement, row.placement_key, row.placement_labels) || row.placement || "";
   const tournament =
     pickFacetLabel(lang, row.tournament_key || "", row.tournament_labels) || row.tournament || "";
-  const iso = topdeckDateIso(row.date);
   return (
     <tr key={row.id}>
-      <td>{iso ? formatLeaderDate(iso, lang) : row.date || "-"}</td>
+      <td>{topdeckDateIso(row.date) || row.date || "-"}</td>
       <td>{placement || "-"}</td>
-      <td>{tournament && tournament !== row.tournament_key ? tournament : row.tournament || "-"}</td>
+      <td>
+        {tournament && tournament !== row.tournament_key ? tournament : row.tournament || "-"}
+        {row.author ? <span className="leader-deck-player">{row.author}</span> : null}
+      </td>
       <td>{row.author || "-"}</td>
       <td>
         <Link href={`${href("/tournaments")}?deck=${encodeURIComponent(String(row.id || ""))}`}>
@@ -104,7 +105,7 @@ function DeckTable({ copy, rows }: { copy: ServerCopy; rows: TopdeckBrief[] }) {
   const { L } = copy;
   return (
     <div className="leader-table-wrap">
-      <table className="leader-table">
+      <table className="leader-table leader-deck-table">
         <thead>
           <tr>
             <th scope="col">{L("日期", "Date")}</th>
@@ -202,7 +203,7 @@ export default async function LeaderPage({ params }: { params: Promise<{ id: str
             </dd>
             <dt>{L("出賽期間", "Seen")}</dt>
             <dd>
-              {formatLeaderDate(d.first_date, lang)} – {formatLeaderDate(d.last_date, lang)}
+              <time dateTime={d.first_date}>{d.first_date}</time> – <time dateTime={d.last_date}>{d.last_date}</time>
             </dd>
           </dl>
           <p>

@@ -5,6 +5,7 @@ import { trackEvent } from "@/lib/gaEvents";
 import { cardWallImageFetchPriority, cardWallImageLoading } from "@/lib/cardImageFrame";
 import { displayCardId, isDonCardId } from "@/lib/cardId";
 import { localizeCardName, localizeDonCardName } from "@/lib/cardLocale";
+import { formatDataDate } from "@/lib/dataFreshness";
 import { useI18n } from "@/lib/i18n";
 import { localizedPath } from "@/lib/localeRouting";
 import { formatYen } from "@/lib/priceCalc";
@@ -28,17 +29,6 @@ type Props = {
   imageIndex?: number;
 };
 
-function formatChecked(raw: string | null | undefined, fallback: string): string | null {
-  if (!raw) return null;
-  const d = new Date(raw);
-  if (Number.isNaN(d.getTime())) return null;
-  try {
-    return `${fallback} ${d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`;
-  } catch {
-    return null;
-  }
-}
-
 export function PriceWallTile({ card, price, lastChecked, watched, onToggleWatch, imageIndex }: Props) {
   const { t, lang } = useI18n();
   const yen = formatYen(price);
@@ -54,7 +44,8 @@ export function PriceWallTile({ card, price, lastChecked, watched, onToggleWatch
       name = localizeCardName(official, null, lang) || official;
     }
   }
-  const synced = formatChecked(lastChecked, t("prices.synced_prefix"));
+  const checkedOn = formatDataDate(lastChecked);
+  const synced = checkedOn ? `${t("prices.synced_prefix")} ${checkedOn}` : "";
 
   return (
     <div className="price-tile-wrap" data-scroll-anchor={card.id}>

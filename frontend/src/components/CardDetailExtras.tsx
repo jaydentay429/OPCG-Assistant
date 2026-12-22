@@ -16,6 +16,8 @@ import { useAuth } from "@/lib/auth";
 import { localizeCardName } from "@/lib/cardLocale";
 import { displayCardId } from "@/lib/cardId";
 import { useI18n } from "@/lib/i18n";
+import { useLocalizedHref } from "@/lib/langNav";
+import { topdeckDateIso } from "@/lib/leaders";
 import { flushCurrentScroll } from "@/lib/scrollRestore";
 import { displayAuthor, displayKeepingParens, pickFacetLabel } from "@/lib/topdeckLocale";
 import { CardImg } from "./CardImg";
@@ -46,6 +48,8 @@ export function CardDetailExtras({
   initialTournaments?: { items: CardTournamentAppearance[]; total: number };
 }) {
   const { t, lang } = useI18n();
+  const href = useLocalizedHref();
+  const cardHref = href(`/cards/${encodeURIComponent(cardId)}`);
   const { token, isLoggedIn, requestLogin } = useAuth();
   const showTournaments = sections === "all" || sections === "tournaments";
   const showComments = sections === "all" || sections === "comments";
@@ -230,7 +234,7 @@ export function CardDetailExtras({
                 displayCardId(row.leader) ||
                 "—";
               const metaLine = [
-                row.date,
+                topdeckDateIso(row.date) || row.date,
                 displayKeepingParens(lang, row.placement, row.placement_key, row.placement_labels),
                 displayKeepingParens(lang, row.tournament, row.tournament_key, row.tournament_labels),
                 pickFacetLabel(lang, row.country_key || row.country || "", row.country_labels),
@@ -243,7 +247,7 @@ export function CardDetailExtras({
               return (
                 <Link
                   key={row.id}
-                  href={`/tournaments?deck=${encodeURIComponent(row.id)}&return=${encodeURIComponent(`/cards/${encodeURIComponent(cardId)}`)}`}
+                  href={href(`/tournaments?deck=${encodeURIComponent(row.id)}&return=${encodeURIComponent(cardHref)}`)}
                   className="card-tourney-row"
                   scroll={false}
                   onPointerDown={() => flushCurrentScroll()}
@@ -252,7 +256,7 @@ export function CardDetailExtras({
                     try {
                       sessionStorage.setItem(
                         "opcg_tourney_return",
-                        `/cards/${encodeURIComponent(cardId)}`,
+                        cardHref,
                       );
                     } catch {
                       /* ignore */
@@ -276,7 +280,7 @@ export function CardDetailExtras({
         )}
         {tourneyTotal > 10 ? (
           <p className="muted card-detail-more">
-            <Link href={`/tournaments?q=${encodeURIComponent(displayCardId(cardId))}`}>
+            <Link href={href(`/tournaments?q=${encodeURIComponent(displayCardId(cardId))}`)}>
               {t("detail.tournaments_more")}
             </Link>
           </p>

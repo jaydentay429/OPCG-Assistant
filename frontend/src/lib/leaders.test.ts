@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { formatLeaderDate, leaderDisplayName, leaderIsIndexable, topdeckDateIso } from "./leaders";
+import { leaderDisplayName, leaderIsIndexable, topdeckDateIso } from "./leaders";
 
 describe("leaders helpers", () => {
   it("picks the name for each language", () => {
@@ -20,8 +20,5 @@ describe("leaders helpers", () => {
   it("formats dates", () => {
     assert.equal(topdeckDateIso("11/2/2026"), "2026-11-02");
     assert.equal(topdeckDateIso("bad"), "");
-    assert.equal(formatLeaderDate("2026-11-02", "zh-Hant"), "02/11/2026");
-    assert.equal(formatLeaderDate("2026-11-02", "zh-Hans"), "2026/11/02");
-    assert.equal(formatLeaderDate("2026-11-02", "en"), "11/02/2026");
   });
 });

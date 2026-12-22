@@ -21,6 +21,7 @@ import { buildDeckShareUrl, buildDeckShareUrlCompact, parseDeckListText, parseDe
 import { summarizeDeckStructure } from "@/lib/deckStructure";
 import { localizeFilterToken } from "@/lib/filterLabels";
 import { useI18n } from "@/lib/i18n";
+import { useLocalizedHref } from "@/lib/langNav";
 import { localizeBattleApiError } from "@/lib/battleErrors";
 import { deckRestrictionWarnings } from "@/lib/restriction";
 import { formatYen, loadUnitPrices, sumPricedCopies, unitPriceOf } from "@/lib/priceCalc";
@@ -50,6 +51,7 @@ function formatUpdatedAt(raw: string, lang: string): string {
 
 export function BuilderPageClient() {
   const { t, lang } = useI18n();
+  const href = useLocalizedHref();
   const { token, isLoggedIn, ready, requestLogin } = useAuth();
   const draft = useDeck();
   const searchParams = useSearchParams();
@@ -1003,7 +1005,7 @@ export function BuilderPageClient() {
             {draft.leader ? (
               <div className="draft-tile leader" data-scroll-anchor={draft.leader}>
                 <Link
-                  href={`/cards/${encodeURIComponent(draft.leader)}?pickedVariant=${encodeURIComponent(draft.leader)}`}
+                  href={href(`/cards/${encodeURIComponent(draft.leader)}?pickedVariant=${encodeURIComponent(draft.leader)}`)}
                   className="draft-art"
                   title={t("wall.detail")}
                   scroll={false}
@@ -1036,7 +1038,7 @@ export function BuilderPageClient() {
               return (
                 <div key={id} className="draft-tile" data-scroll-anchor={id}>
                   <Link
-                    href={`/cards/${encodeURIComponent(id)}?pickedVariant=${encodeURIComponent(id)}`}
+                    href={href(`/cards/${encodeURIComponent(id)}?pickedVariant=${encodeURIComponent(id)}`)}
                     className="draft-art"
                     title={t("wall.detail")}
                     scroll={false}

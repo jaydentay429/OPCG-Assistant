@@ -68,6 +68,7 @@ export function PricesPageClient({ updatedNote = "" }: { updatedNote?: string } 
         ))}
       </div>
 
+      <div className="prices-panel">
       {active === "assets" ? <AssetsPanel /> : null}
       {active === "calc" ? <CalcPanel /> : null}
       {active === "market" ? (
@@ -76,6 +77,7 @@ export function PricesPageClient({ updatedNote = "" }: { updatedNote?: string } 
       {active === "watch" ? (
         <WatchlistPanel watchlist={watchlist} onWatchlistChange={setWatchlist} />
       ) : null}
+      </div>
     </div>
   );
 }

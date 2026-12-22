@@ -15,8 +15,9 @@ import {
   scrollYForPersist,
 } from "@/lib/scrollRestore";
 import type { FilterCard, FilterOptions, FilterState } from "@/lib/types";
-import { FilterBar } from "../FilterBar";
+import { EMPTY_FILTERS, FilterBar } from "../FilterBar";
 import { SearchBar } from "../SearchBar";
+import { SearchEmpty } from "../SearchEmpty";
 import { PriceWallTile } from "./PriceWallTile";
 
 const PAGE_SIZE = 70;
@@ -277,7 +278,7 @@ export function MarketPanel({ watchlist, onWatchlistChange }: Props) {
             />
           </label>
           <label className="prices-sort">
-            <select value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
+            <select aria-label={t("prices.sort_label")} value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
               <option value="id">{t("prices.sort_default")}</option>
               <option value="price_desc">{t("prices.sort_high")}</option>
               <option value="price_asc">{t("prices.sort_low")}</option>
@@ -307,8 +308,16 @@ export function MarketPanel({ watchlist, onWatchlistChange }: Props) {
         </button>
       </div>
 
-      {!cards.length && !loading ? (
-        <p className="muted">{t("filter.no_results")}</p>
+      {!cards.length && !loading && !error ? (
+        <SearchEmpty
+          onClear={() => {
+            setQ("");
+            setDebouncedQ("");
+            setFilters(EMPTY_FILTERS);
+            setPriceMin("");
+            setPriceMax("");
+          }}
+        />
       ) : (
         <div className="price-wall">
           {cards.map((c, index) => (

@@ -14,6 +14,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { useDeck } from "@/lib/deck";
 import { useI18n } from "@/lib/i18n";
+import { useLocalizedHref } from "@/lib/langNav";
 import { displayCardId, isDonCardId, normalizeCardId, setCodeFromCardId, toBaseCardId } from "@/lib/cardId";
 import { isParallelArtId } from "@/lib/parallelArts";
 import {
@@ -44,6 +45,7 @@ import {
   requestScrollRestore,
 } from "@/lib/scrollRestore";
 import { DETAIL_THUMB_IMAGE_SIZES, prefetchHeroImage } from "@/lib/cardImageSrcSet";
+import { formatDataDate } from "@/lib/dataFreshness";
 import { chartHistory } from "@/lib/priceHistory";
 import { localizedPath } from "@/lib/localeRouting";
 import { CardImg } from "./CardImg";
@@ -58,16 +60,17 @@ type VariantMeta = {
 
 function CardCrumb({ cardId }: { cardId: string }) {
   const { t } = useI18n();
+  const href = useLocalizedHref();
   const setCode = setCodeFromCardId(displayCardId(cardId));
   return (
     <nav className="set-page-nav muted">
-      <Link href="/">{t("detail.crumb_home")}</Link>
+      <Link href={href("/")}>{t("detail.crumb_home")}</Link>
       {" / "}
-      <Link href="/search">{t("detail.crumb_search")}</Link>
+      <Link href={href("/search")}>{t("detail.crumb_search")}</Link>
       {setCode ? (
         <>
           {" / "}
-          <Link href={`/sets/${encodeURIComponent(setCode)}`}>{setCode}</Link>
+          <Link href={href(`/sets/${encodeURIComponent(setCode)}`)}>{setCode}</Link>
         </>
       ) : null}
     </nav>
@@ -80,27 +83,35 @@ function formatYen(value: number): string {
   return `${rounded < 0 ? "-" : ""}¥${body}`;
 }
 
-/** Hong Kong calendar date, identical on the server and in the browser. */
-function formatChartDate(date: Date, lang: string): string {
-  const hk = new Date(date.getTime() + 8 * 60 * 60 * 1000);
-  const y = String(hk.getUTCFullYear() % 100).padStart(2, "0");
-  const m = String(hk.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(hk.getUTCDate()).padStart(2, "0");
-  if (lang === "en") return `${m}/${d}/${y}`;
-  if (lang === "zh-Hans") return `${y}/${m}/${d}`;
-  return `${d}/${m}/${y}`;
+/** Two drawings, one shown at a time (CSS): the narrow one keeps labels readable on phones without sideways scrolling. */
+function PriceChart({ history, label }: { history: PriceHistoryPoint[]; label: string }) {
+  return (
+    <>
+      <PriceChartSvg history={history} label={label} width={720} className="price-chart is-wide" />
+      <PriceChartSvg history={history} label={label} width={360} className="price-chart is-narrow" />
+    </>
+  );
 }
 
-function PriceChart({ history, lang }: { history: PriceHistoryPoint[]; lang: string }) {
+function PriceChartSvg({
+  history,
+  label,
+  width,
+  className,
+}: {
+  history: PriceHistoryPoint[];
+  label: string;
+  width: number;
+  className: string;
+}) {
   const points = history
     .map((row) => ({ ts: new Date(row.ts), price: Number(row.price) }))
     .filter((row) => Number.isFinite(row.ts.getTime()) && Number.isFinite(row.price) && row.price >= 0)
     .sort((a, b) => a.ts.getTime() - b.ts.getTime());
   if (points.length === 0) return null;
 
-  const width = 720;
   const height = 260;
-  const margin = { top: 18, right: 20, bottom: 48, left: 76 };
+  const margin = { top: 18, right: 20, bottom: 48, left: 68 };
   const plotWidth = width - margin.left - margin.right;
   const plotHeight = height - margin.top - margin.bottom;
   const minPrice = Math.min(...points.map((point) => point.price));
@@ -113,20 +124,14 @@ function PriceChart({ history, lang }: { history: PriceHistoryPoint[]; lang: str
   const yFor = (price: number) =>
     margin.top + plotHeight - ((price - yMin) / Math.max(1, yMax - yMin)) * plotHeight;
   const line = points.map((point, index) => `${xFor(index)},${yFor(point.price)}`).join(" ");
-  const dateText = (date: Date) => formatChartDate(date, lang);
+  const dateText = (date: Date) => formatDataDate(date.toISOString());
   const yTicks = Array.from({ length: 5 }, (_, index) => yMin + ((yMax - yMin) * index) / 4);
-  const xTickIndexes = Array.from(
-    new Set([0, Math.floor((points.length - 1) / 2), points.length - 1]),
-  );
+  // Three dates do not fit side by side on the narrow drawing.
+  const middleTick = width >= 500 ? [Math.floor((points.length - 1) / 2)] : [];
+  const xTickIndexes = Array.from(new Set([0, ...middleTick, points.length - 1]));
 
   return (
-    <div className="price-chart-scroll">
-      <svg
-        className="price-chart"
-        viewBox={`0 0 ${width} ${height}`}
-        role="img"
-        aria-label="Card price history"
-      >
+    <svg className={className} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
         {yTicks.map((value) => {
           const y = yFor(value);
           return (
@@ -143,7 +148,8 @@ function PriceChart({ history, lang }: { history: PriceHistoryPoint[]; lang: str
             key={`${index}-${points[index].ts.toISOString()}`}
             x={xFor(index)}
             y={height - 16}
-            textAnchor="middle"
+            // First and last labels hang inwards so the date is never cut off at the edge.
+            textAnchor={points.length === 1 ? "middle" : index === 0 ? "start" : index === points.length - 1 ? "end" : "middle"}
             dominantBaseline="hanging"
             className="price-axis-label"
           >
@@ -157,11 +163,11 @@ function PriceChart({ history, lang }: { history: PriceHistoryPoint[]; lang: str
             cx={xFor(index)}
             cy={yFor(point.price)}
             r="5"
-            aria-label={`${dateText(point.ts)} · ${formatYen(point.price)}`}
-          />
+          >
+            <title>{`${dateText(point.ts)} · ${formatYen(point.price)}`}</title>
+          </circle>
         ))}
-      </svg>
-    </div>
+    </svg>
   );
 }
 
@@ -815,12 +821,12 @@ export function CardDetailClient({
               <>
                 <PriceChart
                   history={chartHistory(price.history, price.current_price, price.last_seen)}
-                  lang={lang}
+                  label={t("detail.price_chart")}
                 />
                 {price.history.length === 1 ? (
                   <p className="price-note">
                     {t("detail.price_unchanged_since", {
-                      date: formatChartDate(new Date(price.history[0].ts), lang),
+                      date: formatDataDate(price.history[0].ts),
                     })}
                   </p>
                 ) : null}
@@ -831,7 +837,7 @@ export function CardDetailClient({
             {price?.last_checked && Number.isFinite(Date.parse(price.last_checked)) ? (
               <p className="price-note">
                 {t("detail.price_last_checked", {
-                  date: formatChartDate(new Date(price.last_checked), lang),
+                  date: formatDataDate(price.last_checked),
                 })}
               </p>
             ) : null}

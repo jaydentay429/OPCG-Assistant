@@ -6,11 +6,13 @@ import { displayCardId } from "@/lib/cardId";
 import { useDeck } from "@/lib/deck";
 import { parseDeckListText } from "@/lib/deckShare";
 import { useI18n } from "@/lib/i18n";
+import { useLocalizedHref } from "@/lib/langNav";
 import { formatYen, loadUnitPrices, sumPricedCopies, unitPriceOf } from "@/lib/priceCalc";
 import { readCalcPrefs, saveCalcPrefs } from "@/lib/pricesPrefs";
 
 export function CalcPanel() {
   const { t } = useI18n();
+  const href = useLocalizedHref();
   const draft = useDeck();
   const saved = useMemo(() => readCalcPrefs(), []);
   const [text, setText] = useState(saved.text);
@@ -175,7 +177,7 @@ export function CalcPanel() {
             <button type="button" className="secondary" onClick={() => importDraft("replace")}>
               {t("prices.calc_import_replace")}
             </button>
-            <Link href="/builder" className="secondary" style={{ textDecoration: "none" }}>
+            <Link href={href("/builder")} className="secondary" style={{ textDecoration: "none" }}>
               {t("prices.calc_go_builder")}
             </Link>
           </div>
