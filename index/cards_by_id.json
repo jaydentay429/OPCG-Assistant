@@ -214731,5 +214731,119 @@
     "trigger_en": "[Trigger] If your Leader has the {Revolutionary Army} type and you and your opponent have a total of 5 or less Life cards, play this card.",
     "trigger_hans": "【触发器】若自己的领航卡拥有《革命军》特征，且双方的生命值卡合计张数在5张以下时，使这张卡片登场。",
     "trigger_ja": "【トリガー】自分のリーダーが特徴《革命軍》を持ち、お互いのライフの合計枚数が5枚以下の場合、このカードを登場させる。"
+  },
+  "EB06-028": {
+    "preview": true,
+    "manual_source": "screenshot",
+    "text_origin": "self_translated_temporary",
+    "text_source": "official_x_card_image",
+    "unconfirmed": true,
+    "temp_image": true,
+    "image_source": "https://x.com/ONEPIECE_tcg/status/2134831218965229972",
+    "reveal_source": "https://x.com/ONEPIECE_tcg/status/2134831218965229972",
+    "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2134831337886355752",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "EAST BLUE【EB-06】"
+    ],
+    "card_id": "EB06-028",
+    "pack_id": "EB-06",
+    "name": "Mr.商店",
+    "name_hans": "Mr.商店",
+    "name_en": "Mr.Store",
+    "name_ja": "Mr.ストア",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "藍"
+    ],
+    "colors_en": [
+      "Blue"
+    ],
+    "cost": 4,
+    "life": null,
+    "power": 5000,
+    "counter": 1000,
+    "rarity": "C",
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ],
+    "traits": [
+      "多雷斯羅薩",
+      "黑鬍子海賊團"
+    ],
+    "traits_en": [
+      "Dressrosa",
+      "Blackbeard Pirates"
+    ],
+    "effect": "自己的廢棄區中每有4張事件卡，這張角色卡，力量值+1000。\n【每回合1次】這張角色卡因對手的效果即將離開場上時，可以替換成廢棄2張自己的手牌。",
+    "effect_hans": "自己的废弃区中每有4张事件卡，这张角色卡，力量值+1000。\n【每回合1次】这张角色卡因对手的效果即将离开场上时，可以替换成废弃2张自己的手牌。",
+    "effect_en": "This Character gains +1000 power for every 4 Events in your trash.\n[Once Per Turn] If this Character would be removed from the field by your opponent's effect, you may trash 2 cards from your hand instead.",
+    "effect_ja": "このキャラは、自分のトラッシュにあるイベント4枚につき、パワー+1000。\n【ターン1回】このキャラが相手の効果で場を離れる場合、代わりに自分の手札2枚を捨てることができる。",
+    "trigger": "",
+    "trigger_en": ""
+  },
+  "EB06-035": {
+    "preview": true,
+    "manual_source": "screenshot",
+    "text_origin": "self_translated_temporary",
+    "text_source": "official_x_card_image",
+    "unconfirmed": true,
+    "temp_image": true,
+    "image_source": "https://x.com/ONEPIECE_tcg/status/2135193614548382162",
+    "reveal_source": "https://x.com/ONEPIECE_tcg/status/2135193614548382162",
+    "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2135193652796239992",
+    "img_url": "",
+    "img_full_url": "",
+    "block_number": 5,
+    "card_sets": [
+      "EAST BLUE【EB-06】"
+    ],
+    "card_id": "EB06-035",
+    "pack_id": "EB-06",
+    "name": "席爾巴斯・雷利",
+    "name_hans": "西尔巴兹・雷利",
+    "name_en": "Silvers Rayleigh",
+    "name_ja": "シルバーズ・レイリー",
+    "card_type": "Character",
+    "category": "Character",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紫"
+    ],
+    "colors_en": [
+      "Purple"
+    ],
+    "cost": 6,
+    "life": null,
+    "power": 7000,
+    "counter": 1000,
+    "rarity": "C",
+    "attributes": [
+      "斬"
+    ],
+    "attributes_en": [
+      "Slash"
+    ],
+    "traits": [
+      "前羅傑海賊團"
+    ],
+    "traits_en": [
+      "Former Roger Pirates"
+    ],
+    "effect": "【登場時】若有自己已附加的咚‼卡時，使最多1張自己手牌中除了「席爾巴斯・雷利」以外，力量值7000以下且擁有包含『羅傑海賊團』特徵的角色卡登場。",
+    "effect_hans": "【登场时】若有自己已附加的咚‼卡时，使最多1张自己手牌中除了「西尔巴兹・雷利」以外，力量值7000以下且拥有包含『罗杰海贼团』特征的角色卡登场。",
+    "effect_en": "[On Play] If you have any DON!! cards given, play up to 1 Character card with a type including \"Roger Pirates\" and 7000 power or less other than [Silvers Rayleigh] from your hand.",
+    "effect_ja": "【登場時】自分の付与されているドン!!がある場合、自分の手札から「シルバーズ・レイリー」以外のパワー7000以下の『ロジャー海賊団』を含む特徴を持つキャラカード1枚までを、登場させる。",
+    "trigger": "",
+    "trigger_en": ""
   }
 }
