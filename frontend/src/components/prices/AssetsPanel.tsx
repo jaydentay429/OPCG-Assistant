@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocalCurrency } from "@/lib/useLocalCurrency";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchBinder, fetchCollection, fetchDecks } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -13,6 +14,7 @@ type TopRow = { id: string; qty: number; unit: number; line: number };
 
 export function AssetsPanel() {
   const { t } = useI18n();
+  const { yenText } = useLocalCurrency();
   const { token, isLoggedIn, ready, requestLogin } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -166,7 +168,7 @@ export function AssetsPanel() {
             <h2 className="deck-section-title">{t("prices.assets_collection")}</h2>
             <p className="deck-section-sub muted">
               {t("prices.assets_sum", {
-                total: formatYen(collectionSum.total),
+                total: yenText(collectionSum.total),
                 priced: collectionSum.pricedCopies,
                 missing: collectionSum.missingCopies,
               })}
@@ -185,7 +187,7 @@ export function AssetsPanel() {
                     {displayCardId(row.id)} ×{row.qty}
                   </span>
                   <span className="price-tile-yen">
-                    {formatYen(row.unit)} → {formatYen(row.line)}
+                    {formatYen(row.unit)} → {yenText(row.line)}
                   </span>
                 </li>
               ))}
@@ -213,7 +215,7 @@ export function AssetsPanel() {
                 <li key={deck.id} className="prices-asset-deck">
                   <button type="button" className="prices-asset-deck-btn" onClick={() => setOpenDeckId(open ? null : deck.id)}>
                     <span>{deck.name || t("prices.assets_unnamed_deck")}</span>
-                    <span className="price-tile-yen">{formatYen(sum.total)}</span>
+                    <span className="price-tile-yen">{yenText(sum.total)}</span>
                   </button>
                   {open ? (
                     <ul className="prices-asset-sublist">
@@ -232,7 +234,7 @@ export function AssetsPanel() {
                                 {displayCardId(id)} ×{qty}
                               </span>
                               <span className={unit == null ? "muted" : "price-tile-yen"}>
-                                {unit == null ? t("prices.na") : `${formatYen(unit)} → ${formatYen(unit * qty)}`}
+                                {unit == null ? t("prices.na") : `${formatYen(unit)} → ${yenText(unit * qty)}`}
                               </span>
                             </li>
                           );
@@ -255,7 +257,7 @@ export function AssetsPanel() {
             <h2 className="deck-section-title">{t("prices.assets_binder")}</h2>
             <p className="deck-section-sub muted">
               {t("prices.assets_sum", {
-                total: formatYen(binderTotal.total),
+                total: yenText(binderTotal.total),
                 priced: binderTotal.pricedCopies,
                 missing: binderTotal.missingCopies,
               })}
@@ -273,7 +275,7 @@ export function AssetsPanel() {
                   <span>
                     {p.title}（{p.filled}）
                   </span>
-                  <span className="price-tile-yen">{formatYen(p.sum.total)}</span>
+                  <span className="price-tile-yen">{yenText(p.sum.total)}</span>
                 </li>
               ))}
           </ul>

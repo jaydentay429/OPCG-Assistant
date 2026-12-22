@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocalCurrency } from "@/lib/useLocalCurrency";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { collectionAdd, collectionRemove, fetchCollection, fetchPricesBatch } from "@/lib/api";
@@ -9,7 +10,6 @@ import { useI18n } from "@/lib/i18n";
 import { localizeCardName, localizeDonCardName } from "@/lib/cardLocale";
 import { cardWallImageFetchPriority, cardWallImageLoading } from "@/lib/cardImageFrame";
 import { displayCardId, isDonCardId } from "@/lib/cardId";
-import { formatYen } from "@/lib/priceCalc";
 import type { FilterCard } from "@/lib/types";
 import { flushCurrentScroll } from "@/lib/scrollRestore";
 import { localizedPath } from "@/lib/localeRouting";
@@ -35,6 +35,7 @@ export function CardWallSkeleton({ n = 10 }: { n?: number }) {
 
 export function CardWall({ cards }: { cards: FilterCard[] }) {
   const { t, lang } = useI18n();
+  const { yenText } = useLocalCurrency();
   const { token, isLoggedIn, ready, requestLogin } = useAuth();
   const deck = useDeck();
   const [owned, setOwned] = useState<Record<string, number>>({});
@@ -153,7 +154,7 @@ export function CardWall({ cards }: { cards: FilterCard[] }) {
             )}
             {isDon ? <div className="id" title={displayName}>{displayName}</div> : null}
             <div className={priceById && !priceById[c.id] ? "wall-price is-missing" : "wall-price"}>
-              {priceById ? (priceById[c.id] ? formatYen(priceById[c.id]) : t("detail.price_unavailable")) : "\u00a0"}
+              {priceById ? (priceById[c.id] ? yenText(priceById[c.id]) : t("detail.price_unavailable")) : "\u00a0"}
             </div>
             <div className="wall-steppers">
               <div className="wall-stepper is-deck" role="group" aria-label={t("wall.deck_label")}>

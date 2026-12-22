@@ -17,6 +17,8 @@ const dict: Record<string, string> = {
   "error.retry": "重試",
   "fx.label": "換算成",
   "fx.off": "只看日圓",
+  "fx.settings_on": "價格同時換算成 {code} · 更改",
+  "fx.settings_off": "把價格換算成當地貨幣",
   "fx.note": "{date} 參考匯率（{source}）。約值僅供參考，不是售價。也可以填你平常交易用的匯率。",
   "fx.rate_label": "¥100 =",
   "fx.rate_apply": "用這個匯率",

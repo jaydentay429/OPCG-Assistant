@@ -11497,3 +11497,52 @@ div.fx-picker {
 .fx-note {
   margin: 0;
 }
+
+/* Folded currency settings on pages where prices sit in lists. */
+.fx-settings {
+  font-size: 0.82rem;
+}
+
+.fx-settings > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  cursor: pointer;
+  color: #93c5fd;
+  list-style: none;
+}
+
+.fx-settings > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fx-settings > summary::after {
+  content: "▾";
+  margin-left: 0.3rem;
+  font-size: 0.75em;
+}
+
+.fx-settings[open] > summary::after {
+  content: "▴";
+}
+
+.fx-settings div.fx-picker {
+  margin-top: 0.25rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.45);
+  max-width: 30rem;
+}
+
+/* One line is always kept for the local amount so tiles do not grow after load. */
+.price-tile-local {
+  display: block;
+  min-height: 1.1em;
+  font-size: 0.78rem;
+  line-height: 1.1;
+}
+
+.card-tile .wall-price .local-price {
+  font-size: 1em;
+}

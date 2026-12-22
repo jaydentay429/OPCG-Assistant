@@ -1,5 +1,6 @@
 "use client";
 
+import { CurrencySettings } from "./LocalCurrency";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -52,6 +53,7 @@ export function PricesPageClient({ updatedNote = "" }: { updatedNote?: string } 
       <h1 className="page-title">{t("prices.title")}</h1>
       <p className="muted">{t("prices.subtitle")}</p>
       {updatedNote ? <p className="muted prices-updated-note">{updatedNote}</p> : null}
+      <CurrencySettings />
 
       <div className="prices-tabs" role="tablist">
         {tabs.map((item) => (

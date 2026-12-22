@@ -1,5 +1,6 @@
 "use client";
 
+import { CurrencySettings } from "./LocalCurrency";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { searchTermForAnalytics, trackEvent } from "@/lib/gaEvents";
 import { fetchFilterCards, fetchFilterOptions } from "@/lib/api";
@@ -375,6 +376,7 @@ export function SearchPageClient({
               : ""}
           {fetchedOnce && loading && total ? " …" : ""}
         </p>
+        <CurrencySettings />
 
         {error ? (
           <p className="error" style={{ color: "#fca5a5" }}>

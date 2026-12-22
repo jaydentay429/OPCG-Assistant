@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalPrice } from "../LocalCurrency";
 import Link from "next/link";
 import { trackEvent } from "@/lib/gaEvents";
 import { cardWallImageFetchPriority, cardWallImageLoading } from "@/lib/cardImageFrame";
@@ -74,6 +75,9 @@ export function PriceWallTile({ card, price, lastChecked, watched, onToggleWatch
           <span className="price-tile-name">{name}</span>
           <span className={`price-tile-yen${price != null && Number.isFinite(price) ? "" : " muted"}`}>
             {price != null && Number.isFinite(Number(price)) ? yen : t("prices.na")}
+          </span>
+          <span className="price-tile-local">
+            <LocalPrice yen={price != null && Number.isFinite(Number(price)) ? Number(price) : null} />
           </span>
           {synced ? <span className="price-tile-sync muted">{synced}</span> : null}
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocalCurrency } from "@/lib/useLocalCurrency";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { displayCardId } from "@/lib/cardId";
@@ -12,6 +13,7 @@ import { readCalcPrefs, saveCalcPrefs } from "@/lib/pricesPrefs";
 
 export function CalcPanel() {
   const { t } = useI18n();
+  const { yenText } = useLocalCurrency();
   const href = useLocalizedHref();
   const draft = useDeck();
   const saved = useMemo(() => readCalcPrefs(), []);
@@ -138,7 +140,7 @@ export function CalcPanel() {
       {leader || rows.length ? (
         <div className="deck-panel">
           <p className="prices-calc-total">
-            {t("prices.calc_total", { total: formatYen(grandTotal) })}
+            {t("prices.calc_total", { total: yenText(grandTotal) })}
             {sum.missingCopies || (leader && leaderUnit == null) ? (
               <span className="muted"> · {t("price.missing_note", { missing: missingIds.length })}</span>
             ) : null}
@@ -160,7 +162,7 @@ export function CalcPanel() {
                 <span className={row.unit == null ? "muted" : "price-tile-yen"}>
                   {row.unit == null
                     ? t("prices.na")
-                    : `${formatYen(row.unit)} → ${formatYen(row.line)}`}
+                    : `${formatYen(row.unit)} → ${yenText(row.line)}`}
                 </span>
               </li>
             ))}
