@@ -1,9 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { currencyForTimeZone, isFxCurrency, parseFxTable, yenToLocal, type FxCurrency, type FxTable } from "./fx";
+import {
+  currencyForTimeZone,
+  isFxCurrency,
+  parseCustomRates,
+  parseFxTable,
+  rateInUse,
+  yenToLocal,
+  type FxCurrency,
+  type FxCustomRates,
+  type FxTable,
+} from "./fx";
 
 const STORAGE_KEY = "opcg_currency";
+const CUSTOM_KEY = "opcg_fx_custom";
 const CHANGE_EVENT = "opcg-currency-change";
 /** Stored when the visitor turns conversion off, so the time-zone guess does not come back. */
 const OFF = "off";
@@ -39,11 +50,25 @@ function readChoice(): FxCurrency | null {
   }
 }
 
+function readCustom(): FxCustomRates {
+  try {
+    return parseCustomRates(JSON.parse(localStorage.getItem(CUSTOM_KEY) || "{}"));
+  } catch {
+    return {};
+  }
+}
+
 export type LocalCurrency = {
   /** Chosen currency; null = yen only. Always null on the server render. */
   code: FxCurrency | null;
   table: FxTable | null;
   setCode: (code: FxCurrency | null) => void;
+  /** The visitor's own rates (currency units per yen), by currency. */
+  custom: FxCustomRates;
+  /** Sets or, with null, clears the visitor's own rate for one currency. */
+  setCustomRate: (code: FxCurrency, rate: number | null) => void;
+  /** Rate applied to the chosen currency right now, or null. */
+  rate: number | null;
   /** "RM 8.28" for a yen amount, or "" when off or rates are missing. */
   local: (yen: number | null | undefined) => string;
 };
@@ -52,9 +77,13 @@ export type LocalCurrency = {
 export function useLocalCurrency(): LocalCurrency {
   const [code, setCodeState] = useState<FxCurrency | null>(null);
   const [table, setTable] = useState<FxTable | null>(null);
+  const [custom, setCustom] = useState<FxCustomRates>({});
 
   useEffect(() => {
-    const sync = () => setCodeState(readChoice());
+    const sync = () => {
+      setCodeState(readChoice());
+      setCustom(readCustom());
+    };
     sync();
     window.addEventListener(CHANGE_EVENT, sync);
     window.addEventListener("storage", sync);
@@ -85,7 +114,23 @@ export function useLocalCurrency(): LocalCurrency {
     window.dispatchEvent(new Event(CHANGE_EVENT));
   }, []);
 
-  const local = useCallback((yen: number | null | undefined) => yenToLocal(yen, code, table), [code, table]);
+  const setCustomRate = useCallback((target: FxCurrency, rate: number | null) => {
+    const next = { ...readCustom() };
+    if (rate) next[target] = rate;
+    else delete next[target];
+    try {
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+    setCustom(next);
+    window.dispatchEvent(new Event(CHANGE_EVENT));
+  }, []);
 
-  return { code, table, setCode, local };
+  const local = useCallback(
+    (yen: number | null | undefined) => yenToLocal(yen, code, table, custom),
+    [code, table, custom],
+  );
+
+  return { code, table, setCode, custom, setCustomRate, rate: rateInUse(code, table, custom), local };
 }
