@@ -15,6 +15,7 @@ import { cardWallImageFetchPriority, cardWallImageLoading } from "@/lib/cardImag
 import { cardIdSortKey, displayCardId } from "@/lib/cardId";
 import { cardMatchesCollectionQuery } from "@/lib/cardSearchMatch";
 import { useI18n } from "@/lib/i18n";
+import { useLocalizedHref } from "@/lib/langNav";
 import { formatYen, loadUnitPrices, sumPricedCopies, unitPriceOf } from "@/lib/priceCalc";
 import { consumeSkipScrollRestore, flushCurrentScroll, readPathScrollTarget, requestScrollRestore, scrollYForPersist } from "@/lib/scrollRestore";
 import type { CollectionResponse } from "@/lib/types";
@@ -49,6 +50,7 @@ function isCollectorSort(v: unknown): v is CollectorSort {
 
 export function CollectorPageClient() {
   const { t, openccRev } = useI18n();
+  const href = useLocalizedHref();
   const { token, isLoggedIn, ready } = useAuth();
   const [data, setData] = useState<CollectionResponse | null>(null);
   const [error, setError] = useState("");
@@ -411,7 +413,7 @@ export function CollectorPageClient() {
                   return (
                     <article key={id} className="collector-card" data-scroll-anchor={id}>
                       <Link
-                        href={`/cards/${encodeURIComponent(id)}?pickedVariant=${encodeURIComponent(id)}`}
+                        href={href(`/cards/${encodeURIComponent(id)}?pickedVariant=${encodeURIComponent(id)}`)}
                         className="collector-art"
                         aria-label={displayCardId(id)}
                         scroll={false}

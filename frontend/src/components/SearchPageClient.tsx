@@ -21,6 +21,7 @@ import type { FilterCard, FilterOptions, FilterState } from "@/lib/types";
 import { CardWall, CardWallSkeleton } from "./CardWall";
 import { EMPTY_FILTERS, FilterBar } from "./FilterBar";
 import { SearchBar } from "./SearchBar";
+import { SearchEmpty } from "./SearchEmpty";
 
 const PAGE_SIZE = 70;
 const STORAGE_KEY = "opcg_search_state_v1";
@@ -259,8 +260,7 @@ export function SearchPageClient({
       })
       .catch((e) => {
         if (cancelled) return;
-        // Ignore aborts from superseded searches.
-        if (e instanceof Error && /abort|408|超时/i.test(e.message)) return;
+        // Superseded searches are already covered by `cancelled` above.
         if (cached) return;
         setError(e instanceof Error ? e.message : String(e));
         setCards([]);
@@ -363,10 +363,12 @@ export function SearchPageClient({
 
       <div className="search-results" ref={resultsRef}>
         <p className="muted search-result-hint">
-          {!fetchedOnce
+          {!fetchedOnce || (loading && !total)
             ? t("filter.loading")
-            : t("filter.filter_result", { total, size: PAGE_SIZE })}
-          {fetchedOnce && loading ? " …" : ""}
+            : total
+              ? t("filter.filter_result", { total, size: PAGE_SIZE })
+              : ""}
+          {fetchedOnce && loading && total ? " …" : ""}
         </p>
 
         {error ? (
@@ -392,7 +394,19 @@ export function SearchPageClient({
           </div>
         ) : null}
 
-        {loading && !cards.length ? <CardWallSkeleton /> : <CardWall cards={cards} />}
+        {loading && !cards.length ? (
+          <CardWallSkeleton />
+        ) : cards.length ? (
+          <CardWall cards={cards} />
+        ) : fetchedOnce && !error ? (
+          <SearchEmpty
+            onClear={() => {
+              setQ("");
+              setDebouncedQ("");
+              setFilters(EMPTY_FILTERS);
+            }}
+          />
+        ) : null}
 
         {fetchedOnce && totalPages > 1 ? (
           <div className="pager">

@@ -17,6 +17,54 @@ export type SiteUpdate = {
  */
 export const SITE_UPDATES: SiteUpdate[] = [
   {
+    id: "releases-sets-2026-12-22",
+    date: "2026-12-22",
+    kind: "feature",
+    href: "/releases",
+    title: {
+      "zh-Hant": "新增發售日程，系列卡表資料更完整",
+      "zh-Hans": "新增发售日程，系列卡表资料更完整",
+      en: "Release dates added, fuller set lists",
+    },
+    body: {
+      "zh-Hant": "發售日程列出每一彈補充包和起始牌組的日版、英文版發售日。系列卡表頁加上發售日和稀有度張數。",
+      "zh-Hans": "发售日程列出每一弹补充包和起始牌组的日版、英文版发售日。系列卡表页加上发售日和稀有度张数。",
+      en: "See the Japanese and English release date of every booster and starter deck. Set pages now show release dates and card counts by rarity.",
+    },
+  },
+  {
+    id: "eb06-preview-2026-12-20",
+    date: "2026-12-20",
+    kind: "feature",
+    href: "/sets/EB06",
+    title: {
+      "zh-Hant": "EB-06 已公開的卡可以查了",
+      "zh-Hans": "EB-06 已公开的卡可以查了",
+      en: "Revealed EB-06 cards are searchable",
+    },
+    body: {
+      "zh-Hant": "官方公開的 EB-06 新卡已收錄。正式卡表還沒公布前，這些卡會標「未確認」。",
+      "zh-Hans": "官方公开的 EB-06 新卡已收录。正式卡表还没公布前，这些卡会标「未确认」。",
+      en: "Officially revealed EB-06 cards are in the database. They are marked unconfirmed until the official card list is out.",
+    },
+  },
+  {
+    id: "banlist-2026-12-17",
+    date: "2026-12-17",
+    kind: "feature",
+    href: "/banlist",
+    title: {
+      "zh-Hant": "新增禁卡表",
+      "zh-Hans": "新增禁卡表",
+      en: "Ban list page added",
+    },
+    body: {
+      "zh-Hant": "禁止卡、限制卡和禁止組合整理在同一頁。",
+      "zh-Hans": "禁止卡、限制卡和禁止组合整理在同一页。",
+      en: "Banned cards, restricted cards and banned pairs on one page.",
+    },
+  },
+  {
     id: "hans-card-pages-2026-12-10",
     date: "2026-12-10",
     kind: "feature",
@@ -150,11 +198,4 @@ export const SITE_UPDATES_LIMIT = 5;
 
 export function latestSiteUpdates(limit = SITE_UPDATES_LIMIT): SiteUpdate[] {
   return SITE_UPDATES.slice(0, limit);
-}
-
-export function formatUpdateDate(date: string, lang: Lang): string {
-  const [y, m, d] = date.split("-");
-  if (!y || !m || !d) return date;
-  if (lang === "en") return `${y}-${m}-${d}`;
-  return `${y}/${m}/${d}`;
 }

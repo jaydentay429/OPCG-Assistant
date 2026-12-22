@@ -6,7 +6,6 @@ import { formatDataDate } from "@/lib/dataFreshness";
 import {
   LEADER_INDEX_MIN_DECKS,
   fetchLeaders,
-  formatLeaderDate,
   leaderDisplayName,
   type LeaderList,
 } from "@/lib/leaders";
@@ -46,7 +45,7 @@ export default async function LeadersPage() {
   }
   const rows = (data?.items || []).filter((r) => r.decks >= LEADER_INDEX_MIN_DECKS);
   const small = (data?.items || []).length - rows.length;
-  const syncedOn = formatDataDate(data?.synced_at, lang);
+  const syncedOn = formatDataDate(data?.synced_at);
   const listLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -113,7 +112,7 @@ export default async function LeadersPage() {
                   </td>
                   <td>{r.decks}</td>
                   <td>{r.wins}</td>
-                  <td>{formatLeaderDate(r.last_date, lang)}</td>
+                  <td>{r.last_date}</td>
                 </tr>
               ))}
             </tbody>

@@ -23,6 +23,7 @@ import type {
 } from "./types";
 import { cardImageHash } from "./cardImageManifest";
 import { normalizeCardId } from "./cardId";
+import { translate, type Lang } from "./translate";
 
 export const API_BASE = (() => {
   const fromEnv =
@@ -51,6 +52,13 @@ export class ApiError extends Error {
     this.status = status;
     this.detail = detail;
   }
+}
+
+/** Browsers report a dropped connection as English "Failed to fetch"; visitors get a sentence in the page's language. */
+function connectionError(status: number, key: "error.timeout" | "error.network"): ApiError {
+  const htmlLang = typeof document === "undefined" ? "" : document.documentElement.lang;
+  const lang: Lang = htmlLang === "en" || htmlLang === "zh-Hans" ? htmlLang : "zh-Hant";
+  return new ApiError(status, translate(lang, key));
 }
 
 const DEFAULT_GET_TIMEOUT_MS = 15000;
@@ -118,8 +126,9 @@ export async function apiGet<T>(
     });
   } catch (e) {
     if (typeof e === "object" && e && "name" in e && (e as { name?: string }).name === "AbortError") {
-      throw new ApiError(408, `请求超时（>${Math.round(timeoutMs / 1000)}s），请重试`);
+      throw connectionError(408, "error.timeout");
     }
+    if (typeof window !== "undefined" && e instanceof TypeError) throw connectionError(0, "error.network");
     throw e;
   } finally {
     clearTimeout(timer);
@@ -154,8 +163,9 @@ export async function apiSend<T>(
     });
   } catch (e) {
     if (typeof e === "object" && e && "name" in e && (e as { name?: string }).name === "AbortError") {
-      throw new ApiError(408, `请求超时（>${Math.round(timeoutMs / 1000)}s），请重试`);
+      throw connectionError(408, "error.timeout");
     }
+    if (typeof window !== "undefined" && e instanceof TypeError) throw connectionError(0, "error.network");
     throw e;
   } finally {
     clearTimeout(timer);

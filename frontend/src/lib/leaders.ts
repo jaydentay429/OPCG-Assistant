@@ -86,16 +86,6 @@ export function leaderIsIndexable(row: { decks: number } | null | undefined): bo
   return !!row && row.decks >= LEADER_INDEX_MIN_DECKS;
 }
 
-/** "2026-11-20" → "20/11/2026" (zh-Hant), "2026/11/20" (zh-Hans), "11/20/2026" (en). */
-export function formatLeaderDate(iso: string, lang: string): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
-  if (!m) return iso || "";
-  const [, y, mo, d] = m;
-  if (lang === "en") return `${mo}/${d}/${y}`;
-  if (lang === "zh-Hans") return `${y}/${mo}/${d}`;
-  return `${d}/${mo}/${y}`;
-}
-
 /** Deck date "11/20/2026" (source M/D/YYYY) → ISO, or "" when unparsable. */
 export function topdeckDateIso(raw: string | null | undefined): string {
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(raw || "").trim());

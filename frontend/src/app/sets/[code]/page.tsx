@@ -301,7 +301,6 @@ export default async function SetPage({ params }: { params: Promise<{ code: stri
             `官方卡表尚未公開本系列。標示「未確認」的 ${v.unconfirmed} 張取自官方公開的卡圖（官方 X 或直播），中文為本站暫譯，效果以發售後的官方卡表為準；卡圖為發售前的暫用圖，官方卡表公開後會更新。`,
             `This set is not on the official card list yet. The ${v.unconfirmed} cards marked "Unconfirmed" come from official reveals (the official X account or stream); text and images are provisional, and the official card list after release is the final word.`,
           )}
-          {copy.lang === "en" ? null : " Not on the official card list yet; these cards may change."}
         </p>
       ) : null}
 

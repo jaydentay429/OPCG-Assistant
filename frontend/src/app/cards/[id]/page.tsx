@@ -121,22 +121,26 @@ function cardRetryPath(cardId: string, picked: string, pickedVariant: string): s
   return `/cards/${encodeURIComponent(cardId)}${query ? `?${query}` : ""}`;
 }
 
-function CardRetryState({ cardId, picked, pickedVariant, retryAfterSeconds }: {
+async function CardRetryState({ cardId, picked, pickedVariant, retryAfterSeconds }: {
   cardId: string;
   picked: string;
   pickedVariant: string;
   retryAfterSeconds: number;
 }) {
+  const { L, href } = await serverCopy();
   return (
     <div className="stack" role="status">
-      <h1 className="page-title">卡牌暫時無法載入</h1>
+      <h1 className="page-title">{L("卡牌暫時無法載入", "This card could not be loaded")}</h1>
       <p className="muted">
-        資料服務暫時沒有回應。請約 {retryAfterSeconds} 秒後再試，這個頁面會重新讀取卡牌。
+        {L(
+          `資料服務暫時沒有回應。請約 ${retryAfterSeconds} 秒後再試，這個頁面會重新讀取卡牌。`,
+          `The card service did not answer. Try again in about ${retryAfterSeconds} seconds.`,
+        )}
       </p>
       <p className="legal-links">
-        <a href={cardRetryPath(cardId, picked, pickedVariant)}>重試</a>
+        <a href={href(cardRetryPath(cardId, picked, pickedVariant))}>{L("重試", "Try again")}</a>
         {" · "}
-        <Link href="/search">前往卡牌搜索</Link>
+        <Link href={href("/search")}>{L("前往卡牌搜索", "Go to card search")}</Link>
       </p>
     </div>
   );

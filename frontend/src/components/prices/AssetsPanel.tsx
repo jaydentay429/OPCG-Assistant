@@ -13,7 +13,7 @@ type TopRow = { id: string; qty: number; unit: number; line: number };
 
 export function AssetsPanel() {
   const { t } = useI18n();
-  const { token, isLoggedIn, ready } = useAuth();
+  const { token, isLoggedIn, ready, requestLogin } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [collection, setCollection] = useState<CollectionResponse | null>(null);
@@ -137,8 +137,11 @@ export function AssetsPanel() {
 
   if (!isLoggedIn) {
     return (
-      <div className="deck-panel">
-        <p className="muted">{t("prices.assets_login")}</p>
+      <div className="deck-panel prices-login">
+        <p>{t("prices.assets_login")}</p>
+        <button type="button" onClick={() => requestLogin()}>
+          {t("auth.login")}
+        </button>
       </div>
     );
   }

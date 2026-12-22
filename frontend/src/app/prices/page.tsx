@@ -21,10 +21,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PricesPage() {
-  const { lang, L } = await serverCopy();
+  const { L } = await serverCopy();
   let updatedOn = "";
   try {
-    updatedOn = formatDataDate((await fetchPricesMeta()).updated_at, lang);
+    updatedOn = formatDataDate((await fetchPricesMeta()).updated_at);
   } catch {
     updatedOn = "";
   }
