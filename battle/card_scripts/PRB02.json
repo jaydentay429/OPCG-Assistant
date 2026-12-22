@@ -127,7 +127,6 @@
     {
      "timing": "on_opponent_attack",
      "once": true,
-     "optional": true,
      "ops": [
       {
        "op": "active_don",

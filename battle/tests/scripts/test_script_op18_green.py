@@ -97,7 +97,8 @@ def test_op18_027_zoro_sogeking_on_play():
                player(1, "VL:5000", characters=[ch("t", "V:6:6000"), ch("u", "V:7:7000")]))
     play(st, 0, "OP18-027")
     assert st.player(0).don_active == 2
-    # Only the cost 6 Character can be picked, so it resolves on its own.
+    assert st.pending_choice.options == ["t"]  # only the cost 6 Character can be picked
+    choose(st, 0, "t")
     assert st.player(1).deny_rest_until_opp_end_iids == ["t"]
 
 
@@ -154,7 +155,8 @@ def test_op18_033_banban_stands_a_character():
     st = match(player(0, "OP18-022", characters=[ch("b", "OP18-033"), ch("r", "V:3:4000", rested=True)]), player(1, "OP01-001"))
     assert "blocker" in keywords(st, 0, "b")
     act(st, 0, {"type": "end_turn"})
-    choose(st, 0, "b")  # trash this Character as the cost; the only rested Character stands up
+    choose(st, 0, "b")  # trash this Character as the cost
+    choose(st, 0, "r")
     assert "OP18-033" in st.player(0).trash
     assert next(c for c in st.player(0).characters if c.iid == "r").rested is False
 

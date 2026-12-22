@@ -167,7 +167,7 @@ def draw_then_trash(n=2):
 
 
 CARDS["OP16-041"] = {"abilities": both_turns(
-    once=True, require_don_attached_gte=1, on_own_trait_leave_or_ko=IMPEL, on_any_leave=True, ops=[play_prisoner_from_hand()]),
+    once=True, optional=True, require_don_attached_gte=1, on_own_trait_leave_or_ko=IMPEL, on_any_leave=True, ops=[play_prisoner_from_hand()]),
     "notes": "Fires on any way an own {Impel Down} Character leaves the field (K.O., bounce, bottom, trash)."}
 CARDS["OP16-042"] = {"max_copies": 50}
 CARDS["OP16-043"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_ko", "optional": True, "ops": [
@@ -254,8 +254,8 @@ CARDS["OP16-065"] = {"abilities": [
     {"timing": "activate_main", "once": True, "optional": True, "require_leader_trait": NAVY, "ops": [
         rest_don_cost(1), gain_don(2)]},
 ]}
-CARDS["OP16-066"] = {"abilities": [{"timing": "on_play", "ops": [
-    dict(gain_don(2, rested=True), require_leader_trait=NAVY), *draw_trash(2, 2)]}]}
+CARDS["OP16-066"] = {"abilities": [{"timing": "on_play", "require_leader_trait": NAVY, "ops": [
+    gain_don(2, rested=True), *draw_trash(2, 2)]}]}
 CARDS["OP16-067"] = {"abilities": [{"timing": "on_play", "ops": [
     search(5, NAVY), {"op": "trash_hand", "count": 1, "optional": False, "owner": "self"}]}]}
 CARDS["OP16-068"] = {"abilities": [
@@ -439,12 +439,11 @@ CARDS["OP16-115"] = {"abilities": [
                                    "include_leader": True, "include_characters": True, "duration": "turn"}]},
 ]}
 CARDS["OP16-116"] = {"abilities": [
-    {"timing": "on_play", "ops": [
-        {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "name_contains": "Marshall.D.Teach", "from_zone": "hand",
-         "require_don_field_gte": 10},
+    {"timing": "on_play", "require_don_field_gte": 10, "ops": [
+        {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "name_contains": "Marshall.D.Teach", "from_zone": "hand"},
         {"op": "life_to_hand", "count": 1, "owner": "opponent", "hand_owner": "life_owner", "position": "top", "optional": True}]},
     {"timing": "trigger", "ops": draw_trash(2, 1)},
-], "notes": "The 「Then」 Life part does not depend on the 10 DON!! condition."}
+], "notes": "The 10 DON!! condition covers both parts."}
 CARDS["OP16-117"] = {"abilities": [
     {"timing": "on_play", "optional": True, "ops": [
         dict(trash_hand_cost(), require_trigger=True),

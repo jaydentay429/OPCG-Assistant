@@ -220,11 +220,15 @@ def test_op10_058_rebecca():
     chars = {c.card_id: c for c in st.player(0).characters}
     assert big in chars and small in chars and chars[small].rested and not chars[big].rested
     assert len(st.player(0).hand) == 1  # drew 1 (cost 8 Character on field)
-    st = match(player(0, LEADER, don_active=7, don_given=7, hand=[big]), player(1, OPP))
+    st = match(player(0, LEADER, don_active=7, don_given=7, hand=[big]), player(1, OPP, characters=[ch("x", "V:8:9000")]))
     play(st, 0, "OP10-058")
     _drain(st)
     chars = {c.card_id: c for c in st.player(0).characters}
-    assert not chars[big].rested and st.player(0).hand == []
+    assert not chars[big].rested
+    st = match(player(0, LEADER, don_active=7, don_given=7, hand=[big]), player(1, OPP))
+    play(st, 0, "OP10-058")
+    _drain(st)
+    assert st.player(0).hand == [big]  # no cost 8 Character: nothing happens
 
 
 def test_op10_059_follow_me():

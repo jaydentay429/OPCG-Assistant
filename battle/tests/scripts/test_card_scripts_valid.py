@@ -61,6 +61,28 @@ def test_reviewed_script_has_a_runtime_test(cid):
     )
 
 
+def _dropped(raw, kept, path):
+    """Paths of script values that the schema loses, at any depth (options of a choice included)."""
+    if isinstance(raw, dict):
+        for key, value in raw.items():
+            if isinstance(kept, dict) and key in kept:
+                yield from _dropped(value, kept[key], f"{path}.{key}")
+            elif value not in (False, None, 0, "", []):
+                yield f"{path}.{key}"
+    elif isinstance(raw, list):
+        if not isinstance(kept, list) or len(raw) != len(kept):
+            yield path
+        else:
+            for i, (a, b) in enumerate(zip(raw, kept)):
+                yield from _dropped(a, b, f"{path}[{i}]")
+
+
+@pytest.mark.parametrize("cid", sorted(SCRIPTS))
+def test_schema_keeps_nested_values(cid):
+    lost = [p for ab in SCRIPTS[cid].get("abilities") or [] for p in _dropped(ab, normalize_ability(ab), ab["timing"])]
+    assert not [p for p in lost if not p.endswith("require_own_name_all")], (cid, lost)
+
+
 _TAG_TIMINGS = {
     "[On Play]": "on_play",
     "[Main]": "on_play",  # an Event's [Main] runs as on_play

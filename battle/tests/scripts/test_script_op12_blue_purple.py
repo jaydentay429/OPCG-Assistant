@@ -248,6 +248,10 @@ def test_op12_059_event():
     st = match(player(0, LEADER, don_active=1, don_given=1, hand=["OP12-059"], trash=[EV] * 3), player(1, OPP), turn_seat=1)
     _counter(st, "OP12-059")
     _drain(st)
+    assert power(st, 0, "leader") == 9000  # Q&A: this card is the 4th Event
+    st = match(player(0, LEADER, don_active=1, don_given=1, hand=["OP12-059"], trash=[EV] * 2), player(1, OPP), turn_seat=1)
+    _counter(st, "OP12-059")
+    _drain(st)
     assert power(st, 0, "leader") == 5000
 
 

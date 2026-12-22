@@ -93,10 +93,14 @@ class PlayerState:
     is_ai: bool
     leader_card_id: str
     leader_rested: bool = False
+    # Cards of this player put on the bottom of the deck by the effect being resolved (op owner_orders_bottom).
+    bottomed_run: int = 0
     leader_don: int = 0
     leader_power_mod: int = 0
     # Leader power lasting until a seat's End Phase. Entries: {amount: int, expire_seat: int}
     leader_power_until_end: list[dict[str, Any]] = field(default_factory=list)
+    # Effects that set the Leader's base power: [{amount, expire_seat | None (this turn)}]; the highest applies.
+    leader_base_sets: list[dict[str, Any]] = field(default_factory=list)
     life: list[str] = field(default_factory=list)
     deck: list[str] = field(default_factory=list)
     hand: list[str] = field(default_factory=list)
@@ -253,6 +257,8 @@ class PendingEffect:
     once: bool = False
     # A second 【每回合1次】 on the same card keeps its own flag (OP13-002).
     once_tag: str = ""
+    # Scripts mode: the ability this came from; its conditions are read again when a waiting effect's turn comes.
+    cond: dict[str, Any] | None = None
 
 
 @dataclass
@@ -358,6 +364,8 @@ class PendingReplace:
     remaining_ops: list[dict[str, Any]] = field(default_factory=list)
     by_opponent: bool = True
     by_ko: bool = True
+    # Scripts mode: every Character of ``MatchState.leave_group`` this replacement keeps on the field.
+    covers: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -402,6 +410,29 @@ class MatchState:
     # Play-from-zone watchers deferred until On Play interactive settles.
     # Shape: {"seat": int, "played_iid": str, "played_card_id": str, "from_zone": str}
     deferred_play_watchers: dict[str, Any] | None = None
+    # Triggered effects waiting to activate (rules 8-6): they run after the effect that is
+    # resolving now has finished. Entries: see ``battle/trigger_queue.py``.
+    trigger_queue: list[dict[str, Any]] = field(default_factory=list)
+    # Triggers met during one effect / one game event share a batch number.
+    trigger_batch: int = 0
+    # How many effects are resolving right now (nested apply_ops calls). 0 between effects.
+    resolving_depth: int = 0
+    # > 0 while the engine collects triggers of one event or deals an attack's damage (8-6-2).
+    trigger_hold: int = 0
+    # > 0 inside ``apply_action``: the action itself decides when waiting triggers run.
+    in_action: int = 0
+    # Characters leaving the field together, waiting for replacement answers. See ``battle/leave_group.py``.
+    leave_group: dict[str, Any] | None = None
+    # Damage being dealt to a Leader. See ``battle/damage_flow.py``.
+    damage_flow: dict[str, Any] | None = None
+    # Rest of effects interrupted by an effect inside them (an Event they activated): [{seat, ops, depth}], newest last.
+    effect_stack: list[dict[str, Any]] = field(default_factory=list)
+    # Steps of the turn start still to run: "turn_start" | "rest_don" | "main_start".
+    turn_start_steps: list[str] = field(default_factory=list)
+    # Damage step over, the end of the battle is still to come: {"battled": ..., "step": "effects" | "close"}.
+    battle_finish: dict[str, Any] | None = None
+    # Seats whose 「start of the game」 effects still have to run before the opening hands; None = nothing to do.
+    setup_seats: list[int] | None = None
     # Whose mulligan decision is pending (first player, then second)
     mulligan_seat: int | None = None
     # End phase pipeline (6-6): your_end → opp_end → cleanup

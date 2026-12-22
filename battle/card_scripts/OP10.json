@@ -1119,6 +1119,7 @@
     {
      "timing": "opponent_turn",
      "once": true,
+     "optional": true,
      "on_own_trait_leave_or_ko": "Dressrosa",
      "require_hand_lte": 5,
      "ops": [
@@ -1130,7 +1131,7 @@
      "status": "verified"
     }
    ],
-   "notes": "The +1 uses printed cost 2 or more (simplified; Q&A cost-order cases with reductions are not modelled)."
+   "notes": "Q&A: a one-time cost change, and a continuous one of the turn player, count before the 「cost of 2 or more」 check."
   },
   "OP10-043": {
    "fingerprint": "ce548f6d7a1c711d",
@@ -1526,11 +1527,11 @@
    "abilities": [
     {
      "timing": "on_play",
+     "require_field_char_cost_gte": 8,
      "ops": [
       {
        "op": "draw",
-       "count": 1,
-       "require_field_char_cost_gte": 8
+       "count": 1
       },
       {
        "op": "play_from_hand",

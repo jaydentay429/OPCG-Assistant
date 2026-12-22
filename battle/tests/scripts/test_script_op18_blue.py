@@ -184,7 +184,7 @@ def test_op18_050_mr3_blocker_and_deny_attack():
                player(1, "OP01-001", characters=[ch("big", "V:7:8000"), ch("huge", "V:8:9000")]))
     play(st, 0, "OP18-050")
     assert "blocker" in keywords(st, 0, iid_of(st, 0, "OP18-050"))
-    # Only one legal target ("up to 1"): the engine takes it without asking.
+    choose(st, 0, "big")  # 「up to 1」: asked even with one legal target
     assert st.player(1).deny_attack_until_opp_end_iids == ["big"]
     act(st, 0, {"type": "end_turn"})
     assert not can_attack(st, 1, "big") and can_attack(st, 1, "huge")

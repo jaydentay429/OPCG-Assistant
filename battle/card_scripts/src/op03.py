@@ -137,7 +137,7 @@ CARDS["OP03-022"] = {"abilities": [{"timing": "when_attacking", "require_don_att
 CARDS["OP03-040"] = {"abilities": [
     {"timing": "your_turn", "ops": [{"op": "rule_deckout_win"}]},
     dealt_damage(1),
-], "notes": "Q&A: the damage effect resolves before the Life card's [Trigger]."}
+], "notes": "Q&A: the damage effect resolves after the Life card's [Trigger]."}
 CARDS["OP03-058"] = {"abilities": [
     *leader_cannot_attack(),
     {"timing": "activate_main", "optional": True, "ops": [don_minus(1), rest_leader_cost(), play_hand(trait_contains=GLC, cost_lte=5)]},
@@ -264,7 +264,7 @@ CARDS["OP03-042"] = {"abilities": [{"timing": "on_play", "ops": [
 CARDS["OP03-043"] = {"abilities": [{"timing": "your_turn", "trigger_on": "you_dealt_damage", "optional": True, "ops": [
     mill(3), {"op": "trash", "target_kind": "self", "optional": False}]}],
     "notes": "Q&A: any of your attacks that deals damage (once per attack, also with [Double Attack]); not Life moved by effects. "
-             "Resolves before the Life card's [Trigger]."}
+             "Resolves after the Life card's [Trigger]."}
 CARDS["OP03-044"] = {"abilities": [{"timing": "on_play", "ops": [draw(2), trash_own_hand(2)]}]}
 CARDS["OP03-045"] = {"keywords": ["blocker"], "abilities": [
     {"timing": "opponent_turn", "require_deck_lte": 20, "ops": [{"op": "buff_self", "amount": 3000}]}]}
@@ -359,8 +359,8 @@ CARDS["OP03-090"] = {"abilities": [
     {"timing": "on_ko", "ops": [{"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "from_zone": "trash",
                                  "trait_contains": CP, "cost_lte": 4, "as_rested": True}]},
 ], "notes": "Q&A: may play a Character K.O.'d at the same time."}
-CARDS["OP03-091"] = {"abilities": [{"timing": "on_play", "ops": [cost_down(10, require_no_effect=True)]}],
-                     "notes": "Setting the cost to 0 is modelled as −10 cost this turn."}
+CARDS["OP03-091"] = {"abilities": [{"timing": "on_play", "ops": [cost_down(0, require_no_effect=True, set_to_zero=True)]}],
+                     "notes": "Q&A: it stays 0 when a cost aura of another card ends later in the turn."}
 CARDS["OP03-092"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [cp_to_bottom_cost(), kw_self("rush", "turn")]}]}
 CARDS["OP03-093"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [trash_hand_cost(), ko_opp(cost_lte=1, require_leader_trait=CP)]}]}
 CARDS["OP03-094"] = {"abilities": [
@@ -405,7 +405,7 @@ CARDS["OP03-108"] = {"abilities": [
     {"timing": "your_turn", "require_don_attached_gte": 1, "require_life_less_than_opponent": True, "ops": [
         kw_self("double_attack"), {"op": "buff_self", "amount": 1000}]},
     trash_cost_trigger(),
-], "notes": "Q&A: losing [Double Attack] after the first damage stops the second."}
+], "notes": "Q&A: the second damage is still dealt when the Life totals become equal after the first."}
 CARDS["OP03-109"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [trash_life_cost(), deck_to_life()]}]}
 CARDS["OP03-110"] = {"abilities": [
     {"timing": "when_attacking", "optional": True, "ops": [life_to_hand_cost(), {"op": "buff_self", "amount": 2000, "duration": "battle"}]},

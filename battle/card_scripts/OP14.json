@@ -518,6 +518,7 @@
        "op": "cannot_play_from_hand",
        "card_type": "character",
        "duration": "turn",
+       "also_effects": true,
        "require_field_char_cost_gte": 5
       }
      ],
@@ -605,7 +606,8 @@
       {
        "op": "cannot_play_from_hand",
        "card_type": "character",
-       "duration": "turn"
+       "duration": "turn",
+       "also_effects": true
       }
      ],
      "status": "verified"
@@ -910,7 +912,7 @@
      "status": "verified"
     }
    ],
-   "notes": "「rest 1 of your Characters」: any of your Characters, the victim included is not excluded by the text; engine rests another one."
+   "notes": "「rest 1 of your Characters」: any of your Characters, also the one about to be K.O.'d (Q1129)."
   },
   "OP14-035": {
    "fingerprint": "3bfe359ae77d58fd",

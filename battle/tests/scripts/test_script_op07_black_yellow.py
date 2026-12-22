@@ -350,7 +350,7 @@ def test_op07_109_luffy():
     st = match(player(0, LEADER, life=["V:1:1000"] * 3, characters=[ch("l", "OP07-109")]), player(1, OPP, characters=[ch("x", "V:4:4000")]))
     assert _activate(st, "l")
     _drain(st)
-    assert "x" in _ids(st, 1) and len(st.player(0).hand) == 1
+    assert "x" in _ids(st, 1) and st.player(0).hand == []
 
 
 def test_op07_110_york():

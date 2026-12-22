@@ -111,6 +111,7 @@ ALLOWED_OPS = frozenset(
         "negate_on_play",
         "opponent_hand_to_bottom",
         "trash_to_bottom",
+        "owner_orders_bottom",
         "cannot_attack",
         "cannot_active_don_by_character",
         "cannot_draw_by_effect",
@@ -278,6 +279,7 @@ _ABILITY_GATE_INTS = (
     ("require_own_char_cost_count_lte", 0, 10),
     ("require_own_trigger_chars_gte", 0, 10),
     ("require_opp_chars_count_gte", 0, 10),
+    ("require_opp_chars_base_cost_gte", 0, 20),
     ("require_chars_cost_sum_gte", 0, 50),
     ("require_chars_deficit_gte", 0, 10),
     ("require_rested_cards_gte", 0, 20),
@@ -357,6 +359,8 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["require_all_chars_trait"] = str(raw.get("require_all_chars_trait"))[:40]
     if raw.get("require_chars_trait"):
         out["require_chars_trait"] = str(raw.get("require_chars_trait"))[:40]
+    if raw.get("require_chars_trait_and"):
+        out["require_chars_trait_and"] = str(raw.get("require_chars_trait_and"))[:80]
     if raw.get("require_leader_name_includes"):
         out["require_leader_name_includes"] = str(raw.get("require_leader_name_includes"))[:40]
     if raw.get("require_only_own_chars_trait"):
@@ -1076,6 +1080,9 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         op["on_opp_ko"] = True
     if kind == "gain_don" and raw.get("require_leader_trait"):
         op["require_leader_trait"] = str(raw.get("require_leader_trait"))[:80]
+    if kind == "buff_self" and raw.get("stays_after_battle"):
+        # 「When this Character battles …, +3000 during this turn」(ST05-010).
+        op["stays_after_battle"] = True
     if kind == "buff_self" and raw.get("per_last_trashed"):
         # 「+1000 during this battle for every card trashed」(P-051).
         op["per_last_trashed"] = True
@@ -1411,6 +1418,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["as_cost"] = True
         if raw.get("exclude_self"):
             op["exclude_self"] = True
+        if kind == "ko" and raw.get("attr_contains"):
+            op["attr_contains"] = str(raw.get("attr_contains"))[:40]
         if kind == "ko" and raw.get("require_blocker"):
             # 「K.O. 1 of your opponent's [Blocker] Characters」(ST01-016).
             op["require_blocker"] = True
@@ -1743,6 +1752,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         op["optional"] = bool(raw.get("optional", True))
         if raw.get("as_cost"):
             op["as_cost"] = True
+        if raw.get("base_cost_lte") is not None:
+            op["base_cost_lte"] = max(0, min(10, int(raw["base_cost_lte"])))
         if raw.get("cost_lte") is not None:
             try:
                 op["cost_lte"] = max(0, min(10, int(raw.get("cost_lte"))))
@@ -2030,6 +2041,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if raw.get("attacker_lacks_attribute"):
             # 「cannot be K.O.'d in battle by Characters without the <Special> attribute」(P-025).
             op["attacker_lacks_attribute"] = str(raw.get("attacker_lacks_attribute"))[:40]
+        if raw.get("source_leader_or_character"):
+            op["source_leader_or_character"] = True
         if raw.get("source_char_lacks_attribute"):
             op["source_char_lacks_attribute"] = str(raw.get("source_char_lacks_attribute"))[:40]
         if raw.get("opp_effect_base_power_lte") is not None:
@@ -2164,6 +2177,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["when_buffed_card_attacks"] = True
         if raw.get("when_leader_attacks"):
             op["when_leader_attacks"] = True
+        if raw.get("fixed_targets"):
+            op["fixed_targets"] = True
         if raw.get("optional") is not None:
             op["optional"] = bool(raw.get("optional"))
         if raw.get("count") is not None:
@@ -2399,6 +2414,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             "to_life",
             "rest_don",
             "return_self_to_hand",
+            "return_self_to_bottom",
             "return_other_to_bottom",
             "return_own_to_bottom",
             "self_power_minus",
@@ -2624,6 +2640,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["summary"] = str(raw.get("summary"))[:160]
     if kind == "trash_deck_top":
         op["count"] = max(1, min(10, int(raw.get("count") or 1)))
+        if str(raw.get("owner") or "") == "opponent":
+            op["owner"] = "opponent"
         op["optional"] = bool(raw.get("optional", False))
         if raw.get("equal_trashed"):
             op["equal_trashed"] = True
@@ -2643,6 +2661,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
         if raw.get("target_iid"):
             op["target_iid"] = str(raw.get("target_iid"))[:40]
         op["optional"] = bool(raw.get("optional", True))
+        if raw.get("set_to_zero"):
+            op["set_to_zero"] = True
         if raw.get("all"):
             op["all"] = True
         if raw.get("require_no_effect"):
@@ -2895,6 +2915,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                     pass
         if raw.get("summary"):
             op["summary"] = str(raw.get("summary"))[:160]
+    if kind == "owner_orders_bottom" and raw.get("start"):
+        op["start"] = True
     if kind == "trash_to_bottom":
         op["count"] = max(1, min(20, int(raw.get("count") or 1)))
         op["optional"] = bool(raw.get("optional", False))
@@ -3638,6 +3660,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
                 op[key] = max(lo, min(hi, int(raw.get(key) or 0)))
             except (TypeError, ValueError):
                 pass
+    if raw.get("require_chars_color") and "require_chars_color" not in op:
+        op["require_chars_color"] = str(raw.get("require_chars_color")).strip().lower()[:20]
     if raw.get("require_own_stage_cost_gte") is not None and "require_own_stage_cost_gte" not in op:
         try:
             op["require_own_stage_cost_gte"] = max(0, min(10, int(raw.get("require_own_stage_cost_gte") or 0)))

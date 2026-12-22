@@ -138,6 +138,7 @@
    "abilities": [
     {
      "timing": "on_play",
+     "require_your_turn": true,
      "ops": [
       {
        "op": "search_deck",
@@ -156,6 +157,7 @@
     },
     {
      "timing": "when_attacking",
+     "require_your_turn": true,
      "ops": [
       {
        "op": "search_deck",
@@ -3202,7 +3204,8 @@
        "optional": true,
        "card_type": "stage",
        "from_zone": "hand",
-       "name_contains": "Upper Yard"
+       "name_contains": "Upper Yard",
+       "require_leader_trait": "Shandian Warrior"
       }
      ],
      "status": "verified"
@@ -3224,7 +3227,7 @@
      "status": "verified"
     }
    ],
-   "notes": "No Q&A: the Leader condition is read as covering only the +3000."
+   "notes": "The Leader condition covers both parts."
   },
   "OP08-116": {
    "fingerprint": "42c76be2a1219c84",

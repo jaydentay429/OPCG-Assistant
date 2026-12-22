@@ -204,14 +204,14 @@ def test_catalog_has_no_missing_and_tracks_timings():
         assert get_rule(rid).status in {"implemented", "partial"}
 
 
-def test_simultaneous_deck_out_lower_seat_loses_first():
+def test_simultaneous_deck_out_is_a_draw():
     state = _state_two_players()
     state.players[0].deck = []
     state.players[1].deck = []
     rule_process(state)
     assert state.status == "finished"
-    # Lower seat processed first → seat 0 loses → seat 1 wins
-    assert state.winner_seat == 1
+    # Rules 1-2-2: both meet a defeat condition at once, so nobody wins.
+    assert state.winner_seat is None
 
 
 def test_power_override_survives_eot_clears_on_own_turn():

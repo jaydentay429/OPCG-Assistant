@@ -167,7 +167,7 @@ def test_op17_103_katakuri_life_and_debuff():
     st = match(player(0, LEADER, don_active=6, don_given=6), player(1, OPP, characters=[ch("a", "V:5:6000")]))
     play(st, 0, "OP17-103")
     _drain(st)
-    assert len(st.player(0).life) == 4 and power(st, 1, "a") == 3000
+    assert len(st.player(0).life) == 4 and power(st, 1, "a") == 6000
 
 
 def test_op17_104_cracker_rest_two_for_life():

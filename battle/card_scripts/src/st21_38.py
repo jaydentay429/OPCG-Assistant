@@ -396,8 +396,12 @@ CARDS["ST31-005"] = {"abilities": [
 ]}
 
 # ================================================================ ST-32 green (Slash)
-CARDS["ST32-001"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [rest_don_cost(1), draw(2), trash_own_hand(1)]}],
-                     "notes": "Simplified: the cost is resting 1 DON!!; the 'rest your Slash Leader' option is not offered yet."}
+CARDS["ST32-001"] = {"abilities": [{"timing": "on_play", "ops": [
+    {"op": "choose_one", "as_cost": True, "optional": True, "options": [
+        {"id": "leader", "label": "Rest your Leader", "require_leader_active": True, "require_leader_attribute": "Slash",
+         "ops": [{"op": "rest_character", "target_kind": "leader", "target_iid": "leader", "as_cost": True}]},
+        {"id": "don", "label": "Rest 1 of your DON!! cards", "require_don_active_gte": 1, "ops": [rest_don_cost(1)]}]},
+    draw(2), trash_own_hand(1)]}]}
 CARDS["ST32-002"] = {"abilities": [{"timing": "on_play", "ops": [
     draw(1), {"op": "deny_rest", "count": 1, "optional": True, "target_kind": "opponent_character", "base_cost_lte": 6,
               "duration": "until_opp_turn_end"}]}]}
@@ -432,8 +436,8 @@ CARDS["ST34-001"] = {"abilities": [
     {"timing": "on_don_returned", "once": True, "require_your_turn": True, "require_leader_trait": BMP, "ops": [gain_don(2, rested=True)]},
     {"timing": "on_ko", "ops": [play_hand(power_lte=8000)]},
 ]}
-CARDS["ST34-002"] = {"abilities": [{"timing": "on_play", "ops": [
-    dict(gain_don(1, rested=True), require_leader_trait=BMP), ko_opp(cost_lte=2)]}]}
+CARDS["ST34-002"] = {"abilities": [{"timing": "on_play", "require_leader_trait": BMP, "ops": [
+    gain_don(1, rested=True), ko_opp(cost_lte=2)]}]}
 CARDS["ST34-003"] = {"abilities": [{"timing": "on_play", "ops": [search(3, BMP)]}]}
 CARDS["ST34-004"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
     don_minus(4), trash_hand_cost(), add_life(1),
@@ -469,7 +473,7 @@ CARDS["ST36-004"] = {"abilities": [{"timing": "on_play", "optional": True, "ops"
 CARDS["ST36-005"] = {"abilities": [
     {"timing": "on_opponent_attack", "once": True, "optional": True, "ops": [
         {"op": "flip_life", "face": "down", "position": "top_or_bottom", "as_cost": True, "optional": True},
-        {"op": "redirect_attack", "name_contains": 'Eustass"Captain"Kid', "base_power_gte": 5000, "optional": False}]},
+        {"op": "redirect_attack", "name_contains": 'Eustass"Captain"Kid', "base_power_gte": 5000, "include_leader": True, "optional": False}]},
     {"timing": "activate_main", "once": True, "optional": True, "ops": [
         {"op": "flip_life", "face": "up", "position": "top_or_bottom", "as_cost": True, "optional": True},
         give_rested(1, tk="leader")]},
@@ -520,3 +524,66 @@ CARDS["ST37-001"] = {"deck_only_trait": "Alabasta", "abilities": [{"timing": "wh
     {"op": "draw", "count": 2},
     {"op": "trash_hand", "count": 1, "owner": "self", "optional": False, "until_hand_size": 7, "at_end_of_turn": True}]}],
     "notes": "Each attack queues its own end-of-turn trash down to 7; the later ones do nothing."}
+
+# ================================================================ ST-37 / ST-38 remaining cards (2026-12-22)
+ALABASTA = "Alabasta"
+CARDS["ST37-002"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_ko", "ops": [ko_opp(power_lte=2000)]}]}
+CARDS["ST37-003"] = {"abilities": [{"timing": "on_play", "require_leader_trait": ALABASTA, "ops": [ko_opp(base_power_lte=4000)]}]}
+CARDS["ST37-005"] = {"abilities": [{"timing": "activate_main", "optional": True, "require_leader_trait": ALABASTA, "ops": [
+    trash_self_cost(), debuff_opp(2000)]}]}
+CARDS["ST37-008"] = {"abilities": don_x_buff(1, 1000)}
+CARDS["ST37-009"] = {"abilities": both_turns(ops=[
+    {"op": "replace_leave", "trigger": "opp_effect", "optional": True, "target": "own_filtered", "trait_contains": ALABASTA,
+     "cost": "return_self_to_bottom"}]),
+    "notes": "Q&A: also for this Character itself; one replacement covers every Character leaving together."}
+CARDS["ST37-010"] = {"abilities": [
+    {"timing": "on_play", "ops": [draw(1), trash_own_hand(1)]},
+    {"timing": "on_ko", "ops": [trash_own_hand(1, owner="opponent")]}]}
+CARDS["ST37-012"] = {"keywords": ["rush"], "abilities": [
+    {"timing": "on_opponent_attack", "once": True, "optional": True, "require_leader_trait": ALABASTA, "ops": [
+        trash_hand_cost(), {"op": "redirect_attack", "target_kind": "self", "optional": False}]}]}
+CARDS["ST37-013"] = {"abilities": [
+    {"timing": "on_ko", "ops": [play_hand(cost_lte=5)]},
+    {"timing": "activate_main", "once": True, "optional": True, "ops": [
+        trash_hand_cost(), give_rested(1), trash_own_hand(1, owner="opponent", require_opp_hand_gte=5)]}]}
+CARDS["ST37-014"] = {"abilities": both_turns(require_only_own_chars_trait=ALABASTA, ops=[kw_self("blocker")])}
+CARDS["ST37-016"] = {"abilities": [
+    {"timing": "on_play", "require_leader_trait": ALABASTA, "ops": [ko_opp(base_power_lte=3000)]},
+    {"timing": "counter_event", "ops": [leader_buff(3000, duration="battle")]}]}
+CARDS["ST37-017"] = {"abilities": [
+    {"timing": "on_play", "require_only_own_chars_trait": ALABASTA, "ops": [
+        {"op": "trash", "optional": True, "target_kind": "opponent_character", "base_power_lte": 10000}]},
+    {"timing": "trigger", "ops": [debuff_opp(3000, tk="opponent_leader_or_character")]}],
+    "notes": "Q&A: does nothing with no Characters."}
+
+CARDS["ST38-003"] = {"abilities": [
+    {"timing": "on_play", "ops": [trash_own_hand(1, owner="opponent")]},
+    {"timing": "on_ko", "ops": [play_hand(trait_contains=BW, cost_lte=5, exclude_name="Ms. All Sunday"), debuff_opp(2000)]}],
+    "notes": "Q&A: the power reduction does not need a Character to be played."}
+_ST38_005 = {"ops": [{"op": "look_deck", "count": 3, "position": "top_or_bottom"}, draw(1), trash_own_hand(1)]}
+CARDS["ST38-005"] = {"keywords": ["blocker"], "abilities": [dict(_ST38_005, timing="on_play"), dict(_ST38_005, timing="on_ko")],
+                     "notes": "Q&A: the looked-at cards all go to the top or all to the bottom."}
+CARDS["ST38-006"] = {"abilities": [{"timing": "on_ko", "require_leader_trait": BW, "ops": [draw(2)]}]}
+CARDS["ST38-007"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_ko", "require_hand_lte": 4, "ops": [draw(1)]}]}
+CARDS["ST38-009"] = {"abilities": both_turns(require_trash_gte=10, ops=[kw_self("rush")])}
+CARDS["ST38-010"] = {"abilities": [{"timing": "on_ko", "ops": [play_hand(trait_contains=BW, cost_lte=5)]}]}
+CARDS["ST38-011"] = {"abilities": [
+    {"timing": "on_play", "ops": [draw(1), trash_own_hand(1)]},
+    {"timing": "on_ko", "ops": [ko_opp(cost_lte=2)]}]}
+CARDS["ST38-012"] = {"abilities": [{"timing": "activate_main", "once": True, "optional": True, "ops": [
+    {"op": "trash_to_bottom", "count": 2, "as_cost": True, "optional": True, "trait_contains": BW},
+    {"op": "buff_self", "amount": 2000, "duration": "until_opp_turn_end"}]}]}
+CARDS["ST38-013"] = {"abilities": [
+    {"timing": "on_play", "require_leader_trait": BW, "require_opp_chars_count_gte": 2, "require_opp_chars_base_cost_gte": 4,
+     "ops": [ko_opp(cost_lte=5)]},
+    {"timing": "on_ko", "require_opp_hand_gte": 6, "ops": [trash_own_hand(2, owner="opponent")]}]}
+CARDS["ST38-016"] = {"abilities": [
+    {"timing": "on_play", "optional": True, "ops": [
+        rest_don_cost(1), {"op": "add_from_trash", "count": 1, "optional": True, "card_type": "any", "trait_contains": BW}]},
+    {"timing": "counter_event", "require_trash_gte": 10, "ops": [buff_battle(4000)]}],
+    "notes": "Q&A: this card itself counts towards the 10 cards in the trash."}
+CARDS["ST38-017"] = {"abilities": [
+    {"timing": "on_play", "ops": [
+        ko_opp(cost_lte=5), {"op": "ko", "count": 1, "optional": True, "target_kind": "own_character", "trait_contains": BW}]},
+    activate_main_trigger()],
+    "notes": "Q&A: either part may be skipped."}

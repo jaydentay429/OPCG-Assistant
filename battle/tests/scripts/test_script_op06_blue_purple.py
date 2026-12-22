@@ -60,9 +60,7 @@ def test_op06_043_aramaki():
     _pick(st, ["hand:0:V:1:1000", "x"])
     assert power(st, 0, "a") == 11000 and st.player(1).deck[-1] == "V:2:2000"
     st = match(player(0, LEADER, hand=["V:1:1000"], characters=[ch("a", "OP06-043")]), player(1, OPP, characters=[ch("x", "V:3:3000")]))
-    assert _activate(st, "a")
-    _drain(st)
-    assert power(st, 0, "a") == 8000
+    assert not _activate(st, "a")  # Q&A: no Character with a cost of 2 or less, cannot be activated
 
 
 def test_op06_044_gion():

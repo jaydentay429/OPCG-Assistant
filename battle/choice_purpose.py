@@ -24,6 +24,7 @@ KNOWN_PURPOSES = frozenset(
     "set_active",
     "skip_untap",
     "deck_order",
+    "trigger_order",
     "general",
 }
 )

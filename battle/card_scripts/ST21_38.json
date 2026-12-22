@@ -2966,18 +2966,45 @@
    ]
   },
   "ST32-001": {
-   "fingerprint": "31e319a64f671126",
+   "fingerprint": "a5c6ca8b0d0b942b",
    "status": "reviewed",
    "abilities": [
     {
      "timing": "on_play",
-     "optional": true,
      "ops": [
       {
-       "op": "rest_don",
-       "count": 1,
+       "op": "choose_one",
        "as_cost": true,
-       "owner": "self"
+       "optional": true,
+       "options": [
+        {
+         "id": "leader",
+         "label": "Rest your Leader",
+         "require_leader_active": true,
+         "require_leader_attribute": "Slash",
+         "ops": [
+          {
+           "op": "rest_character",
+           "target_kind": "leader",
+           "target_iid": "leader",
+           "as_cost": true
+          }
+         ]
+        },
+        {
+         "id": "don",
+         "label": "Rest 1 of your DON!! cards",
+         "require_don_active_gte": 1,
+         "ops": [
+          {
+           "op": "rest_don",
+           "count": 1,
+           "as_cost": true,
+           "owner": "self"
+          }
+         ]
+        }
+       ]
       },
       {
        "op": "draw",
@@ -2992,8 +3019,7 @@
      ],
      "status": "verified"
     }
-   ],
-   "notes": "Simplified: the cost is resting 1 DON!!; the 'rest your Slash Leader' option is not offered yet."
+   ]
   },
   "ST32-002": {
    "fingerprint": "6c7eca8c0c079433",
@@ -3020,7 +3046,7 @@
    ]
   },
   "ST32-003": {
-   "fingerprint": "78f65ea2158e364c",
+   "fingerprint": "2c09c2652e2ec3e7",
    "status": "reviewed",
    "abilities": [
     {
@@ -3061,7 +3087,7 @@
    ]
   },
   "ST32-004": {
-   "fingerprint": "c733adbd96dfdc9b",
+   "fingerprint": "1b38cb0b3468ed06",
    "status": "reviewed",
    "abilities": [
     {
@@ -3106,7 +3132,7 @@
    ]
   },
   "ST32-005": {
-   "fingerprint": "21249f5ee6154cb5",
+   "fingerprint": "396918587f21e05b",
    "status": "reviewed",
    "keywords": [
     "rush_character"
@@ -3309,13 +3335,13 @@
    "abilities": [
     {
      "timing": "on_play",
+     "require_leader_trait": "Big Mom Pirates",
      "ops": [
       {
        "op": "gain_don",
        "count": 1,
        "optional": true,
-       "as_rested": true,
-       "require_leader_trait": "Big Mom Pirates"
+       "as_rested": true
       },
       {
        "op": "ko",
@@ -3728,6 +3754,7 @@
        "op": "redirect_attack",
        "name_contains": "Eustass\"Captain\"Kid",
        "base_power_gte": 5000,
+       "include_leader": true,
        "optional": false
       }
      ],
@@ -3782,6 +3809,76 @@
    ],
    "notes": "Each attack queues its own end-of-turn trash down to 7; the later ones do nothing.",
    "deck_only_trait": "Alabasta"
+  },
+  "ST37-002": {
+   "fingerprint": "a07d61eff0a22cd3",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "power_lte": 2000
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST37-003": {
+   "fingerprint": "b5126cdee1e610e4",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "Alabasta",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "base_power_lte": 4000
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST37-005": {
+   "fingerprint": "d040c0432b124fe9",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "require_leader_trait": "Alabasta",
+     "ops": [
+      {
+       "op": "trash",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "buff",
+       "amount": -2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
   },
   "ST37-006": {
    "fingerprint": "740705f031514403",
@@ -3838,6 +3935,214 @@
     }
    ]
   },
+  "ST37-008": {
+   "fingerprint": "e301aaf065d70078",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 1000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_don_attached_gte": 1,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 1000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "ST37-009": {
+   "fingerprint": "49eaccce215b4de9",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_effect",
+       "optional": true,
+       "target": "own_filtered",
+       "trait_contains": "Alabasta",
+       "cost": "return_self_to_bottom"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "replace_leave",
+       "trigger": "opp_effect",
+       "optional": true,
+       "target": "own_filtered",
+       "trait_contains": "Alabasta",
+       "cost": "return_self_to_bottom"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: also for this Character itself; one replacement covers every Character leaving together."
+  },
+  "ST37-010": {
+   "fingerprint": "126d4a8083b0dcf4",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "opponent",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST37-012": {
+   "fingerprint": "b208e8a814140201",
+   "status": "reviewed",
+   "keywords": [
+    "rush"
+   ],
+   "abilities": [
+    {
+     "timing": "on_opponent_attack",
+     "once": true,
+     "optional": true,
+     "require_leader_trait": "Alabasta",
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "redirect_attack",
+       "target_kind": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST37-013": {
+   "fingerprint": "8355650c06d6e3aa",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "cost_lte": 5
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_rested": true,
+       "target_kind": "own_leader_or_character"
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "opponent",
+       "optional": false,
+       "require_opp_hand_gte": 5
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST37-014": {
+   "fingerprint": "49eb40a7a0cb2623",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_only_own_chars_trait": "Alabasta",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_only_own_chars_trait": "Alabasta",
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "blocker",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
   "ST37-015": {
    "fingerprint": "a6129e25a21747fa",
    "status": "reviewed",
@@ -3870,6 +4175,73 @@
      "status": "verified"
     }
    ]
+  },
+  "ST37-016": {
+   "fingerprint": "393cc4ebe24fb998",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "Alabasta",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "base_power_lte": 3000
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 3000,
+       "target_kind": "leader",
+       "duration": "battle",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST37-017": {
+   "fingerprint": "8a844ecf1ce20231",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_only_own_chars_trait": "Alabasta",
+     "ops": [
+      {
+       "op": "trash",
+       "optional": true,
+       "target_kind": "opponent_character",
+       "base_power_lte": 10000
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": -3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_leader_or_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: does nothing with no Characters."
   },
   "ST38-001": {
    "fingerprint": "d3496e5a0dbed68c",
@@ -3916,6 +4288,49 @@
     }
    ]
   },
+  "ST38-003": {
+   "fingerprint": "a5ab181b6b188235",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "opponent",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "trait_contains": "~Baroque Works",
+       "cost_lte": 5,
+       "exclude_name": "Ms. All Sunday"
+      },
+      {
+       "op": "buff",
+       "amount": -2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: the power reduction does not need a Character to be played."
+  },
   "ST38-004": {
    "fingerprint": "61e94aa7927be5ed",
    "status": "reviewed",
@@ -3942,6 +4357,95 @@
        "optional": true,
        "target_kind": "any_character",
        "cost_lte": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST38-005": {
+   "fingerprint": "b3c1e500cfb00728",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "ops": [
+      {
+       "op": "look_deck",
+       "count": 3,
+       "position": "top_or_bottom"
+      },
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "self",
+       "optional": false
+      }
+     ],
+     "timing": "on_play",
+     "status": "verified"
+    },
+    {
+     "ops": [
+      {
+       "op": "look_deck",
+       "count": 3,
+       "position": "top_or_bottom"
+      },
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "self",
+       "optional": false
+      }
+     ],
+     "timing": "on_ko",
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: the looked-at cards all go to the top or all to the bottom."
+  },
+  "ST38-006": {
+   "fingerprint": "0121858687dee39e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "require_leader_trait": "~Baroque Works",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST38-007": {
+   "fingerprint": "863fc42bf4a46259",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "require_hand_lte": 4,
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
       }
      ],
      "status": "verified"
@@ -4034,6 +4538,155 @@
     }
    ]
   },
+  "ST38-009": {
+   "fingerprint": "18dea4824144a3aa",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_trash_gte": 10,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_trash_gte": 10,
+     "ops": [
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "permanent"
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "ST38-010": {
+   "fingerprint": "c1718906bf9ed84e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "trait_contains": "~Baroque Works",
+       "cost_lte": 5
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST38-011": {
+   "fingerprint": "1f7fa6f421d56f2e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 2
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST38-012": {
+   "fingerprint": "6fffb87298af302e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_to_bottom",
+       "count": 2,
+       "as_cost": true,
+       "optional": true,
+       "trait_contains": "~Baroque Works"
+      },
+      {
+       "op": "buff_self",
+       "amount": 2000,
+       "duration": "until_opp_turn_end"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "ST38-013": {
+   "fingerprint": "cad177dbd1779252",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_leader_trait": "~Baroque Works",
+     "require_opp_chars_count_gte": 2,
+     "require_opp_chars_base_cost_gte": 4,
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 5
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "on_ko",
+     "require_opp_hand_gte": 6,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 2,
+       "owner": "opponent",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
   "ST38-015": {
    "fingerprint": "12caf8edbc7a3ee0",
    "status": "reviewed",
@@ -4088,6 +4741,85 @@
      "status": "verified"
     }
    ]
+  },
+  "ST38-016": {
+   "fingerprint": "01c77afde4bd9fea",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "add_from_trash",
+       "count": 1,
+       "optional": true,
+       "card_type": "any",
+       "trait_contains": "~Baroque Works"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "counter_event",
+     "require_trash_gte": 10,
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 4000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: this card itself counts towards the 10 cards in the trash."
+  },
+  "ST38-017": {
+   "fingerprint": "5c02ff2def13cc7d",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 5
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_character",
+       "trait_contains": "~Baroque Works"
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "activate_timing",
+       "timing": "on_play"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Q&A: either part may be skipped."
   }
  }
 }

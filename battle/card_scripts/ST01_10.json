@@ -221,7 +221,7 @@
    ]
   },
   "ST01-014": {
-   "fingerprint": "9f00316d8bd96cca",
+   "fingerprint": "21c727cd7f968d23",
    "status": "reviewed",
    "abilities": [
     {
@@ -245,7 +245,7 @@
        "op": "buff",
        "amount": 1000,
        "count": 1,
-       "optional": false,
+       "optional": true,
        "target_kind": "own_leader_or_character",
        "duration": "turn"
       }
@@ -284,7 +284,7 @@
    ]
   },
   "ST01-016": {
-   "fingerprint": "b174f04ae3e0c41e",
+   "fingerprint": "09926b2a490a98c1",
    "status": "reviewed",
    "abilities": [
     {
@@ -323,7 +323,7 @@
      "status": "verified"
     }
    ],
-   "notes": "The selection is a +0 buff so the Blocker lock follows that card. The [Trigger] K.O. is not 'up to', but a K.O. with no legal target does nothing."
+   "notes": "The selection is a +0 buff so the Blocker lock follows that card."
   },
   "ST01-017": {
    "fingerprint": "2c5d7394c1a7ce81",
@@ -459,7 +459,7 @@
    "status": "reviewed"
   },
   "ST02-007": {
-   "fingerprint": "024937fe113c4158",
+   "fingerprint": "fe873a292aec77d6",
    "status": "reviewed",
    "abilities": [
     {
@@ -556,7 +556,7 @@
    "status": "reviewed"
   },
   "ST02-013": {
-   "fingerprint": "03a3c85c7fb5c2bf",
+   "fingerprint": "511659e44f1f59b6",
    "status": "reviewed",
    "keywords": [
     "blocker"
@@ -658,7 +658,7 @@
    ]
   },
   "ST02-017": {
-   "fingerprint": "b5002256c9a56d6f",
+   "fingerprint": "953f92fad73ce92c",
    "status": "reviewed",
    "abilities": [
     {
@@ -1302,7 +1302,7 @@
    ]
   },
   "ST04-015": {
-   "fingerprint": "b9222db5e4626398",
+   "fingerprint": "019adfbbf65484e0",
    "status": "reviewed",
    "abilities": [
     {
@@ -1329,7 +1329,7 @@
       {
        "op": "gain_don",
        "count": 1,
-       "optional": false
+       "optional": true
       }
      ],
      "status": "verified"
@@ -1591,7 +1591,8 @@
      "ops": [
       {
        "op": "buff_self",
-       "amount": 3000
+       "amount": 3000,
+       "stays_after_battle": true
       }
      ],
      "timing": "your_turn",
@@ -1602,7 +1603,8 @@
      "ops": [
       {
        "op": "buff_self",
-       "amount": 3000
+       "amount": 3000,
+       "stays_after_battle": true
       }
      ],
      "timing": "opponent_turn",
@@ -1628,7 +1630,7 @@
      "status": "verified"
     }
    ],
-   "notes": "The +3000 is modelled for the battle against the <Strike> Character; the card says it lasts the rest of the turn."
+   "notes": "Q&A: two such battles in a turn add +6000."
   },
   "ST05-011": {
    "fingerprint": "a5baae25415912a0",
@@ -2982,7 +2984,7 @@
      "status": "verified"
     }
    ],
-   "notes": "Works whether it attacked or was attacked. If that Character cannot be K.O.'d, this Character is still K.O.'d (simplified)."
+   "notes": "Works whether it attacked or was attacked. This Character is K.O.'d only if the other one was."
   },
   "ST08-014": {
    "fingerprint": "28acabe7d374da32",

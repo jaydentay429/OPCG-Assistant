@@ -4,8 +4,8 @@ The heuristic scores every legal action. For the AI's own Main Phase moves,
 its Block / Counter answers and its effect prompts (targets, searched cards,
 optional effects), the few best are each tried on a copy of the match: the copy
 plays on with the heuristic for both seats until the turn is over, and the
-board is scored by a small win predictor (``_WEIGHTS``, logistic regression
-fitted on self-play). Each candidate is tried on ``_SAMPLES`` different deals
+board is scored by a small win predictor (``battle/ai_value.json``, fitted on
+self-play). Each candidate is tried on ``_SAMPLES`` different deals
 of the hidden cards; the best average wins, and the heuristic's own pick keeps
 a small edge (``_KEEP_MARGIN``).
 
@@ -24,16 +24,25 @@ Strength was measured with ``scripts/ai_arena.py`` (seat-swapped self-play).
 from __future__ import annotations
 
 import copy
+import json
 import math
 import os
 import random
 import threading
 import time
 from collections.abc import Callable
+from operator import mul
+from pathlib import Path
 from typing import Any
 
 from battle.effects import has_blocker
-from battle.engine import legal_actions, printed_cost, printed_counter, printed_power
+from battle.engine import (
+    inst_power,
+    legal_actions,
+    printed_cost,
+    printed_counter,
+    printed_power,
+)
 from battle.state import MatchState
 
 CatalogFn = Callable[[str], dict[str, Any]]
@@ -61,49 +70,31 @@ _SCORE_WINDOW = float(os.getenv("OPCG_AI_SEARCH_WINDOW", "120"))
 _MAX_SEARCHES_PER_TURN = 40
 _turn_searches: dict[tuple, int] = {}
 
-# Win predictor: logistic weights by feature name, fitted on 2,000 heuristic
-# self-play games plus champion games (refit from scripts/ai_arena.py <out>.feats).
-_WEIGHTS: dict[str, float] = {
-    "bias": 0.0021,
-    "my_turn": -0.2206,
-    "life_me": 0.4894,
-    "life_opp": -0.4893,
-    "life_me_le1": -0.6855,
-    "life_opp_le1": 0.6859,
-    "life_me_le2": -0.4945,
-    "life_opp_le2": 0.4937,
-    "life_opp_0": 0.5704,
-    "life_me_0": -0.5706,
-    "hand_me": 0.2989,
-    "hand_opp": -0.2982,
-    "chars_me": -0.2729,
-    "chars_opp": 0.2732,
-    "pow_me": 0.1621,
-    "pow_opp": -0.162,
-    "cost_me": 0.0186,
-    "cost_opp": -0.0189,
-    "blk_me": -0.0107,
-    "blk_opp": 0.0107,
-    "don_me": 0.2248,
-    "don_opp": -0.2246,
-    "ctr_me": -0.0011,
-    "deck_me_low": -1.1798,
-    "deck_opp_low": 1.1805,
-    "lead_pow_me": 0.0105,
-    "lead_pow_opp": 0.0105,
-    "rest_n_me": 0.0884,
-    "rest_cost_me": -0.1054,
-    "rest_n_opp": -0.0888,
-    "rest_cost_opp": 0.1055,
-    "don_att_me": -0.0664,
-    "don_att_opp": 0.0661,
-    "life_x_hand_me": -0.1974,
-    "life_x_hand_opp": 0.1987,
-}
+# Win predictor, fitted on self-play over the site, eval and tournament-winning decks (see ``_score``).
+_VALUE: dict[str, Any] = json.loads(Path(__file__).with_name(os.getenv("OPCG_AI_VALUE", "ai_value.json")).read_text(encoding="utf-8"))
 
 
 def searching() -> bool:
     return bool(getattr(_local, "active", False))
+
+
+def _fight(state: MatchState, seat: int, catalog: CatalogFn) -> dict[str, float]:
+    """What strong players count: attackers that reach the other Leader, big bodies, rested bodies open to attack."""
+    me = state.player(seat)
+    try:
+        foe_lead = inst_power(state, 1 - seat, "leader", catalog)
+        foe_best = max(
+            [inst_power(state, 1 - seat, "leader", catalog), *(inst_power(state, 1 - seat, c.iid, catalog) for c in state.player(1 - seat).characters)]
+        )
+        powers = [(c, inst_power(state, seat, c.iid, catalog)) for c in me.characters]
+        lead = inst_power(state, seat, "leader", catalog)
+    except Exception:  # noqa: BLE001 — a feature must never break a move
+        return {"reach": 0.0, "big": 0.0, "open": 0.0}
+    return {
+        "reach": float((lead >= foe_lead) + sum(1 for _, p in powers if p >= foe_lead)),
+        "big": float(sum(1 for _, p in powers if p >= 7000)),
+        "open": sum(printed_cost(catalog(c.card_id) or {}) for c, p in powers if c.rested and p <= foe_best) / 5.0,
+    }
 
 
 def features(state: MatchState, seat: int, catalog: CatalogFn) -> dict[str, float]:
@@ -131,7 +122,29 @@ def features(state: MatchState, seat: int, catalog: CatalogFn) -> dict[str, floa
     nm, pm, cm, bm, rnm, rcm = board(me, seat)
     no, po, co, bo, rno, rco = board(op, 1 - seat)
     lm, lo = me.life_count, op.life_count
+    fm, fo = _fight(state, seat, catalog), _fight(state, 1 - seat, catalog)
+    # Who runs out first if both sides just attack: bodies that reach the Leader against Life + Blockers.
+    race_me = fm["reach"] - lo - bo
+    race_opp = fo["reach"] - lm - bm
     return {
+        "reach_me": fm["reach"],
+        "reach_opp": fo["reach"],
+        "race_me": max(-6.0, min(3.0, race_me)),
+        "race_opp": max(-6.0, min(3.0, race_opp)),
+        "lethal_me": float(race_me >= 1),
+        "lethal_opp": float(race_opp >= 1),
+        "big_me": fm["big"],
+        "big_opp": fo["big"],
+        "open_me": fm["open"],
+        "open_opp": fo["open"],
+        "ctr_hand_me": sum(1.0 for c in me.hand if printed_counter(catalog(c) or {}) >= 2000),
+        "event_don_me": float(min(me.don_active, 4)) if state.turn_seat != seat else 0.0,
+        "event_don_opp": float(min(op.don_active, 4)) if state.turn_seat == seat else 0.0,
+        "trash_me": len(me.trash) / 10.0,
+        "trash_opp": len(op.trash) / 10.0,
+        "deck_me": len(me.deck) / 10.0,
+        "deck_opp": len(op.deck) / 10.0,
+        "turn_no": min(20.0, state.turn_number) / 10.0,
         "bias": 1.0,
         "my_turn": 1.0 if state.turn_seat == seat else 0.0,
         "life_me": lm,
@@ -170,6 +183,16 @@ def features(state: MatchState, seat: int, catalog: CatalogFn) -> dict[str, floa
     }
 
 
+def _score(f: dict[str, float]) -> float:
+    """Win predictor (log-odds): a small neural net on top of a linear part, fitted offline (``ai_value.json``)."""
+    m = _VALUE
+    x = [f.get(name, 0.0) for name in m["names"]]
+    z = m["c"] + sum(map(mul, m["lin"], x))
+    for row, b, v in zip(m["W"], m["b"], m["v"], strict=True):
+        z += v * math.tanh(b + sum(map(mul, row, x)))
+    return z
+
+
 def evaluate(state: MatchState, seat: int, catalog: CatalogFn) -> float:
     """Estimated chance that ``seat`` wins from here (0..1)."""
     if state.status != "playing":
@@ -178,8 +201,7 @@ def evaluate(state: MatchState, seat: int, catalog: CatalogFn) -> float:
         if state.winner_seat is None:
             return 0.5
         return 0.0
-    f = features(state, seat, catalog)
-    z = sum(w * f.get(name, 0.0) for name, w in _WEIGHTS.items())
+    z = _score(features(state, seat, catalog))
     z = max(-30.0, min(30.0, z))
     return 1.0 / (1.0 + math.exp(-z))
 
