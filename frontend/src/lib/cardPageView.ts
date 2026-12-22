@@ -77,7 +77,7 @@ export function withParallelArtSuffix(
 
 /**
  * Same string `generateMetadata` puts in `<title>`.
- * The parenthetical number stays the base id. `-P` printings add the
+ * The leading number stays the base id. `-P` printings add the
  * language's alternate-art suffix on the name.
  */
 export function cardDocumentTitle(
@@ -87,9 +87,9 @@ export function cardDocumentTitle(
 ): string {
   const id = displayCardId(cardId);
   const label = withParallelArtSuffix(name, cardId, lang) || id;
-  const suffix =
-    lang === "en" ? "OPCG Card Database" : lang === "zh-Hans" ? "OPCG 卡牌资料" : "OPCG 卡牌資料";
-  return `${label}（${id}）| ${suffix}`;
+  // People search the number first, and call the game "One Piece TCG" / 海賊王卡牌.
+  if (lang === "en") return `${id} ${label} | One Piece TCG Card`;
+  return lang === "zh-Hans" ? `${id} ${label}｜海贼王卡牌 OPCG` : `${id} ${label}｜海賊王卡牌 OPCG`;
 }
 
 /** Visible H1. Chinese and English each get their own suffix; `-R` ids do not. */

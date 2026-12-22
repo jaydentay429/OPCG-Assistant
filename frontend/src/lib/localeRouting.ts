@@ -34,6 +34,7 @@ const LOCALIZED_EXACT = new Set([
   "/prices",
   "/sets",
   "/banlist",
+  "/releases",
   "/leaders",
   "/beginner",
   "/play",

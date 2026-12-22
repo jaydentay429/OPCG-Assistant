@@ -35,6 +35,8 @@ OPTCG 工具站：Python API 加 Next.js 前端，界面为繁中、简中、英
 
 sitemap 分成 4 份：`/sitemap.xml` 是索引（`frontend/src/app/sitemap.xml/route.ts`），指向 `/sitemap/pages.xml`（功能页、系列、领袖）和 `/sitemap/cards-zh-hant.xml`、`cards-zh-hans.xml`、`cards-en.xml`（`frontend/src/app/sitemap.ts` 的 `generateSitemaps`，分区名在 `frontend/src/lib/sitemapSections.ts`）。每个多语言网址带 hreflang（繁、简、英、x-default）。DON!! 卡和异画卡页面不列。Search Console 里分开看每份的收录。
 
+系列页 `/sets/[code]` 和发售日程 `/releases` 的名称、发售日、定价来自 `index/set_products.json`：`scripts/fetch_set_products.py` 读官方日文、英文、繁中产品页写出，手动跑，不在每日流水线里。官方公布新产品或改期后跑一次再提交。
+
 sitemap 的单卡 `<lastmod>` 来自 `index/card_lastmod.json`：`scripts/update_card_lastmod.py` 对每张卡的索引行加图片 hash 取指纹，指纹变了才更新日期。改了 `index/cards_by_id.json` 或卡图 manifest 之后在仓库根跑一次再提交；`tests/test_card_lastmod_fresh.py` 会在过期时失败。构建时 `frontend/scripts/generate-card-ids.mjs` 把它写成 `frontend/src/generated/card-lastmod.json`。
 
 价格同步 `sync_yuyutei_prices.py` 的轮转模式先查新卡和重试，再查 7 天内没查过的 miss，然后按最久未查排已有价格的卡，最近查过的 miss 放最后（`--miss-recheck-days`）。

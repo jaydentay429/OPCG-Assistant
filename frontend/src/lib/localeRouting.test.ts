@@ -25,7 +25,7 @@ describe("language URLs", () => {
   });
 
   it("only localizes pages with language copies", () => {
-    for (const p of ["/", "/search", "/cards/OP01-001", "/sets", "/sets/OP18", "/leaders", "/leaders/OP01-001", "/tournaments", "/prices", "/builder"]) {
+    for (const p of ["/", "/search", "/cards/OP01-001", "/sets", "/sets/OP18", "/releases", "/leaders", "/leaders/OP01-001", "/tournaments", "/prices", "/builder"]) {
       assert.equal(isLocalizedRoute(p), true, p);
     }
     for (const p of ["/play", "/legal/disclaimer", "/legal/terms", "/legal/privacy"]) {

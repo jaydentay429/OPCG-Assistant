@@ -19,6 +19,7 @@ export function FooterNote() {
         <Link href={href("/prices")}>{t("nav.prices")}</Link>
         {BATTLE_ENABLED ? <Link href={href("/play")}>{t("nav.play")}</Link> : null}
         <Link href={href("/sets")}>{t("nav.sets")}</Link>
+        <Link href={href("/releases")}>{t("nav.releases")}</Link>
         <Link href={href("/banlist")}>{t("nav.banlist")}</Link>
         <Link href={href("/collector")}>{t("nav.collector")}</Link>
         <Link href={href("/binder")}>{t("nav.binder")}</Link>

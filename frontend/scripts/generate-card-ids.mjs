@@ -28,6 +28,14 @@ function setCodeFromCardId(cardId) {
   return m ? m[1] : null;
 }
 
+/** "OP18-021-P1" → "OP18-021". DON!! ids have no shared number and stay as they are. */
+function baseCardId(cardId) {
+  const id = String(cardId);
+  if (/^DON/i.test(id)) return id;
+  const m = id.match(/^([A-Z]{1,4}\d{0,2}-\d{3})/i);
+  return m ? m[1] : id;
+}
+
 function setSortKey(code) {
   const m = String(code).match(/^([A-Z]+)(\d*)$/);
   if (!m) return `z-${code}`;
@@ -82,6 +90,15 @@ if (raw) {
     if (en && en !== name) entry.en = en;
     // Leaked pre-release rows keep an "unconfirmed" marker for the set page.
     if (row.unconfirmed) entry.unconfirmed = true;
+    // Columns of the /sets/[code] table. Alternate arts reuse the base row.
+    if (baseCardId(id) === id) {
+      const stat = row.card_type_en === "Leader" ? row.life : row.cost;
+      if (row.rarity) entry.rarity = row.rarity;
+      if (row.card_type_en) entry.type = row.card_type_en;
+      if (Array.isArray(row.colors_en) && row.colors_en.length) entry.colors = row.colors_en;
+      if (stat != null) entry.cost = stat;
+      if (row.power != null) entry.power = row.power;
+    }
     grouped.get(code).push(entry);
   }
 }
@@ -90,7 +107,8 @@ const sets = [...grouped.entries()]
   .sort((a, b) => setSortKey(a[0]).localeCompare(setSortKey(b[0])))
   .map(([code, cards]) => ({
     code,
-    count: cards.length,
+    // Card numbers, not printings: alternate arts share their base number.
+    count: new Set(cards.map((c) => baseCardId(c.id))).size,
     cards,
   }));
 

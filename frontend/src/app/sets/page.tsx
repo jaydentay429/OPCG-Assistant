@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { breadcrumbJsonLd, buildPageMetadata, jsonLdScript } from "@/lib/seo";
 import { serverCopy } from "@/lib/serverCopy";
+import { setProductName } from "@/lib/setProducts";
 import { allSets, setLabel, setLabelEn } from "@/lib/sets";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { lang, L } = await serverCopy();
   return buildPageMetadata({
-    title: L("OPCG 系列卡表總覽｜OP / EB / ST / P", "OPCG Set Lists | OP / EB / ST / Promo"),
+    title: L("OPCG 卡表總覽｜海賊王卡牌全系列 OP・EB・ST・宣傳卡", "One Piece TCG Card Lists | Every OP, EB, ST and Promo Set"),
     description: L(
       "依彈次瀏覽 ONE PIECE CARD GAME 全卡表：OP 補充包、EB Extra Booster、ST 起始牌組與 P 宣傳卡，點進每張卡查看效果與價格。",
       "Browse every ONE PIECE CARD GAME set: OP booster packs, EB Extra Boosters, ST starter decks and P promos. Open any card for its effect and price.",
@@ -26,7 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SetsIndexPage() {
-  const { lang, L, href, hans } = await serverCopy();
+  const copy = await serverCopy();
+  const { lang, L, href, hans } = copy;
   const label = (code: string) => (lang === "en" ? setLabelEn(code) : hans(setLabel(code)));
   const sets = allSets().filter((s) => s.code !== "DON");
   const groups = [
@@ -56,6 +58,9 @@ export default async function SetsIndexPage() {
           "Card number lists for every ONE PIECE CARD GAME set. Pick a set to see all of its cards, with links to effects, prices and deck building.",
         )}
       </p>
+      <p>
+        <Link className="text-link" href={href("/releases")}>{L("看各彈發售日和即將發售的產品", "Release dates and upcoming products")}</Link>
+      </p>
       {groups.map((g) =>
         g.items.length ? (
           <section key={g.key}>
@@ -64,7 +69,7 @@ export default async function SetsIndexPage() {
               {g.items.map((s) => (
                 <li key={s.code}>
                   <Link href={href(`/sets/${encodeURIComponent(s.code)}`)}>
-                    {label(s.code)}
+                    {label(s.code)} {setProductName(copy, s.code)}
                     <span className="muted">{L(` ${s.count} 張`, ` ${s.count} cards`)}</span>
                   </Link>
                 </li>

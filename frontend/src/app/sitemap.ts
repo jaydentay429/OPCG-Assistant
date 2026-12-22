@@ -9,6 +9,7 @@ import { sitemapCardIds } from "@/lib/parallelArts";
 import { SITE_URL } from "@/lib/seo";
 import { SITEMAP_SECTIONS, type SitemapSection, sitemapCardLang } from "@/lib/sitemapSections";
 import { RESTRICTION_ENTRIES } from "@/lib/restriction";
+import { PRODUCTS_CHECKED_ON } from "@/lib/setProducts";
 import { allSets } from "@/lib/sets";
 
 // Leader rows come from the API; refresh hourly instead of freezing them at build.
@@ -30,6 +31,9 @@ const BANLIST_DATE = (() => {
   const d = latest ? new Date(`${latest}T00:00:00Z`) : null;
   return d && Number.isFinite(d.getTime()) ? d : BUILD_TIME;
 })();
+
+/** Release dates page changes when the official product listing is read again. */
+const RELEASES_DATE = new Date(`${PRODUCTS_CHECKED_ON}T00:00:00Z`);
 
 function readCardIndex(): Record<string, unknown> | null {
   for (const file of INDEX_CANDIDATES) {
@@ -172,6 +176,7 @@ async function pageEntries(): Promise<MetadataRoute.Sitemap> {
     { path: "/photo", priority: 0.6, changeFrequency: "monthly", lastModified: BUILD_TIME, localized: false },
     { path: "/sets", priority: 0.92, changeFrequency: "weekly", lastModified: allCardsDate, localized: true },
     { path: "/banlist", priority: 0.88, changeFrequency: "weekly", lastModified: BANLIST_DATE, localized: true },
+    { path: "/releases", priority: 0.9, changeFrequency: "weekly", lastModified: RELEASES_DATE, localized: true },
     { path: "/legal/privacy", priority: 0.2, changeFrequency: "yearly", lastModified: BUILD_TIME, localized: true },
     { path: "/legal/terms", priority: 0.2, changeFrequency: "yearly", lastModified: BUILD_TIME, localized: true },
     { path: "/legal/disclaimer", priority: 0.2, changeFrequency: "yearly", lastModified: BUILD_TIME, localized: true },

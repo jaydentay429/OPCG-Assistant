@@ -86,6 +86,7 @@ const dict: Record<string, string> = {
   "nav.beginner": "新手入门",
   "nav.sets": "系列卡表",
   "nav.banlist": "禁卡表",
+  "nav.releases": "发售日程",
   "app.about_page": "关于本页",
   "nav.main": "主导航",
   "sponsor.title": "赞助支持",
