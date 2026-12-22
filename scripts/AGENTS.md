@@ -58,6 +58,13 @@ cd /opt/opcg/app && .venv/bin/python scripts/traffic_recount.py \
 
 也可以把 `--log` 指到合并访问日志或 Caddy JSON。那是按客户端 IP 计的另一口径，不是邮件日报的 visitor_id。
 
+## 流量日报怎么算
+
+- 同一次访问里连续停在同一页只算一次（搜卡页打字会改网址，以前每改一次就多算一次）。
+- 来源按人算，不按浏览次数；语言版本合并成同一页。
+- 完整的 visitor_id 和 ip_hash 只印在服务器日志 `/opt/opcg/logs/daily_analytics_latest.log`，不放进邮件。
+- 设了 `ANALYTICS_EXCLUDE_ME_TOKEN` 时，HTML 邮件会有「以后不算我」按钮；纯文字版不带网址，免得被贴出去。
+
 ## 流量统计排除
 
 日报统计会跳过下面几类访问，页面本身不变，搜索引擎仍可抓取。

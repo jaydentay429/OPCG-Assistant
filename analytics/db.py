@@ -330,6 +330,21 @@ def fetch_pageviews(
             conn.close()
 
 
+def fetch_ai_crawl_counts(start_utc: str, end_utc: str) -> list[tuple[str, int]]:
+    """AI crawler hits per bot, most first."""
+    with _lock:
+        conn = _connect()
+        try:
+            rows = conn.execute(
+                "SELECT bot, COUNT(*) AS n FROM ai_crawl_logs WHERE ts >= ? AND ts < ? "
+                "GROUP BY bot ORDER BY n DESC, bot",
+                (start_utc, end_utc),
+            ).fetchall()
+            return [(str(r["bot"]), int(r["n"])) for r in rows]
+        finally:
+            conn.close()
+
+
 def first_seen_before(visitor_ids: set[str], before_ts: str) -> set[str]:
     """Return visitor_ids that already appeared before before_ts."""
     if not visitor_ids:

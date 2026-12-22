@@ -1,26 +1,88 @@
 from __future__ import annotations
 
+import json
+import os
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
+from html import escape
+from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 from zoneinfo import ZoneInfo
 
-from analytics.db import fetch_pageviews, first_seen_before, load_user_emails
+from analytics.db import fetch_ai_crawl_counts, fetch_pageviews, first_seen_before, load_user_emails
 from analytics.exclude import (
     REASON_LABELS,
     exclusion_reasons,
     signals_from_row,
 )
 
-HKT = ZoneInfo("Asia/Hong_Kong")
+HKT = ZoneInfo("Asia/Hong_Kong")  # Same clock as Malaysia (MYT, UTC+8).
+BASE_DIR = Path(__file__).resolve().parent.parent
+SITE_URL = "https://optcgassistant.com"
 
-# Paths with fewer than this many views are rolled into「其他页面」.
-HOT_PATH_MIN_VIEWS = 5
-HOT_PATH_TOP_N = 5
-# In diagnostics, surface clean-traffic visitors at/above this hit count.
-SUSPECT_MIN_VIEWS = 8
-SUSPECT_TOP_N = 8
+TOP_PAGES = 6
+TOP_CARDS = 5
+# Days before the reported one used for the average.
+BASELINE_DAYS = 7
+# Fewer days with data than this: no comparison, it would be noise.
+BASELINE_MIN_DAYS = 3
+# A visitor at/above this many views is listed so the owner can spot himself.
+HEAVY_MIN_VIEWS = 8
+HEAVY_TOP_N = 3
+
+LANG_PREFIXES = (("/zh-hans", "简体"), ("/en", "英文"))
+DEFAULT_LANG = "繁体"
+
+PAGE_NAMES = {
+    "/": "首页",
+    "/search": "搜卡",
+    "/cards/*": "单卡页",
+    "/tournaments": "比赛卡组",
+    "/banlist": "禁卡表",
+    "/prices": "卡价",
+    "/sets": "系列列表",
+    "/sets/*": "系列卡表",
+    "/leaders": "领袖统计",
+    "/leaders/*": "单个领袖",
+    "/builder": "组卡",
+    "/collector": "收藏",
+    "/binder": "卡册",
+    "/binder/s/*": "分享的卡册",
+    "/beginner": "新手入门",
+    "/photo": "拍照识卡",
+    "/releases": "发售日程",
+    "/community": "社区",
+    "/community/*": "社区帖子",
+    "/play": "规则练习",
+    "/play/history/*": "练习回放",
+}
+_COLLAPSE_PREFIXES = ("/cards/", "/sets/", "/leaders/", "/binder/s/", "/play/history/")
+
+# (needles in the referrer host, label). First match wins, so AI and mail hosts
+# on google.com / microsoft.com come before the search engines.
+_SOURCES = (
+    (("chatgpt.com", "openai.com"), "ChatGPT"),
+    (("perplexity.ai",), "Perplexity"),
+    (("copilot.microsoft.com",), "Copilot"),
+    (("gemini.google.com",), "Gemini"),
+    (("claude.ai",), "Claude"),
+    (("mail.google.com", "android.gm"), "邮件"),
+    (("google",), "Google"),
+    (("bing.com",), "Bing"),
+    (("yahoo.",), "Yahoo"),
+    (("duckduckgo.com",), "DuckDuckGo"),
+    (("baidu.com",), "百度"),
+    (("facebook.com", "fb.com", "messenger.com"), "Facebook"),
+    (("instagram.com",), "Instagram"),
+    (("threads.net", "threads.com"), "Threads"),
+    (("reddit.com",), "Reddit"),
+    (("youtube.com", "youtu.be"), "YouTube"),
+    (("xiaohongshu.com",), "小红书"),
+)
+SOURCE_DIRECT = "直接打开"
+SOURCE_INTERNAL = "站内"
+SOURCE_UNKNOWN = "查不到"
 
 
 def report_day_bounds_hkt(day: date | None = None) -> tuple[str, str, str]:
@@ -37,65 +99,58 @@ def report_day_bounds_hkt(day: date | None = None) -> tuple[str, str, str]:
     return target.isoformat(), start_utc, end_utc
 
 
-def normalize_path(path: str | None) -> str:
-    """Strip query/hash and collapse deep dynamic routes for readable tops."""
-    raw = str(path or "/").strip() or "/"
-    raw = raw.split("?", 1)[0].split("#", 1)[0].strip() or "/"
+def split_language(path: str | None) -> tuple[str, str]:
+    """("/zh-hans/search") -> ("/search", "简体"). No query, hash or trailing slash."""
+    raw = str(path or "/").strip().split("?", 1)[0].split("#", 1)[0].strip() or "/"
     if not raw.startswith("/"):
         raw = "/" + raw
-    # Drop trailing slash except root.
-    if len(raw) > 1 and raw.endswith("/"):
-        raw = raw.rstrip("/")
+    if len(raw) > 1:
+        raw = raw.rstrip("/") or "/"
+    for prefix, lang in LANG_PREFIXES:
+        if raw == prefix or raw.startswith(prefix + "/"):
+            return raw[len(prefix) :] or "/", lang
+    return raw, DEFAULT_LANG
 
-    if raw.startswith("/cards/") and len(raw) > len("/cards/"):
-        return "/cards/*"
-    if raw.startswith("/community/") and raw[len("/community/") :].isdigit():
+
+def normalize_path(path: str | None) -> str:
+    """Drop the language prefix and collapse deep dynamic routes."""
+    bare, _lang = split_language(path)
+    for prefix in _COLLAPSE_PREFIXES:
+        if bare.startswith(prefix) and len(bare) > len(prefix):
+            return prefix + "*"
+    if bare.startswith("/community/") and bare[len("/community/") :].isdigit():
         return "/community/*"
-    if raw.startswith("/binder/s/"):
-        return "/binder/s/*"
-    if raw.startswith("/play/history/") and len(raw) > len("/play/history/"):
-        return "/play/history/*"
-    return raw or "/"
+    return bare
+
+
+def page_name(path: str) -> str:
+    return PAGE_NAMES.get(path, path)
+
+
+def card_id_from_path(path: str | None) -> str | None:
+    bare, _lang = split_language(path)
+    if not bare.startswith("/cards/"):
+        return None
+    return bare[len("/cards/") :].split("/", 1)[0].upper() or None
 
 
 def classify_referrer(referrer: str | None) -> str:
-    """Return one of: direct | search | referral."""
+    """Readable source name; unknown sites keep their host name."""
     ref = str(referrer or "").strip()
     if not ref:
-        return "direct"
+        return SOURCE_DIRECT
     try:
-        host = (urlparse(ref).netloc or "").lower()
-    except Exception:
+        host = (urlparse(ref).hostname or "").lower()
+    except ValueError:
         host = ""
     if not host:
-        return "direct"
-    # Strip credentials/port noise
-    if "@" in host:
-        host = host.rsplit("@", 1)[-1]
-    host = host.split(":")[0]
-
-    search_needles = (
-        "google.",
-        "google.com",
-        "bing.",
-        "bing.com",
-        "yahoo.",
-        "baidu.",
-        "duckduckgo.",
-        "ecosia.",
-        "search.brave.",
-    )
-    if any(n in host for n in search_needles):
-        return "search"
-
-    # Site itself + common local/dev hosts → internal / related.
-    if (
-        "optcgassistant.com" in host
-        or host in {"localhost", "127.0.0.1"}
-        or host.endswith(".local")
-    ):
-        return "referral"
-    return "referral"
+        return SOURCE_DIRECT
+    if host == "optcgassistant.com" or host.endswith(".optcgassistant.com"):
+        return SOURCE_INTERNAL
+    for needles, label in _SOURCES:
+        if any(n in host for n in needles):
+            return label
+    return host.removeprefix("www.")
 
 
 def row_matches_exclude_config(row: Any, email_by_user_id: dict[int, str] | None = None) -> bool:
@@ -113,223 +168,318 @@ def exclusion_reason_counts(rows: list[Any], email_by_user_id: dict[int, str] | 
     return counts
 
 
-def _pct(part: int, whole: int) -> str:
-    if whole <= 0:
-        return "0%"
-    raw = f"{(100.0 * part / whole):.1f}".rstrip("0").rstrip(".")
-    return f"{raw}%"
+def merge_repeat_views(rows: list[Any]) -> list[Any]:
+    """
+    Keep one row when a session stays on the same page.
+
+    The search page writes ?q= into the address while the visitor types, and
+    the beacon fires on every change. The stored path has no query, so those
+    hits look like the same page being opened again and again.
+    """
+    last: dict[tuple[str, str], str] = {}
+    kept: list[Any] = []
+    for r in rows:
+        key = (str(r["visitor_id"]), str(r["session_id"]))
+        path, _lang = split_language(r["path"])
+        if last.get(key) == path:
+            continue
+        last[key] = path
+        kept.append(r)
+    return kept
 
 
-def _hot_paths(path_counter: Counter[str]) -> tuple[list[tuple[str, int]], int]:
+def _hkt_time(ts: Any) -> datetime | None:
+    try:
+        dt = datetime.strptime(str(ts or ""), "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return None
+    return dt.replace(tzinfo=timezone.utc).astimezone(HKT)
+
+
+def _device(row: Any) -> str:
+    ua = str(row["user_agent"] or "").lower() if "user_agent" in row.keys() else ""
+    if not ua:
+        return "设备不明"
+    if "iphone" in ua:
+        return "iPhone"
+    if "ipad" in ua:
+        return "iPad"
+    if "android" in ua:
+        return "安卓"
+    if "macintosh" in ua:
+        return "Mac"  # iPadOS also reports itself as a Mac.
+    if "windows" in ua:
+        return "Windows"
+    return "其他设备"
+
+
+def _visitor_source(rows: list[Any]) -> str:
     """
-    Return (top paths for display, other_views).
-    Paths under HOT_PATH_MIN_VIEWS roll into other; among the rest keep Top N.
+    Where one visitor came from today.
+
+    document.referrer keeps its first value while the visitor moves around the
+    site, so counting it per pageview counts one arrival many times. Count the
+    visitor once, by the first outside source.
     """
-    high = [(p, n) for p, n in path_counter.items() if n >= HOT_PATH_MIN_VIEWS]
-    low_views = sum(n for p, n in path_counter.items() if n < HOT_PATH_MIN_VIEWS)
-    high.sort(key=lambda x: (-x[1], x[0]))
-    top = high[:HOT_PATH_TOP_N]
-    rest_high = sum(n for _, n in high[HOT_PATH_TOP_N:])
-    other = low_views + rest_high
-    return top, other
+    labels = [classify_referrer(r["referrer"]) for r in rows]
+    for label in labels:
+        if label not in {SOURCE_INTERNAL, SOURCE_DIRECT}:
+            return label
+    return SOURCE_DIRECT if SOURCE_DIRECT in labels else SOURCE_UNKNOWN
 
 
 def _summarize_business(rows: list[Any], *, start_utc: str) -> dict[str, Any]:
-    pageviews = len(rows)
-    visitors = {str(r["visitor_id"]) for r in rows}
-    sessions = {str(r["session_id"]) for r in rows}
-    logged_in_rows = [r for r in rows if r["user_id"] is not None]
-    logged_in_users = sorted(
-        {str(r["username"] or r["user_id"]) for r in logged_in_rows if (r["username"] or r["user_id"])}
-    )
-
-    returning = first_seen_before(visitors, start_utc)
-    new_visitors = visitors - returning
-
-    paths: Counter[str] = Counter()
-    referrer_bucket: Counter[str] = Counter()
-    visitor_hits: Counter[str] = Counter()
-    visitor_ips: dict[str, Counter[str]] = defaultdict(Counter)
-    hourly: Counter[str] = Counter()
-
+    by_visitor: dict[str, list[Any]] = defaultdict(list)
+    page_views: Counter[str] = Counter()
+    page_people: dict[str, set[str]] = defaultdict(set)
+    card_people: dict[str, set[str]] = defaultdict(set)
+    lang_people: dict[str, set[str]] = defaultdict(set)
     for r in rows:
-        paths[normalize_path(r["path"])] += 1
-        referrer_bucket[classify_referrer(r["referrer"])] += 1
         vid = str(r["visitor_id"] or "")
-        visitor_hits[vid] += 1
-        iph = str(r["ip_hash"] or "").strip()
-        if iph:
-            visitor_ips[vid][iph] += 1
+        by_visitor[vid].append(r)
+        page = normalize_path(r["path"])
+        page_views[page] += 1
+        page_people[page].add(vid)
+        lang_people[split_language(r["path"])[1]].add(vid)
+        card = card_id_from_path(r["path"])
+        if card:
+            card_people[card].add(vid)
 
-        ts = str(r["ts"] or "")
-        try:
-            dt = datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-            hour = dt.astimezone(HKT).strftime("%H")
-        except ValueError:
-            hour = "??"
-        hourly[hour] += 1
+    returning = first_seen_before(set(by_visitor), start_utc)
+    pages = sorted(page_views, key=lambda p: (-len(page_people[p]), -page_views[p], p))
+    cards = sorted(card_people, key=lambda c: (-len(card_people[c]), c))
 
-    top_paths, other_path_views = _hot_paths(paths)
-
-    suspects: list[tuple[str, int, str]] = []
-    for vid, hits in visitor_hits.most_common(SUSPECT_TOP_N * 2):
-        if hits < SUSPECT_MIN_VIEWS:
+    heavy: list[dict[str, Any]] = []
+    for vid, vrows in sorted(by_visitor.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        if len(vrows) < HEAVY_MIN_VIEWS:
             break
-        ip_counter = visitor_ips.get(vid) or Counter()
-        top_ip = ip_counter.most_common(1)[0][0] if ip_counter else "?"
-        suspects.append((vid, hits, top_ip))
-        if len(suspects) >= SUSPECT_TOP_N:
-            break
+        times = [t for t in (_hkt_time(r["ts"]) for r in vrows) if t]
+        favourite = Counter(normalize_path(r["path"]) for r in vrows).most_common(1)[0][0]
+        heavy.append(
+            {
+                "visitor_id": vid,
+                "ip_hash": str(vrows[0]["ip_hash"] or "?"),
+                "views": len(vrows),
+                "device": _device(vrows[0]),
+                "language": split_language(vrows[-1]["path"])[1],
+                "source": _visitor_source(vrows),
+                "start": times[0].strftime("%H:%M") if times else "?",
+                "end": times[-1].strftime("%H:%M") if times else "?",
+                "page": page_name(favourite),
+            }
+        )
 
     return {
-        "pageviews": pageviews,
-        "unique_visitors": len(visitors),
-        "unique_sessions": len(sessions),
-        "new_visitors": len(new_visitors),
+        "pageviews": len(rows),
+        "unique_visitors": len(by_visitor),
         "returning_visitors": len(returning),
-        "logged_in_pageviews": len(logged_in_rows),
-        "logged_in_users": logged_in_users,
-        "top_paths": top_paths,
-        "other_path_views": other_path_views,
-        "referrer_bucket": referrer_bucket,
-        "hourly": sorted(hourly.items()),
-        "suspects": suspects,
+        "one_page_visitors": sum(1 for v in by_visitor.values() if len(v) == 1),
+        "logged_in_users": len({r["user_id"] for r in rows if r["user_id"] is not None}),
+        "pages": [(p, len(page_people[p]), page_views[p]) for p in pages],
+        "cards": [(c, len(card_people[c])) for c in cards],
+        "languages": sorted(((k, len(v)) for k, v in lang_people.items()), key=lambda x: (-x[1], x[0])),
+        "sources": sorted(
+            Counter(_visitor_source(v) for v in by_visitor.values()).items(), key=lambda x: (-x[1], x[0])
+        ),
+        "heavy": heavy,
     }
 
 
-def build_daily_report(day: date | None = None) -> tuple[str, str]:
-    """
-    Build (subject, body) for the daily analytics email.
+def _baseline(day: date, email_by_user_id: dict[int, str]) -> tuple[float, int] | None:
+    """(average visitors, days with data) for the days before `day`, same rules."""
+    _l, start, _e = report_day_bounds_hkt(day - timedelta(days=BASELINE_DAYS))
+    _l, _s, end = report_day_bounds_hkt(day - timedelta(days=1))
+    seen: dict[date, set[str]] = {}
+    for r in fetch_pageviews(start, end, include_excluded=True):
+        when = _hkt_time(r["ts"])
+        if when is None:
+            continue
+        people = seen.setdefault(when.date(), set())
+        if not row_matches_exclude_config(r, email_by_user_id):
+            people.add(str(r["visitor_id"]))
+    if len(seen) < BASELINE_MIN_DAYS:
+        return None
+    return sum(len(v) for v in seen.values()) / len(seen), len(seen)
 
-    Exclusion is applied from the current rules (cookie, account, user agent,
-    datacenter IP, internal header, and ANALYTICS_EXCLUDE_* lists) before any
-    business metrics are computed. The insert-time is_excluded flag is not
-    enough on its own, because the lists can change later.
+
+def _card_names(card_ids: list[str]) -> dict[str, str]:
+    """Simplified names where known. Missing files only cost the name."""
+    if not card_ids:
+        return {}
+    try:
+        cards = json.loads((BASE_DIR / "index" / "cards_by_id.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    try:
+        hans = json.loads((BASE_DIR / "meta" / "name_hans_by_en.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        hans = {}
+    out: dict[str, str] = {}
+    for cid in card_ids:
+        card = cards.get(cid)
+        if isinstance(card, dict):
+            out[cid] = str(hans.get(card.get("name_en")) or card.get("name") or "")
+    return out
+
+
+def _versus(visitors: int, baseline: tuple[float, int] | None) -> str:
+    if baseline is None:
+        return "之前的数据不够，先不比较"
+    avg, days = baseline
+    shown = round(avg)
+    diff = visitors - shown
+    # Tiny traffic swings by a few people every day; do not call that a change.
+    if abs(diff) <= max(3, round(avg * 0.2)):
+        word = "差不多"
+    else:
+        word = f"多 {diff} 人" if diff > 0 else f"少 {-diff} 人"
+    return f"和前 {days} 天平均（{shown} 人）比：{word}"
+
+
+def _exclude_me_url() -> str | None:
+    token = str(os.getenv("ANALYTICS_EXCLUDE_ME_TOKEN") or "").strip()
+    return f"{SITE_URL}/internal/exclude-me?token={quote(token, safe='')}" if token else None
+
+
+def _sections(biz: dict[str, Any], ai_crawls: list[tuple[str, int]]) -> list[tuple[str, list[tuple[str, str]]]]:
+    """(heading, [(label, value)]) shared by the text and HTML bodies."""
+    pages = [(page_name(p), f"{people} 人 · {views} 次") for p, people, views in biz["pages"][:TOP_PAGES]]
+    top_cards = biz["cards"][:TOP_CARDS]
+    names = _card_names([c for c, _n in top_cards])
+    out = [
+        ("从哪里来", [(k, f"{n} 人") for k, n in biz["sources"]]),
+        ("看了什么", pages),
+        ("最多人看的卡", [(f"{c} {names.get(c, '')}".strip(), f"{n} 人") for c, n in top_cards]),
+        ("看哪种语言", [(k, f"{n} 人") for k, n in biz["languages"]]),
+        ("AI 来读网站", [(bot, f"{n} 次") for bot, n in ai_crawls]),
+    ]
+    return [(title, items) for title, items in out if items]
+
+
+def build_daily_digest(day: date | None = None) -> dict[str, Any]:
+    """
+    Build the daily email: subject, text, html, and diagnostics for the server log.
+
+    Exclusion uses the current rules, not the insert-time is_excluded flag,
+    because the lists can change later. Full visitor ids and ip hashes go only
+    into `diagnostics`; the owner cannot act on them from a phone.
     """
     label, start_utc, end_utc = report_day_bounds_hkt(day)
+    target = date.fromisoformat(label)
     all_rows = fetch_pageviews(start_utc, end_utc, include_excluded=True)
-    email_by_user_id = load_user_emails()
+    emails = load_user_emails()
+    clean = [r for r in all_rows if not row_matches_exclude_config(r, emails)]
+    reasons = exclusion_reason_counts(all_rows, emails)
+    excluded_n = len(all_rows) - len(clean)
+    rows = merge_repeat_views(clean)
+    biz = _summarize_business(rows, start_utc=start_utc)
+    baseline = _baseline(target, emails)
 
-    clean = [r for r in all_rows if not row_matches_exclude_config(r, email_by_user_id)]
-    excluded = [r for r in all_rows if row_matches_exclude_config(r, email_by_user_id)]
-    reason_counts = exclusion_reason_counts(excluded, email_by_user_id)
+    people, views = biz["unique_visitors"], biz["pageviews"]
+    when = f"{target.month} 月 {target.day} 日（周{'一二三四五六日'[target.weekday()]}）"
+    versus = _versus(people, baseline)
+    subject = f"[OPCG] {when} {people} 人来过"
+    if baseline is not None:
+        subject += f"，平均 {round(baseline[0])} 人"
 
-    biz = _summarize_business(clean, start_utc=start_utc)
-    excl_visitors = {str(r["visitor_id"]) for r in excluded}
-    pv = biz["pageviews"]
-    ref = biz["referrer_bucket"]
-    direct_n = int(ref.get("direct", 0))
-    search_n = int(ref.get("search", 0))
-    referral_n = int(ref.get("referral", 0))
+    headline = [versus]
+    if people:
+        headline += [
+            f"新来 {people - biz['returning_visitors']} 人，以前来过 {biz['returning_visitors']} 人",
+            f"看了 {views} 页，其中 {biz['one_page_visitors']} 人只看 1 页就走",
+        ]
+    if biz["logged_in_users"]:
+        headline.append(f"登录用户 {biz['logged_in_users']} 人")
 
-    start_hkt = (
-        datetime.strptime(start_utc, "%Y-%m-%dT%H:%M:%SZ")
-        .replace(tzinfo=timezone.utc)
-        .astimezone(HKT)
-        .strftime("%Y-%m-%d %H:%M:%S")
-    )
-    end_hkt = (
-        datetime.strptime(end_utc, "%Y-%m-%dT%H:%M:%SZ")
-        .replace(tzinfo=timezone.utc)
-        .astimezone(HKT)
-        .strftime("%Y-%m-%d %H:%M:%S")
-    )
-
-    users = biz["logged_in_users"]
-    users_txt = f"[{', '.join(users)}]" if users else "[]"
-
-    subject = (
-        f"[OPCG] {label} 流量日报 · "
-        f"{biz['unique_visitors']} UV / {biz['pageviews']} PV"
-    )
-
-    lines: list[str] = [
-        f"**📊 OPCG 流量日报 (HKT {label})**",
-        f"统计区间：{start_utc.replace('T', ' ').replace('Z', '')} ~ "
-        f"{end_utc.replace('T', ' ').replace('Z', '')} (UTC)",
-        f"（对应 HKT：{start_hkt} ~ {end_hkt}）",
-        "",
-        "**核心指标**",
-        f"* 页面浏览量 (PV)：{biz['pageviews']}",
-        f"* 独立访客 (UV)：{biz['unique_visitors']}"
-        f"（新访客：{biz['new_visitors']} | 回访访客：{biz['returning_visitors']}）",
-        f"* 总会话数 (Sessions)：{biz['unique_sessions']}",
-        f"* 登录用户数：{len(users)}"
-        f"（浏览量：{biz['logged_in_pageviews']}，包含用户：{users_txt})",
-        "",
-        f"**高频访问页面 Top {HOT_PATH_TOP_N}**",
+    heavy = biz["heavy"]
+    shown = heavy[:HEAVY_TOP_N]
+    heavy_intro = ""
+    if heavy:
+        share = round(100 * sum(h["views"] for h in heavy) / views)
+        heavy_intro = f"{len(heavy)} 个人看了全部页数的 {share}%。下面有没有你自己？"
+    heavy_lines = [
+        f"{h['device']} · {h['language']} · {h['start']}–{h['end']} · 看了 {h['views']} 页，最多是{h['page']}"
+        for h in shown
     ]
+    exclude_url = _exclude_me_url() if heavy else None
+    notes = [f"已扣掉机器人和标记过「不算我」的设备 {excluded_n} 次。时间都是马来西亚时间。"]
+    if excluded_n:
+        parts = [f"{REASON_LABELS[c]} {reasons[c]}" for c in REASON_LABELS if reasons.get(c)]
+        notes.append("明细：" + "、".join(parts))
 
-    if biz["top_paths"]:
-        for path, n in biz["top_paths"]:
-            lines.append(f"* {path} ({n} 次)")
-    else:
-        lines.append("* （无达到阈值门槛的页面）")
-    if biz["other_path_views"] > 0 or not biz["top_paths"]:
-        lines.append(f"* 其他页面: {biz['other_path_views']} 次")
+    sections = _sections(biz, fetch_ai_crawl_counts(start_utc, end_utc))
 
-    lines.extend(
-        [
-            "",
-            "**流量来源分布**",
-            f"* 直接访问 (Direct)：{direct_n} 次 ({_pct(direct_n, pv)})",
-            f"* 搜索引擎 (Bing/Google)：{search_n} 次 ({_pct(search_n, pv)})",
-            f"* 站内/关联域名跳转：{referral_n} 次 ({_pct(referral_n, pv)})",
-            "",
-            "**按小时分布 (HKT)**",
-        ]
-    )
+    lines = [f"OPCG 日报 · {when}", "", f"{people} 人来过", *headline]
+    for title, items in sections:
+        lines += ["", f"【{title}】", *(f"{k}：{v}" for k, v in items)]
+    if heavy:
+        lines += ["", "【看得最多的人】", heavy_intro, *(f"- {x}" for x in heavy_lines)]
+        if exclude_url:
+            # Not the URL itself: this text gets pasted into chats.
+            lines.append("是你的话，用那台设备点邮件里的「以后不算我」。")
+    lines += ["", *notes]
 
-    if biz["hourly"]:
-        for hour, n in biz["hourly"]:
-            if hour == "??":
-                lines.append(f"*??:00 - ??:00 (共 {n} 次浏览)")
-                continue
-            try:
-                h0 = int(hour)
-                h1 = (h0 + 1) % 24
-                lines.append(f"*{h0:02d}:00 - {h1:02d}:00 (共 {n} 次浏览)")
-            except ValueError:
-                lines.append(f"*{hour}:00 (共 {n} 次浏览)")
-    else:
-        lines.append("*（无）")
+    diagnostics = [
+        f"raw={len(all_rows)} excluded={excluded_n} counted={len(clean)} merged={views}",
+        *(
+            f"heavy visitor_id={h['visitor_id']} ip_hash={h['ip_hash']} views={h['views']} source={h['source']}"
+            for h in heavy
+        ),
+    ]
+    return {
+        "subject": subject,
+        "text": "\n".join(lines),
+        "html": _render_html(when, people, headline, sections, heavy_intro, heavy_lines, exclude_url, notes),
+        "diagnostics": diagnostics,
+    }
 
-    lines.extend(
-        [
-            "",
-            "---",
-            "**🛠️ 诊断与排除区（仅供开发者参考）**",
-            f"* 已排除：{len(excluded)} 次浏览 / {len(excl_visitors)} 个访客",
-            "  （cookie、账号、User-Agent、数据中心 IP、X-OPCG-Internal，以及 ANALYTICS_EXCLUDE_* 名单）",
-        ]
-    )
-    if reason_counts:
-        for code, _label in REASON_LABELS.items():
-            n = int(reason_counts.get(code, 0))
-            if n:
-                lines.append(f"  * {_label}：{n} 次浏览")
 
-    if biz["suspects"]:
-        lines.append("* 疑似未排除的高频 ID（请核对是否添加到环境变量）：")
-        for vid, hits, ip_hash in biz["suspects"]:
-            lines.append(f"  * [{vid}] ({hits} 次) -> IP Hash: [{ip_hash}]")
-    else:
-        lines.append("* 疑似未排除的高频 ID：无（业务流量中无明显高频 visitor）")
+def _render_html(
+    when: str,
+    people: int,
+    headline: list[str],
+    sections: list[tuple[str, list[tuple[str, str]]]],
+    heavy_intro: str,
+    heavy_lines: list[str],
+    exclude_url: str | None,
+    notes: list[str],
+) -> str:
+    """One narrow column, inline styles only: mail apps drop <style> blocks."""
+    muted = "color:#6b7280;font-size:13px;line-height:1.6"
+    h2 = "margin:28px 0 6px;font-size:15px;font-weight:600"
+    out = [
+        '<div style="max-width:480px;margin:0 auto;padding:20px 16px;'
+        "font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;"
+        'font-size:15px;line-height:1.6;color:#111827;background:#ffffff">',
+        f'<div style="{muted}">OPCG 日报 · {escape(when)}</div>',
+        f'<div style="font-size:32px;font-weight:700;line-height:1.3;margin:4px 0 6px">{people} 人来过</div>',
+        *(f"<div>{escape(x)}</div>" for x in headline),
+    ]
+    for title, items in sections:
+        out.append(f'<div style="{h2}">{escape(title)}</div>')
+        out.append('<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px">')
+        for key, value in items:
+            cell = "padding:7px 0;border-bottom:1px solid #e5e7eb"
+            out.append(
+                f'<tr><td style="{cell}">{escape(key)}</td>'
+                f'<td align="right" style="{cell};white-space:nowrap;padding-left:12px">{escape(value)}</td></tr>'
+            )
+        out.append("</table>")
+    if heavy_lines:
+        out.append(f'<div style="{h2}">看得最多的人</div><div>{escape(heavy_intro)}</div>')
+        out += [f'<div style="padding:7px 0;border-bottom:1px solid #e5e7eb">{escape(x)}</div>' for x in heavy_lines]
+        if exclude_url:
+            out.append(
+                f'<div style="margin-top:12px"><a href="{escape(exclude_url, quote=True)}" '
+                'style="display:inline-block;padding:10px 16px;border-radius:8px;background:#111827;'
+                'color:#ffffff;text-decoration:none">以后不算我</a></div>'
+                f'<div style="{muted};margin-top:6px">每台设备点一次，要用你平常看网站的浏览器打开。</div>'
+            )
+    out.append(f'<div style="{muted};margin-top:28px">' + "<br>".join(escape(x) for x in notes) + "</div></div>")
+    return "".join(out)
 
-    lines.extend(
-        [
-            "",
-            "配置提示:",
-            "  ANALYTICS_EXCLUDE_VISITOR_IDS=visitor_id1,visitor_id2",
-            "  ANALYTICS_EXCLUDE_USERNAMES=your_username",
-            "  ANALYTICS_EXCLUDE_USER_IDS=1,2",
-            "  ANALYTICS_EXCLUDE_EMAILS=you@example.com",
-            "  ANALYTICS_EXCLUDE_IP_HASHES=iphash1,iphash2",
-            "  ANALYTICS_EXCLUDE_ME_TOKEN=（不公开页面的 token，不要提交真实值）",
-            "  请求头 X-OPCG-Internal: 1 或 User-Agent 含 OPCG-Internal 的访问不计入",
-            "",
-            "— OPCG Analytics",
-        ]
-    )
 
-    return subject, "\n".join(lines)
+def build_daily_report(day: date | None = None) -> tuple[str, str]:
+    """(subject, plain text body) for the preview endpoint."""
+    digest = build_daily_digest(day)
+    return digest["subject"], digest["text"]
