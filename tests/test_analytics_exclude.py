@@ -203,7 +203,7 @@ def test_insert_and_report_honor_new_signals(monkeypatch, tmp_path: Path):
 
     hkt_day = when.astimezone(ZoneInfo("Asia/Hong_Kong")).date()
     _subject, body = build_daily_report(hkt_day)
-    assert "独立访客 (UV)：1" in body
+    assert "1 人来过" in body
     assert "不计入我" in body
     assert "机器 User-Agent" in body
     assert "账号" in body

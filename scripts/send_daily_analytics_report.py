@@ -17,13 +17,13 @@ from dotenv import load_dotenv
 load_dotenv(ROOT / ".env")
 
 from analytics.db import init_analytics_db  # noqa: E402
-from analytics.report import build_daily_report  # noqa: E402
+from analytics.report import build_daily_digest  # noqa: E402
 from email_util import EmailSendError, send_email  # noqa: E402
 
 
-def _send_email(to_email: str, subject: str, body: str) -> None:
+def _send_email(to_email: str, subject: str, body: str, html: str) -> None:
     try:
-        send_email(to_email, subject, body, log_prefix="analytics")
+        send_email(to_email, subject, body, html=html, log_prefix="analytics")
     except EmailSendError as exc:
         print(f"[analytics] send failed: {exc}", file=sys.stderr)
         raise SystemExit(1) from exc
@@ -53,7 +53,11 @@ def main() -> int:
     if args.day.strip():
         day = date.fromisoformat(args.day.strip())
 
-    subject, body = build_daily_report(day)
+    digest = build_daily_digest(day)
+    subject, body = digest["subject"], digest["text"]
+    # Full ids stay in the server log, not in the email.
+    for line in digest["diagnostics"]:
+        print(f"[analytics] {line}")
     to_email = (
         str(args.to or "").strip()
         or str(os.getenv("ANALYTICS_REPORT_EMAIL") or "").strip()
@@ -71,7 +75,7 @@ def main() -> int:
         print(body)
         return 0
 
-    _send_email(to_email, subject, body)
+    _send_email(to_email, subject, body, digest["html"])
     return 0
 
 
