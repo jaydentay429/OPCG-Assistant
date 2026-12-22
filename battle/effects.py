@@ -12553,7 +12553,6 @@ def _apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog:
                     branch.extend(dict(x) for x in queue if isinstance(x, dict))
                 branches[f"opt:{i}"] = branch
                 option_labels[f"opt:{i}"] = str(opt.get("label") or f"Option {i + 1}")
-            labels = "; ".join(f"{tok}:{option_labels[tok]}" for tok in tokens)
             state.pending_choice = PendingChoice(
                 seat=choose_seat,
                 card_id=str(op.get("card_id") or ""),
@@ -12562,7 +12561,7 @@ def _apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog:
                 options=tokens,
                 remaining_ops=[] if as_cost else list(queue),
                 optional=optional_choice,
-                summary=str(op.get("summary") or labels)[:160],
+                summary=str(op.get("summary") or "Choose one effect")[:160],
                 purpose="choose_effect",
                 option_branches=branches,
                 option_labels=option_labels,

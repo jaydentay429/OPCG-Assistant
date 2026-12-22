@@ -162,6 +162,9 @@ type DecisionChromeSpec = {
   secondary?: { label: string; run: () => void };
 };
 
+/** Prompts whose title and hint already say everything; their stored summary is internal text. */
+const OWN_HINT_PURPOSES = ["replace_leave", "make_room", "replace_life_damage", "use_effect", "trigger_order"];
+
 function choicePurposeKey(purpose: string | undefined | null): string {
   const p = String(purpose || "general").trim().toLowerCase();
   const allowed = new Set([
@@ -181,8 +184,7 @@ function choicePurposeKey(purpose: string | undefined | null): string {
     "reduce_cost",
     "set_active",
     "skip_untap",
-    "replace_leave",
-    "trigger_order",
+    ...OWN_HINT_PURPOSES,
     "general",
   ]);
   return allowed.has(p) ? p : "general";
@@ -282,6 +284,19 @@ const TIMING_LABEL_KEYS: Record<string, string> = {
   end_of_your_turn: "play.timing_end_of_your_turn",
   your_turn: "play.timing_your_turn",
   opponent_turn: "play.timing_opponent_turn",
+  turn_start: "play.timing_turn_start",
+  on_opponent_play: "play.timing_on_opponent_play",
+  on_own_play_character: "play.timing_on_own_play_character",
+  on_own_leader_battle: "play.timing_on_own_leader_battle",
+  on_don_returned: "play.timing_on_don_returned",
+  on_own_char_ko: "play.timing_on_own_char_ko",
+  on_own_trait_leave_or_ko: "play.timing_on_own_trait_leave_or_ko",
+  on_char_removed_by_own_effect: "play.timing_on_char_removed_by_own_effect",
+  on_opp_ko: "play.timing_on_opp_ko",
+  on_opp_blocker: "play.timing_on_opp_blocker",
+  on_life_leave: "play.timing_on_life_leave",
+  on_hand_trash: "play.timing_on_hand_trash",
+  battle_end_vs_char: "play.timing_battle_end_vs_char",
 };
 
 /** "Which effect first?" options read "<card id>: <timing or text>": show the card's name and the timing. */
@@ -3910,12 +3925,13 @@ export function BattleBoard({
                     ? t("play.choice_hand_hint")
                     : t("play.choice_hand_hint_single")
                 }`
-              : state.pending_choice.purpose === "trigger_order"
-              ? t("play.choice_purpose_hint_trigger_order")
+              : OWN_HINT_PURPOSES.includes(state.pending_choice.purpose || "")
+              ? t(`play.choice_purpose_hint_${state.pending_choice.purpose}`)
               : isNonCardChoice(state.pending_choice)
               ? t("play.choice_button_hint")
-              : state.pending_choice.target_kind === "effect_option" ||
-                  state.pending_choice.target_kind === "life_position"
+              : state.pending_choice.target_kind === "effect_option"
+                ? t("play.choice_purpose_hint_choose_effect")
+                : state.pending_choice.target_kind === "life_position"
                 ? displayEffectSummary(state.pending_choice.summary, lang, t) || t("play.choice_hint")
                 : (() => {
                     const purpose = choicePurposeKey(state.pending_choice.purpose);

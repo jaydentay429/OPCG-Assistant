@@ -8457,9 +8457,9 @@ def _purpose_from_op(op: dict[str, Any] | None) -> str:
 
 
 def _pending_choice_purpose(pending: Any) -> str:
-    from battle.choice_purpose import pending_choice_purpose
+    from battle.choice_purpose import view_choice_purpose
 
-    return pending_choice_purpose(pending)
+    return view_choice_purpose(pending)
 
 
 def public_view(state: MatchState, viewer_seat: int | None, catalog: CatalogFn) -> dict[str, Any]:
