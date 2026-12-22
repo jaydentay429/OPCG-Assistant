@@ -1,9 +1,10 @@
 "use client";
 
+import { useLocalCurrency } from "@/lib/useLocalCurrency";
 import { useCallback, useEffect, useState } from "react";
 import { type BatchPriceFields } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
-import { formatYen, loadUnitPrices, sumPricedCopies } from "@/lib/priceCalc";
+import { loadUnitPrices, sumPricedCopies } from "@/lib/priceCalc";
 import { clearWatchlist, isOnWatchlist, removeFromWatchlist, WATCHLIST_MAX } from "@/lib/priceWatchlist";
 import { CardAlertSettings } from "./CardAlertSettings";
 import { PriceWallTile } from "./PriceWallTile";
@@ -15,6 +16,7 @@ type Props = {
 
 export function WatchlistPanel({ watchlist, onWatchlistChange }: Props) {
   const { t } = useI18n();
+  const { yenText } = useLocalCurrency();
   const [prices, setPrices] = useState<Record<string, BatchPriceFields>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -67,7 +69,7 @@ export function WatchlistPanel({ watchlist, onWatchlistChange }: Props) {
             {watchlist.length ? (
               <p className="muted" style={{ marginTop: "0.35rem" }}>
                 {t("prices.assets_sum", {
-                  total: formatYen(sum.total),
+                  total: yenText(sum.total),
                   priced: sum.pricedCopies,
                   missing: sum.missingCopies,
                 })}

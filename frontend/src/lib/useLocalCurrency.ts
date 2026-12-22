@@ -12,6 +12,7 @@ import {
   type FxCustomRates,
   type FxTable,
 } from "./fx";
+import { formatYen } from "./priceCalc";
 
 const STORAGE_KEY = "opcg_currency";
 const CUSTOM_KEY = "opcg_fx_custom";
@@ -71,6 +72,8 @@ export type LocalCurrency = {
   rate: number | null;
   /** "RM 8.28" for a yen amount, or "" when off or rates are missing. */
   local: (yen: number | null | undefined) => string;
+  /** "¥320 ≈ RM 8.28", or just "¥320" when conversion is off: for totals written into a sentence. */
+  yenText: (yen: number | null | undefined) => string;
 };
 
 /** Shared by every price on the page: one fetch, one stored choice. */
@@ -132,5 +135,14 @@ export function useLocalCurrency(): LocalCurrency {
     [code, table, custom],
   );
 
-  return { code, table, setCode, custom, setCustomRate, rate: rateInUse(code, table, custom), local };
+  const yenText = useCallback(
+    (yen: number | null | undefined) => {
+      const base = formatYen(yen);
+      const extra = local(yen);
+      return extra ? `${base} ≈ ${extra}` : base;
+    },
+    [local],
+  );
+
+  return { code, table, setCode, custom, setCustomRate, rate: rateInUse(code, table, custom), local, yenText };
 }

@@ -106,3 +106,18 @@ export function CurrencyPicker() {
     </div>
   );
 }
+
+/**
+ * The same settings folded behind one line, for pages where prices are not the
+ * main thing on screen (search, builder, collection) or sit in a long list.
+ */
+export function CurrencySettings() {
+  const { t } = useI18n();
+  const { code } = useLocalCurrency();
+  return (
+    <details className="fx-settings">
+      <summary>{code ? t("fx.settings_on", { code }) : t("fx.settings_off")}</summary>
+      <CurrencyPicker />
+    </details>
+  );
+}

@@ -1,5 +1,7 @@
 "use client";
 
+import { CurrencySettings } from "./LocalCurrency";
+import { useLocalCurrency } from "@/lib/useLocalCurrency";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -51,6 +53,7 @@ function formatUpdatedAt(raw: string, lang: string): string {
 
 export function BuilderPageClient() {
   const { t, lang } = useI18n();
+  const { yenText } = useLocalCurrency();
   const href = useLocalizedHref();
   const { token, isLoggedIn, ready, requestLogin } = useAuth();
   const draft = useDeck();
@@ -993,11 +996,12 @@ export function BuilderPageClient() {
             {pricesLoading
               ? t("price.loading")
               : t("price.total", {
-                  total: formatYen(deckPriceSummary?.total ?? 0),
+                  total: yenText(deckPriceSummary?.total ?? 0),
                   missing: String(deckPriceSummary?.missingCopies ?? 0),
                 })}
           </p>
         ) : null}
+        {showPrices ? <CurrencySettings /> : null}
         {!draft.leader && !entries.length ? (
           <p className="muted">{t("deck.draft_empty")}</p>
         ) : (

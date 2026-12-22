@@ -1,5 +1,7 @@
 "use client";
 
+import { CurrencySettings } from "./LocalCurrency";
+import { useLocalCurrency } from "@/lib/useLocalCurrency";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
@@ -50,6 +52,7 @@ function isCollectorSort(v: unknown): v is CollectorSort {
 
 export function CollectorPageClient() {
   const { t, openccRev } = useI18n();
+  const { yenText } = useLocalCurrency();
   const href = useLocalizedHref();
   const { token, isLoggedIn, ready } = useAuth();
   const [data, setData] = useState<CollectionResponse | null>(null);
@@ -348,7 +351,7 @@ export function CollectorPageClient() {
                   <strong>
                     {pricesLoading
                       ? t("price.loading")
-                      : formatYen(collectionPriceSummary?.total ?? 0)}
+                      : yenText(collectionPriceSummary?.total ?? 0)}
                   </strong>
                   {!pricesLoading && (collectionPriceSummary?.missingCopies || 0) > 0 ? (
                     <span className="muted">
@@ -357,6 +360,7 @@ export function CollectorPageClient() {
                       })}
                     </span>
                   ) : null}
+                  <CurrencySettings />
                 </div>
               ) : null}
             </div>

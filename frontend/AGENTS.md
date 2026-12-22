@@ -14,7 +14,7 @@ Next.js 15 App Router。页面在 `src/app`，客户端界面在 `src/components
 - `/community`、`/community/new`、`/community/[id]`、`/community/me`、`/community/admin`
 - `/play` 对战大厅（房间、匹配、AI）；`/play/rank` 排位；`/play/history` 与 `/play/history/[id]` 记录和回放；`/play/spectate` 观战。这些页面 `noindex,follow`，不进 sitemap
 - `/reset-password`，`/legal/terms`、`/legal/privacy`、`/legal/disclaimer`
-- `/fx.json` 日圆参考汇率（`app/fx.json/route.ts`，每 6 小时向 Frankfurter 取一次，失败改用 currency-api，都失败回 503）。只用来在日圆价旁显示「≈ 当地货币」，换算在 `lib/fx.ts`，支持 15 种货币（`FX_CURRENCIES`），选择存在浏览器 `opcg_currency`；访客自己填的汇率存在 `opcg_fx_custom`，只影响他自己的浏览器。页面上要一直写明汇率日期和来源
+- `/fx.json` 日圆参考汇率（`app/fx.json/route.ts`，每 6 小时向 Frankfurter 取一次，失败改用 currency-api，都失败回 503）。只用来在日圆价旁显示「≈ 当地货币」，换算在 `lib/fx.ts`，支持 15 种货币（`FX_CURRENCIES`），选择存在浏览器 `opcg_currency`；访客自己填的汇率存在 `opcg_fx_custom`，只影响他自己的浏览器。所有显示日圆价格的页面都用 `useLocalCurrency()`（`local`、`yenText`）或 `<LocalPrice>`；价格在列表里的页面用折叠的 `<CurrencySettings>` 当设置入口。页面上要一直写明汇率日期和来源
 - `/leaders?env=<环境>` 看单一环境的领袖占比（API `/topdecks/leaders?metas=`）；不带参数时显示最新环境，下方保留全部时期的表
 - `/internal/exclude-me` 不公开、不索引。token 不对返回 404。不要把带 token 的地址写进公开说明
 

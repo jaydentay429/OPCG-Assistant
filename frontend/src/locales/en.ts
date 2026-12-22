@@ -17,6 +17,8 @@ const dict: Record<string, string> = {
   "error.retry": "Try again",
   "fx.label": "Convert to",
   "fx.off": "Yen only",
+  "fx.settings_on": "Prices also shown in {code} · change",
+  "fx.settings_off": "Show prices in your currency",
   "fx.note": "Reference rate of {date} ({source}). Approximate, not a selling price. You can type the rate you trade at.",
   "fx.rate_label": "¥100 =",
   "fx.rate_apply": "Use this rate",
