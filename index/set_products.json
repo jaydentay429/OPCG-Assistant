@@ -1,0 +1,1265 @@
+{
+ "source": "Official product listings: https://www.onepiece-cardgame.com/products/, https://en.onepiece-cardgame.com/products/, https://asia-tc.onepiece-cardgame.com/products/",
+ "checked_on": "2026-12-22",
+ "sets": {
+  "EB01": {
+   "ja": {
+    "name": "メモリアルコレクション",
+    "date": "2024-01-27",
+    "price": "220円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/eb01.php"
+   },
+   "en": {
+    "name": "Memorial Collection",
+    "date": "2024-05-03",
+    "price": "USD $4.49 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/eb01.php"
+   },
+   "zh": {
+    "name": "回憶收藏",
+    "date": "2024-01-27",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/eb01.php"
+   }
+  },
+  "EB02": {
+   "ja": {
+    "name": "Anime 25th collection",
+    "date": "2025-01-25",
+    "price": "220円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/eb02.php"
+   },
+   "en": {
+    "name": "Anime 25th Collection",
+    "date": "2025-05-09",
+    "price": "USD $4.99 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/eb02.php"
+   },
+   "zh": {
+    "name": "Anime 25th collection",
+    "date": "2025-01-25",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/eb02.php"
+   }
+  },
+  "EB03": {
+   "ja": {
+    "name": "ONE PIECE Heroines Edition",
+    "date": "2025-10-25",
+    "price": "220円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/eb03.php"
+   },
+   "en": {
+    "name": "ONE PIECE Heroines Edition",
+    "date": "2026-02-20",
+    "price": "USD $4.99 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/eb03.php"
+   },
+   "zh": {
+    "name": "ONE PIECE Heroines Edition",
+    "date": "2025-10-25",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/eb03.php"
+   }
+  },
+  "EB04": {
+   "ja": {
+    "name": "EGGHEAD CRISIS",
+    "date": "2026-01-31",
+    "price": "220円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/eb04.php"
+   },
+   "en_in": [
+    {
+     "with": "OP15",
+     "date": "2026-04-03",
+     "url": "https://en.onepiece-cardgame.com/products/boosters/op15-eb04.php"
+    },
+    {
+     "with": "OP14",
+     "date": "2026-01-16",
+     "url": "https://en.onepiece-cardgame.com/products/boosters/op14-eb04.php"
+    }
+   ],
+   "zh": {
+    "name": "EGGHEAD CRISIS",
+    "date": "2026-01-31",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/eb04.php"
+   }
+  },
+  "EB05": {
+   "ja": {
+    "name": "ONE PIECE Heroines Edition vol.2",
+    "date": "2026-10-31",
+    "price": "240円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/eb05.html"
+   },
+   "en": {
+    "name": "ONE PIECE Heroines Edition vol.2",
+    "date": "2026-10-30",
+    "price": "USD $4.99 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/eb05.html"
+   },
+   "zh": {
+    "name": "ONE PIECE Heroines Edition vol.2",
+    "date": "2026-10-31",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/eb05.html"
+   }
+  },
+  "EB06": {
+   "ja": {
+    "name": "EAST BLUE",
+    "date": "2027-01-30",
+    "price": "240円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/eb06.html"
+   },
+   "en": {
+    "name": "East Blue",
+    "date": "2027-01-29",
+    "price": "USD $4.99 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/eb06.html"
+   },
+   "zh": {
+    "name": "EAST BLUE",
+    "date": "2027-01-30",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/eb06.html"
+   }
+  },
+  "OP01": {
+   "ja": {
+    "name": "ROMANCE DAWN",
+    "date": "2022-07-22",
+    "price": "198円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/op01.php"
+   },
+   "en": {
+    "name": "Romance Dawn",
+    "date": "2022-12-02",
+    "price": "USD $4.19 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/op01.php"
+   },
+   "zh": {
+    "name": "ROMANCE DAWN",
+    "date": "2022-07-22",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/op01.php"
+   }
+  },
+  "OP02": {
+   "ja": {
+    "name": "頂上決戦",
+    "date": "2022-11-04",
+    "price": "198円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/op02.php"
+   },
+   "en": {
+    "name": "Paramount War",
+    "date": "2023-03-10",
+    "price": "USD $4.19 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/op02.php"
+   },
+   "zh": {
+    "name": "頂點決戰",
+    "date": "2022-11-04",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/op02.php"
+   }
+  },
+  "OP03": {
+   "ja": {
+    "name": "強大な敵",
+    "date": "2023-02-11",
+    "price": "198円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/op03.php"
+   },
+   "en": {
+    "name": "Pillars of Strength",
+    "date": "2023-06-30",
+    "price": "USD $4.19 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/op03.php"
+   },
+   "zh": {
+    "name": "強大的敵人",
+    "date": "2023-02-11",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/op03.php"
+   }
+  },
+  "OP04": {
+   "ja": {
+    "name": "謀略の王国",
+    "date": "2023-05-27",
+    "price": "220円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/op04.php"
+   },
+   "en": {
+    "name": "Kingdoms of Intrigue",
+    "date": "2023-09-22",
+    "price": "USD $4.49 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/op04.php"
+   },
+   "zh": {
+    "name": "陰謀王國",
+    "date": "2023-05-27",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/op04.php"
+   }
+  },
+  "OP05": {
+   "ja": {
+    "name": "新時代の主役",
+    "date": "2023-08-26",
+    "price": "220円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/op05/"
+   },
+   "en": {
+    "name": "Awakening of the New Era",
+    "date": "2023-12-08",
+    "price": "USD $4.49 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/op05/"
+   },
+   "zh": {
+    "name": "新時代的主角",
+    "date": "2023-08-26",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/op05.php"
+   }
+  },
+  "OP06": {
+   "ja": {
+    "name": "双璧の覇者",
+    "date": "2023-11-25",
+    "price": "220円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/op06.php"
+   },
+   "en": {
+    "name": "Wings of the Captain",
+    "date": "2024-03-15",
+    "price": "USD $4.49 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/op06.php"
+   },
+   "zh": {
+    "name": "雙壁的霸者",
+    "date": "2023-11-25",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/op06.php"
+   }
+  },
+  "OP07": {
+   "ja": {
+    "name": "500年後の未来",
+    "date": "2024-02-24",
+    "price": "220円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/op07.php"
+   },
+   "en": {
+    "name": "500 Years in the Future",
+    "date": "2024-06-28",
+    "price": "USD $4.49 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/op07.php"
+   },
+   "zh": {
+    "name": "500年後的未來",
+    "date": "2024-02-24",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/op07.php"
+   }
+  },
+  "OP08": {
+   "ja": {
+    "name": "二つの伝説",
+    "date": "2024-05-25",
+    "price": "220円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/op08.php"
+   },
+   "en": {
+    "name": "Two Legends",
+    "date": "2024-09-13",
+    "price": "USD $4.49 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/op08.php"
+   },
+   "zh": {
+    "name": "兩位傳奇",
+    "date": "2024-05-25",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/op08.php"
+   }
+  },
+  "OP09": {
+   "ja": {
+    "name": "新たなる皇帝",
+    "date": "2024-08-31",
+    "price": "220円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/op09/"
+   },
+   "en": {
+    "name": "Emperors in the New World",
+    "date": "2024-12-13",
+    "price": "USD $4.49 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/op09/"
+   },
+   "zh": {
+    "name": "新世界的皇帝",
+    "date": "2024-08-31",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/op09.php"
+   }
+  },
+  "OP10": {
+   "ja": {
+    "name": "王族の血統",
+    "date": "2024-11-30",
+    "price": "220円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/op10.php"
+   },
+   "en": {
+    "name": "Royal Blood",
+    "date": "2025-03-21",
+    "price": "USD $4.99 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/op10.php"
+   },
+   "zh": {
+    "name": "王族血脈",
+    "date": "2024-11-30",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/op10.php"
+   }
+  },
+  "OP11": {
+   "ja": {
+    "name": "神速の拳",
+    "date": "2025-03-01",
+    "price": "220円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/op11.php"
+   },
+   "en": {
+    "name": "A Fist of Divine Speed",
+    "date": "2025-06-06",
+    "price": "USD $4.99 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/op11.php"
+   },
+   "zh": {
+    "name": "神速之拳",
+    "date": "2025-03-01",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/op11.php"
+   }
+  },
+  "OP12": {
+   "ja": {
+    "name": "師弟の絆",
+    "date": "2025-05-31",
+    "price": "220円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/op12.php"
+   },
+   "en": {
+    "name": "Legacy of the Master",
+    "date": "2025-08-22",
+    "price": "USD $4.99 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/op12.php"
+   },
+   "zh": {
+    "name": "師徒的情義",
+    "date": "2025-05-31",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/op12.php"
+   }
+  },
+  "OP13": {
+   "ja": {
+    "name": "受け継がれる意志",
+    "date": "2025-08-23",
+    "price": "220円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/op13/"
+   },
+   "en": {
+    "name": "Carrying on His Will",
+    "date": "2025-11-07",
+    "price": "USD $4.99 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/op13/"
+   },
+   "zh": {
+    "name": "繼承的意志",
+    "date": "2025-08-23",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/op13.php"
+   }
+  },
+  "OP14": {
+   "ja": {
+    "name": "蒼海の七傑",
+    "date": "2025-11-22",
+    "price": "220円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/op14.php"
+   },
+   "en": {
+    "name": "The Azure Sea’s Seven",
+    "date": "2026-01-16",
+    "price": "USD $4.99 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/op14-eb04.php"
+   },
+   "zh": {
+    "name": "蒼海的七傑",
+    "date": "2025-11-22",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/op14.php"
+   }
+  },
+  "OP15": {
+   "ja": {
+    "name": "神の島の冒険",
+    "date": "2026-02-28",
+    "price": "220円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/op15.php"
+   },
+   "en": {
+    "name": "Adventure on Kami’s Island",
+    "date": "2026-04-03",
+    "price": "USD $4.99 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/op15-eb04.php"
+   },
+   "zh": {
+    "name": "神之島的冒險",
+    "date": "2026-02-28",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/op15.php"
+   }
+  },
+  "OP16": {
+   "ja": {
+    "name": "決戦の刻",
+    "date": "2026-05-30",
+    "price": "220円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/op16.html"
+   },
+   "en": {
+    "name": "The Time of Battle",
+    "date": "2026-06-12",
+    "price": "USD $4.99 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/op16.html"
+   },
+   "zh": {
+    "name": "決戰時刻",
+    "date": "2026-05-30",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/op16.html"
+   }
+  },
+  "OP17": {
+   "ja": {
+    "name": "世界最強の戦士",
+    "date": "2026-08-22",
+    "price": "240円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/op17/"
+   },
+   "en": {
+    "name": "The World’s Strongest Warriors",
+    "date": "2026-08-28",
+    "price": "USD $4.99 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/op17/"
+   },
+   "zh": {
+    "name": "世界最強的戰士",
+    "date": "2026-08-22",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/op17.html"
+   }
+  },
+  "OP18": {
+   "ja": {
+    "name": "神の支配",
+    "date": "2026-11-21",
+    "price": "240円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/op18.html"
+   },
+   "en": {
+    "name": "The Dominance of God",
+    "date": "2026-11-20",
+    "price": "USD $4.99 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/op18.html"
+   },
+   "zh": {
+    "name": "神的支配",
+    "date": "2026-11-21",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/op18.html"
+   }
+  },
+  "OP19": {
+   "ja": {
+    "name": "応答せよ、世界",
+    "date": "2027-02-27",
+    "price": "240円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/op19.html"
+   },
+   "en": {
+    "name": "Come In, World",
+    "date": "2027-03-05",
+    "price": "USD $4.99 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/op19.html"
+   },
+   "zh": {
+    "name": "回應我吧，世界",
+    "date": "2027-02-27",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/op19.html"
+   }
+  },
+  "PEB01": {
+   "ja": {
+    "name": "夢の一枚",
+    "date": "2027-04-24",
+    "price": "440円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/peb01.html"
+   },
+   "en": {
+    "name": "The Drawing of Your Dreams",
+    "date": "2027-04-23",
+    "price": "USD $7.99 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/peb01.html"
+   },
+   "zh": {
+    "date": "2027-04-24",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/peb01.html"
+   }
+  },
+  "PRB01": {
+   "ja": {
+    "name": "ONE PIECE CARD THE BEST",
+    "date": "2024-07-27",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/prb01.php"
+   },
+   "en": {
+    "name": "ONE PIECE Card the Best",
+    "date": "2024-11-08",
+    "price": "USD $5.49 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/prb01.php"
+   },
+   "zh": {
+    "name": "ONE PIECE CARD THE BEST",
+    "date": "2024-07-27",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/prb01.php"
+   }
+  },
+  "PRB02": {
+   "ja": {
+    "name": "ONE PIECE CARD THE BEST vol.2",
+    "date": "2025-07-26",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/boosters/prb02.php"
+   },
+   "en": {
+    "name": "ONE PIECE Card the Best vol.2",
+    "date": "2025-10-03",
+    "price": "USD $5.49 per pack",
+    "url": "https://en.onepiece-cardgame.com/products/boosters/prb02.php"
+   },
+   "zh": {
+    "name": "ONE PIECE CARD THE BEST vol.2",
+    "date": "2025-07-26",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/boosters/prb02.php"
+   }
+  },
+  "ST01": {
+   "ja": {
+    "name": "麦わらの一味",
+    "date": "2022-07-08",
+    "price": "990円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st01-04.php"
+   },
+   "en": {
+    "name": "Straw Hat Crew",
+    "date": "2022-09-30",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st01-04_pre.php"
+   },
+   "zh": {
+    "name": "草帽一行人",
+    "date": "2022-07-08",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st01-04.php"
+   }
+  },
+  "ST02": {
+   "ja": {
+    "name": "最悪の世代",
+    "date": "2022-07-08",
+    "price": "990円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st01-04.php"
+   },
+   "en": {
+    "name": "Worst Generation",
+    "date": "2022-09-30",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st01-04_pre.php"
+   },
+   "zh": {
+    "name": "最可怕世代",
+    "date": "2022-07-08",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st01-04.php"
+   }
+  },
+  "ST03": {
+   "ja": {
+    "name": "王下七武海",
+    "date": "2022-07-08",
+    "price": "990円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st01-04.php"
+   },
+   "en": {
+    "name": "The Seven Warlords of the Sea",
+    "date": "2022-09-30",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st01-04_pre.php"
+   },
+   "zh": {
+    "name": "王下七武海",
+    "date": "2022-07-08",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st01-04.php"
+   }
+  },
+  "ST04": {
+   "ja": {
+    "name": "百獣海賊団",
+    "date": "2022-07-08",
+    "price": "990円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st01-04.php"
+   },
+   "en": {
+    "name": "Animal Kingdom Pirates",
+    "date": "2022-09-30",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st01-04_pre.php"
+   },
+   "zh": {
+    "name": "百獸海賊團",
+    "date": "2022-07-08",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st01-04.php"
+   }
+  },
+  "ST05": {
+   "ja": {
+    "name": "ONE PIECE FILM edition",
+    "date": "2022-08-06",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st05.php"
+   },
+   "en": {
+    "name": "ONE PIECE FILM edition",
+    "date": "2023-02-03",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st05.php"
+   },
+   "zh": {
+    "name": "ONE PIECE FILM edition",
+    "date": "2022-08-06",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st05.php"
+   }
+  },
+  "ST06": {
+   "ja": {
+    "name": "海軍",
+    "date": "2022-09-30",
+    "price": "990円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st06.php"
+   },
+   "en": {
+    "name": "Absolute Justice",
+    "date": "2023-03-10",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st06.php"
+   },
+   "zh": {
+    "name": "海軍",
+    "date": "2022-09-30",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st06.php"
+   }
+  },
+  "ST07": {
+   "ja": {
+    "name": "ビッグ・マム海賊団",
+    "date": "2023-01-21",
+    "price": "990円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st07.php"
+   },
+   "en": {
+    "name": "Big Mom Pirates",
+    "date": "2023-06-30",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st07.php"
+   },
+   "zh": {
+    "name": "BIG MOM海賊團",
+    "date": "2023-01-21",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st07.php"
+   }
+  },
+  "ST08": {
+   "ja": {
+    "name": "Side モンキー・D・ルフィ",
+    "date": "2023-03-25",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st08.php"
+   },
+   "en": {
+    "name": "Monkey D. Luffy",
+    "date": "2023-08-11",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st08.php"
+   },
+   "zh": {
+    "name": "Side 蒙其・D・魯夫",
+    "date": "2023-03-25",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st08.php"
+   }
+  },
+  "ST09": {
+   "ja": {
+    "name": "Side ヤマト",
+    "date": "2023-03-25",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st09.php"
+   },
+   "en": {
+    "name": "Yamato",
+    "date": "2023-08-11",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st09.php"
+   },
+   "zh": {
+    "name": "Side 大和",
+    "date": "2023-03-25",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st09.php"
+   }
+  },
+  "ST10": {
+   "ja": {
+    "name": "“三船長”集結",
+    "date": "2023-07-29",
+    "price": "2,970円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st10.php"
+   },
+   "en": {
+    "name": "The Three Captains",
+    "date": "2023-11-10",
+    "price": "USD $29.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st10.php"
+   },
+   "zh": {
+    "name": "“三船長”集結",
+    "date": "2023-07-29",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st10.php"
+   }
+  },
+  "ST11": {
+   "ja": {
+    "name": "Side ウタ",
+    "date": "2023-10-07",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st11.php"
+   },
+   "en": {
+    "name": "Uta",
+    "date": "2024-02-02",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st11.php"
+   },
+   "zh": {
+    "name": "Side 美音",
+    "date": "2023-10-07",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st11.php"
+   }
+  },
+  "ST12": {
+   "ja": {
+    "name": "ゾロ&サンジ",
+    "date": "2023-10-28",
+    "price": "1,320円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st12.php"
+   },
+   "en": {
+    "name": "Zoro and Sanji",
+    "date": "2024-03-15",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st12.php"
+   },
+   "zh": {
+    "name": "索隆&香吉士",
+    "date": "2023-10-28",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st12.php"
+   }
+  },
+  "ST13": {
+   "ja": {
+    "name": "3兄弟の絆",
+    "date": "2023-12-23",
+    "price": "3,190円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st13.php"
+   },
+   "en": {
+    "name": "The Three Brothers",
+    "date": "2024-04-19",
+    "price": "USD $34.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st13.php"
+   },
+   "zh": {
+    "name": "三兄弟的情誼",
+    "date": "2023-12-23",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st13.php"
+   }
+  },
+  "ST14": {
+   "ja": {
+    "name": "3D2Y",
+    "date": "2024-04-27",
+    "price": "1,320円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st14.php"
+   },
+   "en": {
+    "name": "3D2Y",
+    "date": "2024-08-16",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st14.php"
+   },
+   "zh": {
+    "name": "3D2Y",
+    "date": "2024-04-27",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st14.php"
+   }
+  },
+  "ST15": {
+   "ja": {
+    "name": "赤 エドワード・ニューゲート",
+    "date": "2024-07-13",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st15-20.php"
+   },
+   "en": {
+    "name": "Red Edward.Newgate",
+    "date": "2024-10-25",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st15-20.php"
+   },
+   "zh": {
+    "name": "紅 艾德華・紐蓋特",
+    "date": "2024-07-13",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st15-20.php"
+   }
+  },
+  "ST16": {
+   "ja": {
+    "name": "緑 ウタ",
+    "date": "2024-07-13",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st15-20.php"
+   },
+   "en": {
+    "name": "Green Uta",
+    "date": "2024-10-25",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st15-20.php"
+   },
+   "zh": {
+    "name": "綠 美音",
+    "date": "2024-07-13",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st15-20.php"
+   }
+  },
+  "ST17": {
+   "ja": {
+    "name": "青 ドンキホーテ・ドフラミンゴ",
+    "date": "2024-07-13",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st15-20.php"
+   },
+   "en": {
+    "name": "Blue Donquixote Doflamingo",
+    "date": "2024-10-25",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st15-20.php"
+   },
+   "zh": {
+    "name": "藍 唐吉訶德・多佛朗明哥",
+    "date": "2024-07-13",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st15-20.php"
+   }
+  },
+  "ST18": {
+   "ja": {
+    "name": "紫 モンキー・D・ルフィ",
+    "date": "2024-07-13",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st15-20.php"
+   },
+   "en": {
+    "name": "Purple Monkey.D.Luffy",
+    "date": "2024-10-25",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st15-20.php"
+   },
+   "zh": {
+    "name": "紫 蒙其・D・魯夫",
+    "date": "2024-07-13",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st15-20.php"
+   }
+  },
+  "ST19": {
+   "ja": {
+    "name": "黒 スモーカー",
+    "date": "2024-07-13",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st15-20.php"
+   },
+   "en": {
+    "name": "Black Smoker",
+    "date": "2024-10-25",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st15-20.php"
+   },
+   "zh": {
+    "name": "黑 斯摩格",
+    "date": "2024-07-13",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st15-20.php"
+   }
+  },
+  "ST20": {
+   "ja": {
+    "name": "黄 シャーロット・カタクリ",
+    "date": "2024-07-13",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st15-20.php"
+   },
+   "en": {
+    "name": "Yellow Charlotte Katakuri",
+    "date": "2024-10-25",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st15-20.php"
+   },
+   "zh": {
+    "name": "黃 夏洛特・卡塔克利",
+    "date": "2024-07-13",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st15-20.php"
+   }
+  },
+  "ST21": {
+   "ja": {
+    "name": "ギア5",
+    "date": "2024-12-21",
+    "price": "3,190円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st21.php"
+   },
+   "en": {
+    "name": "GEAR5",
+    "date": "2025-03-14",
+    "price": "USD $34.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st21.php"
+   },
+   "zh": {
+    "name": "GEAR5",
+    "date": "2024-12-21",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st21.php"
+   }
+  },
+  "ST22": {
+   "ja": {
+    "name": "エース&ニューゲート",
+    "date": "2025-04-26",
+    "price": "1,430円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st22.php"
+   },
+   "en": {
+    "name": "Ace & Newgate",
+    "date": "2025-09-05",
+    "price": "USD $16.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st22.php"
+   },
+   "zh": {
+    "name": "艾斯&紐蓋特",
+    "date": "2025-04-26",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st22.php"
+   }
+  },
+  "ST23": {
+   "ja": {
+    "name": "赤 シャンクス",
+    "date": "2025-06-28",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st23.php"
+   },
+   "en": {
+    "name": "Red Shanks",
+    "date": "2025-06-06",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st23.php"
+   },
+   "zh": {
+    "name": "紅 傑克",
+    "date": "2025-06-28",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st23.php"
+   }
+  },
+  "ST24": {
+   "ja": {
+    "name": "緑 ジュエリー・ボニー",
+    "date": "2025-06-28",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st24.php"
+   },
+   "en": {
+    "name": "Green Jewelry Bonney",
+    "date": "2025-06-06",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st24.php"
+   },
+   "zh": {
+    "name": "綠 珠寶・波妮",
+    "date": "2025-06-28",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st24.php"
+   }
+  },
+  "ST25": {
+   "ja": {
+    "name": "青 バギー",
+    "date": "2025-06-28",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st25.php"
+   },
+   "en": {
+    "name": "Blue Buggy",
+    "date": "2025-06-06",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st25.php"
+   },
+   "zh": {
+    "name": "藍 巴其",
+    "date": "2025-06-28",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st25.php"
+   }
+  },
+  "ST26": {
+   "ja": {
+    "name": "紫黒 モンキー・D・ルフィ",
+    "date": "2025-06-28",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st26.php"
+   },
+   "en": {
+    "name": "Purple/Black Monkey.D.Luffy",
+    "date": "2025-06-06",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st26.php"
+   },
+   "zh": {
+    "name": "紫黑 蒙其・D・魯夫",
+    "date": "2025-06-28",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st26.php"
+   }
+  },
+  "ST27": {
+   "ja": {
+    "name": "黒 マーシャル・D・ティーチ",
+    "date": "2025-06-28",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st27.php"
+   },
+   "en": {
+    "name": "Black Marshall.D.Teach",
+    "date": "2025-06-06",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st27.php"
+   },
+   "zh": {
+    "name": "黑 馬歇爾・D・汀奇",
+    "date": "2025-06-28",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st27.php"
+   }
+  },
+  "ST28": {
+   "ja": {
+    "name": "緑黄 ヤマト",
+    "date": "2025-06-28",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st28.php"
+   },
+   "en": {
+    "name": "Green/Yellow Yamato",
+    "date": "2025-06-06",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st28.php"
+   },
+   "zh": {
+    "name": "綠黃 大和",
+    "date": "2025-06-28",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st28.php"
+   }
+  },
+  "ST29": {
+   "ja": {
+    "name": "EGGHEAD",
+    "date": "2025-12-20",
+    "price": "1,430円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/decks/st29.php"
+   },
+   "en": {
+    "name": "Egghead",
+    "date": "2026-01-16",
+    "price": "USD $16.99",
+    "url": "https://en.onepiece-cardgame.com/products/decks/st29.php"
+   },
+   "zh": {
+    "name": "EGGHEAD",
+    "date": "2025-12-20",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st29.php"
+   }
+  },
+  "ST30": {
+   "ja": {
+    "name": "ルフィ&エース",
+    "date": "2026-04-11",
+    "price": "1,980円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/st30.html"
+   },
+   "en": {
+    "name": "Luffy & Ace",
+    "date": "2026-06-12",
+    "price": "USD $19.99",
+    "url": "https://en.onepiece-cardgame.com/products/st30.html"
+   },
+   "zh": {
+    "name": "魯夫&艾斯",
+    "date": "2026-04-11",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/decks/st30.php"
+   }
+  },
+  "ST31": {
+   "ja": {
+    "name": "赤 モンキー・D・ルフィ",
+    "date": "2026-07-11",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/st31.html"
+   },
+   "en": {
+    "name": "Red Monkey.D.Luffy",
+    "date": "2026-07-31",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/st31.html"
+   },
+   "zh": {
+    "name": "紅 蒙其・D・魯夫",
+    "date": "2026-07-11",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/st31.html"
+   }
+  },
+  "ST32": {
+   "ja": {
+    "name": "緑 ロロノア・ゾロ",
+    "date": "2026-07-11",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/st32.html"
+   },
+   "en": {
+    "name": "Green Roronoa Zoro",
+    "date": "2026-07-31",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/st32.html"
+   },
+   "zh": {
+    "name": "綠 羅羅亞・索隆",
+    "date": "2026-07-11",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/st32.html"
+   }
+  },
+  "ST33": {
+   "ja": {
+    "name": "青 クザン",
+    "date": "2026-07-11",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/st33.html"
+   },
+   "en": {
+    "name": "Blue Kuzan",
+    "date": "2026-07-31",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/st33.html"
+   },
+   "zh": {
+    "name": "藍 庫山",
+    "date": "2026-07-11",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/st33.html"
+   }
+  },
+  "ST34": {
+   "ja": {
+    "name": "紫 シャーロット・カタクリ",
+    "date": "2026-07-11",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/st34.html"
+   },
+   "en": {
+    "name": "Purple Charlotte Katakuri",
+    "date": "2026-07-31",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/st34.html"
+   },
+   "zh": {
+    "name": "紫 夏洛特・卡塔克利",
+    "date": "2026-07-11",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/st34.html"
+   }
+  },
+  "ST35": {
+   "ja": {
+    "name": "赤黒 サボ",
+    "date": "2026-07-11",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/st35.html"
+   },
+   "en": {
+    "name": "Red/Black Sabo",
+    "date": "2026-07-31",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/st35.html"
+   },
+   "zh": {
+    "name": "紅黑 薩波",
+    "date": "2026-07-11",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/st35.html"
+   }
+  },
+  "ST36": {
+   "ja": {
+    "name": "黄 ユースタス・キッド",
+    "date": "2026-07-11",
+    "price": "550円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/st36.html"
+   },
+   "en": {
+    "name": "Yellow Eustass\"Captain\"Kid",
+    "date": "2026-07-31",
+    "price": "USD $11.99",
+    "url": "https://en.onepiece-cardgame.com/products/st36.html"
+   },
+   "zh": {
+    "name": "黃 尤斯塔斯・基德",
+    "date": "2026-07-11",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/st36.html"
+   }
+  },
+  "ST37": {
+   "ja": {
+    "name": "砂漠の王女と海賊たち",
+    "date": "2026-12-19",
+    "price": "1,430円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/st37.html"
+   },
+   "en": {
+    "name": "The Desert Princess and the Pirates",
+    "date": "2026-12-18",
+    "price": "MSRP",
+    "url": "https://en.onepiece-cardgame.com/products/st37.html"
+   },
+   "zh": {
+    "name": "沙漠公主與海賊們",
+    "date": "2026-12-19",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/st37.html"
+   }
+  },
+  "ST38": {
+   "ja": {
+    "name": "バロックワークス",
+    "date": "2026-12-19",
+    "price": "1,430円(税込)",
+    "url": "https://www.onepiece-cardgame.com/products/st38.html"
+   },
+   "en": {
+    "name": "Baroque Works",
+    "date": "2026-12-18",
+    "price": "USD $16.99",
+    "url": "https://en.onepiece-cardgame.com/products/st38.html"
+   },
+   "zh": {
+    "name": "巴洛克華克",
+    "date": "2026-12-19",
+    "url": "https://asia-tc.onepiece-cardgame.com/products/st38.html"
+   }
+  }
+ }
+}

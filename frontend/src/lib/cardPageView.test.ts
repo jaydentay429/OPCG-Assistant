@@ -59,31 +59,31 @@ describe("alternate-art labels", () => {
   it("adds one alternate-art suffix from the id, in the page language", () => {
     assert.equal(
       cardDocumentTitle("騙人布", "ST01-002-P2"),
-      "騙人布(異圖卡)（ST01-002）| OPCG 卡牌資料",
+      "ST01-002 騙人布(異圖卡)｜海賊王卡牌 OPCG",
     );
     assert.equal(
       cardDocumentTitle("羅布・路基(異圖卡)", "OP05-093-P1"),
-      "羅布・路基(異圖卡)（OP05-093）| OPCG 卡牌資料",
+      "OP05-093 羅布・路基(異圖卡)｜海賊王卡牌 OPCG",
     );
     assert.equal(
       cardDocumentTitle("骗人布", "ST01-002-P2", "zh-Hans"),
-      "骗人布(异图卡)（ST01-002）| OPCG 卡牌资料",
+      "ST01-002 骗人布(异图卡)｜海贼王卡牌 OPCG",
     );
     assert.equal(
       cardDocumentTitle("Usopp", "ST01-002-P2", "en"),
-      "Usopp (Parallel)（ST01-002）| OPCG Card Database",
+      "ST01-002 Usopp (Parallel) | One Piece TCG Card",
     );
     assert.equal(
       cardDocumentTitle("Rob Lucci (Parallel)", "OP05-093-P1", "en"),
-      "Rob Lucci (Parallel)（OP05-093）| OPCG Card Database",
+      "OP05-093 Rob Lucci (Parallel) | One Piece TCG Card",
     );
     assert.equal(
       cardDocumentTitle("羅布・路基", "OP05-093"),
-      "羅布・路基（OP05-093）| OPCG 卡牌資料",
+      "OP05-093 羅布・路基｜海賊王卡牌 OPCG",
     );
     assert.equal(
       cardDocumentTitle("騙人布", "ST01-002-R1"),
-      "騙人布（ST01-002）| OPCG 卡牌資料",
+      "ST01-002 騙人布｜海賊王卡牌 OPCG",
     );
   });
 

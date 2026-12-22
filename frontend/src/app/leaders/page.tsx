@@ -17,8 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const { lang, L } = await serverCopy();
   return buildPageMetadata({
     title: L(
-      "OPCG 領袖賽事統計｜各領袖上榜次數、冠軍卡組與常用卡",
-      "OPCG Leader Stats | Tournament Appearances, Champion Decks and Common Cards",
+      "OPCG 領袖排行｜海賊王卡牌賽事上榜次數、冠軍卡組與常用卡",
+      "One Piece TCG Leader Rankings | Most Played Leaders and Winning Decks",
     ),
     description: L(
       "依公開賽事卡組統計每個 ONE PIECE CARD GAME 領袖：上榜次數、冠軍次數、最近出賽日期，點進領袖可看冠軍卡組與常用卡。",

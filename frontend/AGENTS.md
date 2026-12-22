@@ -5,7 +5,7 @@ Next.js 15 App Router。页面在 `src/app`，客户端界面在 `src/components
 ## 路由
 
 - `/` 首页
-- `/search` 搜索，`/cards/[id]` 卡牌详情，`/sets` 与 `/sets/[code]` 系列
+- `/search` 搜索，`/cards/[id]` 卡牌详情，`/sets` 与 `/sets/[code]` 系列，`/releases` 发售日程（资料来自 `index/set_products.json`）
 - `/builder` 构筑器，`/collector` 收藏，`/binder` 与 `/binder/s/[token]` 卡册
 - `/prices` 价格，`/tournaments` 比赛卡组，`/photo` 拍照识卡
 - `/leaders` 领袖列表，`/leaders/[id]` 领袖统计（出场、冠军卡组、常用卡）。数据来自 API `/topdecks/leaders`；少于 5 副卡组的领袖页 `noindex`，不进 sitemap

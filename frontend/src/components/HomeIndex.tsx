@@ -133,7 +133,8 @@ export async function HomeIndex() {
           </>
         ) : null}
         {L("。", ".")}
-        <Link href={href("/sets")}>{L(" 看全部系列 →", " All sets →")}</Link>
+        <Link href={href("/sets")}>{L(" 看全部系列 →", " All sets →")}</Link>{" "}
+        <Link href={href("/releases")}>{L("發售日程 →", "Release dates →")}</Link>
       </p>
       <ul className="home-index-sets">
         {featured.map((s) => (
