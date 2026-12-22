@@ -1,6 +1,7 @@
 "use client";
 
-import { FX_CURRENCIES, isFxCurrency } from "@/lib/fx";
+import { useEffect, useState } from "react";
+import { FX_CURRENCIES, customRateFromPer100, isFxCurrency, per100Text } from "@/lib/fx";
 import { useI18n } from "@/lib/i18n";
 import { useLocalCurrency } from "@/lib/useLocalCurrency";
 
@@ -12,12 +13,39 @@ export function LocalPrice({ yen, className }: { yen: number | null | undefined;
   return <span className={className ? `local-price ${className}` : "local-price"}>≈ {text}</span>;
 }
 
-/** Currency choice plus the rate date and source, so the "≈" amounts can be checked. */
+/**
+ * Currency choice, the rate in use, and a field for the visitor's own rate
+ * (players often trade at a round rate, not the bank one).
+ */
 export function CurrencyPicker() {
   const { t } = useI18n();
-  const { code, table, setCode } = useLocalCurrency();
+  const { code, table, setCode, custom, setCustomRate, rate } = useLocalCurrency();
+  const own = code ? custom[code] : undefined;
+  const reference = code ? table?.rates[code] : undefined;
+  const [draft, setDraft] = useState("");
+  const [bad, setBad] = useState(false);
+
+  // Show the rate in use whenever the currency or the stored rate changes.
+  useEffect(() => {
+    setDraft(rate ? per100Text(rate) : "");
+    setBad(false);
+  }, [code, rate]);
+
+  function apply() {
+    if (!code) return;
+    const next = customRateFromPer100(draft);
+    if (next === null) {
+      setBad(true);
+      return;
+    }
+    setBad(false);
+    // Typing the reference number back is not a custom rate.
+    if (reference && per100Text(reference) === per100Text(next)) setCustomRate(code, null);
+    else setCustomRate(code, next);
+  }
+
   return (
-    <p className="fx-picker muted">
+    <div className="fx-picker muted">
       <label>
         <span>{t("fx.label")}</span>
         <select
@@ -27,18 +55,54 @@ export function CurrencyPicker() {
           <option value="">{t("fx.off")}</option>
           {FX_CURRENCIES.map((c) => (
             <option key={c} value={c}>
-              {c}
+              {c} {t(`fx.name.${c}`)}
             </option>
           ))}
         </select>
       </label>
-      {code && table?.rates[code] ? (
-        <span className="fx-note">
-          {t("fx.note", { rate: (100 * (table.rates[code] || 0)).toFixed(code === "TWD" ? 2 : 3), code, date: table.date, source: table.source })}
-        </span>
-      ) : code ? (
-        <span className="fx-note">{t("fx.unavailable")}</span>
+      {code ? (
+        <form
+          className="fx-rate"
+          onSubmit={(e) => {
+            e.preventDefault();
+            apply();
+          }}
+        >
+          <label>
+            <span>{t("fx.rate_label")}</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              value={draft}
+              aria-invalid={bad || undefined}
+              onChange={(e) => setDraft(e.target.value)}
+            />
+            <span>{code}</span>
+          </label>
+          <button type="submit" className="ghost">
+            {t("fx.rate_apply")}
+          </button>
+          {own ? (
+            <button type="button" className="ghost" onClick={() => setCustomRate(code, null)}>
+              {t("fx.rate_reset")}
+            </button>
+          ) : null}
+        </form>
       ) : null}
-    </p>
+      {code ? (
+        <p className="fx-note" role={bad ? "alert" : undefined}>
+          {bad
+            ? t("fx.rate_bad")
+            : own
+              ? reference
+                ? t("fx.note_own_ref", { ref: per100Text(reference), code, date: table?.date || "" })
+                : t("fx.note_own")
+              : reference
+                ? t("fx.note", { date: table?.date || "", source: table?.source || "" })
+                : t("fx.unavailable")}
+        </p>
+      ) : null}
+    </div>
   );
 }
