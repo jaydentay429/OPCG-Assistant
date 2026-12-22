@@ -59,7 +59,7 @@ export default async function SetsIndexPage() {
         )}
       </p>
       <p>
-        <Link href={href("/releases")}>{L("看各彈發售日和即將發售的產品", "Release dates and upcoming products")}</Link>
+        <Link className="text-link" href={href("/releases")}>{L("看各彈發售日和即將發售的產品", "Release dates and upcoming products")}</Link>
       </p>
       {groups.map((g) =>
         g.items.length ? (

@@ -139,10 +139,10 @@ export default async function ReleasesPage() {
         ]
       : []),
     {
-      question: L("OP、EB、PRB、ST 是什麼意思？", "What do OP, EB, PRB and ST mean?"),
+      question: L("OP、EB、PRB、PEB、ST 是什麼意思？", "What do OP, EB, PRB, PEB and ST mean?"),
       answer: L(
-        "OP 是一般補充包，EB 是特殊補充包，PRB 是高級補充包，ST 是買來就能玩的起始牌組。後面的數字是第幾彈。",
-        "OP is a regular booster pack, EB an extra booster, PRB a premium booster and ST a ready-to-play starter deck. The number is the order of release.",
+        "OP 是一般補充包，EB 是特殊補充包，PRB 是高級補充包，PEB 是高級特殊補充包，ST 是買來就能玩的起始牌組。後面的數字是第幾彈。",
+        "OP is a regular booster pack, EB an extra booster, PRB a premium booster, PEB a premium extra booster and ST a ready-to-play starter deck. The number is the order of release.",
       ),
     },
   ];

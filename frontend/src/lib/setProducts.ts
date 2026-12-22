@@ -31,7 +31,8 @@ export function setProductName(copy: ServerCopy, code: string): string {
   const p = setProduct(code);
   if (!p) return "";
   if (copy.lang === "en") return p.en?.name || p.ja?.name || "";
-  let name = p.zh?.name || p.ja?.name || "";
+  // No Chinese name announced yet: the English one reads better than Japanese.
+  let name = p.zh?.name || p.en?.name || p.ja?.name || "";
   if (copy.lang === "zh-Hans") {
     const cards = [...(getSet(code)?.cards || [])].sort((a, b) => b.name.length - a.name.length);
     for (const c of cards) {

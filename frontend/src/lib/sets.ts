@@ -39,7 +39,7 @@ export function setLabel(code: string): string {
   const c = String(code || "").toUpperCase();
   if (c === "P") return "P 宣傳卡";
   if (c === "DON") return "DON!!";
-  const n = c.match(/^(OP|EB|ST|PRB)(\d+)$/);
+  const n = c.match(/^(OP|EB|ST|PRB|PEB)(\d+)$/);
   if (n) return `${n[1]}-${n[2]}`;
   return c;
 }

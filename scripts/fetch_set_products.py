@@ -79,7 +79,9 @@ def parse(page: str, lang: str) -> list[dict]:
     rows = []
     for block in ITEM.findall(page):
         title = pick(r'<h4 class="linkListColTitle">(.*?)</h4>', block)
-        if not title or SKIP.search(title):
+        url = pick(r'<a href="([^"]+)" class="linkListColItem"', block)
+        # "_pre" pages are early-release versions; the regular product has its own page.
+        if not title or SKIP.search(title) or "_pre." in url:
             continue
         rows.append(
             {
@@ -87,7 +89,7 @@ def parse(page: str, lang: str) -> list[dict]:
                 "name": product_name(title, lang),
                 "date": pick(r'datetime="(\d{4}-\d{2}-\d{2})"', block),
                 "price": pick(r'<p class="linkListColPrice">.*?<span class="data">(.*?)</span>', block),
-                "url": pick(r'<a href="([^"]+)" class="linkListColItem"', block),
+                "url": url,
             }
         )
     return rows

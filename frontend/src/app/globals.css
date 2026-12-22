@@ -10680,3 +10680,8 @@ a.community-nav-btn:active {
     font-size: 0.78rem;
   }
 }
+.text-link {
+  color: #93c5fd;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
