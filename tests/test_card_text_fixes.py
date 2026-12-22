@@ -85,3 +85,16 @@ def test_pack_rows_with_types_are_fixed():
     single = {"id": "OP10-002", "types": ["科学者"], "effect": ""}
     app._fix_card_text_payload(single)
     assert single["types"] == ["科學家"]
+
+
+def test_official_english_errata_survives_a_sync_with_the_old_text():
+    # The asia-en list still shows the pre-errata wording, so the daily sync writes it back.
+    old = "[Your Turn] This Character gains +1000 power for every [Kung Fu Jugon]."
+    new = "[Your Turn] This Character gains +1000 power for each of your [Kung Fu Jugon]."
+    rows = {"OP18-005": {"name": "功夫海牛", "effect_en": old}, "OP18-005-P1": {"name": "功夫海牛(異圖卡)", "effect_en": old}}
+    assert apply_card_text_fixes(rows, {}) == 2
+    assert rows["OP18-005"]["effect_en"] == new
+    assert rows["OP18-005-P1"]["effect_en"] == new
+    assert apply_card_text_fixes(rows, {}) == 0
+    index = json.loads((ROOT / "index" / "cards_by_id.json").read_text(encoding="utf-8"))
+    assert index["OP18-005"]["effect_en"] == new

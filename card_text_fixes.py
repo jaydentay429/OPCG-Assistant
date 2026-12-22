@@ -25,6 +25,16 @@ EFFECT_FIXES: list[tuple[str, str]] = [
     ("【速攻】を得る", "【速攻】。"),
 ]
 
+# Official English errata the asia-en card list has not picked up yet. Whole sentence
+# (old printed text, corrected text), so the entry does nothing once the list is updated.
+EFFECT_EN_ERRATA: list[tuple[str, str]] = [
+    # OP18-005, 2026-12-18: https://en.onepiece-cardgame.com/news/notice_op18.html
+    (
+        "This Character gains +1000 power for every [Kung Fu Jugon].",
+        "This Character gains +1000 power for each of your [Kung Fu Jugon].",
+    ),
+]
+
 # Whole-trait replacements. Left side appears on one or two official rows; the
 # right side is how the official list spells the same English trait elsewhere.
 TRAIT_FIXES: dict[str, str] = {
@@ -124,6 +134,15 @@ def fix_card_row(row: dict[str, Any], ja_to_tc: dict[str, str], ja_name: str | N
         out = fix_effect_text(text, ja_to_tc)
         if out != text:
             row[field] = out
+            changed = True
+
+    text_en = row.get("effect_en")
+    if isinstance(text_en, str) and text_en:
+        out = text_en
+        for src, dst in EFFECT_EN_ERRATA:
+            out = out.replace(src, dst)
+        if out != text_en:
+            row["effect_en"] = out
             changed = True
     return changed
 

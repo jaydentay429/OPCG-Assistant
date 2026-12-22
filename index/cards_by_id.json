@@ -209238,7 +209238,7 @@
       "Strike"
     ],
     "effect": "【我方回合中】這張角色卡，每有1張自己的「功夫海牛」，力量值+1000。",
-    "effect_en": "[Your Turn] This Character gains +1000 power for every [Kung Fu Jugon]."
+    "effect_en": "[Your Turn] This Character gains +1000 power for each of your [Kung Fu Jugon]."
   },
   "OP18-006": {
     "card_id": "OP18-006",
