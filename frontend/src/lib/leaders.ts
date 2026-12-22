@@ -1,5 +1,12 @@
 import { API_BASE, type TopdeckBrief } from "./api";
 import { normalizeCardId, toBaseCardId } from "./cardId";
+import {
+  compareMetaCategoryKeys,
+  metaCategoryKey,
+  tournamentEnvironments,
+  type TournamentEnvironment,
+  type TournamentMetaLike,
+} from "./tournamentMeta";
 
 /** Leaders with fewer decks than this render but are noindex and stay out of the sitemap. */
 export const LEADER_INDEX_MIN_DECKS = 5;
@@ -13,9 +20,20 @@ export type LeaderSummary = {
   decks: number;
   wins: number;
   top_finishes: number;
-  formats: Record<string, number>;
-  first_date: string;
-  last_date: string;
+  /** Missing on rows counted for one environment only. */
+  formats?: Record<string, number>;
+  first_date?: string;
+  last_date?: string;
+};
+
+/** One meta page (an environment has a JP page and an EN page) for one leader. */
+export type LeaderMetaRow = {
+  slug: string;
+  decks: number;
+  wins: number;
+  top_finishes: number;
+  /** Decks of every leader on that page. */
+  total_decks: number;
 };
 
 export type LeaderCommonCard = {
@@ -35,11 +53,14 @@ export type LeaderDetail = LeaderSummary & {
   champion_decks: TopdeckBrief[];
   recent_decks: TopdeckBrief[];
   synced_at?: string | null;
+  metas?: LeaderMetaRow[];
 };
 
 export type LeaderList = {
   synced_at?: string | null;
   total_decks: number;
+  /** Meta pages the counts are limited to; empty or missing means every deck. */
+  metas?: string[];
   items: LeaderSummary[];
 };
 
@@ -63,6 +84,56 @@ async function getJson<T>(path: string, timeoutMs = 8000): Promise<T | null> {
 
 export async function fetchLeaders(minDecks = 1): Promise<LeaderList | null> {
   return getJson<LeaderList>(`/topdecks/leaders?min_decks=${Math.max(1, Math.floor(minDecks))}`);
+}
+
+/** Leaders of one environment. `null` when the API cannot filter by environment. */
+export async function fetchLeadersOfEnvironment(env: TournamentEnvironment): Promise<LeaderList | null> {
+  if (!env.slugs.length) return null;
+  const data = await getJson<LeaderList>(
+    `/topdecks/leaders?min_decks=1&metas=${encodeURIComponent(env.slugs.join(","))}`,
+  );
+  // An API without the filter answers with every deck and no `metas` echo.
+  if (!data || !data.metas?.length) return null;
+  return data;
+}
+
+export async function fetchTournamentEnvironments(): Promise<TournamentEnvironment[]> {
+  const meta = await getJson<{
+    formats?: { jp?: { metas?: TournamentMetaLike[] }; en?: { metas?: TournamentMetaLike[] } };
+  }>("/topdecks/meta");
+  return tournamentEnvironments(meta?.formats);
+}
+
+/** "12.3%" for a share of decks; "<0.1%" instead of a misleading 0.0%. */
+export function formatShare(decks: number, total: number): string {
+  if (!total || decks <= 0) return "0%";
+  const pct = (decks / total) * 100;
+  if (pct < 0.1) return "<0.1%";
+  return `${pct.toFixed(1)}%`;
+}
+
+export type LeaderEnvironmentRow = {
+  key: string;
+  decks: number;
+  wins: number;
+  top_finishes: number;
+  total_decks: number;
+};
+
+/** A leader's meta pages merged into environments (JP + EN pages together), newest set first. */
+export function leaderEnvironmentRows(metas: LeaderMetaRow[] | undefined): LeaderEnvironmentRow[] {
+  const byKey = new Map<string, LeaderEnvironmentRow>();
+  for (const m of metas || []) {
+    const key = metaCategoryKey(m.slug);
+    if (!key) continue;
+    const row = byKey.get(key) || { key, decks: 0, wins: 0, top_finishes: 0, total_decks: 0 };
+    row.decks += Number(m.decks) || 0;
+    row.wins += Number(m.wins) || 0;
+    row.top_finishes += Number(m.top_finishes) || 0;
+    row.total_decks += Number(m.total_decks) || 0;
+    byKey.set(key, row);
+  }
+  return [...byKey.values()].sort((a, b) => compareMetaCategoryKeys(a.key, b.key));
 }
 
 /** `null` means the API has no decks for this leader (404). Network errors throw. */

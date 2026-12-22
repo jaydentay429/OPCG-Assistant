@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { collectionAdd, collectionRemove, fetchCollection } from "@/lib/api";
+import { useEffect, useMemo, useState } from "react";
+import { collectionAdd, collectionRemove, fetchCollection, fetchPricesBatch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useDeck } from "@/lib/deck";
 import { useI18n } from "@/lib/i18n";
 import { localizeCardName, localizeDonCardName } from "@/lib/cardLocale";
 import { cardWallImageFetchPriority, cardWallImageLoading } from "@/lib/cardImageFrame";
 import { displayCardId, isDonCardId } from "@/lib/cardId";
+import { formatYen } from "@/lib/priceCalc";
 import type { FilterCard } from "@/lib/types";
 import { flushCurrentScroll } from "@/lib/scrollRestore";
 import { localizedPath } from "@/lib/localeRouting";
@@ -21,6 +22,7 @@ export function CardWallSkeleton({ n = 10 }: { n?: number }) {
         <article key={i} className="card-tile card-tile-skeleton">
           <div className="thumb" />
           <div className="id">&nbsp;</div>
+          <div className="wall-price">&nbsp;</div>
           <div className="actions">
             <span />
             <span />
@@ -54,6 +56,33 @@ export function CardWall({ cards }: { cards: FilterCard[] }) {
       cancelled = true;
     };
   }, [ready, isLoggedIn, token]);
+
+  // Yuyu-tei yen price per card on this page; null until the one batch request answers.
+  const idsKey = useMemo(() => cards.map((c) => c.id).join(","), [cards]);
+  const [prices, setPrices] = useState<{ key: string; byId: Record<string, number | null> } | null>(null);
+  useEffect(() => {
+    if (!idsKey) return;
+    let cancelled = false;
+    const ids = idsKey.split(",");
+    fetchPricesBatch(ids)
+      .then((batch) => {
+        if (cancelled) return;
+        const byId: Record<string, number | null> = {};
+        for (const id of ids) {
+          const p = batch[id]?.current_price;
+          byId[id] = typeof p === "number" && Number.isFinite(p) && p > 0 ? p : null;
+        }
+        setPrices({ key: idsKey, byId });
+      })
+      .catch(() => {
+        // Prices are extra; the wall works without them.
+        if (!cancelled) setPrices(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [idsKey]);
+  const priceById = prices && prices.key === idsKey ? prices.byId : null;
 
   async function onCollect(id: string, delta: 1 | -1) {
     if (!isLoggedIn || !token) {
@@ -123,6 +152,9 @@ export function CardWall({ cards }: { cards: FilterCard[] }) {
               </div>
             )}
             {isDon ? <div className="id" title={displayName}>{displayName}</div> : null}
+            <div className={priceById && !priceById[c.id] ? "wall-price is-missing" : "wall-price"}>
+              {priceById ? (priceById[c.id] ? formatYen(priceById[c.id]) : t("detail.price_unavailable")) : "\u00a0"}
+            </div>
             <div className="wall-steppers">
               <div className="wall-stepper is-deck" role="group" aria-label={t("wall.deck_label")}>
                 <button

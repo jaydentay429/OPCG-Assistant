@@ -10874,3 +10874,584 @@ button.tournament-leader-name {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* ---- Leader share by environment ---- */
+.env-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.9rem;
+}
+
+.env-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.env-tab.is-current {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+
+.env-tab-note {
+  font-size: 0.7rem;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.share-cell {
+  display: inline-grid;
+  grid-template-columns: 3.4rem minmax(2.5rem, 7rem);
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.share-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.share-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+}
+
+.share-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #fbbf24;
+}
+
+.leader-share-table td:nth-child(n + 3) {
+  font-variant-numeric: tabular-nums;
+}
+
+#all-time {
+  scroll-margin-top: 4.5rem;
+}
+
+@media (max-width: 560px) {
+  .share-cell {
+    grid-template-columns: 3.1rem 2.6rem;
+    gap: 0.35rem;
+  }
+}
+
+/* Tournament decks: phone rows as cards instead of a sideways-scrolling table. */
+.tournament-cards {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 640px) {
+  .tournament-table-wrap {
+    display: none;
+  }
+
+  .tournament-cards {
+    display: grid;
+    gap: 0.5rem;
+  }
+}
+
+.tournament-card {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+button.tournament-card-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tournament-card-art {
+  flex: 0 0 52px;
+  width: 52px;
+  aspect-ratio: 5 / 7;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #0b1220;
+}
+
+.tournament-card-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tournament-card-text {
+  min-width: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.tournament-card-name {
+  font-weight: 650;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  color: #e2e8f0;
+}
+
+.tournament-card-id {
+  font-weight: 400;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.tournament-card-result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.45rem;
+  font-size: 0.84rem;
+  line-height: 1.3;
+  color: #cbd5e1;
+}
+
+.tournament-card-result b {
+  color: #fcd34d;
+  font-weight: 650;
+}
+
+.tournament-card-facts {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #94a3b8;
+  overflow-wrap: anywhere;
+}
+
+/* Deck modal: text list with prices. */
+.deck-list {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.25rem;
+}
+
+.deck-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.5);
+}
+
+.deck-total-label {
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.deck-total-value {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-total-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.local-price {
+  font-size: 0.85em;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.deck-section h3 {
+  margin: 0.8rem 0 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: #cbd5e1;
+}
+
+.deck-section ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.deck-row {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  font-size: 0.9rem;
+}
+
+.deck-row-qty {
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+a.deck-row-card {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 0.25rem 0;
+  color: #93c5fd;
+  text-decoration: none;
+}
+
+a.deck-row-card:hover .deck-row-name {
+  text-decoration: underline;
+}
+
+.deck-row-art {
+  flex: 0 0 26px;
+  width: 26px;
+  aspect-ratio: 5 / 7;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #0b1220;
+}
+
+.deck-row-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.deck-row-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deck-row-id {
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.deck-row-price {
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fx-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.75rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.fx-picker label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.fx-picker select {
+  width: auto;
+  min-height: 2rem;
+  padding: 0.15rem 0.4rem;
+  font-size: 0.8rem;
+}
+
+.tournament-details-modal {
+  width: min(760px, 100%);
+}
+
+.tournament-details-body {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .deck-list {
+    width: 100%;
+    padding-right: 0;
+  }
+
+  .deck-row-id {
+    display: none;
+  }
+}
+
+.tournament-details-body {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.tournament-details-actions {
+  order: 2;
+  flex-direction: row;
+  flex-wrap: wrap;
+  width: 100%;
+  padding-top: 0.2rem;
+}
+
+.tournament-details-actions .tournament-action-btn {
+  flex: 1 1 auto;
+  width: auto;
+  min-height: 40px !important;
+  padding: 0.45rem 0.7rem !important;
+  font-size: 0.82rem !important;
+}
+
+/* Filters: always-visible row on wide screens, one button and a bottom sheet on phones. */
+.filter-open-btn,
+.filter-sheet-backdrop,
+.filter-sheet-head,
+.filter-sheet-done {
+  display: none;
+}
+
+.filter-sheet,
+.filter-sheet-body,
+.filter-sheet-scroll {
+  display: contents;
+}
+
+@media (max-width: 640px) {
+  .filter-open-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    padding: 0.3rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #1f2937;
+    color: #e2e8f0;
+    font-size: 0.88rem;
+    font-weight: 650;
+  }
+
+  .filter-active-count {
+    display: none;
+  }
+
+  .filter-sheet {
+    display: none;
+  }
+
+  .filter-sheet.is-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    height: 100dvh;
+  }
+
+  .filter-sheet-backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.7);
+  }
+
+  .filter-sheet-body {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 86dvh;
+    padding: 0.75rem 0.85rem calc(0.75rem + env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0;
+    border-top: 1px solid var(--border);
+    background: #0f172a;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  .filter-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 1rem;
+  }
+
+  .filter-sheet-head .ghost {
+    width: 2.5rem;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0;
+    font-size: 1.4rem;
+  }
+
+  .filter-sheet-scroll {
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .filter-sheet .filter-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    margin-bottom: 0;
+  }
+
+  .filter-sheet .filter-summary {
+    min-height: 46px;
+    padding: 0 0.8rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .filter-sheet .filter-bar > .filter-pop .filter-panel {
+    position: static;
+    min-width: 0;
+    max-height: none;
+    margin-top: 4px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 0.5rem;
+    box-shadow: none;
+    background: rgba(17, 24, 39, 0.6);
+  }
+
+  .filter-sheet .filter-panel label {
+    min-height: 40px;
+    align-items: center;
+    font-size: 0.88rem;
+  }
+
+  .filter-sheet .filter-panel > :not(label) {
+    grid-column: 1 / -1;
+  }
+
+  .filter-sheet-done {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 650;
+  }
+
+  body.filter-sheet-lock {
+    overflow: hidden;
+  }
+}
+
+/* Card page: current price right under the title, linking to the full panel. */
+a.price-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.5);
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
+}
+
+.price-strip-label {
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+a.price-strip b {
+  font-size: 1.25rem;
+  color: #fbbf24;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-strip-more {
+  margin-left: auto;
+  font-size: 0.82rem;
+  color: #93c5fd;
+}
+
+#price {
+  scroll-margin-top: 4.5rem;
+}
+
+.price-current .local-price {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  text-align: right;
+}
+
+.card-tile .wall-price {
+  font-size: 0.68rem;
+  line-height: 1.2;
+  text-align: center;
+  color: #fbbf24;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-tile .wall-price.is-missing {
+  color: #94a3b8;
+}
+
+.cover-beginner {
+  margin: 0.9rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.cover-beginner a {
+  color: #93c5fd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

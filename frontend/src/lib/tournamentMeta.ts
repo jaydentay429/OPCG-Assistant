@@ -110,6 +110,45 @@ export function latestTournamentMetaKeys(
     .map(([key]) => key);
 }
 
+export type TournamentEnvironment = {
+  /** Short label, e.g. "EB05+OP18". */
+  key: string;
+  /** JP and EN meta pages that make up this environment. */
+  slugs: string[];
+  /** Newest `modified` among its pages (ms), 0 when unknown. */
+  modified: number;
+};
+
+/** Every environment with its meta pages, newest first (same order as latestTournamentMetaKeys). */
+export function tournamentEnvironments(
+  formats:
+    | {
+        jp?: { metas?: TournamentMetaLike[] };
+        en?: { metas?: TournamentMetaLike[] };
+      }
+    | undefined,
+): TournamentEnvironment[] {
+  const rows: TournamentMetaLike[] = [
+    ...((formats?.jp?.metas || []) as TournamentMetaLike[]),
+    ...((formats?.en?.metas || []) as TournamentMetaLike[]),
+  ];
+  const byKey = new Map<string, TournamentEnvironment>();
+  for (const row of rows) {
+    const slug = String(row?.slug || "").trim();
+    if (!slug) continue;
+    const key = metaCategoryKey(slug);
+    if (!key) continue;
+    const env = byKey.get(key) || { key, slugs: [], modified: 0 };
+    if (!env.slugs.includes(slug)) env.slugs.push(slug);
+    env.modified = Math.max(env.modified, modifiedTime(row));
+    byKey.set(key, env);
+  }
+  return [...byKey.values()].sort((a, b) => {
+    if (a.modified !== b.modified) return b.modified - a.modified;
+    return compareMetaCategoryKeys(a.key, b.key);
+  });
+}
+
 export function tournamentSetsFallback(lang: Lang): string {
   if (lang === "en") return "the latest meta";
   if (lang === "zh-Hans") return "最新环境";
@@ -141,12 +180,12 @@ export function tournamentPageDescription(lang: Lang, keys: string[]): string {
   if (lang === "zh-Hans") {
     return `在 optcgassistant.com 浏览 ONE PIECE CARD GAME 公开赛事卡组：查看 ${sets} 等环境 deck list，研究 meta，并可一键导入到 OPCG Assistant 卡组构筑与对战练习。`;
   }
-  return `在 optcgassistant.com 瀏覽 ONE PIECE CARD GAME 公開賽事卡組：查看 ${sets} 等環境 deck list，研究 meta，並可一鍵導入到 OPCG Assistant 卡組構築與對戰練習。`;
+  return `在 optcgassistant.com 瀏覽 ONE PIECE CARD GAME 公開賽事卡組：查看 ${sets} 等環境 deck list，研究 meta，並可一鍵匯入到 OPCG Assistant 卡組構築與對戰練習。`;
 }
 
 export function tournamentSeoIntro(keys: string[]): string {
   const sets = formatMetaLabel(keys) || "最新環境";
-  return `在 optcgassistant.com 瀏覽 ONE PIECE CARD GAME 公開賽事卡組：依環境（如 ${sets}）、領袖與比賽篩選，並可導入卡組構築與對戰練習。列表會隨資料更新。`;
+  return `在 optcgassistant.com 瀏覽 ONE PIECE CARD GAME 公開賽事卡組：依環境（如 ${sets}）、領袖與比賽篩選，並可匯入卡組構築與對戰練習。列表會隨資料更新。`;
 }
 
 export function tournamentMetaKeywords(keys: string[]): string[] {

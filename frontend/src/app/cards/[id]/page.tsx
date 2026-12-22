@@ -355,46 +355,6 @@ export default async function CardPage({
   const cardSupplement = seo ? (
     <section className="card-seo-more">
       <p className="card-seo-summary">{summary}</p>
-      <dl className="card-seo-facts">
-        {printedStat ? (
-          <>
-            <dt>{printedStat.kind === "life" ? L("生命", "Life") : L("費用", "Cost")}</dt>
-            <dd>{printedStat.value}</dd>
-          </>
-        ) : null}
-        {card?.power != null && String(card.power) !== "" ? (
-          <>
-            <dt>{L("力量", "Power")}</dt>
-            <dd>{card.power}</dd>
-          </>
-        ) : null}
-        {card?.counter != null && String(card.counter) !== "" ? (
-          <>
-            <dt>{L("反擊", "Counter")}</dt>
-            <dd>{card.counter}</dd>
-          </>
-        ) : null}
-        {seo.colors !== "-" ? (
-          <>
-            <dt>{L("顏色", "Color")}</dt>
-            <dd>{seo.colors}</dd>
-          </>
-        ) : null}
-        {seo.traits ? (
-          <>
-            <dt>{L("特徵", "Traits")}</dt>
-            <dd>{seo.traits}</dd>
-          </>
-        ) : null}
-        {seo.series !== "-" ? (
-          <>
-            <dt>{L("系列", "Set")}</dt>
-            <dd>{seo.series}</dd>
-          </>
-        ) : null}
-        <dt>{L("稀有度", "Rarity")}</dt>
-        <dd>{seo.rarity}</dd>
-      </dl>
       {isLeaderCardType(card.card_type_en || card.card_type) && appearances.length ? (
         <p>
           <Link href={href(`/leaders/${encodeURIComponent(toBaseCardId(cardId))}`)}>

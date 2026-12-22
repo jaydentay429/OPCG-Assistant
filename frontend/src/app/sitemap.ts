@@ -132,7 +132,7 @@ async function pageEntries(): Promise<MetadataRoute.Sitemap> {
   const listed = listedCardIds();
   const allCardsDate = latest(listed.map((id) => cardLastModified(id))) ?? BUILD_TIME;
 
-  let leaders: Array<{ leader: string; decks: number; last_date: string }> = [];
+  let leaders: Array<{ leader: string; decks: number; last_date?: string }> = [];
   let tournamentsDate: Date | null = null;
   try {
     const res = await fetchLeaders(LEADER_INDEX_MIN_DECKS);

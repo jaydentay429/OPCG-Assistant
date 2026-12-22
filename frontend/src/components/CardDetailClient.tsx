@@ -39,6 +39,7 @@ import { usePinnedDocumentTitle } from "@/lib/pinnedDocumentTitle";
 import { localizeFilterToken, localizeFilterTokens } from "@/lib/filterLabels";
 import { splitEffectTrigger } from "@/lib/formatEffect";
 import type { Card, CardPriceResponse, PriceHistoryPoint } from "@/lib/types";
+import { CurrencyPicker, LocalPrice } from "./LocalCurrency";
 import {
   clearCardDetailScroll,
   readPathScrollTarget,
@@ -633,6 +634,20 @@ export function CardDetailClient({
                 </p>
               ) : null}
             </div>
+            <a className="price-strip" href="#price">
+              <span className="price-strip-label">{t("detail.market_price")}</span>
+              {priceLoading ? (
+                <span className="muted">…</span>
+              ) : price?.current_price != null ? (
+                <>
+                  <b>{formatYen(price.current_price)}</b>
+                  <LocalPrice yen={price.current_price} />
+                </>
+              ) : (
+                <span className="muted">{t("detail.price_unavailable")}</span>
+              )}
+              <span className="price-strip-more">{t("detail.price_trend")}</span>
+            </a>
             {isParallelArtId(shownId) ? (
               <p className="detail-base-link">
                 <a
@@ -792,13 +807,7 @@ export function CardDetailClient({
               <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.45, color: "#fde68a" }}>{trigger}</p>
             </div>
           ) : null}
-          {!isDonCard ? (
-            <CardDetailExtras
-              cardId={normalizeCardId(activeVariantId || selectedVariantId || card.id) || card.id}
-              sections="comments"
-            />
-          ) : null}
-          <section className="price-panel">
+          <section className="price-panel" id="price">
             <div className="price-panel-head">
               <div>
                 <h3>{t("detail.market_price")}</h3>
@@ -814,6 +823,7 @@ export function CardDetailClient({
                   : price?.current_price != null
                     ? formatYen(price.current_price)
                     : t("detail.price_unavailable")}
+                {!priceLoading && price?.current_price != null ? <LocalPrice yen={price.current_price} /> : null}
               </div>
             </div>
             <p className="price-disclaimer">{t("detail.price_disclaimer")}</p>
@@ -841,7 +851,14 @@ export function CardDetailClient({
                 })}
               </p>
             ) : null}
+            {price?.current_price != null ? <CurrencyPicker /> : null}
           </section>
+          {!isDonCard ? (
+            <CardDetailExtras
+              cardId={normalizeCardId(activeVariantId || selectedVariantId || card.id) || card.id}
+              sections="comments"
+            />
+          ) : null}
         </div>
         {afterDetails}
       </div>
