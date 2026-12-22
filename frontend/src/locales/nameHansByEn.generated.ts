@@ -1010,6 +1010,7 @@ const NAME_HANS_BY_EN: Record<string, string> = {
   "Mr.9 & Ms. Wednesday": "Mr.9&Miss星期三",
   "Mr.Beans & Miss.Katherina": "Mr.宾兹&Miss凯瑟莲娜",
   "Mr.Prince": "Mr.王子",
+  "Mr.Store": "Mr.商店",
   "Ms. All Sunday": "Miss All星期天",
   "Ms. Father's Day": "Miss父亲节",
   "Ms. Monday": "Miss星期一",
