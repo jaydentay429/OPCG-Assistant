@@ -2795,6 +2795,307 @@
     }
    ]
   },
+  "P-122": {
+   "fingerprint": "a04fec4949c195ec",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "once": true,
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 1000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "name_contains": "Sabo",
+       "duration": "turn"
+      },
+      {
+       "op": "buff",
+       "amount": 1000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "name_contains": "Portgas.D.Ace",
+       "duration": "turn"
+      },
+      {
+       "op": "buff",
+       "amount": 1000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_leader_or_character",
+       "name_contains": "Monkey.D.Luffy",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "The Leader's own name is one whole name, so it is not [Sabo], [Portgas.D.Ace] or [Monkey.D.Luffy]."
+  },
+  "P-123": {
+   "fingerprint": "da39a3ee5e6b4b0d",
+   "status": "reviewed"
+  },
+  "P-124": {
+   "fingerprint": "da39a3ee5e6b4b0d",
+   "status": "reviewed"
+  },
+  "P-125": {
+   "fingerprint": "da39a3ee5e6b4b0d",
+   "status": "reviewed"
+  },
+  "P-126": {
+   "fingerprint": "4285b331dcc4a2de",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 1,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "target_kind": "self",
+       "duration": "turn"
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_character",
+       "name_contains": "Portgas.D.Ace",
+       "base_power_eq": 6000,
+       "duration": "turn"
+      },
+      {
+       "op": "grant_keyword",
+       "keyword": "rush",
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_character",
+       "name_contains": "Monkey.D.Luffy",
+       "base_power_eq": 6000,
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "P-127": {
+   "fingerprint": "da39a3ee5e6b4b0d",
+   "status": "reviewed"
+  },
+  "P-128": {
+   "fingerprint": "a8c1fd5c4d8b8078",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_own_name_gte": 1,
+     "require_own_name_contains": "Sabo|Monkey.D.Luffy",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": -3000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "P-129": {
+   "fingerprint": "aeffb429321d8f2a",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 2000,
+       "count": 1,
+       "optional": true,
+       "target_kind": "own_character",
+       "base_power_eq": 6000,
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "P-130": {
+   "fingerprint": "ce0ae9bf9f6715b6",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "Navy"
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "Navy"
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "P-131": {
+   "fingerprint": "da39a3ee5e6b4b0d",
+   "status": "reviewed"
+  },
+  "P-132": {
+   "fingerprint": "e85f19f5301fe916",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 4,
+       "as_cost": true,
+       "owner": "self"
+      },
+      {
+       "op": "play_from_hand",
+       "count": 2,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "name_contains": "Sabo|Portgas.D.Ace",
+       "power_eq": 6000,
+       "different_names": true
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "P-133": {
+   "fingerprint": "af6d5660dafdcf45",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_own_char_no_base_effect": true,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 2000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_own_char_no_base_effect": true,
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 2000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "P-134": {
+   "fingerprint": "69e56d9aa94a426e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "name_contains": "Sabo|Portgas.D.Ace|Monkey.D.Luffy"
+      },
+      {
+       "op": "draw",
+       "count": 1,
+       "if_none_added": true
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "search_deck",
+       "top_n": 3,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "name_contains": "Sabo|Portgas.D.Ace|Monkey.D.Luffy"
+      },
+      {
+       "op": "draw",
+       "count": 1,
+       "if_none_added": true
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "Taking no card on purpose also counts as not adding one, so the draw follows."
+  },
   "P-135": {
    "fingerprint": "c06250b700772b0a",
    "status": "reviewed",

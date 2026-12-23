@@ -192,9 +192,10 @@ export function PlayLobby({
     return id ? { kind: "saved", deckId: id } : null;
   }
 
-  const canStartMatch = Boolean(pickFromSelect(selected, "p1"));
-  const canStartAi = Boolean(pickFromSelect(selected, "p1") && selectedAi);
-  const canStartSelf = Boolean(pickFromSelect(selected, "p1") && pickFromSelect(selectedOpp, "p2"));
+  // While a pasted list is still loading, starting would use the old deck.
+  const canStartMatch = !importing && Boolean(pickFromSelect(selected, "p1"));
+  const canStartAi = !importing && Boolean(pickFromSelect(selected, "p1") && selectedAi);
+  const canStartSelf = !importing && !importingOpp && Boolean(pickFromSelect(selected, "p1") && pickFromSelect(selectedOpp, "p2"));
   const hasAnyDeckSource = ready.length > 0 || Boolean(imported);
   // One start button for AI games: it uses the deck pickers below, which default to
   // the sample deck, so guests can start with a single tap.
