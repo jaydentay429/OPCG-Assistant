@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SITE_URL, faqPageJsonLd, jsonLdScript } from "@/lib/seo";
+import { tierListName } from "@/lib/deckRanking";
 import { serverCopy } from "@/lib/serverCopy";
 import { allSets, setLabel as setLabelHant, setLabelEn } from "@/lib/sets";
 import { formatMetaLabel, loadLatestTournamentMetaKeys } from "@/lib/tournamentMeta";
@@ -58,6 +59,11 @@ export async function HomeIndex() {
       href: "/tournaments",
       title: L("賽事卡組", "Tournament decks"),
       body: L(`瀏覽 ${tournamentSets} 等環境 meta deck list。`, `Browse ${tournamentSets} meta deck lists.`),
+    },
+    {
+      href: "/tier-list",
+      title: tierListName(lang),
+      body: L("目前環境哪些卡組最常上榜，附核心卡和冠軍卡組。", "Which decks place most in the current format, with key cards and winning lists."),
     },
     {
       href: "/leaders",

@@ -8,6 +8,7 @@ Next.js 15 App Router。页面在 `src/app`，客户端界面在 `src/components
 - `/search` 搜索，`/cards/[id]` 卡牌详情，`/sets` 与 `/sets/[code]` 系列，`/releases` 发售日程（资料来自 `index/set_products.json`）
 - `/builder` 构筑器，`/collector` 收藏，`/binder` 与 `/binder/s/[token]` 卡册
 - `/prices` 价格，`/tournaments` 比赛卡组，`/photo` 拍照识卡
+- `/tier-list` 环境牌组排行：最近 30 天公开上榜卡组的占比分 T1／T2／T3（8%／3%／1%），附近 14 天走势、整个环境、上个环境、日亚／英文分开的占比。数据来自 API `/topdecks/ranking?metas=`；最新环境不足 100 套时用上一个环境。卡页的「使用情况」和系列页的「比赛最常用的卡」共用 `/topdecks/card-usage?metas=`（逻辑在 `src/lib/deckRanking.ts`）
 - `/leaders` 领袖列表，`/leaders/[id]` 领袖统计（出场、冠军卡组、常用卡）。数据来自 API `/topdecks/leaders`；少于 5 副卡组的领袖页 `noindex`，不进 sitemap
 - 语言网址：`/`、`/search`、`/builder`、`/tournaments`、`/prices`、`/sets*`、`/cards/*`、`/leaders*` 另有 `/en/...` 和 `/zh-hans/...`。不带前缀的是繁中（网址不变）。`src/middleware.ts` 把前缀改写成原路由并带请求头 `x-opcg-lang`，根 layout 用它定 `<html lang>`、canonical 和 hreflang（`src/lib/localeRouting.ts`）。其它路由带前缀会 308 到无前缀地址；`/zh-hant/*` 301 到无前缀地址。因为读请求头，这些页面是动态渲染。`next.config.ts` 的 `skipMiddlewareUrlNormalize` 不要删：VPS 上 `HOSTNAME=127.0.0.1`，去掉后改写会被当成外部代理，语言请求头丢失，`/en` 会显示繁中
 - `/alerts/unsubscribe` 邮件提醒一键退订（noindex）

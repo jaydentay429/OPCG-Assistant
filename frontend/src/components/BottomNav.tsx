@@ -29,7 +29,7 @@ const MORE = withoutPlayWhenOff(MORE_ALL);
 function tabRoot(rawPathname: string): string {
   const pathname = stripLangPrefix(rawPathname);
   if (pathname.startsWith("/builder")) return "/builder";
-  if (pathname.startsWith("/tournaments") || pathname.startsWith("/leaders")) return "/tournaments";
+  if (pathname.startsWith("/tournaments") || pathname.startsWith("/leaders") || pathname.startsWith("/tier-list")) return "/tournaments";
   if (pathname.startsWith("/beginner")) return "/beginner";
   if (pathname.startsWith("/sets")) return "/sets";
   if (pathname.startsWith("/photo")) return "/photo";

@@ -23,8 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const { lang, L } = await serverCopy();
   return buildPageMetadata({
     title: L(
-      "OPCG 領袖排行｜海賊王卡牌賽事上榜次數、冠軍卡組與常用卡",
-      "One Piece TCG Leader Rankings | Most Played Leaders and Winning Decks",
+      "OPCG 領袖賽事統計｜每個領袖的上榜次數、冠軍卡組與常用卡",
+      "One Piece TCG Leader Stats | Tournament Decks and Wins by Leader",
     ),
     description: L(
       "依公開賽事卡組統計每個 ONE PIECE CARD GAME 領袖：上榜次數、冠軍次數、最近出賽日期，點進領袖可看冠軍卡組與常用卡。",
@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
     lang,
     keywords: [
       L("OPCG 領袖", "OPCG leaders"),
-      L("領袖勝率", "OPTCG leader tier list"),
+      L("領袖賽事統計", "OPTCG leader stats"),
       L("賽事卡組", "tournament decks"),
       "ONE PIECE CARD GAME meta",
     ],
@@ -113,6 +113,11 @@ export default async function LeadersPage({
         <span>{L("領袖賽事統計", "Leader stats")}</span>
       </nav>
       <h1 className="page-title">{L("領袖賽事統計", "Leader tournament stats")}</h1>
+      <p>
+        <Link href={href("/tier-list")}>
+          {L("看現在哪些卡組最常上榜、誰在上升", "See which decks place most right now and which are rising")}
+        </Link>
+      </p>
       {env && envData && envRows.length ? (
         <section className="leader-env">
           <nav className="env-tabs" aria-label={L("選擇環境", "Choose an environment")}>

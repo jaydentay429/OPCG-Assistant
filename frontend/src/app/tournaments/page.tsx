@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { TournamentDecksPageClient } from "@/components/TournamentDecksPageClient";
 import { fetchTopdecksDecks } from "@/lib/api";
 import { toBaseCardId } from "@/lib/cardId";
+import { tierListName } from "@/lib/deckRanking";
 import { BRAND_KEYWORDS, buildPageMetadata, breadcrumbJsonLd } from "@/lib/seo";
 import { serverCopy } from "@/lib/serverCopy";
 import {
@@ -62,6 +63,9 @@ export default async function TournamentsPage() {
       <details className="page-about page-seo-intro">
         <summary>{L("關於本頁", "About this page")}</summary>
         <p>{intro}</p>
+        <p>
+          <Link href={href("/tier-list")}>{tierListName(lang)}</Link>
+        </p>
         <p>
           <Link href={href("/leaders")}>{L("各領袖上榜次數、冠軍卡組與常用卡", "Leader stats: appearances, champion decks and common cards")}</Link>
         </p>

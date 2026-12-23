@@ -8,11 +8,11 @@ OPTCG 工具站：Python API 加 Next.js 前端，界面为繁中、简中、英
 
 | 路径 | 内容 |
 |---|---|
-| `app.py` | FastAPI：卡牌、卡组、价格、图片、领袖统计（`/topdecks/leaders`）、邮件提醒设置（`/alerts/*`） |
+| `app.py` | FastAPI：卡牌、卡组、价格、图片、领袖统计（`/topdecks/leaders`）、环境排行和卡片使用率（`/topdecks/ranking`、`/topdecks/card-usage`，计算在 `topdecks_usage.py`）、邮件提醒设置（`/alerts/*`） |
 | `card_alerts.py` | 新卡、关注卡价格邮件提醒（opt-in，`CARD_ALERTS_ENABLED` 关时不发信），表在 `meta/auth.db` |
 | `sync_*.py`、`sync_daily_pipeline.py` | 每日数据同步（在仓库根目录） |
 | `battle/` | 对战引擎，见 `battle/AGENTS.md` |
-| `frontend/` | Next.js 15，见 `frontend/AGENTS.md`。主要页面另有 `/en`、`/zh-hans` 网址（hreflang），领袖页在 `/leaders`。另有不索引的 `/internal/exclude-me`。`/fx.json` 提供日圆参考汇率（价格旁的当地货币约值）。对战在 `/play`（noindex，不进 sitemap） |
+| `frontend/` | Next.js 15，见 `frontend/AGENTS.md`。主要页面另有 `/en`、`/zh-hans` 网址（hreflang），领袖页在 `/leaders`，环境牌组排行在 `/tier-list`。另有不索引的 `/internal/exclude-me`。`/fx.json` 提供日圆参考汇率（价格旁的当地货币约值）。对战在 `/play`（noindex，不进 sitemap） |
 | `frontend/src/locales/` | 三语文案，见该目录 `AGENTS.md` |
 | `scripts/` | 效果审计、后台、卡图脚本，见 `scripts/AGENTS.md` |
 | `meta/` | 报告和评测产物，见 `meta/AGENTS.md` |

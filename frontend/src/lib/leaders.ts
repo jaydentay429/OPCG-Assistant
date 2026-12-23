@@ -66,7 +66,7 @@ export type LeaderList = {
 
 const LEADER_REVALIDATE_SECONDS = 1800;
 
-async function getJson<T>(path: string, timeoutMs = 8000): Promise<T | null> {
+export async function getJson<T>(path: string, timeoutMs = 8000): Promise<T | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -97,10 +97,10 @@ export async function fetchLeadersOfEnvironment(env: TournamentEnvironment): Pro
   return data;
 }
 
-export async function fetchTournamentEnvironments(): Promise<TournamentEnvironment[]> {
+export async function fetchTournamentEnvironments(timeoutMs?: number): Promise<TournamentEnvironment[]> {
   const meta = await getJson<{
     formats?: { jp?: { metas?: TournamentMetaLike[] }; en?: { metas?: TournamentMetaLike[] } };
-  }>("/topdecks/meta");
+  }>("/topdecks/meta", timeoutMs);
   return tournamentEnvironments(meta?.formats);
 }
 

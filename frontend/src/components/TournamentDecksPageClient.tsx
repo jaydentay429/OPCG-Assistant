@@ -615,9 +615,14 @@ export function TournamentDecksPageClient({
         <>
           <div className="tournaments-title-row">
             <h1 className="page-title">{t("tournaments.title")}</h1>
-            <Link href={localizedPath("/leaders", lang)} className="tournaments-leaders-link">
-              {t("tournaments.leaders_link")}
-            </Link>
+            <span className="tournaments-title-links">
+              <Link href={localizedPath("/tier-list", lang)} className="tournaments-leaders-link">
+                {t("tournaments.tier_link")}
+              </Link>
+              <Link href={localizedPath("/leaders", lang)} className="tournaments-leaders-link">
+                {t("tournaments.leaders_link")}
+              </Link>
+            </span>
           </div>
           {latestLabel ? <p className="page-title-sub">{latestLabel}</p> : null}
         </>
