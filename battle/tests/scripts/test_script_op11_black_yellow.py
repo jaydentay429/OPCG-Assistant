@@ -63,8 +63,8 @@ def test_op11_082_aramaki():
     st = match(player(0, LEADER, deck=["V:1:1000"] * 4, characters=[ch("a", "OP11-082"), ch("n", "V:3:3000:Navy")]),
                player(1, OPP, characters=[ch("x", "V:1:1000")]))
     assert _activate(st, "a")
-    _pick(st, ["a", "n"])
-    assert "x" not in _attack_targets(st, "n") and len(st.player(0).trash) == 3
+    _drain(st)
+    assert "x" not in _attack_targets(st, "n") and len(st.player(0).trash) == 1
 
 
 def test_op11_083_caribou():

@@ -115,7 +115,7 @@ def test_ai_finishes_choice():
         CardInst(iid="z1", card_id="Z1"),
     ]
     apply_action(st, 1, {"type": "activate_main", "source_iid": "w"}, catalog)
-    run_ai_until_human(st, catalog, max_steps=8)
+    run_ai_until_human(st, catalog, max_steps=2)  # its cost and its target; more steps end the turn
     assert st.pending_choice is None
     assert any(c.power_mod == -3000 for c in st.players[0].characters)
 

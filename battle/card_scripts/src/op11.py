@@ -69,8 +69,8 @@ CARDS["OP11-012"] = {"abilities": [{"timing": "on_opp_event", "once": True, "req
     {"op": "buff", "amount": 2000, "all": True, "target_kind": "own_character", "optional": False, "duration": "turn"}]}],
     "notes": "Q&A: not for an Event's [Trigger]; the Event resolves first."}
 CARDS["OP11-013"] = {"abilities": [{"timing": "when_attacking", "ops": [
-    {"op": "deny_blocker", "duration": "turn", "power_lte": 2000, "optional": False}]}],
-    "notes": "Q&A: power is checked when [Blocker] would be activated (Characters played later count too)."}
+    {"op": "deny_blocker", "duration": "turn", "power_lte": 2000, "fixed_targets": True, "optional": False}]}],
+    "notes": "Q&A: decided when this resolves; Characters played or weakened later can still block."}
 CARDS["OP11-014"] = {"keywords": ["blocker"], "abilities": [{"timing": "activate_main", "optional": True, "rest_self": True, "ops": [
     attack_active(trait_contains=NAVY)]}]}
 CARDS["OP11-015"] = {}
@@ -174,13 +174,13 @@ CARDS["OP11-040"] = {"abilities": [{"timing": "turn_start", "pre_draw": True, "o
     search(5, "Straw Hat Crew", to_top_or_bottom=True)]}],
     "notes": "Q&A: resolves in the Refresh Phase, before the draw; the 8 DON!! are counted before the DON!! Phase."}
 CARDS["OP11-041"] = {"abilities": [
-    {"timing": "your_turn", "once": True, "on_life_leave": True, "on_life_leave_from": "either", "require_hand_lte": 7, "ops": [
+    {"timing": "your_turn", "once": True, "optional": True, "on_life_leave": True, "on_life_leave_from": "either", "require_hand_lte": 7, "ops": [
         {"op": "draw", "count": 1}]},
     {"timing": "on_opponent_attack", "once": True, "optional": True, "require_don_attached_gte": 1, "ops": [
         trash_hand_cost(), {"op": "buff", "amount": 2000, "target_kind": "leader", "duration": "turn", "optional": False}]},
 ], "notes": "Q&A: either player's Life; looking at / reordering Life is not removal."}
 CARDS["OP11-042"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [trash_hand_cost(FIRETANK), kw_self("rush", "turn")]}]}
-CARDS["OP11-043"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_opponent_attack", "once": True, "require_own_chars_all_trait": "GERMA",
+CARDS["OP11-043"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_opponent_attack", "once": True, "optional": True, "require_own_chars_all_trait": "GERMA",
                                                              "ops": [buff_battle(1000), {"op": "trash_deck_top", "count": 2, "optional": False}]}]}
 CARDS["OP11-044"] = {"abilities": [{"timing": "activate_main", "once": True, "optional": True, "ops": [
     trash_hand_cost(), {"op": "buff", "amount": 1000, "all": True, "target_kind": "own_character", "trait_contains": "GERMA 66", "optional": False,
@@ -301,8 +301,8 @@ CARDS["OP11-081"] = {"abilities": [
 
 # ---------------------------------------------------------------- black 082-099
 CARDS["OP11-082"] = {"abilities": [{"timing": "activate_main", "optional": True, "ops": [
-    trash_self_cost(), attack_active("own_character", trait_contains=NAVY, require_leader_trait=NAVY),
-    {"op": "trash_deck_top", "count": 2, "optional": False}]}],
+    trash_self_cost(), *when({"require_leader_trait": NAVY}, attack_active("own_character", trait_contains=NAVY),
+                             {"op": "trash_deck_top", "count": 2, "optional": False})]}],
     "notes": "Q&A: a Character played this turn still cannot attack."}
 CARDS["OP11-083"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_play", "ops": [
     {"op": "trash_hand", "count": 2, "owner": "self", "optional": False}]}],
@@ -320,7 +320,7 @@ CARDS["OP11-086"] = {"abilities": [
         "cost_lte": 4, "from_zone": "trash"}]},
 ], "notes": "Q&A: playable with 0 cards in hand."}
 CARDS["OP11-087"] = {}
-CARDS["OP11-088"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_opponent_attack", "once": True, "require_opp_attacker_attribute": "Slash",
+CARDS["OP11-088"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_opponent_attack", "once": True, "optional": True, "require_opp_attacker_attribute": "Slash",
                                                              "ops": [{"op": "buff_self", "amount": 5000, "duration": "battle"}]}]}
 CARDS["OP11-089"] = {}
 CARDS["OP11-090"] = {"keywords": ["blocker"]}
@@ -361,7 +361,7 @@ CARDS["OP11-100"] = {"abilities": [{"timing": "on_play", "optional": True, "requ
 CARDS["OP11-101"] = {"keywords": ["blocker"], "abilities": both_turns(once=True, ops=[
     {"op": "replace_leave", "trigger": "opp_effect", "optional": True, "target": "own_filtered", "trait_contains": "Supernovas",
      "exclude_name": 'Capone"Gang"Bege', "cost": "to_life", "life_position": "top"}])}
-CARDS["OP11-102"] = {"abilities": [{"timing": "on_opp_event", "once": True, "also_on_opp_trigger": True, "require_your_turn": True,
+CARDS["OP11-102"] = {"abilities": [{"timing": "on_opp_event", "once": True, "optional": True, "also_on_opp_trigger": True, "require_your_turn": True,
                                     "require_opp_life_gte": 2, "ops": [
                                         {"op": "trash_life", "count": 1, "position": "top", "optional": False, "owner": "self"},
                                         {"op": "trash_life", "count": 1, "position": "top", "optional": False, "owner": "opponent"}]}],

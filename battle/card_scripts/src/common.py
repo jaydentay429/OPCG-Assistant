@@ -67,3 +67,9 @@ def rest_opp_char(count=1, **kw):
     """Rest up to N of the opponent's active Characters."""
     kw.setdefault("target_kind", "opponent_character_active")
     return {"op": "rest_character", "count": count, "optional": True, **kw}
+
+
+def when(gate, *ops):
+    """「If X, do A. Then, do B.」: X covers A and B (Q860, Q1002, Q1089, Q1146, Q1161, Q1292). Use it after a cost,
+    where the condition cannot sit on the ability because the cost may be paid without it."""
+    return [{**op, **gate} for op in ops]

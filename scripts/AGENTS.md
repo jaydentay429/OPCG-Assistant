@@ -10,6 +10,7 @@
 - 产品资料：`fetch_set_products.py` 读官方产品页，写 `index/set_products.json`（系列页和 `/releases` 用）。
 - 卡图：`build_card_image_manifest.py`、`copy_new_pack_images_to_r2.py`、`fill_missing_pack_images_from_r2.py`、`generate_card_webp.py`。
 - AI 评测：`build_ai_eval_pool.py`、`ai_selfplay_eval.py`、`ai_stuck_diagnose.py`，写出 `meta/ai_eval_*.json`。
+- 对战检查：`ai_arena.py`（两版 AI 换座位对打）、`battle_fuzz.py`（随机乱打找报错和卡死）、`battle_target_audit.py`（逐张核对可选目标）。
 - 卡名：`compare_don_character_names.py` 只读比较咚卡译名和角色卡译名，不写索引。
 - 对战卡牌脚本：`card_script_tool.py`（`status <系列>`、`draft <卡号>`、`order`），帮忙写 `battle/card_scripts/*.json`，流程见 `battle/AGENTS.md`。
 

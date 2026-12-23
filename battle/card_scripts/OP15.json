@@ -483,7 +483,7 @@
        "count": 1,
        "optional": true,
        "card_type": "event",
-       "cost_lte": 3,
+       "base_cost_lte": 3,
        "trait_contains": "Dressrosa",
        "from_zone": "hand"
       }
@@ -736,7 +736,7 @@
    ]
   },
   "OP15-023": {
-   "fingerprint": "ff989e155bcd9075",
+   "fingerprint": "692155c26f0b87bb",
    "status": "reviewed",
    "abilities": [
     {
@@ -792,7 +792,8 @@
       {
        "op": "cannot_be_rested",
        "target_kind": "self",
-       "optional": false
+       "optional": false,
+       "source_leader_or_character": true
       },
       {
        "op": "grant_keyword",
@@ -817,8 +818,7 @@
      ],
      "status": "verified"
     }
-   ],
-   "notes": "Engine: rest-immunity also covers opponent Events (printed: only Leader/Character effects)."
+   ]
   },
   "OP15-025": {
    "fingerprint": "1752698152d50b5f",
@@ -1048,6 +1048,7 @@
    "abilities": [
     {
      "timing": "on_play",
+     "require_your_turn": true,
      "ops": [
       {
        "op": "buff",
@@ -2482,7 +2483,8 @@
        "count": 1,
        "optional": true,
        "target_kind": "own_character",
-       "duration": "until_opp_turn_end"
+       "duration": "until_opp_turn_end",
+       "require_leader_name": "Enel"
       }
      ],
      "status": "verified"
@@ -2532,7 +2534,8 @@
        "count": 1,
        "optional": true,
        "target_kind": "opponent_character",
-       "power_lte": 3000
+       "power_lte": 3000,
+       "require_leader_name": "Enel"
       }
      ],
      "status": "verified"
@@ -2579,7 +2582,8 @@
        "count": 1,
        "optional": true,
        "target_kind": "opponent_character",
-       "duration": "turn"
+       "duration": "turn",
+       "require_leader_name": "Enel"
       }
      ],
      "status": "verified"
@@ -2764,7 +2768,7 @@
      "status": "verified"
     }
    ],
-   "notes": "Engine picks the 3 oldest trash cards for the cost (no manual pick). Q&A: if this card is among them it cannot be played."
+   "notes": "Q&A: if this card is among them it cannot be played."
   },
   "OP15-081": {
    "fingerprint": "dc21a469d8224f8b",
@@ -3756,7 +3760,8 @@
        "card_type": "character",
        "trait_contains": "Sky Island",
        "cost_lte": 5,
-       "from_zone": "hand"
+       "from_zone": "hand",
+       "require_leader_trait": "Straw Hat Crew"
       }
      ],
      "status": "verified"

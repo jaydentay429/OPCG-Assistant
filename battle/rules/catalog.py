@@ -41,8 +41,8 @@ RULES: dict[str, RuleEntry] = {
         "1-2-2",
         "Deferred defeat via rule processing",
         "Defeat conditions are applied at the next rule-processing point (Ch.9). "
-        "If both players would lose simultaneously, the lower seat is processed first (engine simplification).",
-        "partial",
+        "If both players would lose at the same time, the game is a draw.",
+        "implemented",
         ("battle.rules.checkpoints.rule_process",),
     ),
     "1-2-3": RuleEntry(
@@ -62,8 +62,9 @@ RULES: dict[str, RuleEntry] = {
     "5-2-1": RuleEntry(
         "5-2-1",
         "Game setup",
-        "Shuffle, draw 5, mulligan, place Life, determine first player, start turn.",
-        "partial",
+        "Shuffle, 「at the start of the game」 effects, draw 5, mulligan, place Life, start turn. "
+        "The first player is random (no loser-chooses step).",
+        "implemented",
         ("battle.engine.start_match", "battle.engine._do_mulligan", "battle.engine._place_life"),
     ),
     "5-2-1-6": RuleEntry(
@@ -134,13 +135,14 @@ RULES: dict[str, RuleEntry] = {
         "End phase: until end of turn cleanup",
         "Expire this-turn power_mod / base_power_override / cannot_be_ko / battle buffs. "
         "power_override (until start of your next turn) is cleared at your next Refresh, not here.",
-        "partial",
+        "implemented",
         ("battle.engine._clear_turn_duration_effects", "battle.engine._begin_turn"),
     ),
     "6-2-2": RuleEntry(
         "6-2-2",
         "Start of your turn",
-        "After Refresh, 【我方的回合开始时】 abilities may fire.",
+        "【我方的回合开始时】 abilities may fire. The rulebook puts them before the DON!! return and refresh; "
+        "the only such card (OP11-040) counts DON!! on the field, so the engine may fire it after them.",
         "implemented",
         ("battle.engine._begin_turn", "battle.engine._fire_board_timing"),
     ),

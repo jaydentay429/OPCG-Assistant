@@ -115,7 +115,7 @@ CARDS["EB03-023"] = {"abilities": [{"timing": "on_play", "ops": [search(5, max_a
 CARDS["EB03-024"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_play", "ops": [
     {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "trait_contains": "Alabasta|Straw Hat Crew", "cost_lte": 5,
      "from_zone": "hand"},
-    {"op": "cannot_play_from_hand", "card_type": "character", "duration": "turn"}]}]}
+    {"op": "cannot_play_from_hand", "card_type": "character", "duration": "turn", "also_effects": True}]}]}
 CARDS["EB03-025"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
     trash_hand_cost(), {"op": "return_to_hand", "count": 1, "optional": True, "target_kind": "any_character", "base_power_eq": 6000}]}]}
 CARDS["EB03-026"] = {"abilities": [

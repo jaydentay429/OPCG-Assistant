@@ -33268,7 +33268,7 @@
       "最可怕世代【ST-02】"
     ],
     "name_en": "Jewelry Bonney",
-    "effect_en": "[Activate: Main] ➀ (You may rest the specified number of DON!! cards in your cost area.) You may rest this card: Look at 5 cards from the top of your deck; reveal up to 1 {Supernovas} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+    "effect_en": "[Activate: Main] ➀ (You may rest the specified number of DON!! cards in your cost area.) You may rest this Character: Look at 5 cards from the top of your deck; reveal up to 1 {Supernovas} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
     "traits_en": [
       "Supernovas",
       "Bonney Pirates"
@@ -33506,7 +33506,7 @@
       "最可怕世代【ST-02】"
     ],
     "name_en": "Eustass\"Captain\"Kid",
-    "effect_en": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [DON!! x1] [End of Your Turn] Set this card as active.",
+    "effect_en": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [DON!! x1] [End of Your Turn] Set this Character as active.",
     "traits_en": [
       "Supernovas",
       "Kid Pirates"
@@ -33679,7 +33679,7 @@
       "最可怕世代【ST-02】"
     ],
     "name_en": "Straw Sword",
-    "effect_en": "[Main] Rest up to 1 of your opponent's Characters.\n[Trigger] Play 1 {Supernovas} type card with a cost of 2 or less from your hand.",
+    "effect_en": "[Main] Rest up to 1 of your opponent's Characters.\n[Trigger] Play up to 1 {Supernovas} type card with a cost of 2 or less from your hand.",
     "traits_en": [
       "Supernovas",
       "Hawkins Pirates"
@@ -33693,7 +33693,7 @@
       "Green"
     ],
     "trigger": "【觸發器】使最多1張自己手牌中費用2以下擁有《超新星》特徵的卡片登場。",
-    "trigger_en": "[Trigger] Play 1 {Supernovas} type card with a cost of 2 or less from your hand."
+    "trigger_en": "[Trigger] Play up to 1 {Supernovas} type card with a cost of 2 or less from your hand."
   },
   "ST01-001": {
     "name": "蒙其・D・魯夫",
@@ -34232,7 +34232,7 @@
       "草帽一行人【ST-01】"
     ],
     "name_en": "Guard Point",
-    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +3000 power during this battle.\n[Trigger] Your Leader or 1 of your Characters gains +1000 power during this turn.",
+    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +3000 power during this battle.\n[Trigger] Up to 1 of your Leader or Character cards gains +1000 power during this turn.",
     "traits_en": [
       "Animal",
       "Straw Hat Crew"
@@ -34246,7 +34246,7 @@
       "Red"
     ],
     "trigger": "【觸發器】最多1張自己的領航卡或角色卡，在這個回合，力量值+1000。",
-    "trigger_en": "[Trigger] Your Leader or 1 of your Characters gains +1000 power during this turn."
+    "trigger_en": "[Trigger] Up to 1 of your Leader or Character cards gains +1000 power during this turn."
   },
   "ST01-015": {
     "name": "橡膠JET槍",
@@ -34321,7 +34321,7 @@
       "草帽一行人【ST-01】"
     ],
     "name_en": "Diable Jambe",
-    "effect_en": "[Main] Select up to 1 of your {Straw Hat Crew} type Leader or Character cards. Your opponent cannot activate [Blocker] if that Leader or Character attacks during this turn.\n[Trigger] K.O. 1 of your opponent's [Blocker] Characters with a cost of 3 or less.",
+    "effect_en": "[Main] Select up to 1 of your {Straw Hat Crew} type Leader or Character cards. Your opponent cannot activate [Blocker] if that Leader or Character attacks during this turn.\n[Trigger] K.O. up to 1 of your opponent's [Blocker] Characters with a cost of 3 or less.",
     "traits_en": [
       "Straw Hat Crew"
     ],
@@ -34334,7 +34334,7 @@
       "Red"
     ],
     "trigger": "【觸發器】KO最多1張對手費用3以下持有【防禦】的角色卡。",
-    "trigger_en": "[Trigger] K.O. 1 of your opponent's [Blocker] Characters with a cost of 3 or less."
+    "trigger_en": "[Trigger] K.O. up to 1 of your opponent's [Blocker] Characters with a cost of 3 or less."
   },
   "ST01-017": {
     "name": "千陽號",
@@ -39691,7 +39691,7 @@
       "頂點決戰【OP-02】"
     ],
     "name_en": "Monkey.D.Garp",
-    "effect_en": "[Your Turn] When this Leader or 1 of your Characters is given a DON!! card, give up to 1 of your opponent's Characters with a cost of 7 or less −1 cost during this turn.",
+    "effect_en": "[Your Turn] When this Leader or any of your Characters is given a DON!! card, give up to 1 of your opponent's Characters with a cost of 7 or less −1 cost during this turn.",
     "traits_en": [
       "Navy"
     ],
@@ -45221,7 +45221,7 @@
       "2022年11月常規賽亞洲特例紀念品"
     ],
     "name_en": "Kaido",
-    "effect_en": "[End of Your Turn] Add 1 DON!! card from your DON!! deck and set it as active.",
+    "effect_en": "[End of Your Turn] Add up to 1 DON!! card from your DON!! deck and set it as active.",
     "traits_en": [
       "The Four Emperors",
       "Animal Kingdom Pirates"
@@ -46484,6 +46484,7 @@
     "rarity": "P",
     "card_type": "Character",
     "traits": [
+      "和之國",
       "草帽一行人"
     ],
     "effect": "-\n【觸發器】KO最多1張對手費用4以下的角色卡。",
@@ -46495,6 +46496,7 @@
     "name_en": "Roronoa Zoro",
     "effect_en": "-\n[Trigger] K.O. up to 1 of your opponent's Characters with a cost of 4 or less.",
     "traits_en": [
+      "Land of Wano",
       "Straw Hat Crew"
     ],
     "attributes_en": [
@@ -56601,6 +56603,7 @@
     "rarity": "SR",
     "card_type": "Character",
     "traits": [
+      "音樂",
       "FILM"
     ],
     "effect": "【防禦】(對手攻擊後，將這張卡片置為休息狀態即可使攻擊的對象換成這張卡片) 【我方回合結束時】可以廢棄1張自己手牌中的事件卡：將最多1張自己擁有《FILM》特徵的角色卡，置為活動狀態。",
@@ -56612,6 +56615,7 @@
     "name_en": "Uta",
     "effect_en": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [End of Your Turn] You may trash 1 Event from your hand: Set up to 1 of your {FILM} type Characters as active.",
     "traits_en": [
+      "Music",
       "FILM"
     ],
     "attributes_en": [
@@ -60639,7 +60643,7 @@
       "ROMANCE DAWN【OP-01】"
     ],
     "name_en": "Nami",
-    "effect_en": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Straw Hat Crew} type Character card other than [Nami] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+    "effect_en": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Straw Hat Crew} type card other than [Nami] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
     "traits_en": [
       "Straw Hat Crew"
     ],
@@ -61031,7 +61035,7 @@
       "ROMANCE DAWN【OP-01】"
     ],
     "name_en": "Gum-Gum Fire-Fist Pistol Red Hawk",
-    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +4000 power during this battle. Then, K.O. up to 1 of your opponent's Characters with 4000 power or less.\n[Trigger] Give your opponent's Leader or 1 of their Characters ?10000 power during this turn.",
+    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +4000 power during this battle. Then, K.O. up to 1 of your opponent's Characters with 4000 power or less.\n[Trigger] Give up to 1 of your opponent's Leader or Character cards −10000 power during this turn.",
     "traits_en": [
       "Supernovas",
       "Straw Hat Crew"
@@ -61045,7 +61049,7 @@
       "Red"
     ],
     "trigger": "【觸發器】最多1張對手的領航卡或角色卡，在這個回合，力量值-10000。",
-    "trigger_en": "[Trigger] Give your opponent's Leader or 1 of their Characters ?10000 power during this turn."
+    "trigger_en": "[Trigger] Give up to 1 of your opponent's Leader or Character cards −10000 power during this turn."
   },
   "OP01-027": {
     "name": "圓桌",
@@ -61161,7 +61165,7 @@
       "ROMANCE DAWN【OP-01】"
     ],
     "name_en": "Radical Beam!!",
-    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, if you have 2 or less Life cards, that card gains an additional +2000 power.\n[Trigger] Your Leader or 1 of your Characters gains +1000 power during this turn.",
+    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, if you have 2 or less Life cards, that card gains an additional +2000 power.\n[Trigger] Up to 1 of your Leader or Character cards gains +1000 power during this turn.",
     "traits_en": [
       "Straw Hat Crew"
     ],
@@ -61174,7 +61178,7 @@
       "Red"
     ],
     "trigger": "【觸發器】最多1張自己的領航卡或角色卡，在這個回合，力量值+1000。",
-    "trigger_en": "[Trigger] Your Leader or 1 of your Characters gains +1000 power during this turn."
+    "trigger_en": "[Trigger] Up to 1 of your Leader or Character cards gains +1000 power during this turn."
   },
   "OP01-030": {
     "name": "兩年後!!!在夏波帝群島!!!",
@@ -61965,7 +61969,7 @@
       "ROMANCE DAWN【OP-01】"
     ],
     "name_en": "Bepo",
-    "effect_en": "[DON!! x1] [When Attacking] Play up to 1 {Heart Pirates} type card other than [Bepo] with a cost of 4 or less from your hand.",
+    "effect_en": "[DON!! x1] [When Attacking] Play up to 1 {Heart Pirates} type Character card other than [Bepo] with a cost of 4 or less from your hand.",
     "traits_en": [
       "Minks",
       "Heart Pirates"
@@ -62292,7 +62296,7 @@
       "ROMANCE DAWN【OP-01】"
     ],
     "name_en": "Paradise Waterfall",
-    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, set up to 1 of your Characters as active.\n[Trigger] K.O. 1 of your opponent's rested Characters with a cost of 4 or less.",
+    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, set up to 1 of your Characters as active.\n[Trigger] K.O. up to 1 of your opponent's rested Characters with a cost of 4 or less.",
     "traits_en": [
       "Land of Wano",
       "Kouzuki Clan"
@@ -62306,7 +62310,7 @@
       "Green"
     ],
     "trigger": "【觸發器】KO最多1張對手休息狀態費用4以下的角色卡。",
-    "trigger_en": "[Trigger] K.O. 1 of your opponent's rested Characters with a cost of 4 or less."
+    "trigger_en": "[Trigger] K.O. up to 1 of your opponent's rested Characters with a cost of 4 or less."
   },
   "OP01-058": {
     "name": "磁氣弦",
@@ -62337,7 +62341,7 @@
       "ROMANCE DAWN【OP-01】"
     ],
     "name_en": "Punk Gibson",
-    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +4000 power during this battle. Then, rest up to 1 of your opponent's Characters with a cost of 4 or less.\n[Trigger] Rest 1 of your opponent's Characters.",
+    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +4000 power during this battle. Then, rest up to 1 of your opponent's Characters with a cost of 4 or less.\n[Trigger] Rest up to 1 of your opponent's Characters.",
     "traits_en": [
       "Supernovas",
       "Kid Pirates"
@@ -62351,7 +62355,7 @@
       "Green"
     ],
     "trigger": "【觸發器】將最多1張對手的角色卡置為休息狀態。",
-    "trigger_en": "[Trigger] Rest 1 of your opponent's Characters."
+    "trigger_en": "[Trigger] Rest up to 1 of your opponent's Characters."
   },
   "OP01-059": {
     "name": "琤琤!!",
@@ -63451,7 +63455,7 @@
       "ROMANCE DAWN【OP-01】"
     ],
     "name_en": "Overheat",
-    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +4000 power during this battle. Then, return up to 1 active Character with a cost of 3 or less to the owner's hand.\n[Trigger] Return 1 card with a cost of 4 or less to the owner's hand.",
+    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +4000 power during this battle. Then, return up to 1 active Character with a cost of 3 or less to the owner's hand.\n[Trigger] Return up to 1 Character with a cost of 4 or less to the owner's hand.",
     "traits_en": [
       "The Seven Warlords of the Sea",
       "Donquixote Pirates"
@@ -63465,7 +63469,7 @@
       "Blue"
     ],
     "trigger": "【觸發器】將最多1張費用4以下的角色卡放回持有者的手牌。",
-    "trigger_en": "[Trigger] Return 1 card with a cost of 4 or less to the owner's hand."
+    "trigger_en": "[Trigger] Return up to 1 Character with a cost of 4 or less to the owner's hand."
   },
   "OP01-087": {
     "name": "高級特務",
@@ -63495,7 +63499,7 @@
       "ROMANCE DAWN【OP-01】"
     ],
     "name_en": "Officer Agents",
-    "effect_en": "[Counter] Play up to 1 {Baroque Works} type card with a cost of 3 or less from your hand.\n[Trigger] Activate this card's [Counter] effect.",
+    "effect_en": "[Counter] Play up to 1 {Baroque Works} type Character card with a cost of 3 or less from your hand.\n[Trigger] Activate this card's [Counter] effect.",
     "traits_en": [
       "Baroque Works"
     ],
@@ -64746,7 +64750,7 @@
       "ROMANCE DAWN【OP-01】"
     ],
     "name_en": "Ulti-Mortar",
-    "effect_en": "[Counter] DON!! −2 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, draw 1 card.\n[Trigger] Add 1 DON!! card from your DON!! deck and set it as active.",
+    "effect_en": "[Counter] DON!! −2 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, draw 1 card.\n[Trigger] Add up to 1 DON!! card from your DON!! deck and set it as active.",
     "traits_en": [
       "Animal Kingdom Pirates"
     ],
@@ -64759,7 +64763,7 @@
       "Purple"
     ],
     "trigger": "【觸發器】從咚!!卡組追加最多1張活動狀態的咚!!卡。",
-    "trigger_en": "[Trigger] Add 1 DON!! card from your DON!! deck and set it as active."
+    "trigger_en": "[Trigger] Add up to 1 DON!! card from your DON!! deck and set it as active."
   },
   "OP01-119": {
     "name": "雷鳴八卦",
@@ -64790,7 +64794,7 @@
       "ROMANCE DAWN【OP-01】"
     ],
     "name_en": "Thunder Bagua",
-    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +4000 power during this battle. Then, if you have 2 or less Life cards, add up to 1 DON!! card from your DON!! deck and rest it.\n[Trigger] Add 1 DON!! card from your DON!! deck and set it as active.",
+    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +4000 power during this battle. Then, if you have 2 or less Life cards, add up to 1 DON!! card from your DON!! deck and rest it.\n[Trigger] Add up to 1 DON!! card from your DON!! deck and set it as active.",
     "traits_en": [
       "The Four Emperors",
       "Animal Kingdom Pirates"
@@ -64804,7 +64808,7 @@
       "Purple"
     ],
     "trigger": "【觸發器】從咚!!卡組追加最多1張活動狀態的咚!!卡。",
-    "trigger_en": "[Trigger] Add 1 DON!! card from your DON!! deck and set it as active."
+    "trigger_en": "[Trigger] Add up to 1 DON!! card from your DON!! deck and set it as active."
   },
   "OP01-120": {
     "name": "傑克",
@@ -75226,7 +75230,7 @@
       "百獸海賊團【ST-04】"
     ],
     "name_en": "Brachio Bomber",
-    "effect_en": "[Main] K.O. up to 1 of your opponent's Characters with a cost of 6 or less, then add up to 1 DON!! card from your DON!! deck and set it as active.\n[Trigger] Add 1 DON!! card from your DON!! Deck and set it as active.",
+    "effect_en": "[Main] K.O. up to 1 of your opponent's Characters with a cost of 6 or less, then add up to 1 DON!! card from your DON!! deck and set it as active.\n[Trigger] Add up to 1 DON!! card from your DON!! Deck and set it as active.",
     "traits_en": [
       "Animal Kingdom Pirates"
     ],
@@ -75239,7 +75243,7 @@
       "Purple"
     ],
     "trigger": "【觸發器】從咚!!卡組追加最多1張活動狀態的咚!!卡。",
-    "trigger_en": "[Trigger] Add 1 DON!! card from your DON!! Deck and set it as active."
+    "trigger_en": "[Trigger] Add up to 1 DON!! card from your DON!! Deck and set it as active."
   },
   "ST04-016": {
     "name": "吐息",
@@ -77893,7 +77897,7 @@
       "神之島的冒險【OP-15】"
     ],
     "name_en": "Arlong",
-    "effect_en": "[On K.O.] Up to 2 of your opponent's rested cards will not become active in your opponent's next Refresh Phase. [Activate: Main] [Once Per Turn] You may give 1 of your opponent's rested DON!! cards to 1 of your opponent's Characters: Give up to 1 rested DON!! card from its owner's cost area to its owner's Leader or 1 of their Characters.",
+    "effect_en": "[On K.O.] Up to 2 of your opponent's rested cards will not become active in your opponent's next Refresh Phase. [Activate: Main] [Once Per Turn] You may give 1 of your opponent's rested DON!! cards to 1 of your opponent's Characters: Give up to 1 DON!! card from its owner's cost area to its owner's Leader or 1 of their Characters.",
     "traits_en": [
       "Fish-Man",
       "East Blue",
@@ -84793,14 +84797,14 @@
     "attributes": [
       "-"
     ],
-    "effect": "【主要】可將3張自己的咚‼卡置為休息狀態：若有自己已附加的咚‼卡時，KO最多1張對手原本力量值4000以下的角色卡和最多1張對手原本力量值3000以下的角色卡。 【反擊】自己的領航卡，在這個回合，力量值+3000。",
+    "effect": "【主要】可將3張自己的咚‼卡置為休息狀態：若有自己已附加的咚‼卡時，KO最多1張對手原本力量值4000以下的角色卡和最多1張對手原本力量值3000以下的角色卡。 【反擊】自己的領航卡，在這場對戰中，力量值+3000。",
     "block_number": 4,
     "life": null,
     "card_sets": [
       "傳承的意志【OP-13】"
     ],
     "name_en": "Go All the Way to the Top!!",
-    "effect_en": "[Main] You may rest 3 of your DON!! cards: If you have any DON!! cards given, K.O. up to 1 of your opponent's Characters with 4000 base power or less and up to 1 of your opponent's Characters with 3000 base power or less. [Counter] Your Leader gains +3000 power during this turn.",
+    "effect_en": "[Main] You may rest 3 of your DON!! cards: If you have any DON!! cards given, K.O. up to 1 of your opponent's Characters with 4000 base power or less and up to 1 of your opponent's Characters with 3000 base power or less. [Counter] Your Leader gains +3000 power during this battle.",
     "traits_en": [
       "Former Roger Pirates"
     ],
@@ -90066,7 +90070,7 @@
       "雙壁的霸者【OP-06】"
     ],
     "name_en": "Shuraiya",
-    "effect_en": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [When Attacking]/[On Block] [Once Per Turn] This Character becomes the same power as your opponent's Leader until the start of your next turn.",
+    "effect_en": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [When Attacking]/[On Block] [Once Per Turn] This Character's base power becomes the same as your opponent's Leader until the start of your next turn.",
     "traits_en": [
       "FILM",
       "Shipbuilding Town"
@@ -140146,7 +140150,7 @@
       "雙壁的霸者【OP-06】"
     ],
     "name_en": "Shuraiya (Parallel)",
-    "effect_en": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [When Attacking]/[On Block] [Once Per Turn] This Character becomes the same power as your opponent's Leader until the start of your next turn.",
+    "effect_en": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [When Attacking]/[On Block] [Once Per Turn] This Character's base power becomes the same as your opponent's Leader until the start of your next turn.",
     "traits_en": [
       "FILM",
       "Shipbuilding Town"
@@ -144716,7 +144720,7 @@
       "頂點決戰【OP-02】"
     ],
     "name_en": "Monkey.D.Garp (Parallel)",
-    "effect_en": "[Your Turn] When this Leader or 1 of your Characters is given a DON!! card, give up to 1 of your opponent's Characters with a cost of 7 or less −1 cost during this turn.",
+    "effect_en": "[Your Turn] When this Leader or any of your Characters is given a DON!! card, give up to 1 of your opponent's Characters with a cost of 7 or less −1 cost during this turn.",
     "traits_en": [
       "Navy"
     ],
@@ -146065,7 +146069,7 @@
       "ROMANCE DAWN【OP-01】"
     ],
     "name_en": "Nami (Parallel)",
-    "effect_en": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Straw Hat Crew} type Character card other than [Nami] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+    "effect_en": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Straw Hat Crew} type card other than [Nami] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
     "traits_en": [
       "Straw Hat Crew"
     ],
@@ -153085,7 +153089,22 @@
     "card_sets": [
       "綠 美音【ST-16】"
     ],
-    "cost": 2
+    "cost": 2,
+    "name_en": "Bartolomeo",
+    "colors_en": [
+      "Green"
+    ],
+    "traits_en": [
+      "FILM",
+      "Supernovas",
+      "Barto Club"
+    ],
+    "attributes_en": [
+      "Special"
+    ],
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "effect_en": "[End of Your Turn] You may rest this Character: Set up to 1 of your {FILM} type Characters other than [Bartolomeo] as active."
   },
   "P-057-P1": {
     "img_full_url": "https://asia-tc.onepiece-cardgame.com/images/cardlist/card/P-057_p1.png?260428",
@@ -155359,7 +155378,7 @@
       "家庭牌組套裝"
     ],
     "name_en": "Guard Point",
-    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +3000 power during this battle.\n[Trigger] Your Leader or 1 of your Characters gains +1000 power during this turn.",
+    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +3000 power during this battle.\n[Trigger] Up to 1 of your Leader or Character cards gains +1000 power during this turn.",
     "traits_en": [
       "Animal",
       "Straw Hat Crew"
@@ -155373,7 +155392,7 @@
       "Red"
     ],
     "trigger": "【觸發器】最多1張自己的領航卡或角色卡，在這個回合，力量值+1000。",
-    "trigger_en": "[Trigger] Your Leader or 1 of your Characters gains +1000 power during this turn.",
+    "trigger_en": "[Trigger] Up to 1 of your Leader or Character cards gains +1000 power during this turn.",
     "cost": 1
   },
   "ST01-015-R2": {
@@ -155440,7 +155459,7 @@
       "家庭牌組套裝"
     ],
     "name_en": "Diable Jambe",
-    "effect_en": "[Main] Select up to 1 of your {Straw Hat Crew} type Leader or Character cards. Your opponent cannot activate [Blocker] if that Leader or Character attacks during this turn.\n[Trigger] K.O. 1 of your opponent's [Blocker] Characters with a cost of 3 or less.",
+    "effect_en": "[Main] Select up to 1 of your {Straw Hat Crew} type Leader or Character cards. Your opponent cannot activate [Blocker] if that Leader or Character attacks during this turn.\n[Trigger] K.O. up to 1 of your opponent's [Blocker] Characters with a cost of 3 or less.",
     "traits_en": [
       "Straw Hat Crew"
     ],
@@ -155453,7 +155472,7 @@
       "Red"
     ],
     "trigger": "【觸發器】KO最多1張對手費用3以下持有【防禦】的角色卡。",
-    "trigger_en": "[Trigger] K.O. 1 of your opponent's [Blocker] Characters with a cost of 3 or less.",
+    "trigger_en": "[Trigger] K.O. up to 1 of your opponent's [Blocker] Characters with a cost of 3 or less.",
     "cost": 1
   },
   "ST01-017-R1": {
@@ -155739,7 +155758,7 @@
       "家庭牌組套裝"
     ],
     "name_en": "Jewelry Bonney",
-    "effect_en": "[Activate: Main] ➀ (You may rest the specified number of DON!! cards in your cost area.) You may rest this card: Look at 5 cards from the top of your deck; reveal up to 1 {Supernovas} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+    "effect_en": "[Activate: Main] ➀ (You may rest the specified number of DON!! cards in your cost area.) You may rest this Character: Look at 5 cards from the top of your deck; reveal up to 1 {Supernovas} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
     "traits_en": [
       "Supernovas",
       "Bonney Pirates"
@@ -155963,7 +155982,7 @@
       "家庭牌組套裝"
     ],
     "name_en": "Eustass\"Captain\"Kid",
-    "effect_en": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [DON!! x1] [End of Your Turn] Set this card as active.",
+    "effect_en": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [DON!! x1] [End of Your Turn] Set this Character as active.",
     "traits_en": [
       "Supernovas",
       "Kid Pirates"
@@ -156122,7 +156141,7 @@
       "家庭牌組套裝"
     ],
     "name_en": "Straw Sword",
-    "effect_en": "[Main] Rest up to 1 of your opponent's Characters.\n[Trigger] Play 1 {Supernovas} type card with a cost of 2 or less from your hand.",
+    "effect_en": "[Main] Rest up to 1 of your opponent's Characters.\n[Trigger] Play up to 1 {Supernovas} type card with a cost of 2 or less from your hand.",
     "traits_en": [
       "Supernovas",
       "Hawkins Pirates"
@@ -156136,7 +156155,7 @@
       "Green"
     ],
     "trigger": "【觸發器】使最多1張自己手牌中費用2以下擁有《超新星》特徵的卡片登場。",
-    "trigger_en": "[Trigger] Play 1 {Supernovas} type card with a cost of 2 or less from your hand.",
+    "trigger_en": "[Trigger] Play up to 1 {Supernovas} type card with a cost of 2 or less from your hand.",
     "cost": 2
   },
   "ST05-001-R1": {
@@ -157578,7 +157597,7 @@
       "PREMIUM CARD COLLECTION -GIRLS EDITION-"
     ],
     "name_en": "Nami (Parallel)",
-    "effect_en": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Straw Hat Crew} type Character card other than [Nami] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+    "effect_en": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Straw Hat Crew} type card other than [Nami] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
     "traits_en": [
       "Straw Hat Crew"
     ],
@@ -157615,7 +157634,7 @@
       "推廣卡套組"
     ],
     "name_en": "Nami (Parallel)",
-    "effect_en": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Straw Hat Crew} type Character card other than [Nami] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+    "effect_en": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Straw Hat Crew} type card other than [Nami] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
     "traits_en": [
       "Straw Hat Crew"
     ],
@@ -165785,7 +165804,7 @@
       "常規賽卡包2022 Vol.2"
     ],
     "name_en": "Jewelry Bonney",
-    "effect_en": "[Activate: Main] (1)(You may rest the specified number of DON!! cards in your cost area.) You may rest this card: Look at up to 5 cards from the top of your deck; reveal 1 {Supernovas} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+    "effect_en": "[Activate: Main] (1)(You may rest the specified number of DON!! cards in your cost area.) You may rest this Character: Look at up to 5 cards from the top of your deck; reveal 1 {Supernovas} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
     "traits_en": [
       "Supernovas",
       "Bonney Pirates"
@@ -165824,7 +165843,7 @@
       "推廣卡套組2026"
     ],
     "name_en": "Jewelry Bonney",
-    "effect_en": "[Activate: Main] ➀ (You may rest the specified number of DON!! cards in your cost area.) You may rest this card: Look at 5 cards from the top of your deck; reveal up to 1 {Supernovas} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+    "effect_en": "[Activate: Main] ➀ (You may rest the specified number of DON!! cards in your cost area.) You may rest this Character: Look at 5 cards from the top of your deck; reveal up to 1 {Supernovas} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
     "traits_en": [
       "Supernovas",
       "Bonney Pirates"
@@ -165940,7 +165959,7 @@
       "常規賽卡包Vol.5"
     ],
     "name_en": "Eustass\"Captain\"Kid (Parallel)",
-    "effect_en": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [DON!! x1] [End of Your Turn] Set this card as active.",
+    "effect_en": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [DON!! x1] [End of Your Turn] Set this Character as active.",
     "traits_en": [
       "Supernovas",
       "Kid Pirates"
@@ -167869,7 +167888,7 @@
       "ONE PIECE CARD GAME PREMIUM CARD COLLECTION 25th ANNIVERSARY EDITION"
     ],
     "name_en": "Nami",
-    "effect_en": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Straw Hat Crew} type Character card other than [Nami] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+    "effect_en": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Straw Hat Crew} type card other than [Nami] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
     "traits_en": [
       "Straw Hat Crew"
     ],
@@ -168017,7 +168036,7 @@
       "PREMIUM CARD COLLECTION -BEST SELECTION VOL.1-"
     ],
     "name_en": "Radical Beam!! (Parallel)",
-    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, if you have 2 or less Life cards, that card gains an additional +2000 power.\n[Trigger] Your Leader or 1 of your Characters gains +1000 power during this turn.",
+    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, if you have 2 or less Life cards, that card gains an additional +2000 power.\n[Trigger] Up to 1 of your Leader or Character cards gains +1000 power during this turn.",
     "traits_en": [
       "Straw Hat Crew"
     ],
@@ -168030,7 +168049,7 @@
       "Red"
     ],
     "trigger": "【觸發器】最多1張自己的領航卡或角色卡，在這個回合，力量值+1000。",
-    "trigger_en": "[Trigger] Your Leader or 1 of your Characters gains +1000 power during this turn.",
+    "trigger_en": "[Trigger] Up to 1 of your Leader or Character cards gains +1000 power during this turn.",
     "cost": 1
   },
   "OP01-030-P1": {
@@ -168099,7 +168118,7 @@
       "PREMIUM CARD COLLECTION -BEST SELECTION VOL.1-"
     ],
     "name_en": "Paradise Waterfall (Parallel)",
-    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, set up to 1 of your Characters as active.\n[Trigger] K.O. 1 of your opponent's rested Characters with a cost of 4 or less.",
+    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, set up to 1 of your Characters as active.\n[Trigger] K.O. up to 1 of your opponent's rested Characters with a cost of 4 or less.",
     "traits_en": [
       "Land of Wano",
       "Kouzuki Clan"
@@ -168113,7 +168132,7 @@
       "Green"
     ],
     "trigger": "【觸發器】KO最多1張對手休息狀態費用4以下的角色卡。",
-    "trigger_en": "[Trigger] K.O. 1 of your opponent's rested Characters with a cost of 4 or less.",
+    "trigger_en": "[Trigger] K.O. up to 1 of your opponent's rested Characters with a cost of 4 or less.",
     "cost": 1
   },
   "OP01-114-P2": {
@@ -182667,7 +182686,7 @@
       "起始牌組 綠 羅羅亞・索隆【ST-32】"
     ],
     "name_en": "Kin'emon",
-    "effect_en": "[On Play] You may rest your attribute Leader or 1 of your DON!! cards: Draw 2 cards and trash 1 card from your hand.",
+    "effect_en": "[On Play] You may rest your <Slash> attribute Leader or 1 of your DON!! cards: Draw 2 cards and trash 1 card from your hand.",
     "traits_en": [
       "Land of Wano",
       "The Akazaya Nine"
@@ -182742,7 +182761,7 @@
       "起始牌組 綠 羅羅亞・索隆【ST-32】"
     ],
     "name_en": "Dracule Mihawk",
-    "effect_en": "[Your Turn] When this Character becomes rested, draw 1 card and trash 1 card from your hand. [On Play] If your Leader has the attribute, play up to 1 Character card with a cost of 5 or less that is either [Perona] or has the attribute from your hand.",
+    "effect_en": "[Your Turn] When this Character becomes rested, draw 1 card and trash 1 card from your hand. [On Play] If your Leader has the <Slash> attribute, play up to 1 Character card with a cost of 5 or less that is either [Perona] or has the <Slash> attribute from your hand.",
     "traits_en": [
       "Muggy Kingdom",
       "The Seven Warlords of the Sea"
@@ -182779,7 +182798,7 @@
       "起始牌組 綠 羅羅亞・索隆【ST-32】"
     ],
     "name_en": "Silvers Rayleigh",
-    "effect_en": "If your Leader has the attribute, this Character gains [Rush: Character]. (This card can attack Characters on the turn in which it is played.) [On Play] Rest up to 2 of your opponent's Characters with a cost of 2 or less.",
+    "effect_en": "If your Leader has the <Slash> attribute, this Character gains [Rush: Character]. (This card can attack Characters on the turn in which it is played.) [On Play] Rest up to 2 of your opponent's Characters with a cost of 2 or less.",
     "traits_en": [
       "Former Roger Pirates"
     ],
@@ -182816,7 +182835,7 @@
       "起始牌組 綠 羅羅亞・索隆【ST-32】"
     ],
     "name_en": "Roronoa Zoro",
-    "effect_en": "[Rush: Character] (This card can attack Characters on the turn in which it is played.) [On Play] If your Leader has the attribute, rest up to 1 of your opponent's Characters with a cost of 2 or less.",
+    "effect_en": "[Rush: Character] (This card can attack Characters on the turn in which it is played.) [On Play] If your Leader has the <Slash> attribute, rest up to 1 of your opponent's Characters with a cost of 2 or less.",
     "traits_en": [
       "Supernovas",
       "Straw Hat Crew"
@@ -183190,7 +183209,8 @@
     "name_en": "Monkey.D.Luffy",
     "effect_en": "[Activate: Main] You may rest 1 of your DON!! cards and this Character: Give up to 1 of your opponent's Characters −1000 power during this turn.",
     "traits_en": [
-      "Animal",
+      "FILM",
+      "Supernovas",
       "Straw Hat Crew"
     ],
     "attributes_en": [
@@ -184185,7 +184205,7 @@
     "block_number": 1,
     "life": null,
     "name_en": "Radical Beam!!",
-    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, if you have 2 or less Life cards, that card gains an additional +2000 power.\n[Trigger] Your Leader or 1 of your Characters gains +1000 power during this turn.",
+    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, if you have 2 or less Life cards, that card gains an additional +2000 power.\n[Trigger] Up to 1 of your Leader or Character cards gains +1000 power during this turn.",
     "traits_en": [
       "Straw Hat Crew"
     ],
@@ -184198,7 +184218,7 @@
       "Red"
     ],
     "trigger": "【觸發器】最多1張自己的領航卡或角色卡，在這個回合，力量值+1000。",
-    "trigger_en": "[Trigger] Your Leader or 1 of your Characters gains +1000 power during this turn.",
+    "trigger_en": "[Trigger] Up to 1 of your Leader or Character cards gains +1000 power during this turn.",
     "card_id": "OP01-029-P2",
     "img_full_url": "https://www.onepiece-cardgame.com/images/cardlist/card/OP01-029_p2.png",
     "img_url": "images/cardlist/card/OP01-029_p2.png",
@@ -184228,7 +184248,7 @@
     "block_number": 1,
     "life": null,
     "name_en": "Paradise Waterfall",
-    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, set up to 1 of your Characters as active.\n[Trigger] K.O. 1 of your opponent's rested Characters with a cost of 4 or less.",
+    "effect_en": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, set up to 1 of your Characters as active.\n[Trigger] K.O. up to 1 of your opponent's rested Characters with a cost of 4 or less.",
     "traits_en": [
       "Land of Wano",
       "Kouzuki Clan"
@@ -184242,7 +184262,7 @@
       "Green"
     ],
     "trigger": "【觸發器】KO最多1張對手休息狀態費用4以下的角色卡。",
-    "trigger_en": "[Trigger] K.O. 1 of your opponent's rested Characters with a cost of 4 or less.",
+    "trigger_en": "[Trigger] K.O. up to 1 of your opponent's rested Characters with a cost of 4 or less.",
     "card_id": "OP01-057-P2",
     "img_full_url": "https://www.onepiece-cardgame.com/images/cardlist/card/OP01-057_p2.png",
     "img_url": "images/cardlist/card/OP01-057_p2.png",
@@ -185994,7 +186014,34 @@
     "name": "艾狄歐",
     "card_sets": [
       "ONE PIECE ODYSSEYデラックスエディション"
-    ]
+    ],
+    "name_en": "Adio",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors_en": [
+      "Green"
+    ],
+    "colors": [
+      "綠"
+    ],
+    "cost": 4,
+    "power": 5000,
+    "counter": 2000,
+    "attributes_en": [
+      "Ranged"
+    ],
+    "attributes": [
+      "射"
+    ],
+    "traits_en": [
+      "ODYSSEY"
+    ],
+    "traits": [
+      "ODYSSEY"
+    ],
+    "block_number": 3,
+    "effect_en": "If you have 2 or more rested {ODYSSEY} type Characters, this Character gains +1000 power.",
+    "effect": "若場上有2張以上自己休息狀態擁有《ODYSSEY》特徵的角色卡時，這張角色卡的力量值+1000。"
   },
   "P-079": {
     "card_id": "P-079",
@@ -186006,7 +186053,34 @@
     "name": "莉姆",
     "card_sets": [
       "ONE PIECE ODYSSEYデラックスエディション"
-    ]
+    ],
+    "name_en": "Lim",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors_en": [
+      "Green"
+    ],
+    "colors": [
+      "綠"
+    ],
+    "cost": 2,
+    "power": null,
+    "counter": 1000,
+    "attributes_en": [
+      "Wisdom"
+    ],
+    "attributes": [
+      "知"
+    ],
+    "traits_en": [
+      "ODYSSEY"
+    ],
+    "traits": [
+      "ODYSSEY"
+    ],
+    "block_number": 3,
+    "effect_en": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [End of Your Turn] If you have 2 or more rested {ODYSSEY} type Characters, set this Character as active.",
+    "effect": "【防禦】(對手攻擊後，將這張卡片置為休息狀態即可使攻擊的對象換成這張卡片) 【我方回合結束時】若場上有2張以上自己休息狀態擁有《ODYSSEY》特徵的角色卡時，將這張角色卡置為活動狀態。"
   },
   "P-080-P1": {
     "name": "蒙其・D・魯夫",
@@ -186059,7 +186133,34 @@
     "name": "少女",
     "card_sets": [
       "ONE PIECE magazine別冊 Focus on〝ONE PIECE FAN LETTER〟付録"
-    ]
+    ],
+    "name_en": "Girl",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors_en": [
+      "Blue"
+    ],
+    "colors": [
+      "藍"
+    ],
+    "cost": 2,
+    "power": null,
+    "counter": 1000,
+    "attributes_en": [
+      "Wisdom"
+    ],
+    "attributes": [
+      "知"
+    ],
+    "traits_en": [
+      "Sabaody Archipelago"
+    ],
+    "traits": [
+      "夏波帝群島"
+    ],
+    "block_number": 3,
+    "effect_en": "[On Play] Draw 1 card and trash 1 card from your hand. [Activate: Main] [Once Per Turn] Give up to 1 rested DON!! card to 1 of your [Nami] cards.",
+    "effect": "【登場時】抽1張卡片，並廢棄1張自己的手牌。 【啟動主要】【每回合1次】附加最多1張休息狀態的咚‼卡在1張自己的「娜美」。"
   },
   "P-110": {
     "card_id": "P-110",
@@ -186071,7 +186172,38 @@
     "name": "蒙其・D・魯夫",
     "card_sets": [
       "プレミアムカードコレクション-ONE PIECE DAY’25-"
-    ]
+    ],
+    "name_en": "Monkey.D.Luffy",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors_en": [
+      "Blue"
+    ],
+    "colors": [
+      "藍"
+    ],
+    "cost": 7,
+    "power": 9000,
+    "counter": 1000,
+    "attributes_en": [
+      "Strike"
+    ],
+    "attributes": [
+      "打"
+    ],
+    "traits_en": [
+      "Elbaph",
+      "The Four Emperors",
+      "Straw Hat Crew"
+    ],
+    "traits": [
+      "艾爾帕布",
+      "四皇",
+      "草帽一行人"
+    ],
+    "block_number": 4,
+    "effect_en": "-",
+    "effect": "-"
   },
   "P-120": {
     "card_id": "P-120",
@@ -186088,7 +186220,31 @@
     "cost": 6,
     "power": 6000,
     "effect": "手牌中這張卡片，在對手的生命值卡離開的回合中，費用-2。",
-    "effect_en": "If a card has been removed from your opponent's Life cards during this turn, give this card in your hand −2 cost."
+    "effect_en": "If a card has been removed from your opponent's Life cards during this turn, give this card in your hand −2 cost.",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors_en": [
+      "Yellow"
+    ],
+    "colors": [
+      "黃"
+    ],
+    "counter": 2000,
+    "attributes_en": [
+      "Strike"
+    ],
+    "attributes": [
+      "打"
+    ],
+    "traits_en": [
+      "Sky Island",
+      "Straw Hat Crew"
+    ],
+    "traits": [
+      "空島",
+      "草帽一行人"
+    ],
+    "block_number": 4
   },
   "P-150": {
     "card_id": "P-150",
@@ -186100,7 +186256,38 @@
     "name": "庫山",
     "card_sets": [
       "Vジャンプ7月特大号付録（2026年5月21日売）"
-    ]
+    ],
+    "name_en": "Kuzan",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors_en": [
+      "Yellow"
+    ],
+    "colors": [
+      "黃"
+    ],
+    "cost": 5,
+    "power": 6000,
+    "counter": 1000,
+    "attributes_en": [
+      "Special"
+    ],
+    "attributes": [
+      "特"
+    ],
+    "traits_en": [
+      "Blackbeard Pirates",
+      "Former Navy"
+    ],
+    "traits": [
+      "黑鬍子海賊團",
+      "前海軍"
+    ],
+    "block_number": 5,
+    "effect_en": "[Your Turn] [On Play] Play up to 1 Character card with a cost of 1 and a [Trigger] from your trash.\n[Trigger] Draw 1 card, and up to 1 of your opponent's Characters with a cost of 6 or less cannot attack during this turn.",
+    "effect": "【我方回合中】【登場時】使最多1張自己廢棄區中費用1擁有【觸發器】的角色卡登場。\n【觸發器】抽1張卡片，並使最多1張對手費用6以下的角色卡，在這個回合，無法攻擊。",
+    "trigger_en": "[Trigger] Draw 1 card, and up to 1 of your opponent's Characters with a cost of 6 or less cannot attack during this turn.",
+    "trigger": "【觸發器】抽1張卡片，並使最多1張對手費用6以下的角色卡，在這個回合，無法攻擊。"
   },
   "P-151": {
     "card_id": "P-151",
@@ -186112,7 +186299,34 @@
     "name": "斯摩格",
     "card_sets": [
       "最強ジャンプ7月号付録（2026年6月4日売）"
-    ]
+    ],
+    "name_en": "Smoker",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors_en": [
+      "Purple"
+    ],
+    "colors": [
+      "紫"
+    ],
+    "cost": 5,
+    "power": 6000,
+    "counter": 1000,
+    "attributes_en": [
+      "Special"
+    ],
+    "attributes": [
+      "特"
+    ],
+    "traits_en": [
+      "Navy"
+    ],
+    "traits": [
+      "海軍"
+    ],
+    "block_number": 5,
+    "effect_en": "[On Play] You may trash 1 card from your hand: If your Leader has the {Navy} type, add up to 1 DON!! card from your DON!! deck and rest it. Then, look at 5 cards from the top of your deck; reveal up to 1 {Navy} type card, add it to your hand and place the rest at the bottom of your deck in any order.",
+    "effect": "【登場時】可以廢棄1張自己的手牌：若自己的領航卡擁有《海軍》特徵時，從咚‼卡組追加最多1張休息狀態的咚‼卡。之後，從自己的卡組上面查看5張卡片，公開最多1張擁有《海軍》特徵的卡片，並加入手牌，再將其餘卡片依任意順序放到卡組下面。"
   },
   "P-157": {
     "card_id": "P-157",
@@ -186124,7 +186338,38 @@
     "name": "蒙其・D・魯夫",
     "card_sets": [
       "交流会 2026年9月開催記念品"
-    ]
+    ],
+    "name_en": "Monkey.D.Luffy",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors_en": [
+      "Black"
+    ],
+    "colors": [
+      "黑"
+    ],
+    "cost": 7,
+    "power": 6000,
+    "counter": 1000,
+    "attributes_en": [
+      "Strike"
+    ],
+    "attributes": [
+      "打"
+    ],
+    "traits_en": [
+      "Elbaph",
+      "The Four Emperors",
+      "Straw Hat Crew"
+    ],
+    "traits": [
+      "艾爾帕布",
+      "四皇",
+      "草帽一行人"
+    ],
+    "block_number": 5,
+    "effect_en": "[On Play] You may trash 1 card from your hand: Play up to 1 {Elbaph} type Character card with a cost of 4 or less from your trash.",
+    "effect": "【登場時】可以廢棄1張自己的手牌：使最多1張自己廢棄區中費用4以下擁有《艾爾帕布》特徵的角色卡登場。"
   },
   "P-159": {
     "card_id": "P-159",
@@ -186136,7 +186381,38 @@
     "name": "蒙其・D・魯夫",
     "card_sets": [
       "週刊少年ジャンプ33号付録（2026年7月13日売）"
-    ]
+    ],
+    "name_en": "Monkey.D.Luffy",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors_en": [
+      "Red"
+    ],
+    "colors": [
+      "紅"
+    ],
+    "cost": 4,
+    "power": 5000,
+    "counter": 2000,
+    "attributes_en": [
+      "Strike"
+    ],
+    "attributes": [
+      "打"
+    ],
+    "traits_en": [
+      "Elbaph",
+      "The Four Emperors",
+      "Straw Hat Crew"
+    ],
+    "traits": [
+      "艾爾帕布",
+      "四皇",
+      "草帽一行人"
+    ],
+    "block_number": 5,
+    "effect_en": "[On K.O.] If you have any DON!! cards given to your Leader, play up to 1 {Straw Hat Crew} type Character card with 6000 power or less from your hand.",
+    "effect": "【KO時】若自己的領航卡有附加咚‼卡時，使最多1張自己手牌中力量值6000以下擁有《草帽一行人》特徵的角色卡登場。"
   },
   "P-159-P1": {
     "rarity": "P",
@@ -186148,7 +186424,38 @@
     "img_url": "images/cardlist/card/P-159_p1.png",
     "card_sets": [
       "週刊少年ジャンプ33号付録応募者全員サービス（2026年7月13日売）"
-    ]
+    ],
+    "name_en": "Monkey.D.Luffy",
+    "cost": 4,
+    "power": 5000,
+    "counter": 2000,
+    "colors_en": [
+      "Red"
+    ],
+    "colors": [
+      "紅"
+    ],
+    "traits_en": [
+      "Elbaph",
+      "The Four Emperors",
+      "Straw Hat Crew"
+    ],
+    "traits": [
+      "艾爾帕布",
+      "四皇",
+      "草帽一行人"
+    ],
+    "attributes_en": [
+      "Strike"
+    ],
+    "attributes": [
+      "打"
+    ],
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "effect": "【KO時】若自己的領航卡有附加咚‼卡時，使最多1張自己手牌中力量值6000以下擁有《草帽一行人》特徵的角色卡登場。",
+    "effect_en": "[On K.O.] If you have any DON!! cards given to your Leader, play up to 1 {Straw Hat Crew} type Character card with 6000 power or less from your hand.",
+    "block_number": 5
   },
   "PRB02-005-P2": {
     "name": "蒙其・D・魯夫",
@@ -186514,7 +186821,7 @@
     "block_number": 1,
     "life": null,
     "name_en": "Eustass\"Captain\"Kid",
-    "effect_en": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [DON!! x1] [End of Your Turn] Set this card as active.",
+    "effect_en": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.) [DON!! x1] [End of Your Turn] Set this Character as active.",
     "traits_en": [
       "Supernovas",
       "Kid Pirates"
@@ -193172,10 +193479,10 @@
     "card_type_en": "Character",
     "category_en": "Character",
     "colors_en": [
-      "Purple"
+      "Black"
     ],
     "colors": [
-      "紫"
+      "黑"
     ],
     "cost": 6,
     "power": 8000,
@@ -193214,10 +193521,10 @@
     "card_type_en": "Character",
     "category_en": "Character",
     "colors_en": [
-      "Purple"
+      "Black"
     ],
     "colors": [
-      "紫"
+      "黑"
     ],
     "cost": 6,
     "power": 8000,
@@ -194435,7 +194742,7 @@
     "block_number": 1,
     "life": null,
     "name_en": "Nami",
-    "effect_en": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Straw Hat Crew} type Character card other than [Nami] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+    "effect_en": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Straw Hat Crew} type card other than [Nami] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
     "traits_en": [
       "Straw Hat Crew"
     ],
@@ -203053,7 +203360,18 @@
     "card_type_en": "Character",
     "card_sets": [
       "ONE PIECE卡牌對戰 寶藏箱 vol.1"
-    ]
+    ],
+    "cost": 1,
+    "power": 1000,
+    "counter": 1000,
+    "colors": [
+      "紫"
+    ],
+    "traits": [
+      "草帽一行人"
+    ],
+    "effect": "若自己的場上有10張咚‼卡時，這張角色卡獲得【防禦】。 (對手攻擊後，將這張卡片置為休息狀態即可使攻擊的對象換成這張卡片)",
+    "block_number": 2
   },
   "OP05-062-P2": {
     "name_en": "O-Nami",
@@ -203071,7 +203389,18 @@
     "card_type_en": "Character",
     "card_sets": [
       "ONE PIECE卡牌對戰 寶藏箱 vol.1"
-    ]
+    ],
+    "cost": 1,
+    "power": 1000,
+    "counter": 1000,
+    "colors": [
+      "紫"
+    ],
+    "traits": [
+      "草帽一行人"
+    ],
+    "effect": "若自己的場上有10張咚‼卡時，這張角色卡獲得【防禦】。 (對手攻擊後，將這張卡片置為休息狀態即可使攻擊的對象換成這張卡片)",
+    "block_number": 2
   },
   "ST18-004-P2": {
     "name_en": "Zoro-Juurou",
@@ -203089,7 +203418,17 @@
     "card_type_en": "Character",
     "card_sets": [
       "ONE PIECE卡牌對戰 寶藏箱 vol.1"
-    ]
+    ],
+    "cost": 4,
+    "power": 6000,
+    "colors": [
+      "紫"
+    ],
+    "traits": [
+      "草帽一行人"
+    ],
+    "effect": "【登場時】從自己的卡組上面查看5張卡片，公開最多1張紫色擁有《草帽一行人》特徵的卡片，並加入手牌。之後，將其餘卡片依任意順序放到卡組下面。",
+    "block_number": 3
   },
   "ST18-005-P2": {
     "name_en": "Luffy-Tarou",
@@ -203107,7 +203446,17 @@
     "card_type_en": "Character",
     "card_sets": [
       "ONE PIECE卡牌對戰 寶藏箱 vol.1"
-    ]
+    ],
+    "cost": 7,
+    "power": 8000,
+    "colors": [
+      "紫"
+    ],
+    "traits": [
+      "草帽一行人"
+    ],
+    "effect": "【登場時】咚‼-1(可將自己場上的咚‼卡依指定的數量放回咚‼卡組)：使最多1張自己手牌中費用5以下紫色擁有《草帽一行人》特徵的角色卡登場。",
+    "block_number": 3
   },
   "P-152": {
     "card_id": "P-152",
@@ -203119,7 +203468,36 @@
     "name": "艾德華・紐蓋特",
     "card_sets": [
       "最強ジャンプ5月号​ 応募者全員大サービス（2026年4月3日売）"
-    ]
+    ],
+    "name_en": "Edward.Newgate",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors_en": [
+      "Red"
+    ],
+    "colors": [
+      "紅"
+    ],
+    "cost": 10,
+    "power": 12000,
+    "counter": null,
+    "attributes_en": [
+      "Special"
+    ],
+    "attributes": [
+      "特"
+    ],
+    "traits_en": [
+      "The Four Emperors",
+      "Whitebeard Pirates"
+    ],
+    "traits": [
+      "四皇",
+      "白鬍子海賊團"
+    ],
+    "block_number": 5,
+    "effect_en": "[On Play] Your Leader and all of your Characters gain +2000 power during this turn. Then, K.O. up to 1 of your opponent's Characters with 3000 power or less.",
+    "effect": "【登場時】自己的領航卡和所有角色卡，在這個回合，力量值+2000。之後，KO最多1張對手力量值3000以下的角色卡。"
   },
   "P-153": {
     "card_id": "P-153",
@@ -203131,7 +203509,34 @@
     "name": "波特卡斯・D・艾斯",
     "card_sets": [
       "最強ジャンプ5月号​ 応募者全員大サービス（2026年4月3日売）"
-    ]
+    ],
+    "name_en": "Portgas.D.Ace",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors_en": [
+      "Red"
+    ],
+    "colors": [
+      "紅"
+    ],
+    "cost": 6,
+    "power": 8000,
+    "counter": null,
+    "attributes_en": [
+      "Special"
+    ],
+    "attributes": [
+      "特"
+    ],
+    "traits_en": [
+      "Whitebeard Pirates"
+    ],
+    "traits": [
+      "白鬍子海賊團"
+    ],
+    "block_number": 5,
+    "effect_en": "[On Play] Give up to 2 of your opponent's Characters −3000 power during this turn.",
+    "effect": "【登場時】使最多2張對手的角色卡，在這個回合，力量值-3000。"
   },
   "P-154": {
     "card_id": "P-154",
@@ -203143,7 +203548,34 @@
     "name": "蒙其・D・魯夫",
     "card_sets": [
       "最強ジャンプ5月号​ 応募者全員大サービス（2026年4月3日売）"
-    ]
+    ],
+    "name_en": "Monkey.D.Luffy",
+    "card_type_en": "Character",
+    "category_en": "Character",
+    "colors_en": [
+      "Red"
+    ],
+    "colors": [
+      "紅"
+    ],
+    "cost": 6,
+    "power": 8000,
+    "counter": null,
+    "attributes_en": [
+      "Strike"
+    ],
+    "attributes": [
+      "打"
+    ],
+    "traits_en": [
+      "Straw Hat Crew"
+    ],
+    "traits": [
+      "草帽一行人"
+    ],
+    "block_number": 5,
+    "effect_en": "[On Play] You may rest 3 of your DON!! cards: If your Leader is [Portgas.D.Ace], play up to 1 [Portgas.D.Ace] with 8000 power or less from your hand.",
+    "effect": "【登場時】可將3張自己的咚‼卡置為休息狀態：若自己的領航卡是「波特卡斯・D・艾斯」時，使最多1張自己手牌中力量值8000以下的「波特卡斯・D・艾斯」登場。"
   },
   "EB05-056": {
     "card_id": "EB05-056",
@@ -203240,10 +203672,10 @@
     "card_type_en": "Character",
     "category_en": "Character",
     "colors_en": [
-      "Purple"
+      "Black"
     ],
     "colors": [
-      "紫"
+      "黑"
     ],
     "cost": 6,
     "power": 8000,
@@ -203283,10 +203715,10 @@
     "card_type_en": "Character",
     "category_en": "Character",
     "colors_en": [
-      "Purple"
+      "Black"
     ],
     "colors": [
-      "紫"
+      "黑"
     ],
     "cost": 6,
     "power": 8000,

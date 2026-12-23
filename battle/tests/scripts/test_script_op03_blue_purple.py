@@ -53,13 +53,10 @@ def _hit(st, attacker, accept=True):
         act(st, 1, {"type": "block", "blocker_iid": None})
     if st.phase == "counter":
         act(st, 1, {"type": "pass_counter"})
-    for _ in range(4):
-        if st.pending_choice is not None and st.pending_choice.purpose == "deal_damage_hook":
-            choose(st, 0, st.pending_choice.options[0] if accept else None)
-        else:
-            break
     if st.phase == "trigger" and st.pending_trigger is not None:
         act(st, 1, {"type": "trigger", "accept": False})
+    if st.pending_effect is not None:
+        act(st, 0, {"type": "confirm_effect", "accept": accept})
     _drain(st)
 
 
@@ -76,7 +73,7 @@ def test_op03_040_nami_leader_mill():
     assert len(st.player(0).deck) == 30
 
 
-def test_op03_040_nami_leader_hook_before_trigger():
+def test_op03_040_nami_leader_hook_after_trigger():
     st = match(player(0, NAMI, leader_don=1, deck=list(DECK)), player(1, OPP, life=["OP03-056", "V:1:1000"]))
     act(st, 0, {"type": "attack", "attacker_iid": "leader", "target_iid": "leader"})
     _drain(st)
@@ -84,9 +81,10 @@ def test_op03_040_nami_leader_hook_before_trigger():
         act(st, 1, {"type": "block", "blocker_iid": None})
     if st.phase == "counter":
         act(st, 1, {"type": "pass_counter"})
-    assert st.pending_choice is not None and st.pending_choice.purpose == "deal_damage_hook"
-    choose(st, 0, st.pending_choice.options[0])
-    assert st.phase == "trigger" and len(st.player(0).deck) == 29
+    assert st.phase == "trigger" and st.pending_effect is None
+    act(st, 1, {"type": "trigger", "accept": False})
+    act(st, 0, {"type": "confirm_effect", "accept": True})
+    assert len(st.player(0).deck) == 29
 
 
 def test_op03_040_nami_leader_deckout_win():

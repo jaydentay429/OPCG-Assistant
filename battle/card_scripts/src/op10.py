@@ -115,8 +115,8 @@ CARDS["OP10-022"] = {"abilities": [{"timing": "activate_main", "once": True, "op
 CARDS["OP10-042"] = {"abilities": [
     *both_turns(ops=[{"op": "grant_cost", "amount": 1, "all": True, "target_kind": "all_own", "trait_contains": DR, "cost_gte": 2,
                       "optional": False}]),
-    {"timing": "opponent_turn", "once": True, "on_own_trait_leave_or_ko": DR, "require_hand_lte": 5, "ops": [draw(1)]},
-], "notes": "The +1 uses printed cost 2 or more (simplified; Q&A cost-order cases with reductions are not modelled)."}
+    {"timing": "opponent_turn", "once": True, "optional": True, "on_own_trait_leave_or_ko": DR, "require_hand_lte": 5, "ops": [draw(1)]},
+], "notes": "Q&A: a one-time cost change, and a continuous one of the turn player, count before the 「cost of 2 or more」 check."}
 CARDS["OP10-099"] = {"abilities": [{"timing": "end_of_your_turn", "optional": True, "ops": [
     {"op": "flip_life", "face": "up", "position": "top", "as_cost": True, "optional": True},
     {"op": "set_character_active", "count": 1, "optional": True, "target_kind": "own_character", "trait_contains": SN, "cost_gte": 3,
@@ -234,8 +234,8 @@ CARDS["OP10-056"] = {"abilities": [{"timing": "on_play", "optional": True, "ops"
 CARDS["OP10-057"] = {"abilities": [{"timing": "on_play", "optional": True, "require_leader_name": "Usopp", "ops": [
     rest_dr_cost(trait=None), search(5, DR, max_add=2, exclude_name="Leo"), trash_own_hand(1)]}],
     "notes": "Q&A: the hand trash happens even if nothing is added."}
-CARDS["OP10-058"] = {"abilities": [{"timing": "on_play", "ops": [
-    draw(1, require_field_char_cost_gte=8),
+CARDS["OP10-058"] = {"abilities": [{"timing": "on_play", "require_field_char_cost_gte": 8, "ops": [
+    draw(1),
     play_hand(trait_contains=DR, cost_lte=7, exclude_name="Rebecca"),
     play_hand(trait_contains=DR, cost_lte=4, exclude_name="Rebecca", as_rested=True, if_played=True)]}],
     "notes": "Revealing 2 then playing one active and the other rested (cost 4 or less) is modelled as two plays in that order. "

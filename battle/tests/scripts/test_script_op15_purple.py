@@ -238,7 +238,7 @@ def test_op15_076_kiten():
     st = match(player(0, LEADER, don_active=1, don_given=1), player(1, OPP, characters=[ch("a", "V:2:3000")]))
     play(st, 0, "OP15-076")
     _drain(st)
-    assert st.player(0).hand == [] and power(st, 1, "a") == 2000  # not Enel: no draw, −1000 still applies
+    assert st.player(0).hand == [] and power(st, 1, "a") == 3000  # not Enel: neither part happens
 
 
 def test_op15_077_lightning_dragon():

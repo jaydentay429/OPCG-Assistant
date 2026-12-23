@@ -349,7 +349,7 @@
    ]
   },
   "OP01-016": {
-   "fingerprint": "2abc338017732f0b",
+   "fingerprint": "64fea9b628208793",
    "status": "reviewed",
    "abilities": [
     {
@@ -362,7 +362,6 @@
        "order_bottom": true,
        "destination": "hand",
        "reveal_adds": true,
-       "card_type": "character",
        "exclude_name": "Nami",
        "trait_contains": "Straw Hat Crew"
       }
@@ -540,7 +539,7 @@
    ]
   },
   "OP01-026": {
-   "fingerprint": "9b31e9abcc75ba0d",
+   "fingerprint": "4292e9a64384733c",
    "status": "reviewed",
    "abilities": [
     {
@@ -571,7 +570,7 @@
        "op": "buff",
        "amount": -10000,
        "count": 1,
-       "optional": false,
+       "optional": true,
        "target_kind": "opponent_leader_or_character",
        "duration": "turn"
       }
@@ -632,7 +631,7 @@
    ]
   },
   "OP01-029": {
-   "fingerprint": "6bb02c094f25392f",
+   "fingerprint": "538cb5fa548618a0",
    "status": "reviewed",
    "abilities": [
     {
@@ -664,7 +663,7 @@
        "op": "buff",
        "amount": 1000,
        "count": 1,
-       "optional": false,
+       "optional": true,
        "target_kind": "own_leader_or_character",
        "duration": "turn"
       }
@@ -1101,7 +1100,7 @@
    ]
   },
   "OP01-049": {
-   "fingerprint": "3960bb61f980b838",
+   "fingerprint": "878b2ed25319ea47",
    "status": "reviewed",
    "abilities": [
     {
@@ -1271,7 +1270,7 @@
    ]
   },
   "OP01-057": {
-   "fingerprint": "29a83c28f7eb43a0",
+   "fingerprint": "b5cc06fdc6f47f6a",
    "status": "reviewed",
    "abilities": [
     {
@@ -1300,7 +1299,7 @@
       {
        "op": "ko",
        "count": 1,
-       "optional": false,
+       "optional": true,
        "target_kind": "opponent_character_rested",
        "cost_lte": 4
       }
@@ -1311,7 +1310,7 @@
    "notes": "Q&A: setting a Character active does not change the target or let it block."
   },
   "OP01-058": {
-   "fingerprint": "1c93440ad0e6f91d",
+   "fingerprint": "1e12b567679f21fe",
    "status": "reviewed",
    "abilities": [
     {
@@ -1341,7 +1340,7 @@
       {
        "op": "rest_character",
        "count": 1,
-       "optional": false,
+       "optional": true,
        "target_kind": "opponent_character_active"
       }
      ],
@@ -1883,7 +1882,7 @@
    ]
   },
   "OP01-086": {
-   "fingerprint": "a6f766f1a2ef82a6",
+   "fingerprint": "8c3d63022e7116df",
    "status": "reviewed",
    "abilities": [
     {
@@ -1914,7 +1913,7 @@
       {
        "op": "return_to_hand",
        "count": 1,
-       "optional": false,
+       "optional": true,
        "target_kind": "any_character",
        "cost_lte": 4
       }
@@ -1924,7 +1923,7 @@
    ]
   },
   "OP01-087": {
-   "fingerprint": "f58fd5d605abd531",
+   "fingerprint": "8a08d2395ab3a10f",
    "status": "reviewed",
    "abilities": [
     {
@@ -1934,7 +1933,7 @@
        "op": "play_from_hand",
        "count": 1,
        "optional": true,
-       "card_type": "character_or_stage",
+       "card_type": "character",
        "from_zone": "hand",
        "trait_contains": "Baroque Works",
        "cost_lte": 3
@@ -2631,7 +2630,7 @@
    ]
   },
   "OP01-118": {
-   "fingerprint": "33ce1eee978edd2e",
+   "fingerprint": "c768c03aea844761",
    "status": "reviewed",
    "abilities": [
     {
@@ -2665,7 +2664,7 @@
       {
        "op": "gain_don",
        "count": 1,
-       "optional": false
+       "optional": true
       }
      ],
      "status": "verified"
@@ -2674,7 +2673,7 @@
    "notes": "Q&A: the draw is mandatory."
   },
   "OP01-119": {
-   "fingerprint": "71316dc42f6f8188",
+   "fingerprint": "3c361a2e4a6b71f6",
    "status": "reviewed",
    "abilities": [
     {
@@ -2704,7 +2703,7 @@
       {
        "op": "gain_don",
        "count": 1,
-       "optional": false
+       "optional": true
       }
      ],
      "status": "verified"

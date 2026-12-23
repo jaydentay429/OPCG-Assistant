@@ -336,7 +336,7 @@ CARDS["ST13-003"] = {"abilities": [
         trash_own_hand(1, as_cost=True, optional=True),
         {"op": "cards_to_life", "count": 2, "optional": True, "from_zone": "hand_or_trash", "card_type": "character", "cost_eq": 5,
          "face": "up", "require_life_lte": 0}]}],
-    "notes": "No Q&A. A face-up Life card can still use its [Trigger]; only the add-to-hand part goes to the deck bottom instead."}
+    "notes": "Q&A: a face-up Life card goes to the deck bottom, so it cannot use its [Trigger] or pay an add-to-hand cost."}
 CARDS["ST13-004"] = {"abilities": [{"timing": "on_play", "ops": [
     {"op": "add_life", "count": 1, "optional": False, "position": "top"},
     {"op": "reorder_life", "owner": "self", "to_deck_top": True}]}]}

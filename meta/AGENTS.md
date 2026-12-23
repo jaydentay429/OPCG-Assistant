@@ -9,6 +9,7 @@
 ## 评测与名称
 
 - `ai_eval_*.json`、`ai_eval_pool.json`、`ai_decks.json` 来自 `scripts/build_ai_eval_pool.py` 和 `scripts/ai_selfplay_eval.py`。
+- `ai_win_decks.json` 是近期大赛冠亚军和官方推荐牌组（带名次、日期），给 `scripts/ai_arena.py --decks win` 用。`ai_decks.json` 里 `win-` 开头的几副就是从这里来的。
 - `name_hans_by_en.json`、`name_aliases.json` 来自 `frontend/scripts/generate-hans-names.mjs`。要更新时重跑脚本，不要直接编辑。
 
 日志 `sync_daily_pipeline.log` 和 `sync_daily_status.json` 由根目录 `sync_daily_pipeline.py` 追加。

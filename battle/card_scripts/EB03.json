@@ -728,7 +728,8 @@
       {
        "op": "cannot_play_from_hand",
        "card_type": "character",
-       "duration": "turn"
+       "duration": "turn",
+       "also_effects": true
       }
      ],
      "status": "verified"

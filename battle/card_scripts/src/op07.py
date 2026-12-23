@@ -81,7 +81,7 @@ CARDS["OP07-001"] = {"abilities": [{"timing": "activate_main", "once": True, "op
 CARDS["OP07-019"] = {"abilities": [{"timing": "on_opponent_attack", "once": True, "optional": True, "ops": [
     dict(rest_don_cost(1), optional=True),
     {"op": "rest_character", "count": 1, "optional": True, "target_kind": "opponent_leader_or_character"}]}]}
-CARDS["OP07-038"] = {"abilities": [{"timing": "your_turn", "once": True, "on_char_removed_by_own_effect": True, "ops": [
+CARDS["OP07-038"] = {"abilities": [{"timing": "your_turn", "once": True, "optional": True, "on_char_removed_by_own_effect": True, "ops": [
     draw(1, require_hand_lte=5)]}],
     "notes": "Any Character (either side) removed from the field by your effect."}
 CARDS["OP07-059"] = {"abilities": [{"timing": "when_attacking", "optional": True, "ops": [
@@ -389,9 +389,9 @@ CARDS["OP07-107"] = {"abilities": [{"timing": "trigger", "ops": [draw(1), self_r
                      "notes": "Q&A: with 2 or more Life, draw 1 and this card is trashed."}
 CARDS["OP07-108"] = {}
 CARDS["OP07-109"] = {"abilities": [
-    {"timing": "activate_main", "optional": True, "ops": [trash_self_cost(), ko_opp(cost_lte=4, require_life_lte=2), draw(1)]},
+    {"timing": "activate_main", "optional": True, "ops": [trash_self_cost(), *when({"require_life_lte": 2}, ko_opp(cost_lte=4), draw(1))]},
     {"timing": "trigger", "ops": [ko_opp(cost_lte=4)]},
-], "notes": "The Life condition is read as covering only the K.O.; the draw always happens."}
+], "notes": "The Life condition covers the K.O. and the draw."}
 CARDS["OP07-110"] = {"abilities": [
     {"timing": "on_play", "optional": True, "ops": [
         {"op": "life_to_hand", "count": 1, "position": "top_or_bottom", "as_cost": True, "owner": "self", "optional": True}, ko_opp(cost_lte=2)]},

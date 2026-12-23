@@ -1200,11 +1200,18 @@
        "owner": "self"
       },
       {
+       "op": "owner_orders_bottom",
+       "start": true
+      },
+      {
        "op": "return_to_bottom",
        "all": true,
        "target_kind": "opponent_character",
        "base_cost_eq": 1,
        "optional": false
+      },
+      {
+       "op": "owner_orders_bottom"
       }
      ],
      "status": "verified"
@@ -1839,12 +1846,12 @@
    "abilities": [
     {
      "timing": "on_play",
+     "require_leader_trait": "Animal Kingdom Pirates",
      "ops": [
       {
        "op": "gain_don",
        "count": 1,
-       "optional": true,
-       "require_leader_trait": "Animal Kingdom Pirates"
+       "optional": true
       },
       {
        "op": "ko",
@@ -2751,7 +2758,8 @@
       },
       {
        "op": "cannot_play_from_hand",
-       "card_type": "character"
+       "card_type": "character",
+       "also_effects": true
       }
      ],
      "status": "verified"
@@ -3002,7 +3010,8 @@
       },
       {
        "op": "cannot_play_from_hand",
-       "card_type": "character"
+       "card_type": "character",
+       "also_effects": true
       }
      ],
      "status": "verified"
@@ -3398,7 +3407,8 @@
        "count": 1,
        "optional": true,
        "target_kind": "opponent_character",
-       "duration": "turn"
+       "duration": "turn",
+       "require_leader_trait": "Big Mom Pirates"
       }
      ],
      "status": "verified"

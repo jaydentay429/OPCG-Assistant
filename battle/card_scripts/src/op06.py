@@ -248,7 +248,9 @@ CARDS["OP06-054"] = {"abilities": both_turns(require_hand_lte=5, ops=[kw_self("b
 CARDS["OP06-055"] = {"abilities": [{"timing": "when_attacking", "require_don_attached_gte": 2, "require_hand_lte": 4, "ops": [
     {"op": "deny_blocker", "duration": "battle", "optional": False}]}]}
 CARDS["OP06-056"] = {"abilities": [
-    {"timing": "on_play", "ops": [to_bottom("opponent_character", cost_lte=2), to_bottom("opponent_character", cost_lte=1)]},
+    {"timing": "on_play", "ops": [
+        {"op": "owner_orders_bottom", "start": True},
+        to_bottom("opponent_character", cost_lte=2), to_bottom("opponent_character", cost_lte=1), {"op": "owner_orders_bottom"}]},
     activate_main_trigger(),
 ]}
 CARDS["OP06-057"] = {"abilities": [
@@ -258,7 +260,8 @@ CARDS["OP06-057"] = {"abilities": [
     {"timing": "trigger", "ops": [play_hand(cost_eq=2)]},
 ]}
 CARDS["OP06-058"] = {"abilities": [
-    {"timing": "on_play", "ops": [to_bottom(count=2, cost_lte=6)]},
+    {"timing": "on_play", "ops": [
+        {"op": "owner_orders_bottom", "start": True}, to_bottom(count=2, cost_lte=6), {"op": "owner_orders_bottom"}]},
     {"timing": "trigger", "ops": [to_bottom(cost_lte=5)]},
 ]}
 CARDS["OP06-059"] = {"abilities": [
@@ -432,7 +435,7 @@ CARDS["OP06-112"] = {"abilities": [
     {"timing": "when_attacking", "optional": True, "ops": [trash_hand_cost(), {"op": "rest_don", "count": 1, "owner": "opponent", "optional": True}]},
     opp_life_trigger(),
 ]}
-CARDS["OP06-113"] = {"abilities": both_turns(require_other_chars_trait=SHW, ops=[kw_self("blocker")])}
+CARDS["OP06-113"] = {"abilities": both_turns(require_other_chars_trait=SHW, require_other_exclude_name="Raki", ops=[kw_self("blocker")])}
 CARDS["OP06-114"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
     stage_bottom_cost(), search(5, SHW, name_contains="Upper Yard", name_or_trait=True)]}]}
 CARDS["OP06-115"] = {"abilities": [

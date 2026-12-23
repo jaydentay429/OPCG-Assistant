@@ -1002,7 +1002,8 @@
        "op": "rest_opponent_character",
        "count": 1,
        "optional": true,
-       "cost_lte": 7
+       "cost_lte": 7,
+       "require_leader_trait": "Animal Kingdom Pirates"
       }
      ],
      "status": "verified"
@@ -1226,7 +1227,8 @@
        "op": "rest_opponent_character",
        "count": 1,
        "optional": true,
-       "cost_lte": 9
+       "cost_lte": 9,
+       "require_leader_trait": "Foxy Pirates"
       }
      ],
      "status": "verified"
@@ -1290,13 +1292,14 @@
       {
        "op": "gain_don",
        "count": 1,
-       "optional": true
+       "optional": true,
+       "require_don_field_deficit_gte": 0
       }
      ],
      "status": "verified"
     }
    ],
-   "notes": "The 「Then」 DON!! part does not depend on the DON!! comparison."
+   "notes": "The DON!! comparison covers both parts."
   },
   "EB04-039": {
    "fingerprint": "2d24b71f08432b37",

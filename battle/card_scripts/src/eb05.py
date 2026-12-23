@@ -121,7 +121,7 @@ CARDS["EB05-021"] = {"abilities": [
     {"timing": "on_play", "ops": [
         {"op": "draw", "count": 2},
         {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "trait_contains": "Cross Guild", "cost_lte": 8, "from_zone": "hand"},
-        {"op": "cannot_play_from_hand", "card_type": "character", "duration": "turn"}]},
+        {"op": "cannot_play_from_hand", "card_type": "character", "duration": "turn", "also_effects": True}]},
     {"timing": "when_attacking", "ops": [
         {"op": "negate_effects", "count": 1, "optional": True, "target_kind": "opponent_character", "duration": "turn"}]},
 ]}
@@ -159,7 +159,7 @@ VIN = "The Vinsmoke Family"
 CARDS["EB05-031"] = {"abilities": [
     {"timing": "on_play", "optional": True, "ops": [don_minus(1), {"op": "trash_deck_top", "count": 10, "require_leader_trait": VIN}]},
     {"timing": "activate_main", "optional": True, "require_opp_char_base_power_gte": 8000, "ops": [
-        trash_self_cost(), gain_don(4, optional=False)]},
+        trash_self_cost(), gain_don(4)]},
 ]}
 CARDS["EB05-032"] = {}
 CARDS["EB05-033"] = {"abilities": [{"timing": "on_play", "require_leader_trait": "Straw Hat Crew", "require_don_field_deficit_gte": 6, "ops": [
@@ -216,7 +216,7 @@ CARDS["EB05-047"] = {"abilities": [
 CARDS["EB05-048"] = {"abilities": [
     {"timing": "on_play", "optional": True, "ops": [
         rest_don_cost(1), {"op": "ko", "count": 1, "target_kind": "own_character", "trait_contains": BW, "as_cost": True, "optional": False},
-        {"op": "deny_blocker", "duration": "turn", "cost_eq": 0, "optional": False}]},
+        {"op": "deny_blocker", "duration": "turn", "cost_eq": 0, "fixed_targets": True, "optional": False}]},
     {"timing": "counter_event", "ops": [{"op": "buff", "amount": 3000, "target_kind": "leader", "duration": "battle", "optional": False}]},
 ]}
 CARDS["EB05-049"] = {"abilities": [

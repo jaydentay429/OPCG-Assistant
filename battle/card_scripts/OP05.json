@@ -1495,11 +1495,18 @@
      "timing": "on_play",
      "ops": [
       {
+       "op": "owner_orders_bottom",
+       "start": true
+      },
+      {
        "op": "return_to_bottom",
        "all": true,
        "target_kind": "any_character",
        "cost_lte": 3,
        "optional": false
+      },
+      {
+       "op": "owner_orders_bottom"
       },
       {
        "op": "trash_hand_down_to",
@@ -1513,11 +1520,18 @@
      "timing": "trigger",
      "ops": [
       {
+       "op": "owner_orders_bottom",
+       "start": true
+      },
+      {
        "op": "return_to_bottom",
        "all": true,
        "target_kind": "any_character",
        "cost_lte": 2,
        "optional": false
+      },
+      {
+       "op": "owner_orders_bottom"
       }
      ],
      "status": "verified"
@@ -1531,11 +1545,11 @@
    "abilities": [
     {
      "timing": "on_play",
+     "require_leader_multicolor": true,
      "ops": [
       {
        "op": "draw",
-       "count": 1,
-       "require_leader_multicolor": true
+       "count": 1
       },
       {
        "op": "return_to_hand",
@@ -2091,7 +2105,7 @@
      "status": "verified"
     }
    ],
-   "notes": "The oldest 20 cards in the trash are returned (choosing which 20 is simplified)."
+   "notes": "With more than 20 cards you choose which stay (or which go, whichever is fewer)."
   },
   "OP05-081": {
    "fingerprint": "e8285b22f868110a",
@@ -3240,11 +3254,18 @@
        "owner": "self"
       },
       {
+       "op": "owner_orders_bottom",
+       "start": true
+      },
+      {
        "op": "return_to_bottom",
        "all": true,
        "target_kind": "own_character",
        "exclude_self": true,
        "optional": false
+      },
+      {
+       "op": "owner_orders_bottom"
       },
       {
        "op": "extra_turn"
