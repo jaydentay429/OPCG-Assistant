@@ -17,8 +17,8 @@ export type SiteUpdate = {
  */
 export const SITE_UPDATES: SiteUpdate[] = [
   {
-    id: "tier-list-2026-12-24",
-    date: "2026-12-24",
+    id: "tier-list-2026-12-23",
+    date: "2026-12-23",
     kind: "feature",
     href: "/tier-list",
     title: {
