@@ -161,7 +161,7 @@
    "notes": "Rush/Banish/Unblockable only matter on your own turn, so the gates are checked on your turn."
   },
   "OP18-005": {
-   "fingerprint": "22bced69084f90e7",
+   "fingerprint": "c944ed8a60054520",
    "status": "reviewed",
    "abilities": [
     {
@@ -973,6 +973,7 @@
        "count": 1,
        "optional": true,
        "target_kind": "own_leader_or_character",
+       "include_stage": true,
        "trait_contains": "Water Seven"
       },
       {
@@ -1546,6 +1547,10 @@
        "owner": "self"
       },
       {
+       "op": "owner_orders_bottom",
+       "start": true
+      },
+      {
        "op": "return_to_bottom",
        "count": 1,
        "optional": true,
@@ -1558,6 +1563,9 @@
        "optional": true,
        "target_kind": "any_character",
        "cost_lte": 5
+      },
+      {
+       "op": "owner_orders_bottom"
       }
      ],
      "status": "verified"
@@ -3965,6 +3973,7 @@
        "count": 1,
        "optional": true,
        "target_kind": "own_leader_or_character",
+       "include_stage": true,
        "trait_contains": "Water Seven"
       }
      ],

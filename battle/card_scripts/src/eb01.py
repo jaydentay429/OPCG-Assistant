@@ -153,7 +153,7 @@ CARDS["EB01-028"] = {"abilities": [
 CARDS["EB01-029"] = {"abilities": [
     {"timing": "counter_event", "ops": [
         {"op": "reveal_deck_top", "cost_gte": 4, "then_bottom_if_match": True},
-        bounce(10, tk="own_character", if_revealed=True)]},
+        {"op": "return_to_hand", "count": 1, "optional": True, "target_kind": "own_character", "if_revealed": True}]},
     {"timing": "trigger", "ops": [bounce(8)]},
 ], "notes": "Q&A: a revealed card with cost 3 or less goes back on top face-down."}
 CARDS["EB01-030"] = {"abilities": [

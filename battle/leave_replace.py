@@ -46,7 +46,13 @@ def _printed_cost(info: dict[str, Any]) -> int:
         return 0
 
 
-def _victim_base_power(victim: CardInst, info: dict[str, Any]) -> int:
+def _victim_base_power(victim: CardInst, info: dict[str, Any], state: MatchState, seat: int, catalog: CatalogFn) -> int:
+    from battle.card_scripts import scripts_mode
+
+    if scripts_mode():
+        from battle.engine import current_base_power
+
+        return current_base_power(state, seat, victim, catalog)
     if victim.base_power_override is not None:
         return int(victim.base_power_override)
     return _printed_power(info)
@@ -157,6 +163,23 @@ def _pay_src(op: dict[str, Any], src_inst: CardInst | None, victim: CardInst | N
     return src_inst
 
 
+def _queue_trash_to_bottom(state: MatchState, seat: int, op: dict[str, Any], card_id: str) -> bool:
+    """「place 3 cards from your trash at the bottom of your deck in any order instead」: the player picks them.
+
+    The picks wait until the group has left; only cards that were in the trash when it was paid count."""
+    from battle.card_scripts import scripts_mode
+    from battle.state import PendingEffect, new_iid
+    from battle.trigger_queue import push_effect
+
+    trash = state.player(seat).trash
+    n = max(1, int(op.get("trash_count") or op.get("count") or 3))
+    if not scripts_mode() or str(op.get("cost") or "") != "trash_to_bottom" or len(trash) < n or len(set(trash)) < 2:
+        return False
+    pick = {"op": "trash_to_bottom", "count": n, "owner": "self", "card_type": "any", "optional": False, "_first_n": len(trash)}
+    push_effect(state, PendingEffect(new_iid("eff"), seat, card_id, "", "trash_to_bottom", [pick], uncertain=False))
+    return True
+
+
 def _pay_replace_cost(
     owner,
     op: dict[str, Any],
@@ -188,6 +211,8 @@ def _pay_replace_cost(
         for i, c in enumerate(chars):
             if c.iid == src_inst.iid:
                 chars.pop(i)
+                owner.don_rested += int(c.don_attached or 0)
+                c.don_attached = 0
                 owner.trash.append(src_inst.card_id)
                 return True
         stages = getattr(owner, "stages", None) or []
@@ -279,7 +304,7 @@ def _pay_replace_cost(
             for c in owner.characters:
                 if rested >= n:
                     break
-                if c.rested:
+                if _cannot_rest(owner, c):
                     continue
                 info = (catalog(c.card_id) if catalog else {}) or {}
                 if parts and not _name_matches(info, c.card_id, parts):
@@ -296,7 +321,7 @@ def _pay_replace_cost(
         for c in owner.characters:
             if rested >= n:
                 break
-            if not c.rested:
+            if not _cannot_rest(owner, c):
                 c.rested = True
                 rested += 1
         for s in list(getattr(owner, "stages", None) or []):
@@ -321,10 +346,11 @@ def _pay_replace_cost(
         trait = str(op.get("rest_trait_contains") or "").strip()
         trait_opts = [t.strip() for t in trait.split("|") if t.strip()] if trait else []
         rest_owner_side = str(op.get("rest_owner") or "self").strip().lower()
-        pool = foe.characters if rest_owner_side == "opponent" and foe is not None else owner.characters
+        rest_owner = foe if rest_owner_side == "opponent" and foe is not None else owner
+        pool = rest_owner.characters
         if target_iid:
             pick = next((c for c in pool if c.iid == target_iid), None)
-            if pick is None or pick.rested:
+            if pick is None or _cannot_rest(rest_owner, pick):
                 return False
             if src_inst is not None and pick.iid == src_inst.iid:
                 return False
@@ -342,7 +368,7 @@ def _pay_replace_cost(
                 break
             if src_inst is not None and c.iid == src_inst.iid:
                 continue
-            if c.rested:
+            if _cannot_rest(rest_owner, c):
                 continue
             if trait_opts:
                 info = (catalog(c.card_id) if catalog else {}) or {}
@@ -373,7 +399,8 @@ def _pay_replace_cost(
             cid = owner.hand[idx]
             info = (catalog(cid) if catalog else {}) or {}
             if need_filter and catalog is not None:
-                from battle.effects import card_type_of, _printed_power as _pp
+                from battle.effects import _printed_power as _pp
+                from battle.effects import card_type_of
 
                 if trait and not _has_trait(info, trait):
                     return False
@@ -405,7 +432,7 @@ def _pay_replace_cost(
             return True
         if catalog is None:
             return False
-        from battle.effects import card_type_of, _printed_power
+        from battle.effects import _printed_power, card_type_of
 
         trashed = 0
         for _ in range(need_n):
@@ -435,7 +462,7 @@ def _pay_replace_cost(
             if not picked:
                 return False
         return trashed >= need_n
-    if cost == "return_self_to_hand":
+    if cost in {"return_self_to_hand", "return_self_to_bottom"}:
         if src_inst is None:
             return False
         chars = owner.characters
@@ -445,7 +472,7 @@ def _pay_replace_cost(
                 if c.don_attached:
                     owner.don_rested = int(getattr(owner, "don_rested", 0) or 0) + int(c.don_attached or 0)
                     c.don_attached = 0
-                owner.hand.append(src_inst.card_id)
+                (owner.hand if cost == "return_self_to_hand" else owner.deck).append(src_inst.card_id)
                 return True
         return False
     if cost == "return_other_to_bottom":
@@ -461,6 +488,7 @@ def _pay_replace_cost(
             owner.characters = [x for x in owner.characters if x.iid != c.iid]
             if c.don_attached:
                 owner.don_rested = int(getattr(owner, "don_rested", 0) or 0) + int(c.don_attached or 0)
+                c.don_attached = 0
             owner.deck.append(c.card_id)
             return True
         return False
@@ -550,6 +578,11 @@ def _leader_or_stage_options(owner, catalog: CatalogFn, stage_name: str) -> list
     return out
 
 
+def _cannot_rest(owner, card: CardInst) -> bool:
+    """Already rested, or 「cannot be rested」 (Q928: such a Character cannot pay a replacement cost)."""
+    return bool(card.rested) or card.iid in owner.deny_rest_iids or card.iid in owner.deny_rest_until_opp_end_iids
+
+
 def _rest_own_choice_options(owner, catalog: CatalogFn, op: dict[str, Any]) -> list[str]:
     if op.get("rest_leader_or_stage_name"):
         return _leader_or_stage_options(owner, catalog, str(op["rest_leader_or_stage_name"]))
@@ -560,7 +593,7 @@ def _rest_own_choice_options(owner, catalog: CatalogFn, op: dict[str, Any]) -> l
         if not parts or _name_matches(catalog(owner.leader_card_id) or {}, owner.leader_card_id, parts):
             out.append("leader")
     for c in owner.characters:
-        if c.rested:
+        if _cannot_rest(owner, c):
             continue
         info = catalog(c.card_id) or {}
         if parts and not _name_matches(info, c.card_id, parts):
@@ -581,12 +614,13 @@ def _rest_other_choice_options(owner, foe, src_inst: CardInst | None, catalog: C
     trait = str(op.get("rest_trait_contains") or "").strip()
     trait_opts = [t.strip() for t in trait.split("|") if t.strip()] if trait else []
     rest_owner_side = str(op.get("rest_owner") or "self").strip().lower()
-    pool = foe.characters if rest_owner_side == "opponent" and foe is not None else owner.characters
+    rest_owner = foe if rest_owner_side == "opponent" and foe is not None else owner
+    pool = rest_owner.characters
     out: list[str] = []
     for c in pool:
         if src_inst is not None and c.iid == src_inst.iid:
             continue
-        if c.rested:
+        if _cannot_rest(rest_owner, c):
             continue
         if trait_opts:
             info = catalog(c.card_id) or {}
@@ -622,7 +656,8 @@ def _trash_hand_choice_options(owner, catalog: CatalogFn, op: dict[str, Any]) ->
     hand_pow_gte = op.get("hand_power_gte")
     hand_pow_lte = op.get("hand_power_lte")
     need_filter = bool(trait or hand_ctype or hand_pow_gte is not None or hand_pow_lte is not None)
-    from battle.effects import card_type_of, _printed_power as _pp
+    from battle.effects import _printed_power as _pp
+    from battle.effects import card_type_of
 
     out: list[str] = []
     for i, cid in enumerate(owner.hand):
@@ -676,7 +711,10 @@ def _begin_optional_replace(
     catalog: CatalogFn,
     *,
     kind: str = "leave",
+    covers: list[str] | None = None,
+    how: str = "ko",
 ) -> bool:
+    """Ask whether to use a replacement. ``covers`` (scripts mode, ``leave_group``): every Character it keeps."""
     from battle.state import PendingChoice, PendingEffect, PendingReplace, new_iid
 
     owner = state.player(owner_seat)
@@ -694,6 +732,8 @@ def _begin_optional_replace(
         kind=kind,
         by_opponent=True,
         by_ko=True,
+        leave_kind=how,
+        covers=list(covers or []),
     )
     options: list[str] | None = None
     target_kind = "own_character"
@@ -752,6 +792,71 @@ def _begin_optional_replace(
     return True
 
 
+def _finish_group_replace(
+    state: MatchState, pr: Any, catalog: CatalogFn, *, accept: bool, target_iid: str | None
+) -> list[dict[str, Any]]:
+    """Scripts mode: pay a replacement once; it keeps every covered Character (``leave_group`` does the rest)."""
+    from battle import leave_group
+    from battle.engine import (
+        _fire_self_rested,
+        fire_on_opp_ko,
+        fire_own_trait_leave_or_ko,
+        queue_on_ko,
+    )
+
+    owner, foe = state.player(pr.owner_seat), state.player(state.other(pr.owner_seat))
+    cost = str(pr.op.get("cost") or "trash_life")
+    src = next((c for c in [*owner.characters, *owner.stages] if c.iid == pr.source_iid), None)
+    kept = [c for c in owner.characters if c.iid in pr.covers]
+    if not accept or not kept or (src is None and pr.source_iid != "leader"):
+        return [{"key": "play.log.effect_skipped"}]
+    before = {c.iid: (c, int(c.don_attached or 0)) for c in owner.characters}
+    on_minus_target = _pay_src(pr.op, src, kept[0]) is not src
+    if on_minus_target:
+        # 「give that Character −1000 power instead」(OP05-001): every kept Character gets it.
+        paid = all(_pay_replace_cost(owner, pr.op, c, catalog=catalog, foe=foe) for c in kept)
+    else:
+        paid = _queue_trash_to_bottom(state, pr.owner_seat, pr.op, pr.card_id) or _pay_replace_cost(
+            owner, pr.op, src, catalog=catalog, foe=foe, target_iid=target_iid
+        )
+    if not paid:
+        return [{"key": "play.log.effect_skipped"}]
+    if pr.once and src is not None:
+        src.once_used = True
+    elif pr.once:
+        owner.leader_once_used = True
+    leave_group.saved(state, [c.iid for c in kept])
+    if cost == "to_life":
+        for c in kept:
+            owner.don_rested += int(c.don_attached or 0)
+            c.don_attached = 0
+            owner.characters = [x for x in owner.characters if x.iid != c.iid]
+            owner.life_face = list(owner.life_face or [False] * len(owner.life))
+            owner.life.insert(0, c.card_id)
+            owner.life_face.insert(0, False)
+    _after_return_don_cost(state, pr.owner_seat, pr.op, catalog, pr.card_id)
+    # Characters that left to pay left the field by this player's own effect.
+    for iid, (inst, don) in before.items():
+        if any(c.iid == iid for c in owner.characters):
+            continue
+        if cost == "ko_self":
+            queue_on_ko(state, pr.owner_seat, inst, catalog, don=don, by_opponent_effect=False)
+        fire_own_trait_leave_or_ko(
+            state, pr.owner_seat, inst.card_id, catalog, by_opponent_effect=False, by_ko=cost == "ko_self",
+            victim=inst if cost in {"ko_self", "trash_self"} else None, victim_don=don,
+        )
+        if cost == "ko_self":
+            fire_on_opp_ko(state, pr.owner_seat, catalog)
+    if cost == "rest_self" and src is not None:
+        _fire_self_rested(state, pr.owner_seat, src.iid, catalog)
+    elif cost in {"rest_own", "rest_other_character"} and target_iid and target_iid not in {"leader", "don"}:
+        _fire_self_rested(state, pr.owner_seat, str(target_iid), catalog)
+    for _ in range(max(0, min(3, int(pr.op.get("then_draw") or 0)))):
+        if owner.deck:
+            owner.hand.append(owner.deck.pop(0))
+    return [{"key": "play.log.effect_applied", "summary": str(pr.op.get("summary") or pr.summary), "id": pr.card_id}]
+
+
 def finish_optional_replace(
     state: MatchState,
     catalog: CatalogFn,
@@ -767,6 +872,8 @@ def finish_optional_replace(
     logs: list[dict[str, Any]] = []
     if not pr:
         return logs
+    if pr.covers:
+        return _finish_group_replace(state, pr, catalog, accept=accept, target_iid=target_iid)
     owner = state.player(pr.owner_seat)
     victim = next((c for c in owner.characters if c.iid == pr.victim_iid), None)
     src = None
@@ -775,7 +882,9 @@ def finish_optional_replace(
     paid = False
     if accept and victim is not None:
         foe = state.player(state.other(pr.owner_seat))
-        paid = _pay_replace_cost(owner, pr.op, _pay_src(pr.op, src, victim), catalog=catalog, foe=foe, target_iid=target_iid)
+        paid = _queue_trash_to_bottom(state, pr.owner_seat, pr.op, pr.card_id) or _pay_replace_cost(
+            owner, pr.op, _pay_src(pr.op, src, victim), catalog=catalog, foe=foe, target_iid=target_iid
+        )
         if paid:
             _after_return_don_cost(state, pr.owner_seat, pr.op, catalog, pr.card_id)
             if pr.once:
@@ -916,6 +1025,7 @@ def _force_character_leave(
             pass
     elif leave_kind == "bottom":
         owner.deck.append(victim.card_id)
+        owner.bottomed_run += 1
         logs.append({"key": "play.log.return_bottom_char", "id": victim.card_id, "name": owner.username})
         try:
             from battle.engine import fire_own_trait_leave_or_ko
@@ -951,6 +1061,149 @@ def confirm_replace_if_pending(
             target_iid = state.pending_choice.options[0] if state.pending_choice.options else None
         state.pending_choice = None
     finish_optional_replace(state, catalog, accept=accept, target_iid=target_iid)
+    return True
+
+
+def _replace_trigger_ok(op: dict[str, Any], *, by_opponent: bool, by_ko: bool, by_effect: bool) -> bool:
+    """Does this replacement react to this way of leaving the field?"""
+    trigger = str(op.get("trigger") or "ko").strip().lower()
+    any_leave = bool(op.get("any_leave")) or trigger in {"leave", "any", "any_leave"}
+    if any_leave:
+        pass
+    elif trigger == "ko":
+        if not by_ko:
+            return False
+    elif trigger == "opp_remove":
+        if not by_opponent:
+            return False
+    elif trigger == "opp_effect":
+        # Opponent's effect (KO or bounce), not a battle K.O.
+        if not by_opponent or not by_effect:
+            return False
+    elif trigger == "ko_or_opp_effect":
+        # 「would be K.O.'d or would be removed from the field by your opponent's effect」(OP13-046).
+        if not by_ko and not (by_opponent and by_effect):
+            return False
+    elif trigger == "battle_ko":
+        # 「If this Character would be K.O.'d in battle」(OP10-034).
+        if not by_ko or by_effect:
+            return False
+    elif trigger == "effect_ko":
+        # 「would be K.O.'d by an effect」(OP09-012): any player's effect, not battle.
+        if not by_effect or not by_ko:
+            return False
+    elif trigger == "opp_effect_ko":
+        # 「would be K.O.'d by your opponent's effect」(EB04-043): effect K.O. only.
+        if not by_opponent or not by_effect or not by_ko:
+            return False
+    else:
+        if not by_ko:
+            return False
+    return True
+
+
+def _replace_covers(
+    state: MatchState, owner_seat: int, victim: CardInst, source_iid: str, op: dict[str, Any], catalog: CatalogFn
+) -> bool:
+    """Is this Character one the replacement can keep on the field?"""
+    tgt = str(op.get("target") or "self")
+    if tgt == "self":
+        if source_iid != victim.iid:
+            return False
+    elif tgt == "own_filtered":
+        # Cannot save the shield Character with itself when exclude_self.
+        if op.get("exclude_self") and source_iid == victim.iid:
+            return False
+        if op.get("rested_only") and not bool(getattr(victim, "rested", False)):
+            return False
+        vinfo = catalog(victim.card_id) or {}
+        if op.get("trait_contains"):
+            raw_t = str(op["trait_contains"])
+            opts = [t.strip() for t in raw_t.split("|") if t.strip()] or [raw_t]
+            if not any(_has_trait(vinfo, t) for t in opts):
+                return False
+        if op.get("exclude_name"):
+            excl = str(op["exclude_name"]).strip().lower()
+            names = " ".join(
+                str(x or "")
+                for x in (vinfo.get("name"), vinfo.get("name_en"), victim.card_id)
+            ).lower()
+            if excl and excl in names:
+                return False
+        if op.get("name_contains"):
+            parts = _name_parts(str(op.get("name_contains") or ""))
+            if parts and not _name_matches(vinfo, victim.card_id, parts):
+                return False
+        if op.get("color"):
+            want = str(op["color"]).strip().lower()
+            colors = " ".join(
+                str(x or "")
+                for x in (vinfo.get("colors") or [])
+                + (vinfo.get("color") or [])
+                + ([vinfo.get("color")] if isinstance(vinfo.get("color"), str) else [])
+            ).lower()
+            # Also check Chinese aliases lightly via color field strings.
+            aliases = {
+                "green": ("green", "綠", "绿"),
+                "red": ("red", "紅", "红"),
+                "blue": ("blue", "藍", "蓝"),
+                "yellow": ("yellow", "黃", "黄"),
+                "black": ("black", "黑"),
+                "purple": ("purple", "紫"),
+            }
+            keys = aliases.get(want, (want,))
+            if not any(k.lower() in colors for k in keys):
+                return False
+        if op.get("base_power_gte") is not None:
+            if _victim_base_power(victim, vinfo, state, owner_seat, catalog) < int(op["base_power_gte"]):
+                return False
+        if op.get("power_gte") is not None:
+            # Current power (OP05-001 Q&A: Counter boosts count).
+            from battle.engine import inst_power
+
+            if inst_power(state, owner_seat, victim.iid, catalog) < int(op["power_gte"]):
+                return False
+        if op.get("base_power_lte") is not None:
+            if _victim_base_power(victim, vinfo, state, owner_seat, catalog) > int(op["base_power_lte"]):
+                return False
+        if op.get("base_power_eq") is not None:
+            if _victim_base_power(victim, vinfo, state, owner_seat, catalog) != int(op["base_power_eq"]):
+                return False
+        if op.get("base_cost_lte") is not None:
+            if _victim_base_cost(victim, vinfo) > int(op["base_cost_lte"]):
+                return False
+        if op.get("base_cost_gte") is not None:
+            if _victim_base_cost(victim, vinfo) < int(op["base_cost_gte"]):
+                return False
+        if op.get("cost_lte") is not None:
+            from battle.engine import effective_character_cost
+
+            if effective_character_cost(state, owner_seat, victim, catalog) > int(op["cost_lte"]):
+                return False
+        if op.get("attr_contains"):
+            attrs = " ".join(
+                str(x or "")
+                for x in (vinfo.get("attributes") or []) + (vinfo.get("attributes_en") or [])
+            ).lower()
+            needle = str(op["attr_contains"]).strip().lower()
+            aliases = {
+                "slash": ("slash", "斬", "斩"),
+                "斬": ("slash", "斬", "斩"),
+                "斩": ("slash", "斬", "斩"),
+                "strike": ("strike", "打"),
+                "打": ("strike", "打"),
+                "ranged": ("ranged", "射"),
+                "射": ("ranged", "射"),
+                "special": ("special", "特"),
+                "特": ("special", "特"),
+                "wisdom": ("wisdom", "知"),
+                "知": ("wisdom", "知"),
+            }
+            keys = aliases.get(needle, (needle,))
+            if not any(k in attrs for k in keys):
+                return False
+    else:
+        return False
     return True
 
 
@@ -1031,136 +1284,9 @@ def try_replace_leave(
                         continue
                 except Exception:
                     pass
-                trigger = str(op.get("trigger") or "ko").strip().lower()
-                any_leave = bool(op.get("any_leave")) or trigger in {"leave", "any", "any_leave"}
-                if any_leave:
-                    pass
-                elif trigger == "ko":
-                    if not by_ko:
-                        continue
-                elif trigger == "opp_remove":
-                    if not by_opponent:
-                        continue
-                elif trigger == "opp_effect":
-                    # Opponent's effect (KO or bounce), not a battle K.O.
-                    if not by_opponent or not by_effect:
-                        continue
-                elif trigger == "ko_or_opp_effect":
-                    # 「would be K.O.'d or would be removed from the field by your opponent's effect」(OP13-046).
-                    if not by_ko and not (by_opponent and by_effect):
-                        continue
-                elif trigger == "battle_ko":
-                    # 「If this Character would be K.O.'d in battle」(OP10-034).
-                    if not by_ko or by_effect:
-                        continue
-                elif trigger == "effect_ko":
-                    # 「would be K.O.'d by an effect」(OP09-012): any player's effect, not battle.
-                    if not by_effect or not by_ko:
-                        continue
-                elif trigger == "opp_effect_ko":
-                    # 「would be K.O.'d by your opponent's effect」(EB04-043): effect K.O. only.
-                    if not by_opponent or not by_effect or not by_ko:
-                        continue
-                else:
-                    if not by_ko:
-                        continue
-                tgt = str(op.get("target") or "self")
-                if tgt == "self":
-                    if source_iid != victim.iid:
-                        continue
-                elif tgt == "own_filtered":
-                    # Cannot save the shield Character with itself when exclude_self.
-                    if op.get("exclude_self") and source_iid == victim.iid:
-                        continue
-                    if op.get("rested_only") and not bool(getattr(victim, "rested", False)):
-                        continue
-                    vinfo = catalog(victim.card_id) or {}
-                    if op.get("trait_contains"):
-                        raw_t = str(op["trait_contains"])
-                        opts = [t.strip() for t in raw_t.split("|") if t.strip()] or [raw_t]
-                        if not any(_has_trait(vinfo, t) for t in opts):
-                            continue
-                    if op.get("exclude_name"):
-                        excl = str(op["exclude_name"]).strip().lower()
-                        names = " ".join(
-                            str(x or "")
-                            for x in (vinfo.get("name"), vinfo.get("name_en"), victim.card_id)
-                        ).lower()
-                        if excl and excl in names:
-                            continue
-                    if op.get("name_contains"):
-                        parts = _name_parts(str(op.get("name_contains") or ""))
-                        if parts and not _name_matches(vinfo, victim.card_id, parts):
-                            continue
-                    if op.get("color"):
-                        want = str(op["color"]).strip().lower()
-                        colors = " ".join(
-                            str(x or "")
-                            for x in (vinfo.get("colors") or [])
-                            + (vinfo.get("color") or [])
-                            + ([vinfo.get("color")] if isinstance(vinfo.get("color"), str) else [])
-                        ).lower()
-                        # Also check Chinese aliases lightly via color field strings.
-                        aliases = {
-                            "green": ("green", "綠", "绿"),
-                            "red": ("red", "紅", "红"),
-                            "blue": ("blue", "藍", "蓝"),
-                            "yellow": ("yellow", "黃", "黄"),
-                            "black": ("black", "黑"),
-                            "purple": ("purple", "紫"),
-                        }
-                        keys = aliases.get(want, (want,))
-                        if not any(k.lower() in colors for k in keys):
-                            continue
-                    if op.get("base_power_gte") is not None:
-                        if _victim_base_power(victim, vinfo) < int(op["base_power_gte"]):
-                            continue
-                    if op.get("power_gte") is not None:
-                        # Current power (OP05-001 Q&A: Counter boosts count).
-                        from battle.engine import inst_power
-
-                        if inst_power(state, owner_seat, victim.iid, catalog) < int(op["power_gte"]):
-                            continue
-                    if op.get("base_power_lte") is not None:
-                        if _victim_base_power(victim, vinfo) > int(op["base_power_lte"]):
-                            continue
-                    if op.get("base_power_eq") is not None:
-                        if _victim_base_power(victim, vinfo) != int(op["base_power_eq"]):
-                            continue
-                    if op.get("base_cost_lte") is not None:
-                        if _victim_base_cost(victim, vinfo) > int(op["base_cost_lte"]):
-                            continue
-                    if op.get("base_cost_gte") is not None:
-                        if _victim_base_cost(victim, vinfo) < int(op["base_cost_gte"]):
-                            continue
-                    if op.get("cost_lte") is not None:
-                        from battle.engine import effective_character_cost
-
-                        if effective_character_cost(state, owner_seat, victim, catalog) > int(op["cost_lte"]):
-                            continue
-                    if op.get("attr_contains"):
-                        attrs = " ".join(
-                            str(x or "")
-                            for x in (vinfo.get("attributes") or []) + (vinfo.get("attributes_en") or [])
-                        ).lower()
-                        needle = str(op["attr_contains"]).strip().lower()
-                        aliases = {
-                            "slash": ("slash", "斬", "斩"),
-                            "斬": ("slash", "斬", "斩"),
-                            "斩": ("slash", "斬", "斩"),
-                            "strike": ("strike", "打"),
-                            "打": ("strike", "打"),
-                            "ranged": ("ranged", "射"),
-                            "射": ("ranged", "射"),
-                            "special": ("special", "特"),
-                            "特": ("special", "特"),
-                            "wisdom": ("wisdom", "知"),
-                            "知": ("wisdom", "知"),
-                        }
-                        keys = aliases.get(needle, (needle,))
-                        if not any(k in attrs for k in keys):
-                            continue
-                else:
+                if not _replace_trigger_ok(op, by_opponent=by_opponent, by_ko=by_ko, by_effect=by_effect):
+                    continue
+                if not _replace_covers(state, owner_seat, victim, source_iid, op, catalog):
                     continue
                 if _once_blocked(src_inst, once):
                     continue

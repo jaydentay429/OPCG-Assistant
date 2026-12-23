@@ -86,13 +86,8 @@ def _da_vs_replacer(opp_life: int):
     return st
 
 
-def test_double_attack_zero_life_first_hit_replaced_second_hit_still_wins():
-    # The replaced first hit took no Life card, so the second hit at 0 Life still defeats.
-    st = _da_vs_replacer(0)
-    assert st.status == "finished"
-
-
-def test_double_attack_one_life_first_hit_replaced_second_hit_takes_life():
+def test_double_attack_replaced_replaces_both_hits():
+    # Official Q&A EB05-052: one replacement covers all of the damage, also at 0 Life.
+    assert _da_vs_replacer(0).status == "playing"
     st = _da_vs_replacer(1)
-    assert st.status == "playing"
-    assert st.player(1).life == []
+    assert st.status == "playing" and st.player(1).life == ["V:1:1000"]

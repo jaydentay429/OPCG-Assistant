@@ -267,6 +267,12 @@ def test_st32_001_kinemon():
     play(st, 0, "ST32-001")
     _pick(st, ["don", "hand:0:V:5:5000"])
     assert st.player(0).don_active == 0 and len(st.player(0).hand) == 2 and "V:5:5000" in st.player(0).trash
+    # A <Slash> Leader may be rested instead.
+    slash = "VL:5000::Zoro:Slash"
+    st = match(player(0, slash, don_active=1, hand=["V:5:5000"], deck=["V:1:1000"] * 4), player(1, OPP))
+    play(st, 0, "ST32-001")
+    _pick(st, ["opt:0", "hand:0:V:5:5000"])
+    assert st.player(0).leader_rested and len(st.player(0).hand) == 2
 
 
 def test_st32_002_oden():

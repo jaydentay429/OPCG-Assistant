@@ -115,7 +115,7 @@ CARDS["ST01-013"] = {"abilities": don_x_buff(1, 1000)}
 CARDS["ST01-014"] = {"abilities": [
     {"timing": "counter_event", "ops": [buff_battle(3000)]},
     {"timing": "trigger", "ops": [
-        {"op": "buff", "amount": 1000, "count": 1, "optional": False, "target_kind": "own_leader_or_character", "duration": "turn"}]},
+        {"op": "buff", "amount": 1000, "count": 1, "optional": True, "target_kind": "own_leader_or_character", "duration": "turn"}]},
 ]}
 CARDS["ST01-015"] = {"abilities": [
     {"timing": "on_play", "ops": [ko_opp(power_lte=6000)]},
@@ -127,7 +127,7 @@ CARDS["ST01-016"] = {"abilities": [
          "duration": "turn"},
         {"op": "deny_blocker", "duration": "turn", "when_buffed_card_attacks": True, "optional": False}]},
     {"timing": "trigger", "ops": [ko_opp(cost_lte=3, require_blocker=True)]},
-], "notes": "The selection is a +0 buff so the Blocker lock follows that card. The [Trigger] K.O. is not 'up to', but a K.O. with no legal target does nothing."}
+], "notes": "The selection is a +0 buff so the Blocker lock follows that card."}
 CARDS["ST01-017"] = {"abilities": [{"timing": "activate_main", "optional": True, "rest_self": True, "ops": [
     {"op": "buff", "amount": 1000, "count": 1, "optional": True, "target_kind": "own_leader_or_character", "trait_contains": SHC,
      "duration": "turn"}]}]}
@@ -217,7 +217,7 @@ CARDS["ST04-013"] = {}
 CARDS["ST04-014"] = {"abilities": [{"timing": "on_play", "ops": [draw(1), gain_don(1)]}, activate()]}
 CARDS["ST04-015"] = {"abilities": [
     {"timing": "on_play", "ops": [ko_opp(cost_lte=6), gain_don(1)]},
-    {"timing": "trigger", "ops": [gain_don(1, optional=False)]},
+    {"timing": "trigger", "ops": [gain_don(1)]},
 ]}
 CARDS["ST04-016"] = {"abilities": [{"timing": "counter_event", "optional": True, "ops": [don_minus(1), buff_battle(4000)]}]}
 CARDS["ST04-017"] = {"abilities": [{"timing": "activate_main", "optional": True, "rest_self": True, "ops": [
@@ -242,9 +242,9 @@ CARDS["ST05-008"] = {"abilities": both_turns(require_don_field_gte=8, ops=[
     {"op": "cannot_be_ko", "target_kind": "self", "battle_only": True, "optional": False}])}
 CARDS["ST05-009"] = {"abilities": [play_self_trigger()]}
 CARDS["ST05-010"] = {"abilities": [
-    *both_turns(require_battling_char_attribute="Strike", ops=[{"op": "buff_self", "amount": 3000}]),
+    *both_turns(require_battling_char_attribute="Strike", ops=[{"op": "buff_self", "amount": 3000, "stays_after_battle": True}]),
     {"timing": "activate_main", "once": True, "optional": True, "ops": [don_minus(1), {"op": "buff_self", "amount": 2000, "duration": "turn"}]},
-], "notes": "The +3000 is modelled for the battle against the <Strike> Character; the card says it lasts the rest of the turn."}
+], "notes": "Q&A: two such battles in a turn add +6000."}
 CARDS["ST05-011"] = {"abilities": [{"timing": "activate_main", "once": True, "optional": True, "ops": [
     don_minus(4), rest_opp_char(2, target_kind="opponent_character", cost_lte=6), kw_self("double_attack", "turn")]}]}
 CARDS["ST05-012"] = {}
@@ -374,7 +374,7 @@ CARDS["ST08-013"] = {"abilities": [*both_turns(on_battle_end_vs_char=True, requi
             {"op": "ko", "count": 1, "optional": False, "target": "battled_opponent"},
             {"op": "ko", "count": 1, "optional": False, "target": "battled_self"}]},
         {"id": "skip", "label": "Do not K.O.", "ops": []}]}])],
-    "notes": "Works whether it attacked or was attacked. If that Character cannot be K.O.'d, this Character is still K.O.'d (simplified)."}
+    "notes": "Works whether it attacked or was attacked. This Character is K.O.'d only if the other one was."}
 CARDS["ST08-014"] = {"abilities": [
     {"timing": "on_play", "optional": True, "ops": [life_cost("top"), cost_down(7)]},
     {"timing": "trigger", "ops": [{"op": "add_from_trash", "count": 1, "optional": True, "card_type": "character", "color": "black", "cost_lte": 2}]},

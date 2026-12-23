@@ -139,7 +139,7 @@ CARDS["OP01-014"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_block
     "notes": "Q&A: with 5 Characters, trash 1 to make room."}
 CARDS["OP01-015"] = {"abilities": [{"timing": "when_attacking", "require_don_attached_gte": 1, "optional": True, "ops": [
     trash_hand_cost(), trash_to_hand(card_type="character", trait_contains=SHC, cost_lte=4, exclude_name="Tony Tony.Chopper")]}]}
-CARDS["OP01-016"] = {"abilities": [{"timing": "on_play", "ops": [search(5, SHC, card_type="character", exclude_name="Nami")]}],
+CARDS["OP01-016"] = {"abilities": [{"timing": "on_play", "ops": [search(5, SHC, exclude_name="Nami")]}],
                      "notes": "Q&A: any color; not a card named exactly [Nami]."}
 CARDS["OP01-017"] = {"abilities": [{"timing": "when_attacking", "require_don_attached_gte": 1, "ops": [ko_opp(power_lte=3000)]}]}
 CARDS["OP01-018"] = {}
@@ -160,7 +160,7 @@ CARDS["OP01-024"] = {"abilities": [
 CARDS["OP01-025"] = {"keywords": ["rush"]}
 CARDS["OP01-026"] = {"abilities": [
     {"timing": "counter_event", "ops": [buff_battle(4000), ko_opp(power_lte=4000)]},
-    {"timing": "trigger", "ops": [debuff_opp(10000, tk="opponent_leader_or_character", optional=False)]},
+    {"timing": "trigger", "ops": [debuff_opp(10000, tk="opponent_leader_or_character")]},
 ], "notes": "Q&A: if the attacker or target leaves, the battle ends before damage."}
 CARDS["OP01-027"] = {"abilities": [{"timing": "on_play", "ops": [debuff_opp(10000)]}]}
 CARDS["OP01-028"] = {"abilities": [
@@ -171,7 +171,7 @@ CARDS["OP01-029"] = {"abilities": [
     {"timing": "counter_event", "ops": [
         buff_battle(2000),
         {"op": "buff", "amount": 2000, "optional": False, "same_target_as_prior": True, "require_life_lte": 2, "duration": "battle"}]},
-    {"timing": "trigger", "ops": [buff_turn(1000, optional=False)]},
+    {"timing": "trigger", "ops": [buff_turn(1000, optional=True)]},
 ]}
 CARDS["OP01-030"] = {"abilities": [{"timing": "on_play", "ops": [search(5, SHC, card_type="character")]}, activate_main_trigger()]}
 CARDS["OP01-120"] = {"keywords": ["rush"], "abilities": [{"timing": "when_attacking", "ops": [
@@ -236,11 +236,11 @@ CARDS["OP01-055"] = {"abilities": [{"timing": "on_play", "optional": True, "ops"
 CARDS["OP01-056"] = {"abilities": [{"timing": "on_play", "ops": [ko_rested(5, count=2)]}]}
 CARDS["OP01-057"] = {"abilities": [
     {"timing": "counter_event", "ops": [buff_battle(2000), set_active()]},
-    {"timing": "trigger", "ops": [ko_rested(4, optional=False)]},
+    {"timing": "trigger", "ops": [ko_rested(4)]},
 ], "notes": "Q&A: setting a Character active does not change the target or let it block."}
 CARDS["OP01-058"] = {"abilities": [
     {"timing": "counter_event", "ops": [buff_battle(4000), rest_opp_char(cost_lte=4)]},
-    {"timing": "trigger", "ops": [rest_opp_char(optional=False)]},
+    {"timing": "trigger", "ops": [rest_opp_char()]},
 ]}
 CARDS["OP01-059"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
     trash_hand_cost(trait=WANO), set_active(trait_contains=WANO, cost_lte=3)]}]}
@@ -291,10 +291,10 @@ CARDS["OP01-085"] = {"abilities": [{"timing": "on_play", "require_leader_trait":
      "duration": "until_opp_turn_end"}]}]}
 CARDS["OP01-086"] = {"abilities": [
     {"timing": "counter_event", "ops": [buff_battle(4000), bounce(3, active_only=True)]},
-    {"timing": "trigger", "ops": [bounce(4, optional=False)]},
+    {"timing": "trigger", "ops": [bounce(4)]},
 ]}
 CARDS["OP01-087"] = {"abilities": [
-    {"timing": "counter_event", "ops": [play_hand(trait_contains=BW, cost_lte=3, card_type="character_or_stage")]},
+    {"timing": "counter_event", "ops": [play_hand(trait_contains=BW, cost_lte=3, card_type="character")]},
     activate_counter_trigger(),
 ], "notes": "Q&A: a Character played now cannot block this battle."}
 CARDS["OP01-088"] = {"abilities": [
@@ -350,9 +350,9 @@ CARDS["OP01-116"] = {"abilities": [{"timing": "on_play", "ops": [
 CARDS["OP01-117"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [don_minus(1), rest_opp_char(cost_lte=6)]}]}
 CARDS["OP01-118"] = {"abilities": [
     {"timing": "counter_event", "optional": True, "ops": [don_minus(2), buff_battle(2000), draw(1)]},
-    {"timing": "trigger", "ops": [gain_don(1, optional=False)]},
+    {"timing": "trigger", "ops": [gain_don(1)]},
 ], "notes": "Q&A: the draw is mandatory."}
 CARDS["OP01-119"] = {"abilities": [
     {"timing": "counter_event", "ops": [buff_battle(4000), {**gain_don(1, rested=True), "require_life_lte": 2}]},
-    {"timing": "trigger", "ops": [gain_don(1, optional=False)]},
+    {"timing": "trigger", "ops": [gain_don(1)]},
 ]}

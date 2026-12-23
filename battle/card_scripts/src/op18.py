@@ -299,8 +299,10 @@ CARDS["OP18-050"] = {  # Mr.3 & Miss.Goldenweek
 CARDS["OP18-051"] = {  # Mr.4 & Miss.MerryChristmas
     "abilities": [*don_x1_plus_1000(), {"timing": "on_play", "optional": True, "ops": [
         {"op": "rest_don", "count": 5, "as_cost": True, "optional": True, "owner": "self"},
+        {"op": "owner_orders_bottom", "start": True},
         {"op": "return_to_bottom", "count": 1, "optional": True, "target_kind": "any_character", "cost_lte": 6},
         {"op": "return_to_bottom", "count": 1, "optional": True, "target_kind": "any_character", "cost_lte": 5},
+        {"op": "owner_orders_bottom"},
     ]}],
 }
 CARDS["OP18-052"] = {  # Mr.5 & Miss.Valentine
@@ -687,7 +689,7 @@ CARDS["OP18-118"] = {  # Monkey.D.Luffy
             {"op": "deny_rest", "count": 1, "optional": True, "target_kind": "opponent_character", "duration": "until_opp_turn_end"},
         ]},
         {"timing": "end_of_your_turn", "ops": [
-            {"op": "set_character_active", "count": 1, "optional": True, "target_kind": "own_leader_or_character", "trait_contains": "Water Seven"},
+            {"op": "set_character_active", "count": 1, "optional": True, "target_kind": "own_leader_or_character", "include_stage": True, "trait_contains": "Water Seven"},
         ]},
     ],
 }
@@ -725,7 +727,7 @@ CARDS["OP18-031"] = {  # Nico Robin
     "abilities": [
         {"timing": "opponent_turn", "require_opponent_turn": True, "ops": [opp_effect_shield(target="own_filtered", cost="rest_self")]},
         {"timing": "end_of_your_turn", "ops": [
-            {"op": "set_character_active", "count": 1, "optional": True, "target_kind": "own_leader_or_character", "trait_contains": "Water Seven"},
+            {"op": "set_character_active", "count": 1, "optional": True, "target_kind": "own_leader_or_character", "include_stage": True, "trait_contains": "Water Seven"},
             {"op": "active_don", "count": 1},
         ]},
     ],

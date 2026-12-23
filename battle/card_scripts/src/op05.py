@@ -237,12 +237,12 @@ CARDS["OP05-057"] = {"abilities": [
 ]}
 CARDS["OP05-058"] = {"abilities": [
     {"timing": "on_play", "ops": [
-        {"op": "return_to_bottom", "all": True, "target_kind": "any_character", "cost_lte": 3, "optional": False},
+        {"op": "owner_orders_bottom", "start": True}, {"op": "return_to_bottom", "all": True, "target_kind": "any_character", "cost_lte": 3, "optional": False}, {"op": "owner_orders_bottom"},
         {"op": "trash_hand_down_to", "hand_size": 5, "side": "both"}]},
-    {"timing": "trigger", "ops": [{"op": "return_to_bottom", "all": True, "target_kind": "any_character", "cost_lte": 2, "optional": False}]},
+    {"timing": "trigger", "ops": [{"op": "owner_orders_bottom", "start": True}, {"op": "return_to_bottom", "all": True, "target_kind": "any_character", "cost_lte": 2, "optional": False}, {"op": "owner_orders_bottom"}]},
 ], "notes": "Q&A: you trash first, then your opponent; each orders their own bottom cards."}
 CARDS["OP05-059"] = {"abilities": [
-    {"timing": "on_play", "ops": [draw(1, require_leader_multicolor=True), bounce(5)]},
+    {"timing": "on_play", "require_leader_multicolor": True, "ops": [draw(1), bounce(5)]},
     {"timing": "trigger", "require_leader_multicolor": True, "ops": [draw(2)]},
 ]}
 CARDS["OP05-118"] = {"abilities": [{"timing": "on_play", "require_opp_life_lte": 3, "ops": [draw(4)]}]}
@@ -287,7 +287,7 @@ CARDS["OP05-078"] = {"abilities": [
 CARDS["OP05-119"] = {"abilities": [
     {"timing": "on_play", "optional": True, "ops": [
         don_minus(10),
-        {"op": "return_to_bottom", "all": True, "target_kind": "own_character", "exclude_self": True, "optional": False},
+        {"op": "owner_orders_bottom", "start": True}, {"op": "return_to_bottom", "all": True, "target_kind": "own_character", "exclude_self": True, "optional": False}, {"op": "owner_orders_bottom"},
         {"op": "extra_turn"}]},
     {"timing": "activate_main", "once": True, "optional": True, "ops": [dict(rest_don_cost(1), optional=True), gain_don(1)]},
 ]}
@@ -300,7 +300,7 @@ CARDS["OP05-080"] = {"abilities": [{"timing": "when_attacking", "once": True, "o
     {"op": "trash_to_deck_shuffle", "count": 20, "as_cost": True},
     {"op": "grant_keyword", "keyword": "double_attack", "target_kind": "self", "duration": "battle"},
     {"op": "buff_self", "amount": 10000, "duration": "battle"}]}],
-    "notes": "The oldest 20 cards in the trash are returned (choosing which 20 is simplified)."}
+    "notes": "With more than 20 cards you choose which stay (or which go, whichever is fewer)."}
 CARDS["OP05-081"] = {"abilities": [{"timing": "activate_main", "optional": True, "ops": [trash_self_cost(), cost_down(3)]}]}
 CARDS["OP05-082"] = {"abilities": [{"timing": "activate_main", "optional": True, "rest_self": True, "ops": [
     trash_to_own_bottom(2), {"op": "trash_hand", "count": 1, "owner": "opponent", "optional": False, "require_opp_hand_gte": 6}]}],

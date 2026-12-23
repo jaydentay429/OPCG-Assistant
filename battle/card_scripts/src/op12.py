@@ -136,7 +136,7 @@ CARDS["OP12-029"] = {"abilities": [{"timing": "on_play", "ops": [
     rest_opp_char(target_kind="opponent_character", cost_lte=2), ko_opp(target_kind="opponent_character_rested", base_cost_lte=1)]}]}
 CARDS["OP12-030"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_play", "ops": [
     {"op": "active_don", "count": 4, "optional": True},
-    {"op": "cannot_play_from_hand", "card_type": "character", "base_cost_gte": 7, "duration": "turn"}]}]}
+    {"op": "cannot_play_from_hand", "card_type": "character", "base_cost_gte": 7, "duration": "turn", "also_effects": True}]}]}
 CARDS["OP12-031"] = {"abilities": [{"timing": "on_play", "ops": [
     rest_opp_char(target_kind="opponent_character", base_cost_lte=6), give_rested(3, "leader", name_contains=ZORO)]}]}
 CARDS["OP12-032"] = {}
@@ -184,7 +184,7 @@ CARDS["OP12-040"] = {"abilities": both_turns(on_hand_trash_by_own_effect=True, r
              "trashing effect finishes."}
 CARDS["OP12-041"] = {"abilities": [
     {"timing": "activate_main", "once": True, "optional": True, "ops": [
-        don_minus(1), activate_event_from_hand(trait_contains=SHC, cost_lte=3)]},
+        don_minus(1), activate_event_from_hand(trait_contains=SHC, base_cost_lte=3)]},
     {"timing": "when_attacking", "require_don_field_deficit_gte": 0, "ops": [gain_don(1, rested=True)]},
 ], "notes": "Q&A: costs printed in the Event's text (e.g. DON!! −2) are still paid; only [Main] effects."}
 CARDS["OP12-042"] = {"abilities": [
@@ -248,7 +248,7 @@ CARDS["OP12-059"] = {"abilities": [
     {"timing": "on_play", "require_leader_name": SANJI, "ops": [{"op": "draw", "count": 1}]},
     {"timing": "counter_event", "require_trash_events_gte": 4, "ops": [
         {"op": "buff", "amount": 4000, "target_kind": "leader", "duration": "battle", "optional": True}]},
-], "notes": "Q&A: Events already in the trash count (this card is not yet there)."}
+], "notes": "Q&A: this card counts too (3 other Events in the trash are enough)."}
 CARDS["OP12-060"] = {"abilities": [{"timing": "on_play", "require_leader_multicolor": True, "ops": [{"op": "choose_one", "chooser": "self", "options": [
     {"id": "bounce", "label": "Return up to 1 opponent's cost 4 or less Character to hand", "ops": [
         {"op": "return_to_hand", "count": 1, "optional": True, "target_kind": "opponent_character", "cost_lte": 4}]},

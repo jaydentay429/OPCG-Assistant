@@ -75,7 +75,7 @@ CARDS["OP15-013"] = {"keywords": ["blocker"], "abilities": [{"timing": "hand_cos
 CARDS["OP15-014"] = {"abilities": [
     *replace_ko_with_trash(hand_card_type="event"),
     {"timing": "on_play", "ops": [
-        {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "event", "cost_lte": 3, "trait_contains": "Dressrosa", "from_zone": "hand"}]},
+        {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "event", "base_cost_lte": 3, "trait_contains": "Dressrosa", "from_zone": "hand"}]},
 ]}
 CARDS["OP15-015"] = {"abilities": [{"timing": "on_play", "ops": [
     {"op": "attach_don", "count": 1, "optional": True, "from_rested": True, "from_owner": "opponent", "target_kind": "opponent_character"},
@@ -126,10 +126,10 @@ CARDS["OP15-023"] = {"abilities": [
 ], "notes": "Errata (2026-03-13): the DON!! given may be active or rested."}
 CARDS["OP15-024"] = {"abilities": [
     {"timing": "opponent_turn", "ops": [
-        {"op": "cannot_be_rested", "target_kind": "self", "optional": False},
+        {"op": "cannot_be_rested", "target_kind": "self", "optional": False, "source_leader_or_character": True},
         {"op": "grant_keyword", "keyword": "blocker", "target_kind": "self", "duration": "permanent"}]},
     {"timing": "on_ko", "ops": [rest_opp_char(cost_lte=7, target_kind="opponent_leader_or_character", include_leader=True)]},
-], "notes": "Engine: rest-immunity also covers opponent Events (printed: only Leader/Character effects)."}
+]}
 CARDS["OP15-025"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_play", "ops": [
     give_opp_don_to_opp_char(2, from_cost_area=True),
     {"op": "skip_untap", "count": 1, "target_kind": "opponent_character_rested", "don_attached_gte": 3, "optional": True, "at_end_of_turn": True}]}]}
@@ -153,7 +153,7 @@ CARDS["OP15-032"] = {"abilities": [
 CARDS["OP15-033"] = {"abilities": [{"timing": "on_play", "ops": [
     {"op": "set_character_active", "target_kind": "leader", "optional": False, "require_leader_trait": "Fish-Man"},
     {"op": "life_to_hand", "count": 1, "position": "top", "optional": False, "owner": "self"}]}]}
-CARDS["OP15-034"] = {"abilities": [{"timing": "on_play", "ops": [
+CARDS["OP15-034"] = {"abilities": [{"timing": "on_play", "require_your_turn": True, "ops": [
     {"op": "buff", "amount": 2000, "count": 1, "optional": True, "target_kind": "own_leader_or_character", "name_contains": "Brook", "duration": "turn"}]}]}
 CARDS["OP15-035"] = {"abilities": both_turns(ops=[
     {"op": "replace_leave", "trigger": "opp_effect", "target": "own_filtered", "cost": "rest_own", "rest_count": 2,
@@ -332,17 +332,18 @@ CARDS["OP15-073"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_play"
 CARDS["OP15-074"] = {"abilities": [
     {"timing": "on_play", "optional": True, "ops": [
         don_minus(1), {"op": "draw", "count": 1, "require_leader_name": "Enel"},
-        {"op": "grant_cost", "amount": 2, "count": 1, "optional": True, "target_kind": "own_character", "duration": "until_opp_turn_end"}]},
+        {"op": "grant_cost", "amount": 2, "count": 1, "optional": True, "target_kind": "own_character", "duration": "until_opp_turn_end",
+         "require_leader_name": "Enel"}]},
     {"timing": "counter_event", "ops": [ENEL_BUFF]},
 ]}
 CARDS["OP15-075"] = {"abilities": [
     {"timing": "on_play", "optional": True, "ops": [
-        don_minus(1), buff_battle(1000, duration="turn", require_leader_name="Enel"), ko_opp(power_lte=3000)]},
+        don_minus(1), *when({"require_leader_name": "Enel"}, buff_battle(1000, duration="turn"), ko_opp(power_lte=3000))]},
     {"timing": "counter_event", "ops": [ENEL_BUFF]},
 ]}
 CARDS["OP15-076"] = {"abilities": [
     {"timing": "on_play", "optional": True, "ops": [
-        don_minus(1), {"op": "draw", "count": 1, "require_leader_name": "Enel"}, debuff_opp(1000)]},
+        don_minus(1), *when({"require_leader_name": "Enel"}, {"op": "draw", "count": 1}, debuff_opp(1000))]},
     {"timing": "counter_event", "ops": [ENEL_BUFF]},
 ]}
 CARDS["OP15-077"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
@@ -380,7 +381,7 @@ CARDS["OP15-080"] = {"abilities": [
                 ops=[{"op": "buff_self", "amount": 7000}]),
     {"timing": "on_ko", "optional": True, "require_trash_gte": 3, "ops": [
         {"op": "trash_to_bottom", "count": 3, "owner": "self", "card_type": "any", "as_cost": True}, self_replay_from_trash()]},
-], "notes": "Engine picks the 3 oldest trash cards for the cost (no manual pick). Q&A: if this card is among them it cannot be played."}
+], "notes": "Q&A: if this card is among them it cannot be played."}
 CARDS["OP15-081"] = {"abilities": [{"timing": "on_play", "require_leader_trait": SHC, "ops": [mill(5)]}]}
 CARDS["OP15-082"] = {"abilities": [
     {"timing": "on_play", "ops": [mill(3)]},
@@ -501,7 +502,8 @@ CARDS["OP15-107"] = {}
 CARDS["OP15-108"] = {"abilities": [{"timing": "on_play", "ops": [search(3, SKY)]}]}
 CARDS["OP15-109"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
     LIFE_TOP_TO_HAND_COST, dict(ADD_LIFE, require_leader_trait=SHC),
-    {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "trait_contains": SKY, "cost_lte": 5, "from_zone": "hand"}]}],
+    {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "trait_contains": SKY, "cost_lte": 5, "from_zone": "hand",
+     "require_leader_trait": SHC}]}],
     "notes": "Q&A: with 0 Life the cost cannot be paid, so neither part happens."}
 CARDS["OP15-110"] = {"abilities": [{"timing": "on_ko", "require_leader_trait": SW, "ops": [ADD_LIFE]}]}
 CARDS["OP15-111"] = {"abilities": [{"timing": "when_attacking", "require_don_attached_gte": 1, "ops": [

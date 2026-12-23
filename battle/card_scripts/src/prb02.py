@@ -32,7 +32,7 @@ CARDS["PRB02-003"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_play
     {**trash_hand_cost(), "card_type": "character", "power_gte": 6000}, {"op": "draw", "count": 2}]}]}
 
 # ---------------------------------------------------------------- green 004-006
-CARDS["PRB02-004"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_opponent_attack", "once": True, "optional": True, "ops": [
+CARDS["PRB02-004"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_opponent_attack", "once": True, "ops": [
     {"op": "active_don", "count": 1, "optional": True}]}]}
 CARDS["PRB02-005"] = {"abilities": [{"timing": "on_play", "require_your_turn": True, "require_leader_multicolor": True,
                                      "require_opp_don_field_lte": 7, "ops": [{"op": "opp_rest_don_at_main_start", "count": 1}]}],

@@ -66,8 +66,22 @@ _catalog: CatalogFn | None = None
 _fallback_cards: dict[str, Any] | None = None
 
 
+_mode_cache: dict[str | None, bool] = {}
+
+
 def scripts_mode() -> bool:
-    return str(os.getenv("BATTLE_EFFECT_SOURCE", "scripts")).strip().lower() != "legacy"
+    # Asked millions of times per AI move: only the environment lookup is repeated.
+    raw = os.environ.get("BATTLE_EFFECT_SOURCE") if _ENV_DATA is None else _ENV_DATA.get(_ENV_KEY)
+    hit = _mode_cache.get(raw)
+    if hit is None:
+        text = os.fsdecode(raw) if isinstance(raw, bytes) else str(raw or "scripts")
+        hit = _mode_cache[raw] = text.strip().lower() != "legacy"
+    return hit
+
+
+# The raw dict behind os.environ (bytes keys on POSIX): skips re-encoding the name on every call.
+_ENV_KEY = b"BATTLE_EFFECT_SOURCE"
+_ENV_DATA = getattr(os.environ, "_data", None) if os.name == "posix" else None
 
 
 def base_card_id(card_id: str) -> str:
@@ -109,6 +123,24 @@ def get_script(card_id: str) -> dict[str, Any] | None:
 
 _entry_cache: dict[str, dict[str, Any]] = {}
 _entry_cache_owner: object = None
+_derived_cache: dict[tuple[str, str], Any] = {}
+
+
+def derived(card_id: str, name: str, build: Callable[[], Any]) -> Any:
+    """Cache something computed only from the card's script (dropped when the scripts are reloaded).
+
+    The value is shared: read it, never edit it.
+    """
+    if _entry_cache_owner is not _scripts or _scripts is None:
+        _cached_entry(card_id)
+    key = (card_id, name)
+    hit = _derived_cache.get(key, _MISSING)
+    if hit is _MISSING:
+        hit = _derived_cache[key] = build()
+    return hit
+
+
+_MISSING = object()
 
 
 def _cached_entry(card_id: str) -> dict[str, Any]:
@@ -119,6 +151,7 @@ def _cached_entry(card_id: str) -> dict[str, Any]:
     with _lock:
         if _entry_cache_owner is not scripts:
             _entry_cache.clear()
+            _derived_cache.clear()
             _entry_cache_owner = scripts
         hit = _entry_cache.get(key)
     if hit is None:
@@ -138,10 +171,16 @@ def script_abilities(card_id: str, timing: str | None = None) -> list[dict[str, 
     return [_clone(a) for a in abilities]
 
 
-def script_abilities_shared(card_id: str, timing: str) -> list[dict[str, Any]]:
+def script_abilities_shared(card_id: str, timing: str | None = None) -> list[dict[str, Any]]:
     """The cached abilities themselves, for hot read-only lookups. Do not modify them."""
-    t = timing.strip().lower()
-    return [a for a in _cached_entry(card_id).get("abilities") or [] if a.get("timing") == t]
+    if timing is None:
+        return _cached_entry(card_id).get("abilities") or []
+
+    def build() -> list[dict[str, Any]]:
+        t = timing.strip().lower()
+        return [a for a in _cached_entry(card_id).get("abilities") or [] if a.get("timing") == t]
+
+    return derived(card_id, f"timing:{timing}", build)
 
 
 def script_entry(card_id: str) -> dict[str, Any]:
@@ -190,7 +229,7 @@ def script_keywords(card_id: str) -> list[str]:
 
 
 def script_has_timing(card_id: str, timing: str) -> bool:
-    return any(a.get("timing") == timing for a in script_entry(card_id).get("abilities") or [])
+    return any(a.get("timing") == timing for a in _cached_entry(card_id).get("abilities") or [])
 
 
 def script_max_copies(card_id: str) -> int | None:

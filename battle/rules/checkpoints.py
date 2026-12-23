@@ -27,6 +27,17 @@ def set_loser(state: MatchState, loser_seat: int, reason_key: str, **params: Any
     state.touch()
 
 
+def set_draw(state: MatchState, reason_key: str) -> None:
+    """Both players lose at the same time (1-2-1-1, Q1324): nobody wins."""
+    if state.status != "playing":
+        return
+    set_loser(state, 0, reason_key, name=state.player(0).username)
+    state.log.pop()  # the 「wins」 line
+    state.winner_seat = None
+    state.add_log("play.log.draw_game")
+    state.touch()
+
+
 def mark_pending_defeat(state: MatchState, seat: int, reason_key: str, **params: Any) -> None:
     """Record that seat meets a defeat condition (applied at next rule_process)."""
     if state.status != "playing":
@@ -52,8 +63,10 @@ def deckout_deferred(state: MatchState, seat: int) -> bool:
     """Leader rule 「you do not lose when your deck has 0 cards」(OP15-022)."""
     from battle.effect_library import get_abilities
 
-    lead = state.player(seat).leader_card_id
-    if not lead:
+    player = state.player(seat)
+    lead = player.leader_card_id
+    if not lead or player.leader_effects_negated or player.leader_effects_negated_until_end:
+        # Negated: the usual rule applies again (Q1304).
         return False
     return any(
         isinstance(o, dict) and o.get("op") == "rule_deckout_end_of_turn"
@@ -76,11 +89,13 @@ def deckout_wins(state: MatchState, seat: int) -> bool:
 
 def end_of_turn_deckout(state: MatchState) -> None:
     """「You lose at the end of the turn in which your deck becomes 0 cards」(even if refilled)."""
-    for seat, player in enumerate(state.players):
-        if getattr(player, "deck_zero_this_turn", False):
-            player.deck_zero_this_turn = False
-            if state.status == "playing":
-                set_loser(state, seat, "play.log.decks_out", name=player.username)
+    out = [p for p in state.players if getattr(p, "deck_zero_this_turn", False)]
+    for player in out:
+        player.deck_zero_this_turn = False
+    if len(out) == 2:
+        set_draw(state, "play.log.decks_out")
+    elif out:
+        set_loser(state, out[0].seat, "play.log.decks_out", name=out[0].username)
 
 
 def rule_process(state: MatchState) -> None:
@@ -116,8 +131,9 @@ def rule_process(state: MatchState) -> None:
             flags.pop(seat, None)
     if not flags:
         return
-    # If both would lose, turn player loses first is not official; apply lower seat first
-    # then stop (simultaneous → both conditions rare in local sim).
+    if len([s for s in flags if flags[s]]) == 2:
+        set_draw(state, str((flags.get(0) or flags.get("0") or {}).get("key") or "play.log.decks_out"))
+        return
     for seat in sorted(flags.keys()):
         if state.status != "playing":
             return

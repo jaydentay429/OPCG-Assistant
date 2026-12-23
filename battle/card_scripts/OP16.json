@@ -1139,6 +1139,7 @@
    "abilities": [
     {
      "once": true,
+     "optional": true,
      "require_don_attached_gte": 1,
      "on_own_trait_leave_or_ko": "Impel Down",
      "on_any_leave": true,
@@ -1157,6 +1158,7 @@
     },
     {
      "once": true,
+     "optional": true,
      "require_don_attached_gte": 1,
      "on_own_trait_leave_or_ko": "Impel Down",
      "on_any_leave": true,
@@ -1795,13 +1797,13 @@
    "abilities": [
     {
      "timing": "on_play",
+     "require_leader_trait": "Navy",
      "ops": [
       {
        "op": "gain_don",
        "count": 2,
        "optional": true,
-       "as_rested": true,
-       "require_leader_trait": "Navy"
+       "as_rested": true
       },
       {
        "op": "draw",
@@ -3429,6 +3431,7 @@
    "abilities": [
     {
      "timing": "on_play",
+     "require_don_field_gte": 10,
      "ops": [
       {
        "op": "play_from_hand",
@@ -3436,8 +3439,7 @@
        "optional": true,
        "card_type": "character",
        "name_contains": "Marshall.D.Teach",
-       "from_zone": "hand",
-       "require_don_field_gte": 10
+       "from_zone": "hand"
       },
       {
        "op": "life_to_hand",
@@ -3467,7 +3469,7 @@
      "status": "verified"
     }
    ],
-   "notes": "The 「Then」 Life part does not depend on the 10 DON!! condition."
+   "notes": "The 10 DON!! condition covers both parts."
   },
   "OP16-117": {
    "fingerprint": "cccb1e0d10587cda",

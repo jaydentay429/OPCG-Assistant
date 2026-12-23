@@ -10160,6 +10160,9 @@ def _battle_auth_from_request(request: Request) -> dict[str, Any]:
     return _battle_user_dict(_require_auth_user(request))
 
 
+from battle.card_scripts import base_card_id as _battle_base_card_id
+
+
 def _battle_catalog(card_id: str) -> dict[str, Any]:
     cid = normalize_card_id(str(card_id or ""))
     basic = dict(cards_by_id.get(cid) or cards_by_id.get(str(card_id or "")) or {})
@@ -10176,6 +10179,11 @@ def _battle_catalog(card_id: str) -> dict[str, Any]:
     if not out.get("colors_en"):
         out["colors_en"] = out.get("colors") or []
     out["id"] = cid or str(card_id or "")
+    # Alternate arts are listed as "Nami (Parallel)" / "娜美（異圖卡）"; the card's name in the game is the base card's.
+    base = cards_by_id.get(_battle_base_card_id(out["id"])) or {}
+    for key in ("name", "name_en"):
+        if base.get(key):
+            out[key] = base[key]
     # Battle scripts look cards up by card_id; many index rows do not store it.
     out.setdefault("card_id", out["id"])
     return out

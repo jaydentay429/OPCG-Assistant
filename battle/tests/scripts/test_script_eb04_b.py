@@ -228,7 +228,7 @@ def test_eb04_038_rosinante_law():
     st = match(player(0, LEADER, don_active=8, don_given=8), player(1, OPP, don_active=6, don_given=6))
     play(st, 0, "EB04-038")
     _drain(st)
-    assert st.player(0).hand == [] and st.player(0).don_given == 9
+    assert st.player(0).hand == [] and st.player(0).don_given == 8  # the condition covers 「Then」 too
 
 
 def test_eb04_039_kid():

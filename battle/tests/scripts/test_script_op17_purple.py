@@ -102,7 +102,7 @@ def test_op17_060_ulti_page_one():
     st = match(player(0, LEADER, don_active=6, don_given=6), player(1, OPP, characters=[ch("a", "V:2:3000")]))
     play(st, 0, "OP17-060")
     _drain(st)
-    assert _ids(st, 1) == [] and st.player(0).don_given == 6
+    assert _ids(st, 1) == ["a"] and st.player(0).don_given == 6
 
 
 def test_op17_061_lead_performers_life_and_swap():

@@ -97,7 +97,7 @@ CARDS["P-008"] = {"abilities": [{"timing": "activate_main", "optional": True, "r
 CARDS["P-009"] = {"abilities": [{"timing": "on_play", "require_opp_hand_gte": 6, "ops": [
     {"op": "life_to_hand", "count": 1, "position": "top", "owner": "opponent", "hand_owner": "life_owner", "optional": False}]}],
     "notes": "The opponent's top Life card."}
-CARDS["P-010"] = {"abilities": [{"timing": "end_of_your_turn", "ops": [gain_don(1, optional=False)]}]}
+CARDS["P-010"] = {"abilities": [{"timing": "end_of_your_turn", "ops": [gain_don(1)]}]}
 CARDS["P-011"] = {"abilities": [{"timing": "activate_main", "once": True, "optional": True, "ops": [
     rest_don_cost(1),
     {"op": "buff", "amount": 2000, "count": 1, "optional": True, "target_kind": "own_character", "require_no_effect": True, "duration": "turn"}]}]}
@@ -209,6 +209,15 @@ CARDS["P-076"] = {"abilities": [{"timing": "activate_main", "once": True, "optio
 CARDS["P-077"] = {"abilities": [{"timing": "on_don_returned", "once": True, "on_return_don_gte": 2, "ops": [
     gain_don(1, rested=True),
     {"op": "set_character_active", "target_kind": "own_stage", "color": "purple", "count": 1, "optional": True}]}]}
+CARDS["P-078"] = {"abilities": both_turns(require_rested_own_chars_gte=2, require_rested_own_chars_trait="ODYSSEY", ops=[
+    {"op": "buff_self", "amount": 1000}])}
+CARDS["P-079"] = {"keywords": ["blocker"], "abilities": [
+    {"timing": "end_of_your_turn", "require_rested_own_chars_gte": 2, "require_rested_own_chars_trait": "ODYSSEY", "ops": [
+        {"op": "set_character_active", "count": 1, "target_kind": "self", "optional": False}]}]}
+CARDS["P-081"] = {"abilities": [{"timing": "activate_main", "optional": True, "ops": [
+    {"op": "return_to_hand", "target_kind": "self", "as_cost": True, "optional": True},
+    {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "from_zone": "hand", "trait_contains": "Cross Guild",
+     "cost_eq": 5, "require_chars_trait": "Cross Guild", "require_chars_trait_gte": 3, "require_chars_color": "blue"}]}]}
 CARDS["P-082"] = {"abilities": [{"timing": "on_play", "require_your_turn": True, "require_leader_trait": f"Cross Guild|{BW}", "ops": [
     bottom("opponent_character", power_lte=2000)]}]}
 CARDS["P-083"] = {"abilities": [{"timing": "when_attacking", "require_don_attached_gte": 1, "optional": True, "ops": [
@@ -352,4 +361,28 @@ CARDS["P-117"] = {"deck_only_trait": "East Blue", "abilities": [
     {"timing": "your_turn", "ops": [{"op": "rule_deckout_win"}]},
     {"timing": "your_turn", "trigger_on": "own_attack_dealt_damage", "require_don_attached_gte": 1, "optional": True,
      "ops": [{"op": "trash_deck_top", "count": 1}]}],
-    "notes": "Same as OP03-040 plus the {East Blue}-only deck rule; the damage effect resolves before the Life card's [Trigger] (OP03-040 Q&A)."}
+    "notes": "Same as OP03-040 plus the {East Blue}-only deck rule; the damage effect resolves after the Life card's [Trigger] (OP03-040 Q&A)."}
+
+CARDS["P-096"] = {"abilities": [
+    {"timing": "on_play", "ops": [draw(1), trash_own_hand(1)]},
+    {"timing": "activate_main", "once": True, "ops": [give_rested(1, name_contains="Nami")]},
+]}
+CARDS["P-110"] = {}
+CARDS["P-150"] = {"abilities": [
+    {"timing": "on_play", "require_your_turn": True, "ops": [play_hand(cost_eq=1, require_trigger=True, from_zone="trash")]},
+    {"timing": "trigger", "ops": [draw(1), {"op": "deny_attack", "count": 1, "optional": True, "target_kind": "opponent_character",
+                                            "cost_lte": 6, "duration": "turn"}]},
+]}
+CARDS["P-151"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
+    trash_hand_cost(), *when({"require_leader_trait": "Navy"}, gain_don(1, rested=True), search(5, "Navy"))]}],
+    "notes": "The card in hand may be trashed without a {Navy} Leader; nothing happens then."}
+CARDS["P-152"] = {"abilities": [{"timing": "on_play", "ops": [
+    leader_buff(2000), {"op": "buff", "amount": 2000, "all": True, "target_kind": "own_character", "duration": "turn", "optional": False},
+    ko_opp(power_lte=3000)]}]}
+CARDS["P-153"] = {"abilities": [{"timing": "on_play", "ops": [debuff_opp(3000, count=2)]}]}
+CARDS["P-154"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
+    {**rest_don_cost(3), "optional": True},
+    play_hand(name_contains="Portgas.D.Ace", power_lte=8000, require_leader_name="Portgas.D.Ace")]}]}
+CARDS["P-157"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
+    trash_hand_cost(), play_hand(trait_contains="Elbaph", cost_lte=4, from_zone="trash")]}]}
+CARDS["P-159"] = {"abilities": [{"timing": "on_ko", "require_leader_don_gte": 1, "ops": [play_hand(trait_contains=SHC, power_lte=6000)]}]}

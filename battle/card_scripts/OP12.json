@@ -815,7 +815,8 @@
        "op": "cannot_play_from_hand",
        "card_type": "character",
        "base_cost_gte": 7,
-       "duration": "turn"
+       "duration": "turn",
+       "also_effects": true
       }
      ],
      "status": "verified"
@@ -1115,7 +1116,7 @@
        "card_type": "event",
        "from_zone": "hand",
        "trait_contains": "Straw Hat Crew",
-       "cost_lte": 3
+       "base_cost_lte": 3
       }
      ],
      "status": "verified"
@@ -1636,7 +1637,7 @@
      "status": "verified"
     }
    ],
-   "notes": "Q&A: Events already in the trash count (this card is not yet there)."
+   "notes": "Q&A: this card counts too (3 other Events in the trash are enough)."
   },
   "OP12-060": {
    "fingerprint": "8c74f26e3d6088eb",

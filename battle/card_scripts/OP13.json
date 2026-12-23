@@ -2117,7 +2117,7 @@
    ]
   },
   "OP13-077": {
-   "fingerprint": "5b4c81bf0d6d50d3",
+   "fingerprint": "1da8173116a341dd",
    "status": "reviewed",
    "abilities": [
     {
@@ -2156,7 +2156,7 @@
        "op": "buff",
        "amount": 3000,
        "target_kind": "leader",
-       "duration": "turn",
+       "duration": "battle",
        "optional": false
       }
      ],
@@ -2268,7 +2268,7 @@
      "status": "verified"
     }
    ],
-   "notes": "The start-of-game Stage is the first {Mary Geoise} Stage in the shuffled deck (no choice is offered yet)."
+   "notes": "Q&A: the start-of-game Stage is chosen after the turn order is decided and before the opening hands."
   },
   "OP13-080": {
    "fingerprint": "ba67649d9d73c9c2",
