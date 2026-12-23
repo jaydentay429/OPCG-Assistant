@@ -10613,6 +10613,11 @@ a.community-nav-btn:active {
   justify-content: space-between;
   gap: 0.4rem 1rem;
 }
+.tournaments-title-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+}
 .tournaments-leaders-link {
   font-size: 0.9rem;
   font-weight: 700;
@@ -10864,7 +10869,7 @@ button.tournament-leader-name {
 }
 
 /* Links in reading pages and tables looked like plain text. */
-:where(.leader-table, .set-table, .banlist-table, .set-more) a,
+:where(.leader-table, .set-table, .banlist-table, .set-more, .card-usage) a,
 :where(.leaders-page, .leader-page, .set-page, .set-index-page, .releases-page, .banlist-page, .beginner-page) p a {
   color: #93c5fd;
 }
@@ -11545,4 +11550,213 @@ div.fx-picker {
 
 .card-tile .wall-price .local-price {
   font-size: 1em;
+}
+
+/* ---- Tier list (/tier-list) ---- */
+.tier-page h2 {
+  margin: 1rem 0 0.6rem;
+  font-size: 1.2rem;
+}
+
+/* Leader art cut to a bar whose height is the leader's share. */
+.tier-chart {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tier-chart a {
+  display: grid;
+  grid-template-rows: 15rem auto;
+  text-align: center;
+}
+
+.tier-chart-bar {
+  align-self: end;
+  display: block;
+  overflow: hidden;
+  border-radius: 6px 6px 0 0;
+  background: #1f2330;
+}
+
+.tier-chart-bar .card-img,
+.tier-chart-bar .card-img-placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+
+.tier-chart a:hover .tier-chart-label,
+.tier-chart a:focus-visible .tier-chart-label {
+  text-decoration: underline;
+}
+
+.tier-chart-label small {
+  display: block;
+  color: var(--text-muted);
+}
+
+.tier-chart-label strong {
+  display: block;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-chart-label {
+  padding-top: 0.4rem;
+  border-top: 2px solid var(--amber);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.tier-note {
+  margin-left: 0.4rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.tier-entries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tier-entry {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 0.9rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.tier-entry-img .card-img {
+  width: 84px;
+  height: auto;
+  aspect-ratio: 5 / 7;
+  border-radius: 5px;
+}
+
+.tier-entry-body {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+}
+
+.tier-entry h3 {
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.tier-entry-id {
+  margin-left: 0.4rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.leader-table .tier-entry-id {
+  margin-left: 0;
+}
+
+.tier-entry-colors {
+  display: flex;
+  gap: 0.75rem;
+  color: #cbd5e1;
+  font-size: 0.85rem;
+}
+
+.tier-entry-nums {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.75rem;
+  color: #cbd5e1;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-entry-nums strong {
+  color: var(--amber);
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.tier-trend > span {
+  margin-left: 0.3rem;
+  font-weight: 700;
+}
+
+.tier-trend[data-trend="up"] > span {
+  color: #4ade80;
+}
+
+.tier-trend[data-trend="down"] > span {
+  color: #fca5a5;
+}
+
+.tier-entry-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.75rem;
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+
+.tier-entry-cards > span {
+  color: var(--text-muted);
+}
+
+.tier-page :where(.tier-entry-cards, .tier-entry-more, p) a {
+  color: #93c5fd;
+}
+
+.tier-entry-more {
+  font-size: 0.88rem;
+}
+
+.card-usage-table {
+  max-width: 44rem;
+}
+
+.leader-table.card-usage-table td.card-usage-leader {
+  white-space: normal;
+}
+
+@media (max-width: 720px) {
+  .tier-entries {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tier-chart {
+    gap: 3px;
+  }
+
+  .tier-chart a {
+    grid-template-rows: 9.5rem auto;
+  }
+
+  /* Ten names do not fit under ten bars on a phone; the list below names them. */
+  .tier-chart-label {
+    font-size: 0.68rem;
+  }
+
+  .tier-chart-label > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }

@@ -9,12 +9,13 @@ The main pages below exist in three languages with the same path:
 
 ## Card data
 - [Card search](https://optcgassistant.com/en/search): every card by number or name, with filters such as color, type, cost and set.
-- [Card page](https://optcgassistant.com/en/cards/OP01-001): one page per card number (`/cards/{CARD_ID}`, e.g. OP01-001, EB02-010, ST10-001, P-001). Shows cost or life, power, counter, color, traits, effect text, trigger, alternate arts, recent Japanese price and tournament decks that play the card.
-- [Set lists](https://optcgassistant.com/en/sets): all OP booster packs, EB extra boosters, ST starter decks and promo cards; `/sets/{SET}` (e.g. /sets/OP18) lists every card number in a set with rarity, color, type, cost and power, plus release dates, price per pack, rarity counts and leaders.
+- [Card page](https://optcgassistant.com/en/cards/OP01-001): one page per card number (`/cards/{CARD_ID}`, e.g. OP01-001, EB02-010, ST10-001, P-001). Shows cost or life, power, counter, color, traits, effect text, trigger, alternate arts, recent Japanese price, how many current top-placing decks play it and in which leaders, and recent tournament decks.
+- [Set lists](https://optcgassistant.com/en/sets): all OP booster packs, EB extra boosters, ST starter decks and promo cards; `/sets/{SET}` (e.g. /sets/OP18) lists every card number in a set with rarity, color, type, cost and power, plus release dates, price per pack, rarity counts, leaders and the cards from the set that current tournament decks play most.
 - [Release dates](https://optcgassistant.com/en/releases): every booster pack and starter deck with its Japanese and English release date, and the next sets to come out.
 
 ## Competitive play
 - [Tournament decklists](https://optcgassistant.com/en/tournaments): recent tournament results and full decklists for the current format.
+- [Tier list](https://optcgassistant.com/en/tier-list): decks of the current format ranked by share of published top finishes over the last 30 days, with a 14-day trend, the previous format, a Japan/Asia and English split, key cards and the latest winning list. Updated daily; the page states the data date and deck count.
 - [Leader stats](https://optcgassistant.com/en/leaders): per leader, tournament appearances, winning decks and the cards those decks play most (`/leaders/{CARD_ID}`).
 - [Deck builder](https://optcgassistant.com/en/builder): build and share 50-card decks with one leader, checked against the official ban and restriction list.
 - [Ban list](https://optcgassistant.com/en/banlist): the official banned cards, restricted cards and banned pairs, with effective dates and links to the official notices.

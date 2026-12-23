@@ -162,6 +162,13 @@ async function pageEntries(): Promise<MetadataRoute.Sitemap> {
       localized: true,
     },
     {
+      path: "/tier-list",
+      priority: 0.95,
+      changeFrequency: "daily",
+      lastModified: tournamentsDate ?? BUILD_TIME,
+      localized: true,
+    },
+    {
       path: "/leaders",
       priority: 0.88,
       changeFrequency: "daily",

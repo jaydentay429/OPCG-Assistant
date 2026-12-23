@@ -27,7 +27,7 @@ const LANG_NAME: Record<Lang, string> = { "zh-Hant": "繁體中文", "zh-Hans": 
 const DESKTOP_NAV_ALL = [
   { href: "/search", key: "nav.search", match: ["/search", "/cards", "/photo", "/sets"] },
   { href: "/builder", key: "nav.builder", match: ["/builder"] },
-  { href: "/tournaments", key: "nav.tournaments", match: ["/tournaments", "/leaders"] },
+  { href: "/tournaments", key: "nav.tournaments", match: ["/tournaments", "/leaders", "/tier-list"] },
   { href: "/prices", key: "nav.prices", match: ["/prices"] },
   { href: "/collector", key: "nav.collector", match: ["/collector"] },
   { href: "/binder", key: "nav.binder", match: ["/binder"] },

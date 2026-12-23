@@ -43,6 +43,7 @@ from topdecks_normalize import (
     tournament_labels,
 )
 import topdecks_likes
+import topdecks_usage
 import card_comments
 import card_alerts
 from pydantic import BaseModel
@@ -9796,6 +9797,83 @@ def topdecks_leaders(
         # Echoed so a client can tell a filtered answer from an older API that ignores `metas`.
         "metas": sorted(slugs),
         "items": rows,
+    }
+
+
+_environment_stats_cache: dict[str, Any] = {"mtime": None, "stats": {}}
+_ENVIRONMENT_CACHE_MAX = 8
+
+
+def _environment_stats(metas: str) -> dict[str, Any]:
+    """Stats for a comma-separated list of known meta slugs; 404 when none has decks."""
+    known = {str(r.get("meta_slug") or "") for r in topdecks_decks_sorted}
+    slugs = frozenset(x.strip() for x in metas.split(",") if x.strip()) & known
+    if not slugs:
+        raise HTTPException(status_code=404, detail="这个环境没有比赛卡组")
+    cache = _environment_stats_cache
+    if cache["mtime"] != topdecks_mtime:
+        cache["mtime"], cache["stats"] = topdecks_mtime, {}
+    hit = cache["stats"].get(slugs)
+    if hit is None:
+        hit = topdecks_usage.environment_stats(
+            topdecks_decks_sorted,
+            set(slugs),
+            base_id=lambda raw: _base_card_id(normalize_card_id(raw)),
+            deck_date=_date_iso,
+            placement_key=norm_placement,
+            top_keys=_TOP_FINISH_KEYS,
+        )
+        if len(cache["stats"]) >= _ENVIRONMENT_CACHE_MAX:
+            cache["stats"].clear()
+        cache["stats"][slugs] = hit
+    return hit
+
+
+@app.get("/topdecks/ranking")
+def topdecks_ranking(response: Response, metas: str = Query(..., min_length=1, max_length=2000)) -> dict[str, Any]:
+    """Leaders ranked by published decks over an environment's last 30 days, with key cards and latest win."""
+    ensure_topdecks_data_fresh()
+    stats = _environment_stats(metas)
+    items: list[dict[str, Any]] = []
+    for st in stats["leaders"].values():
+        champion = topdecks_by_id.get(st["champion_id"])
+        items.append(
+            {
+                **{k: st[k] for k in ("leader", "decks", "environment_decks", "wins", "top_finishes", "recent", "formats")},
+                **_leader_names(st["leader"]),
+                "key_cards": [{**c, **_leader_names(c["id"])} for c in topdecks_usage.key_cards(st)],
+                "champion": _topdeck_brief(champion) if isinstance(champion, dict) else None,
+            }
+        )
+    items.sort(key=lambda r: (-r["decks"], -r["wins"], r["leader"]))
+    response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=600"
+    return {
+        "synced_at": topdecks_payload.get("synced_at"),
+        "total_decks": stats["totals"]["decks"],
+        "environment_decks": stats["environment_decks"],
+        "recent_decks": stats["totals"]["recent"],
+        "recent_from": stats["recent_from"],
+        "formats": stats["totals"]["formats"],
+        "first_date": stats["first_date"],
+        "last_date": stats["last_date"],
+        "items": items,
+    }
+
+
+@app.get("/topdecks/card-usage")
+def topdecks_card_usage(response: Response, metas: str = Query(..., min_length=1, max_length=2000)) -> dict[str, Any]:
+    """Every card played in an environment's last 30 days. One payload serves all card and set pages."""
+    ensure_topdecks_data_fresh()
+    stats = _environment_stats(metas)
+    cards = topdecks_usage.card_usage(stats)
+    named = {x["leader"] for row in cards.values() for x in row["leaders"]}
+    response.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=600"
+    return {
+        "total_decks": stats["totals"]["with_cards"],
+        "first_date": stats["first_date"],
+        "last_date": stats["last_date"],
+        "leaders": {lid: _leader_names(lid) for lid in sorted(named)},
+        "cards": cards,
     }
 
 

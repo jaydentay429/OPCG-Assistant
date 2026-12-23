@@ -17,6 +17,22 @@ export type SiteUpdate = {
  */
 export const SITE_UPDATES: SiteUpdate[] = [
   {
+    id: "tier-list-2026-12-23",
+    date: "2026-12-23",
+    kind: "feature",
+    href: "/tier-list",
+    title: {
+      "zh-Hant": "新增環境牌組排行；卡頁和系列頁看得到賽場使用率",
+      "zh-Hans": "新增环境卡组排行；卡页和系列页看得到赛场使用率",
+      en: "New tier list; play rates on card and set pages",
+    },
+    body: {
+      "zh-Hant": "依公開賽事上榜卡組，看目前哪些牌組最常上榜、近兩週誰在上升，附核心卡和冠軍卡組。常用卡的卡頁會列出哪些領袖在用、放幾張。",
+      "zh-Hans": "依公开赛事上榜卡组，看目前哪些卡组最常上榜、近两周谁在上升，附核心卡和冠军卡组。常用卡的卡页会列出哪些领袖在用、放几张。",
+      en: "See which decks place most in published tournament results and which are rising, with key cards and winning lists. Pages of commonly played cards now show which leaders run them and how many copies.",
+    },
+  },
+  {
     id: "deck-list-prices-2026-12-22",
     date: "2026-12-22",
     kind: "feature",

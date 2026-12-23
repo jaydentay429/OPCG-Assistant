@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import cardLastmod from "@/generated/card-lastmod.json";
 import { displayCardId } from "@/lib/cardId";
 import { localizeCardName } from "@/lib/cardLocale";
+import { fetchEnvironmentCardUsage, tierListName, topCardsOfSet, type EnvironmentUsage } from "@/lib/deckRanking";
 import { localizeFilterToken } from "@/lib/filterLabels";
+import { formatShare, leaderDisplayName } from "@/lib/leaders";
 import {
   SITE_URL,
   breadcrumbJsonLd,
@@ -103,7 +105,23 @@ function descriptionFor(copy: ServerCopy, v: SetView): string {
   );
 }
 
-function faqFor(copy: ServerCopy, v: SetView): Array<{ question: string; answer: string }> {
+const SET_TOP_CARDS = 10;
+
+/** The set's cards that current tournament decks play most; empty when the set sees no play. */
+function playedCards(usage: EnvironmentUsage | null, v: SetView) {
+  if (!usage) return [];
+  const byId = new Map(v.rows.map((c) => [c.id, c]));
+  return topCardsOfSet(usage.data, [...byId.keys()], SET_TOP_CARDS).map((u) => ({ ...u, card: byId.get(u.id)! }));
+}
+
+type PlayedCard = ReturnType<typeof playedCards>[number];
+
+function faqFor(
+  copy: ServerCopy,
+  v: SetView,
+  usage: EnvironmentUsage | null,
+  played: PlayedCard[],
+): Array<{ question: string; answer: string }> {
   const { L } = copy;
   const { label, product } = v;
   const items: Array<{ question: string; answer: string }> = [];
@@ -161,6 +179,19 @@ function faqFor(copy: ServerCopy, v: SetView): Array<{ question: string; answer:
     items.push({
       question: L(`${label} 的 SEC 是哪幾張？`, `What are the secret rares in ${label}?`),
       answer: L(`${listCards(copy, v.secrets)}。`, `${listCards(copy, v.secrets)}.`),
+    });
+  }
+  if (usage && played.length >= 3) {
+    const top = played
+      .slice(0, 5)
+      .map((p) => `${displayCardId(p.id)} ${cardName(copy, p.card)} ${formatShare(p.decks, usage.data.total_decks)}`)
+      .join(L("、", ", "));
+    items.push({
+      question: L(`${label} 哪些卡在比賽最常用？`, `Which ${label} cards see the most tournament play?`),
+      answer: L(
+        `${usage.env.key} 環境最近 30 天的 ${usage.data.total_decks} 套公開上榜卡組裡，使用率最高的是：${top}。`,
+        `Across ${usage.data.total_decks} published ${usage.env.key} top-placing decks from the last 30 days: ${top}.`,
+      ),
     });
   }
   return items;
@@ -226,7 +257,9 @@ export default async function SetPage({ params }: { params: Promise<{ code: stri
   const v = setView(copy, set);
   const { label, product, rows } = v;
   const path = `/sets/${encodeURIComponent(code)}`;
-  const faq = faqFor(copy, v);
+  const usage = await fetchEnvironmentCardUsage().catch(() => null);
+  const played = playedCards(usage, v);
+  const faq = faqFor(copy, v, usage, played);
   const faqLd = faqPageJsonLd(faq);
   const release = releaseText(copy, v);
   const otherNames = [
@@ -317,6 +350,50 @@ export default async function SetPage({ params }: { params: Promise<{ code: stri
         </section>
       ) : null}
 
+      {usage && played.length ? (
+        <section>
+          <h2>{L(`${label} 比賽最常用的卡`, `Most played ${label} cards`)}</h2>
+          <p className="muted">
+            {L(
+              `使用率＝放這張卡的卡組 ÷ ${usage.env.key} 環境最近 30 天的 ${usage.data.total_decks} 套公開上榜卡組。不含領袖卡。`,
+              `Play rate = decks playing the card ÷ ${usage.data.total_decks} published top-placing decks in ${usage.env.key} over the last 30 days. Leaders are not included.`,
+            )}
+          </p>
+          <div className="leader-table-wrap">
+            <table className="leader-table card-usage-table">
+              <thead>
+                <tr>
+                  <th scope="col">{L("使用率", "Play rate")}</th>
+                  <th scope="col">{L("卡牌", "Card")}</th>
+                  <th scope="col">{L("最常用的領袖", "Top leader")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {played.map((p) => {
+                  const top = p.leaders[0];
+                  return (
+                    <tr key={p.id}>
+                      <td>{formatShare(p.decks, usage.data.total_decks)}</td>
+                      <td>
+                        <Link href={href(`/cards/${encodeURIComponent(p.id)}`)}>
+                          {cardName(copy, p.card)} <span className="tier-entry-id">{displayCardId(p.id)}</span>
+                        </Link>
+                      </td>
+                      <td className="card-usage-leader">
+                        <Link href={href(`/leaders/${encodeURIComponent(top.leader)}`)}>
+                          {leaderDisplayName({ ...usage.data.leaders[top.leader], leader: top.leader }, copy.lang)}{" "}
+                          <span className="tier-entry-id">{displayCardId(top.leader)}</span>
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
+
       <section>
         <h2>{L(`${label} 全部卡牌`, `All ${label} cards`)}</h2>
         <p className="muted">{L("點卡名看效果、異畫和市價。", "Open a card for its effect, alternate arts and market price.")}</p>
@@ -392,6 +469,7 @@ export default async function SetPage({ params }: { params: Promise<{ code: stri
           </Link>
         ))}
         <Link href={href("/releases")}>{L("發售日程", "Release dates")}</Link>
+        <Link href={href("/tier-list")}>{tierListName(copy.lang)}</Link>
         <Link href={href("/leaders")}>{L("領袖賽事統計", "Leader stats")}</Link>
         <Link href={href("/banlist")}>{L("禁卡表", "Ban list")}</Link>
       </nav>

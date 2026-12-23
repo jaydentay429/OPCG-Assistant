@@ -13,6 +13,8 @@ import { getCachedCardDetail, getCachedCardTournaments } from "@/lib/cardPageDat
 import { markCardPageUnavailable } from "@/lib/cardPageStatus";
 import { cardNotFoundMetadata } from "@/lib/cardNotFoundMetadata";
 import { tournamentFaqAnswer } from "@/lib/cardTournamentFaq";
+import { fetchEnvironmentCardUsage, tierListName, usageOfCard, type EnvironmentUsage } from "@/lib/deckRanking";
+import { formatShare, leaderDisplayName } from "@/lib/leaders";
 import { cardEditorNote } from "@/lib/cardEditorNotes";
 import { cardDocumentTitle, cardPriceFaqFact, isLeaderCardType, printedCostOrLife, shownCardId } from "@/lib/cardPageView";
 import { displayCardId, isDonCardId, normalizeCardId, setCodeFromCardId, toBaseCardId } from "@/lib/cardId";
@@ -71,6 +73,26 @@ function cardSeoFields(card: Card, fallbackId: string, copy?: ServerCopy) {
   const colors = h((card.colors?.length ? card.colors : card.colors_en || []).join(" / ") || "-");
   const traits = h((card.traits?.length ? card.traits : card.traits_en || []).join(" / "));
   return { id, name, officialName, altName, nameEn, rarity, series, cardType, effect, colors, traits };
+}
+
+/** Play rates of the current environment; card pages still render when it is unavailable. */
+const loadUsage = cache((): Promise<EnvironmentUsage | null> => fetchEnvironmentCardUsage().catch(() => null));
+
+/** One sentence on how often published decks play the card, or "" when they rarely do. */
+function usageSentence(copy: ServerCopy, usage: EnvironmentUsage | null, cardId: string): string {
+  const row = usage ? usageOfCard(usage.data, cardId) : null;
+  if (!usage || !row) return "";
+  const { data, env } = usage;
+  const names = row.leaders
+    .slice(0, 3)
+    .map((x) => {
+      const name = leaderDisplayName({ ...data.leaders[x.leader], leader: x.leader }, copy.lang);
+      return copy.L(`${name}（${displayCardId(x.leader)}）`, `${name} (${displayCardId(x.leader)})`);
+    });
+  return copy.L(
+    `${env.key} 環境最近 30 天有 ${formatShare(row.decks, data.total_decks)} 的公開上榜卡組使用（${row.decks}／${data.total_decks} 套），平均放 ${row.avg_qty.toFixed(1)} 張，最常見於${names.join("、")}。`,
+    `${formatShare(row.decks, data.total_decks)} of published ${env.key} top-placing decks from the last 30 days play it (${row.decks} of ${data.total_decks}), ${row.avg_qty.toFixed(1)} copies on average, most often under ${names.join(", ")}.`,
+  );
 }
 
 function cardDescriptionFor(copy: ServerCopy, seo: ReturnType<typeof cardSeoFields>): string {
@@ -176,7 +198,8 @@ export async function generateMetadata({
   const copy = await serverCopy();
 
   const seo = cardSeoFields(card, cardId, copy);
-  const description = cardDescriptionFor(copy, seo);
+  const usage = usageSentence(copy, loaded.source === "api" ? await loadUsage() : null, cardId);
+  const description = [cardDescriptionFor(copy, seo), usage].filter(Boolean).join(copy.L("", " "));
 
   return buildPageMetadata({
     title: cardDocumentTitle(seo.name, shownId, copy.lang),
@@ -278,6 +301,10 @@ export default async function CardPage({
     }
   }
 
+  const usage = loaded.source === "api" ? await loadUsage() : null;
+  const usageRow = usage ? usageOfCard(usage.data, cardId) : null;
+  const usageText = usageSentence(copy, usage, cardId);
+
   const faqItems: Array<{ question: string; answer: string }> = [];
   if (seo) {
     faqItems.push({
@@ -301,7 +328,12 @@ export default async function CardPage({
         ),
       });
     }
-    if (appearances.length && copy.lang !== "en") {
+    if (usageText) {
+      faqItems.push({
+        question: L(`哪些卡組會用${seo.name}（${seo.id}）？`, `Which decks play ${seo.name} (${seo.id})?`),
+        answer: usageText,
+      });
+    } else if (appearances.length && copy.lang !== "en") {
       faqItems.push({
         question: L(`${seo.name}（${seo.id}）常見於哪些賽事卡組？`, ""),
         answer: L(tournamentFaqAnswer(appearances), ""),
@@ -361,6 +393,42 @@ export default async function CardPage({
             {L("這個領袖的賽事統計：上榜次數、冠軍卡組與常用卡 →", "Leader stats: tournament decks, champion lists and common cards →")}
           </Link>
         </p>
+      ) : null}
+      {usage && usageRow ? (
+        <section className="card-usage">
+          <h2>{L(`${usage.env.key} 環境的使用情況`, `Play rate in ${usage.env.key}`)}</h2>
+          <p>{usageText}</p>
+          <div className="leader-table-wrap">
+            <table className="leader-table card-usage-table">
+              <thead>
+                <tr>
+                  <th scope="col">{L("領袖", "Leader")}</th>
+                  <th scope="col">{L("放這張卡的卡組", "Decks playing it")}</th>
+                  <th scope="col">{L("平均張數", "Avg. copies")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {usageRow.leaders.map((x) => (
+                  <tr key={x.leader}>
+                    <td>
+                      <Link href={href(`/leaders/${encodeURIComponent(x.leader)}`)}>
+                        {leaderDisplayName({ ...usage.data.leaders[x.leader], leader: x.leader }, copy.lang)}{" "}
+                        <span className="tier-entry-id">{displayCardId(x.leader)}</span>
+                      </Link>
+                    </td>
+                    <td>
+                      {Math.round((x.decks / (x.of || 1)) * 100)}% <span className="muted">({x.decks}/{x.of})</span>
+                    </td>
+                    <td>{x.avg_qty.toFixed(1)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <Link href={href("/tier-list")}>{tierListName(copy.lang)}</Link>
+          </p>
+        </section>
       ) : null}
       {editorNote && copy.lang !== "en" ? (
         <section>
