@@ -13290,7 +13290,7 @@ def _apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog:
             elif tk == "self" and source:
                 candidates = [source]
             else:
-                from battle.engine import effective_character_cost, inst_power
+                from battle.engine import _base_power_for_rules, effective_character_cost, inst_power
 
                 filtered = bool(
                     name_needle
@@ -13316,6 +13316,8 @@ def _apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog:
                 if filtered:
                     for ch in player.characters:
                         if op.get("exclude_self") and source and ch.iid == source:
+                            continue
+                        if op.get("base_power_eq") is not None and _base_power_for_rules(state, seat, ch, catalog) != int(op["base_power_eq"]):
                             continue
                         info = catalog(ch.card_id)
                         cost = None
@@ -14438,7 +14440,9 @@ def _apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog:
                     options.append(f"deck:0:{cid}")
             if not options:
                 continue
-            summary = str(op.get("summary") or ("Play a Character (choose replace)" if board_full else "Play a Character"))
+            kinds = {str(info.get("card_type") or info.get("type") or "").lower() for info in (catalog(tok.split(":", 2)[-1]) or {} for tok in options)}
+            noun = "Stage" if kinds == {"stage"} else "Character" if "stage" not in kinds else "card"
+            summary = str(op.get("summary") or (f"Play a {noun} (choose replace)" if board_full else f"Play a {noun}"))
             rem_count = max(0, int(op.get("count") or 1) - 1)
             cont_ops: list[dict[str, Any]] = []
             if rem_count > 0:

@@ -527,6 +527,8 @@ def _copy_ability_gates(raw: dict[str, Any], out: dict[str, Any]) -> None:
         out["require_source_active"] = True
     if raw.get("require_source_rested"):
         out["require_source_rested"] = True
+    if raw.get("require_own_char_no_base_effect"):
+        out["require_own_char_no_base_effect"] = True
     if raw.get("require_play_no_base_effect_from_hand"):
         out["require_play_no_base_effect_from_hand"] = True
     if raw.get("require_source_power_gte") is not None:
@@ -2091,7 +2093,7 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["trait_all"] = [str(t)[:80] for t in trait_all if str(t).strip()][:4]
         if raw.get("name_or_trait"):
             op["name_or_trait"] = True
-        for key, lo, hi in (("cost_lte", 0, 10), ("cost_eq", 0, 10), ("power_gte", 0, 20000), ("power_lte", 0, 20000)):
+        for key, lo, hi in (("cost_lte", 0, 10), ("cost_eq", 0, 10), ("power_gte", 0, 20000), ("power_lte", 0, 20000), ("base_power_eq", 0, 20000)):
             if raw.get(key) is not None:
                 try:
                     op[key] = max(lo, min(hi, int(raw.get(key) or 0)))
@@ -3667,6 +3669,8 @@ def sanitize_op(raw: Any) -> dict[str, Any] | None:
             op["require_own_stage_cost_gte"] = max(0, min(10, int(raw.get("require_own_stage_cost_gte") or 0)))
         except (TypeError, ValueError):
             pass
+    if raw.get("if_none_added"):
+        op["if_none_added"] = True
     return op
 
 

@@ -3741,6 +3741,12 @@ def _ability_board_conditions_ok(
                 break
         if not ok:
             return False
+    if ability.get("require_own_char_no_base_effect"):
+        # 「If you have a Character with no base effect」(P-133).
+        from battle.effects import has_base_effect
+
+        if all(has_base_effect(catalog(c.card_id) or {}) for c in player.characters):
+            return False
     if ability.get("require_no_own_char_base_power_gte") is not None:
         # "If you have no Characters with N base power or more" (OP18-019).
         need = int(ability["require_no_own_char_base_power_gte"])
@@ -8257,6 +8263,9 @@ def _resolve_search(state: MatchState, seat: int, picks: list[int], catalog: Cat
             else:
                 state.add_log({"key": "play.log.searches", "name": player.username, "n": len(selected)})
                 state.public_search_adds = {"seat": seat, "n": len(selected), "ids": []}
+    if selected:
+        # 「If you did not add a card to your hand, draw 1 card」(P-134).
+        pending.remaining_ops = [op for op in pending.remaining_ops or [] if not op.get("if_none_added")]
     remaining = list(pending.remaining_ops or [])
     # Trash-the-rest looks: leftovers go to trash (no bottom order).
     if leftovers and bool(getattr(pending, "trash_rest", False)):

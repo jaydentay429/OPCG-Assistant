@@ -386,3 +386,29 @@ CARDS["P-154"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
 CARDS["P-157"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
     trash_hand_cost(), play_hand(trait_contains="Elbaph", cost_lte=4, from_zone="trash")]}]}
 CARDS["P-159"] = {"abilities": [{"timing": "on_ko", "require_leader_don_gte": 1, "ops": [play_hand(trait_contains=SHC, power_lte=6000)]}]}
+
+# P-122 to P-134 (Weekly Shonen Jump 2026 No. 4-5 gift). Scripts follow the official Japanese card list; the English text is ours.
+SABO, ACE, LUFFY = "Sabo", "Portgas.D.Ace", "Monkey.D.Luffy"
+for _cid in ("P-123", "P-124", "P-125", "P-127", "P-131"):
+    CARDS[_cid] = {}
+CARDS["P-122"] = {"abilities": [{"timing": "activate_main", "once": True, "ops": [
+    {"op": "buff", "amount": 1000, "count": 1, "optional": True, "target_kind": "own_leader_or_character", "name_contains": n, "duration": "turn"}
+    for n in (SABO, ACE, LUFFY)]}],
+    "notes": "The Leader's own name is one whole name, so it is not [Sabo], [Portgas.D.Ace] or [Monkey.D.Luffy]."}
+CARDS["P-126"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
+    rest_don_cost(1), kw_self("rush", "turn"),
+    *[{"op": "grant_keyword", "keyword": "rush", "count": 1, "optional": True, "target_kind": "own_character", "name_contains": n,
+       "base_power_eq": 6000, "duration": "turn"} for n in (ACE, LUFFY)]]}]}
+CARDS["P-128"] = {"abilities": [{"timing": "on_play", "require_own_name_gte": 1, "require_own_name_contains": f"{SABO}|{LUFFY}",
+                                 "ops": [debuff_opp(3000)]}]}
+CARDS["P-129"] = {"abilities": [{"timing": "on_play", "ops": [
+    {"op": "buff", "amount": 2000, "count": 1, "optional": True, "target_kind": "own_character", "base_power_eq": 6000, "duration": "turn"}]}]}
+_P130 = [search(5, "Navy"), trash_own_hand(1)]
+CARDS["P-130"] = {"abilities": [{"timing": "on_play", "ops": _P130}, {"timing": "trigger", "ops": _P130}]}
+CARDS["P-132"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
+    rest_don_cost(4),
+    play_hand(count=2, name_contains=f"{SABO}|{ACE}", power_eq=6000, different_names=True)]}]}
+CARDS["P-133"] = {"abilities": both_turns(require_own_char_no_base_effect=True, ops=[{"op": "buff_self", "amount": 2000}])}
+_P134 = [search(3, name_contains=f"{SABO}|{ACE}|{LUFFY}"), draw(1, if_none_added=True)]
+CARDS["P-134"] = {"abilities": [{"timing": "on_play", "ops": _P134}, {"timing": "trigger", "ops": _P134}],
+                  "notes": "Taking no card on purpose also counts as not adding one, so the draw follows."}
