@@ -26,6 +26,9 @@ from battle.engine import apply_action, inst_power, legal_actions
 from battle.state import CardInst, MatchState, PlayerState
 
 _CARDS: dict[str, Any] = json.loads((ROOT / "index" / "cards_by_id.json").read_text(encoding="utf-8"))
+for _cid in sorted(_CARDS):
+    # P-078 / P-079 / P-081 are only in the data as parallel prints.
+    _CARDS.setdefault(card_scripts.base_card_id(_cid), _CARDS[_cid]) if _cid.startswith("P-") else None
 
 
 def catalog(cid: str) -> dict[str, Any]:

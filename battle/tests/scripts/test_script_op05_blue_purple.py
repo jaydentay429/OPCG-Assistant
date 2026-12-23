@@ -237,8 +237,7 @@ def test_op05_059_violence():
     assert len(st.player(0).hand) == 1 and st.player(1).hand[-1] == "V:5:5000"
     st = match(player(0, BLUE_L, don_active=5, don_given=5, hand=["OP05-059"], deck=list(DECK)), player(1, OPP, characters=[ch("x", "V:5:5000")]))
     play(st, 0, "OP05-059")
-    _pick(st, ["x"])
-    assert st.player(0).hand == [] and st.player(1).characters == []
+    assert st.pending_choice is None and st.player(0).hand == [] and len(st.player(1).characters) == 1
 
 
 def test_op05_059_trigger():

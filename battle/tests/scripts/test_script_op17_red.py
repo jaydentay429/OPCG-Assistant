@@ -189,6 +189,8 @@ def test_op17_014_whitey_bay_ko_and_trash_for_leader():
     act(st, 1, {"type": "attack", "attacker_iid": "leader", "target_iid": "leader"})
     # Leader's own shield (OP17-001) may also ask; decline it, accept Whitey Bay.
     for _ in range(4):
+        if st.pending_choice is not None and st.pending_choice.purpose == "trigger_order":
+            choose(st, 0, st.pending_choice.options[0])
         pe = st.pending_effect
         if pe is None:
             break

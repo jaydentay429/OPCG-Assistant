@@ -91,7 +91,8 @@ CARDS["OP08-006"] = {"abilities": [{"timing": "your_turn", "require_trash_names_
     {"op": "buff_self", "amount": 2000}]}],
     "notes": "Q&A: needs a [Kuromarimo] and a [Chess] in the trash ([Chessmarimo] counts as neither)."}
 CARDS["OP08-007"] = {"abilities": [
-    {"timing": t, "ops": [search(5, ANIMAL, card_type="character", power_lte=4000, destination="play", as_rested=True, reveal_adds=False)]}
+    {"timing": t, "require_your_turn": True, "ops": [
+        search(5, ANIMAL, card_type="character", power_lte=4000, destination="play", as_rested=True, reveal_adds=False)]}
     for t in ("on_play", "when_attacking")]}
 CARDS["OP08-008"] = {"abilities": [
     {"timing": "on_play", "ops": [debuff_opp(1000)]},
@@ -410,11 +411,11 @@ CARDS["OP08-114"] = {"abilities": [
     seraph_trigger(),
 ], "notes": "Q&A: the +2000 applies outside battles with <Slash> cards too."}
 CARDS["OP08-115"] = {"abilities": [
-    {"timing": "counter_event", "ops": [
-        buff_battle(3000, require_leader_trait=SW),
-        {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "stage", "from_zone": "hand", "name_contains": "Upper Yard"}]},
+    {"timing": "counter_event", "ops": when({"require_leader_trait": SW},
+        buff_battle(3000),
+        {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "stage", "from_zone": "hand", "name_contains": "Upper Yard"})},
     {"timing": "trigger", "ops": [draw(2), trash_own_hand(1)]},
-], "notes": "No Q&A: the Leader condition is read as covering only the +3000."}
+], "notes": "The Leader condition covers both parts."}
 CARDS["OP08-116"] = {"abilities": [{"timing": "counter_event", "ops": [
     buff_battle(4000),
     {"op": "life_to_hand", "count": 1, "position": "top_or_bottom", "owner": "self", "optional": True},

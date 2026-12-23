@@ -994,6 +994,7 @@
     {
      "timing": "your_turn",
      "once": true,
+     "optional": true,
      "on_char_removed_by_own_effect": true,
      "ops": [
       {
@@ -2934,7 +2935,8 @@
       },
       {
        "op": "draw",
-       "count": 1
+       "count": 1,
+       "require_life_lte": 2
       }
      ],
      "status": "verified"
@@ -2953,7 +2955,7 @@
      "status": "verified"
     }
    ],
-   "notes": "The Life condition is read as covering only the K.O.; the draw always happens."
+   "notes": "The Life condition covers the K.O. and the draw."
   },
   "OP07-110": {
    "fingerprint": "7277b9c5c0eee1cf",

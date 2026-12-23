@@ -343,13 +343,14 @@
        "op": "deny_blocker",
        "duration": "turn",
        "power_lte": 2000,
+       "fixed_targets": true,
        "optional": false
       }
      ],
      "status": "verified"
     }
    ],
-   "notes": "Q&A: power is checked when [Blocker] would be activated (Characters played later count too)."
+   "notes": "Q&A: decided when this resolves; Characters played or weakened later can still block."
   },
   "OP11-014": {
    "fingerprint": "3040fda05f82465f",
@@ -1121,6 +1122,7 @@
     {
      "timing": "your_turn",
      "once": true,
+     "optional": true,
      "on_life_leave": true,
      "on_life_leave_from": "either",
      "require_hand_lte": 7,
@@ -1195,6 +1197,7 @@
     {
      "timing": "on_opponent_attack",
      "once": true,
+     "optional": true,
      "require_own_chars_all_trait": "~GERMA",
      "ops": [
       {
@@ -2318,7 +2321,8 @@
       {
        "op": "trash_deck_top",
        "count": 2,
-       "optional": false
+       "optional": false,
+       "require_leader_trait": "Navy"
       }
      ],
      "status": "verified"
@@ -2455,6 +2459,7 @@
     {
      "timing": "on_opponent_attack",
      "once": true,
+     "optional": true,
      "require_opp_attacker_attribute": "Slash",
      "ops": [
       {
@@ -2798,6 +2803,7 @@
     {
      "timing": "on_opp_event",
      "once": true,
+     "optional": true,
      "also_on_opp_trigger": true,
      "require_your_turn": true,
      "require_opp_life_gte": 2,

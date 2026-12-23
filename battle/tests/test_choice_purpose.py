@@ -1,4 +1,4 @@
-from battle.choice_purpose import pending_choice_purpose, purpose_from_op
+from battle.choice_purpose import pending_choice_purpose, purpose_from_op, view_choice_purpose
 from battle.state import PendingChoice
 
 
@@ -93,3 +93,17 @@ def test_field_ops_from_remaining():
         == "trash"
     )
     assert purpose_from_op({"op": "rest_opponent_character"}) == "rest"
+
+
+def test_board_purpose_names_replacement_and_room_prompts() -> None:
+    def shown(purpose: str, **kw: object) -> str:
+        return view_choice_purpose(
+            PendingChoice(seat=0, card_id="X", source_iid="s", target_kind="own_character", options=["c1"], purpose=purpose, **kw)
+        )
+
+    assert shown("replace_leave") == "replace_leave"
+    # Making room keeps its own title even when a play or keyword effect is waiting behind it.
+    assert shown("replace", remaining_ops=[{"op": "play_from_hand"}]) == "make_room"
+    assert shown("replace_life_damage") == "replace_life_damage"
+    assert shown("deal_damage_hook") == "use_effect"
+    assert shown("ko") == "ko"

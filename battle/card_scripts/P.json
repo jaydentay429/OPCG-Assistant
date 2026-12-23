@@ -248,7 +248,7 @@
    "notes": "The opponent's top Life card."
   },
   "P-010": {
-   "fingerprint": "6191f0d7da6d3398",
+   "fingerprint": "620359ea8dee1f96",
    "status": "reviewed",
    "abilities": [
     {
@@ -257,7 +257,7 @@
       {
        "op": "gain_don",
        "count": 1,
-       "optional": false
+       "optional": true
       }
      ],
      "status": "verified"
@@ -1643,6 +1643,90 @@
     }
    ]
   },
+  "P-078": {
+   "fingerprint": "691532b21c1ad9ab",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "require_rested_own_chars_gte": 2,
+     "require_rested_own_chars_trait": "ODYSSEY",
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 1000
+      }
+     ],
+     "timing": "your_turn",
+     "status": "verified"
+    },
+    {
+     "require_rested_own_chars_gte": 2,
+     "require_rested_own_chars_trait": "ODYSSEY",
+     "ops": [
+      {
+       "op": "buff_self",
+       "amount": 1000
+      }
+     ],
+     "timing": "opponent_turn",
+     "status": "verified"
+    }
+   ]
+  },
+  "P-079": {
+   "fingerprint": "cc634aceb8719997",
+   "status": "reviewed",
+   "keywords": [
+    "blocker"
+   ],
+   "abilities": [
+    {
+     "timing": "end_of_your_turn",
+     "require_rested_own_chars_gte": 2,
+     "require_rested_own_chars_trait": "ODYSSEY",
+     "ops": [
+      {
+       "op": "set_character_active",
+       "count": 1,
+       "target_kind": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "P-081": {
+   "fingerprint": "b82c188751dd751e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "activate_main",
+     "optional": true,
+     "ops": [
+      {
+       "op": "return_to_hand",
+       "target_kind": "self",
+       "as_cost": true,
+       "optional": true
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "trait_contains": "Cross Guild",
+       "cost_eq": 5,
+       "require_chars_trait": "Cross Guild",
+       "require_chars_trait_gte": 3,
+       "require_chars_color": "blue"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
   "P-082": {
    "fingerprint": "167198d70949079a",
    "status": "reviewed",
@@ -2010,6 +2094,43 @@
        "optional": true,
        "target_kind": "own_leader_or_character",
        "duration": "battle"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "P-096": {
+   "fingerprint": "60df822941a5f46e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "owner": "self",
+       "optional": false
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "activate_main",
+     "once": true,
+     "ops": [
+      {
+       "op": "attach_don",
+       "count": 1,
+       "optional": true,
+       "from_rested": true,
+       "target_kind": "own_leader_or_character",
+       "name_contains": "Nami"
       }
      ],
      "status": "verified"
@@ -2387,6 +2508,10 @@
     }
    ]
   },
+  "P-110": {
+   "fingerprint": "3bc15c8aae3e4124",
+   "status": "reviewed"
+  },
   "P-111": {
    "fingerprint": "7e01adfa2760216d",
    "status": "reviewed",
@@ -2599,7 +2724,7 @@
      "status": "verified"
     }
    ],
-   "notes": "Same as OP03-040 plus the {East Blue}-only deck rule; the damage effect resolves before the Life card's [Trigger] (OP03-040 Q&A).",
+   "notes": "Same as OP03-040 plus the {East Blue}-only deck rule; the damage effect resolves after the Life card's [Trigger] (OP03-040 Q&A).",
    "deck_only_trait": "East Blue"
   },
   "P-118": {
@@ -3058,6 +3183,168 @@
     }
    ]
   },
+  "P-150": {
+   "fingerprint": "66d2968ccc0f0f1e",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "require_your_turn": true,
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "trash",
+       "cost_eq": 1,
+       "require_trigger": true
+      }
+     ],
+     "status": "verified"
+    },
+    {
+     "timing": "trigger",
+     "ops": [
+      {
+       "op": "draw",
+       "count": 1
+      },
+      {
+       "op": "deny_attack",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "cost_lte": 6,
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "P-151": {
+   "fingerprint": "ffa35071a10861e6",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "gain_don",
+       "count": 1,
+       "optional": true,
+       "as_rested": true,
+       "require_leader_trait": "Navy"
+      },
+      {
+       "op": "search_deck",
+       "top_n": 5,
+       "max_add": 1,
+       "order_bottom": true,
+       "destination": "hand",
+       "reveal_adds": true,
+       "trait_contains": "Navy",
+       "require_leader_trait": "Navy"
+      }
+     ],
+     "status": "verified"
+    }
+   ],
+   "notes": "The card in hand may be trashed without a {Navy} Leader; nothing happens then."
+  },
+  "P-152": {
+   "fingerprint": "e9b2b940e4038552",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": 2000,
+       "target_kind": "leader",
+       "duration": "turn",
+       "optional": false
+      },
+      {
+       "op": "buff",
+       "amount": 2000,
+       "all": true,
+       "target_kind": "own_character",
+       "duration": "turn",
+       "optional": false
+      },
+      {
+       "op": "ko",
+       "count": 1,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "power_lte": 3000
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "P-153": {
+   "fingerprint": "cef435221962c8ab",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "ops": [
+      {
+       "op": "buff",
+       "amount": -3000,
+       "count": 2,
+       "optional": true,
+       "target_kind": "opponent_character",
+       "duration": "turn"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "P-154": {
+   "fingerprint": "69a0bfcefea1c3c6",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "rest_don",
+       "count": 3,
+       "as_cost": true,
+       "owner": "self",
+       "optional": true
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "name_contains": "Portgas.D.Ace",
+       "power_lte": 8000,
+       "require_leader_name": "Portgas.D.Ace"
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
   "P-155": {
    "fingerprint": "57abf0e7ece6a42a",
    "status": "reviewed",
@@ -3097,6 +3384,57 @@
       }
      ],
      "require_opp_life_lte": 3,
+     "status": "verified"
+    }
+   ]
+  },
+  "P-157": {
+   "fingerprint": "b80df487d3eec159",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_play",
+     "optional": true,
+     "ops": [
+      {
+       "op": "trash_hand",
+       "count": 1,
+       "as_cost": true,
+       "optional": true,
+       "owner": "self"
+      },
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "trash",
+       "trait_contains": "Elbaph",
+       "cost_lte": 4
+      }
+     ],
+     "status": "verified"
+    }
+   ]
+  },
+  "P-159": {
+   "fingerprint": "387df90f7d612154",
+   "status": "reviewed",
+   "abilities": [
+    {
+     "timing": "on_ko",
+     "require_leader_don_gte": 1,
+     "ops": [
+      {
+       "op": "play_from_hand",
+       "count": 1,
+       "optional": true,
+       "card_type": "character",
+       "from_zone": "hand",
+       "trait_contains": "Straw Hat Crew",
+       "power_lte": 6000
+      }
+     ],
      "status": "verified"
     }
    ]

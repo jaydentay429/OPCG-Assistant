@@ -262,7 +262,7 @@ CARDS["OP13-076"] = {"abilities": [
 CARDS["OP13-077"] = {"abilities": [
     {"timing": "on_play", "optional": True, **GIVEN_DON, "ops": [
         dict(rest_don_cost(3), optional=True), ko_opp(base_power_lte=4000), ko_opp(base_power_lte=3000)]},
-    {"timing": "counter_event", "ops": [dict(LEADER_3000, duration="turn")]},
+    {"timing": "counter_event", "ops": [LEADER_3000]},
 ], "notes": "Q&A: base power counts, not current power."}
 CARDS["OP13-078"] = {"abilities": both_turns(once=True, on_own_trait_leave_or_ko=RP, victim_by_opp_effect_only=True, ops=[gain_don(1, rested=True)])}
 
@@ -275,7 +275,7 @@ CARDS["OP13-079"] = {"abilities": [
             {"op": "trash", "target_kind": "own_character", "trait_contains": CD, "as_cost": True, "optional": True},
             {"op": "draw", "count": 1}]},
         {"id": "hand", "label": "Trash 1 card from your hand", "ops": [trash_hand_cost(), {"op": "draw", "count": 1}]}]}]},
-], "notes": "The start-of-game Stage is the first {Mary Geoise} Stage in the shuffled deck (no choice is offered yet)."}
+], "notes": "Q&A: the start-of-game Stage is chosen after the turn order is decided and before the opening hands."}
 CARDS["OP13-080"] = {"abilities": [
     *protect_7_trash([kw_self("rush")]),
     {"timing": "when_attacking", "require_trash_gte": 10, "ops": [debuff_opp(2000)]},

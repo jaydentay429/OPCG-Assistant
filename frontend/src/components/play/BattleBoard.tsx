@@ -7,6 +7,7 @@ import { fetchCardBrief } from "@/lib/api";
 import type { BattleAction, BattleChar, BattleChatMessage, BattleLogEntry, BattlePlayerView, BattleState } from "@/lib/battleWs";
 import { BATTLE_CARD_ID_ONE, BATTLE_CARD_ID_RE } from "@/lib/battleLogCards";
 import { useLocalizedBattleNames } from "@/lib/battleNames";
+import { optionTextZh } from "@/lib/battleOptionText";
 import { effectLogKey, humanizeBattleUnit, humanizeEffectSummary } from "@/lib/battleLogText";
 import { displayCardId } from "@/lib/cardId";
 import { hasCjk, localizeCardName, localizeCardText, preferLangText } from "@/lib/cardLocale";
@@ -161,6 +162,9 @@ type DecisionChromeSpec = {
   secondary?: { label: string; run: () => void };
 };
 
+/** Prompts whose title and hint already say everything; their stored summary is internal text. */
+const OWN_HINT_PURPOSES = ["replace_leave", "make_room", "replace_life_damage", "use_effect", "trigger_order"];
+
 function choicePurposeKey(purpose: string | undefined | null): string {
   const p = String(purpose || "general").trim().toLowerCase();
   const allowed = new Set([
@@ -180,10 +184,20 @@ function choicePurposeKey(purpose: string | undefined | null): string {
     "reduce_cost",
     "set_active",
     "skip_untap",
-    "replace_leave",
+    ...OWN_HINT_PURPOSES,
     "general",
   ]);
   return allowed.has(p) ? p : "general";
+}
+
+/** Prompts that ask for a number, a yes or a place instead of a card. Their own summary says what is asked. */
+const NON_CARD_CHOICE_KINDS = new Set(["choose_count", "declare_cost", "deck_position", "don_choice", "life_owner"]);
+
+function isNonCardChoice(choice: { target_kind: string; summary?: string | null }): boolean {
+  return (
+    NON_CARD_CHOICE_KINDS.has(choice.target_kind) ||
+    (choice.target_kind === "life_position" && /\bflip\b/i.test(choice.summary || ""))
+  );
 }
 
 function localizeEffectOptionLabel(
@@ -195,6 +209,11 @@ function localizeEffectOptionLabel(
   const iid = String(optionId || "").trim();
   if (iid === "life:top") return t("play.life_top");
   if (iid === "life:bottom") return t("play.life_bottom");
+  if (iid === "deck:top") return t("play.search_dest_top");
+  if (iid === "deck:bottom") return t("play.search_dest_bottom");
+  if (/^(cost:\d+|yes|life_owner:\w+)$/.test(iid)) return displayEffectSummary(label, lang, t) || label;
+  const count = /^count:(\d+)$/.exec(iid);
+  if (count) return t("play.choice_count_n", { n: Number(count[1]) });
   const lifeIdx = /^life:(\d+)$/.exec(iid);
   if (lifeIdx) return t("play.life_nth_from_top", { n: Number(lifeIdx[1]) + 1 });
   const lifeFromTop = /^life (\d+) from top$/i.exec(String(label || "").trim());
@@ -244,8 +263,8 @@ function localizeEffectOptionLabel(
     if (en) return en;
     return iid || t("play.choice_purpose_choose_effect");
   }
-  if (hasCjk(raw)) return localizeCardText(raw, lang) || raw;
-  return raw;
+  const zh = hasCjk(raw) ? raw : optionTextZh(raw);
+  return zh ? localizeCardText(zh, lang) || zh : raw;
 }
 
 function visibleCardName(
@@ -254,6 +273,45 @@ function visibleCardName(
   lang: Lang,
 ): string {
   return localizeCardName(names[cardId]?.name, names[cardId]?.name_en, lang) || displayCardId(cardId);
+}
+
+const TIMING_LABEL_KEYS: Record<string, string> = {
+  on_play: "play.timing_on_play",
+  on_ko: "play.timing_on_ko",
+  when_attacking: "play.timing_when_attacking",
+  on_block: "play.timing_on_block",
+  on_opponent_attack: "play.timing_on_opponent_attack",
+  end_of_your_turn: "play.timing_end_of_your_turn",
+  your_turn: "play.timing_your_turn",
+  opponent_turn: "play.timing_opponent_turn",
+  turn_start: "play.timing_turn_start",
+  on_opponent_play: "play.timing_on_opponent_play",
+  on_own_play_character: "play.timing_on_own_play_character",
+  on_own_leader_battle: "play.timing_on_own_leader_battle",
+  on_don_returned: "play.timing_on_don_returned",
+  on_own_char_ko: "play.timing_on_own_char_ko",
+  on_own_trait_leave_or_ko: "play.timing_on_own_trait_leave_or_ko",
+  on_char_removed_by_own_effect: "play.timing_on_char_removed_by_own_effect",
+  on_opp_ko: "play.timing_on_opp_ko",
+  on_opp_blocker: "play.timing_on_opp_blocker",
+  on_life_leave: "play.timing_on_life_leave",
+  on_hand_trash: "play.timing_on_hand_trash",
+  battle_end_vs_char: "play.timing_battle_end_vs_char",
+};
+
+/** "Which effect first?" options read "<card id>: <timing or text>": show the card's name and the timing. */
+function triggerOrderLabel(
+  label: string,
+  lang: Lang,
+  t: (key: string, vars?: Record<string, string | number>) => string,
+  names: Record<string, DeckStatFields>,
+): string {
+  const m = /^([^:]+):\s*(.*)$/.exec(label);
+  const cid = m?.[1] || label;
+  const what = m?.[2] || "";
+  const name = localizeCardName(names[cid]?.name, names[cid]?.name_en, lang) || displayCardId(cid) || cid;
+  const timing = TIMING_LABEL_KEYS[what] ? t(TIMING_LABEL_KEYS[what]) : "";
+  return timing ? `${name} ${timing}` : name;
 }
 
 function displayEffectSummary(
@@ -1346,7 +1404,6 @@ function SideBoard({
                       : mine
                         ? actionMatch(legal, "attack", { attacker_iid: ch.iid }) ||
                           actionMatch(legal, "attach_don", { target_iid: ch.iid }) ||
-                          actionMatch(legal, "remove_don", { target_iid: ch.iid }) ||
                           actionMatch(legal, "activate_main", { source_iid: ch.iid }) ||
                           canActivatePendingEffect(legal, ch.iid)
                         : Boolean(attacker && actionMatch(legal, "attack", { attacker_iid: attacker, target_iid: ch.iid }))
@@ -1482,7 +1539,6 @@ function SideBoard({
               : mine
                 ? actionMatch(legal, "attack", { attacker_iid: "leader" }) ||
                   canAttachLeader ||
-                  actionMatch(legal, "remove_don", { target_iid: "leader" }) ||
                   actionMatch(legal, "activate_main", { source_iid: "leader" }) ||
                   canActivatePendingEffect(legal, "leader")
                 : Boolean(attacker && actionMatch(legal, "attack", { attacker_iid: attacker, target_iid: "leader" }))
@@ -3151,16 +3207,6 @@ export function BattleBoard({
             >
               {t("play.attach_don_one_btn")}
             </button>
-            <button
-              type="button"
-              disabled={!cardMenu.mine || !actionMatch(state.legal_actions, "remove_don", { target_iid: cardMenu.iid })}
-              onClick={() => {
-                onAction({ type: "remove_don", target_iid: cardMenu.iid, amount: 1 });
-                setCardMenu(null);
-              }}
-            >
-              {t("play.detach_don_one_btn")}
-            </button>
               </>
             )}
           </div>
@@ -3533,18 +3579,26 @@ export function BattleBoard({
         </BattleModal>
       ) : null}
 
-      {matchOver && winner ? (
+      {matchOver ? (
         <div className="ux-match-over-layer" role="dialog" aria-modal="true">
-          <div className={`ux-match-over-card ${iWon ? "is-win" : "is-lose"}`}>
-            <p className="ux-match-over-eyebrow">{iWon ? t("play.result_win") : t("play.result_lose")}</p>
+          <div className={`ux-match-over-card ${iWon ? "is-win" : winner ? "is-lose" : ""}`}>
+            <p className="ux-match-over-eyebrow">
+              {iWon ? t("play.result_win") : winner ? t("play.result_lose") : t("play.result_draw")}
+            </p>
             <h2 className="ux-match-over-winner">
-              <RankEliteName
-                name={winner.username}
-                eliteTitle={winner.elite_title}
-                eliteLabel={playerEliteLabel(winner)}
-                size="lg"
-              />
-              <span>{t("play.winner_suffix")}</span>
+              {winner ? (
+                <>
+                  <RankEliteName
+                    name={winner.username}
+                    eliteTitle={winner.elite_title}
+                    eliteLabel={playerEliteLabel(winner)}
+                    size="lg"
+                  />
+                  <span>{t("play.winner_suffix")}</span>
+                </>
+              ) : (
+                <span>{t("play.draw_note")}</span>
+              )}
             </h2>
             {ranked && rankAppealStatus === "pending" ? (
               <p className="muted ux-match-over-note">{t("play.rank_appeal_pending_note")}</p>
@@ -3842,7 +3896,11 @@ export function BattleBoard({
           modalClassName={`is-decision-prompt is-counter-prompt is-choice-cards`}
         >
           <h3>
-            {state.pending_choice.target_kind === "effect_option"
+            {isNonCardChoice(state.pending_choice)
+              ? state.pending_choice.target_kind === "life_position"
+                ? t("play.choice_flip_life")
+                : displayEffectSummary(state.pending_choice.summary, lang, t) || t("play.choice_effect_title")
+              : state.pending_choice.target_kind === "effect_option" && state.pending_choice.purpose !== "trigger_order"
               ? t("play.choice_effect_title")
               : (() => {
                   const purpose = choicePurposeKey(state.pending_choice.purpose);
@@ -3861,15 +3919,19 @@ export function BattleBoard({
                 })()}
           </h3>
           <p className="muted">
-            {state.pending_choice.target_kind === "hand_card"
+            {state.pending_choice.target_kind === "hand_card" && state.pending_choice.options.some((o) => o.startsWith("hand:"))
               ? `${t(`play.choice_purpose_hint_${choicePurposeKey(state.pending_choice.purpose)}`)} ${
                   state.pending_choice.multi_select
                     ? t("play.choice_hand_hint")
                     : t("play.choice_hand_hint_single")
                 }`
-              : state.pending_choice.target_kind === "effect_option" ||
-                  state.pending_choice.target_kind === "life_position" ||
-                  state.pending_choice.target_kind === "life_owner"
+              : OWN_HINT_PURPOSES.includes(state.pending_choice.purpose || "")
+              ? t(`play.choice_purpose_hint_${state.pending_choice.purpose}`)
+              : isNonCardChoice(state.pending_choice)
+              ? t("play.choice_button_hint")
+              : state.pending_choice.target_kind === "effect_option"
+                ? t("play.choice_purpose_hint_choose_effect")
+                : state.pending_choice.target_kind === "life_position"
                 ? displayEffectSummary(state.pending_choice.summary, lang, t) || t("play.choice_hint")
                 : (() => {
                     const purpose = choicePurposeKey(state.pending_choice.purpose);
@@ -3889,10 +3951,10 @@ export function BattleBoard({
                     return lang === "en" ? `${hint} (${summary})` : `${hint}（${summary}）`;
                   })()}
           </p>
-          {state.pending_choice.target_kind === "hand_card" ? (
+          {state.pending_choice.target_kind === "hand_card" || state.pending_choice.target_kind === "trash_card" ? (
             <div className="ux-choice-cards">
               {(state.pending_choice.options || []).map((iid) => {
-                const zoneMatch = /^(hand|trash):(\d+):(.+)$/.exec(iid);
+                const zoneMatch = /^([a-z_]+):(\d+):(.+)$/.exec(iid);
                 const zone = zoneMatch?.[1] || "";
                 const zoneIndex = zoneMatch ? Number(zoneMatch[2]) + 1 : null;
                 const cid = zoneMatch?.[3] || "";
@@ -3915,9 +3977,9 @@ export function BattleBoard({
                   >
                     <CardImg cardId={cid} className="ux-choice-card-img" loading="eager" />
                     <span className="ux-choice-meta">
-                      {zone === "trash" ? (
+                      {zone === "trash" || zone === "otrash" ? (
                         <span className="ux-choice-chip is-trash">{t("play.choice_from_trash")}</span>
-                      ) : zoneIndex != null ? (
+                      ) : zone === "hand" && zoneIndex != null ? (
                         <span className="ux-choice-chip">{t("play.choice_hand_slot", { n: zoneIndex })}</span>
                       ) : null}
                       {names[cid]?.cost != null ? (
@@ -3990,8 +4052,8 @@ export function BattleBoard({
               })}
             </div>
           ) : state.pending_choice.target_kind === "effect_option" ||
+            NON_CARD_CHOICE_KINDS.has(state.pending_choice.target_kind) ||
             state.pending_choice.target_kind === "life_position" ||
-            state.pending_choice.target_kind === "life_owner" ||
             state.pending_choice.target_kind === "return_don" ? (
             <div className="ux-choice-options">
               {(state.pending_choice.options || []).map((iid) => {
@@ -4001,6 +4063,9 @@ export function BattleBoard({
                   t,
                   iid,
                 );
+                if (state.pending_choice?.purpose === "trigger_order") {
+                  label = triggerOrderLabel(state.pending_choice.option_labels?.[iid] || iid, lang, t, names);
+                }
                 if (iid.startsWith("don:char:")) {
                   const meta = state.pending_choice?.option_labels?.[iid] || "";
                   const m = /^don_char:(\d+):(.+)$/.exec(meta);

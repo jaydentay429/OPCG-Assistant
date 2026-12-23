@@ -32,6 +32,7 @@ from battle.effects import (
     parse_trigger_ops,
 )
 from battle.state import MatchState, PendingEffect, new_iid
+from battle.card_scripts import derived as _derived
 from battle.card_scripts import script_abilities, script_abilities_shared, script_entry, scripts_mode
 
 CatalogFn = Callable[[str], dict[str, Any]]
@@ -213,7 +214,7 @@ def get_card_entry(card_id: str) -> dict[str, Any]:
         return entry
 
 
-def get_abilities_readonly(card_id: str, timing: str) -> list[dict[str, Any]]:
+def get_abilities_readonly(card_id: str, timing: str | None = None) -> list[dict[str, Any]]:
     """Like ``get_abilities`` but may return shared objects: only for code that never edits them.
 
     Used on the hottest board scans (auras, negation), which run many times per AI move.
@@ -684,7 +685,13 @@ def parse_your_turn_static_power(info: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def static_power_abilities(card_id: str, info: dict[str, Any] | None = None) -> list[dict[str, Any]]:
-    """Runnable continuous DON!! self-power abilities (library/override/template)."""
+    """Runnable continuous DON!! self-power abilities (library/override/template). Read-only: scripts mode returns shared objects."""
+    if scripts_mode():
+        return _derived(card_id, "static_power_abilities", lambda: _static_power_abilities(card_id, None))
+    return _static_power_abilities(card_id, info)
+
+
+def _static_power_abilities(card_id: str, info: dict[str, Any] | None) -> list[dict[str, Any]]:
     ensure_loaded()
     out: list[dict[str, Any]] = []
     seen = set()
@@ -735,7 +742,13 @@ def static_power_abilities(card_id: str, info: dict[str, Any] | None = None) -> 
 
 
 def continuous_base_power_abilities(card_id: str, info: dict[str, Any] | None = None) -> list[dict[str, Any]]:
-    """Continuous base-power rewrite abilities (library / template)."""
+    """Continuous base-power rewrite abilities (library / template). Read-only: scripts mode returns shared objects."""
+    if scripts_mode():
+        return _derived(card_id, "continuous_base_power_abilities", lambda: _continuous_base_power_abilities(card_id, None))
+    return _continuous_base_power_abilities(card_id, info)
+
+
+def _continuous_base_power_abilities(card_id: str, info: dict[str, Any] | None) -> list[dict[str, Any]]:
     ensure_loaded()
     out: list[dict[str, Any]] = []
     for timing in ("your_turn", "opponent_turn"):
@@ -766,7 +779,13 @@ def continuous_base_power_abilities(card_id: str, info: dict[str, Any] | None = 
 
 
 def static_cost_abilities(card_id: str, info: dict[str, Any] | None = None) -> list[dict[str, Any]]:
-    """Continuous Your Turn auras that reduce all opponent Character costs."""
+    """Continuous Your Turn auras that reduce all opponent Character costs. Read-only: scripts mode returns shared objects."""
+    if scripts_mode():
+        return _derived(card_id, "static_cost_abilities", lambda: _static_cost_abilities(card_id, None))
+    return _static_cost_abilities(card_id, info)
+
+
+def _static_cost_abilities(card_id: str, info: dict[str, Any] | None) -> list[dict[str, Any]]:
     ensure_loaded()
     out: list[dict[str, Any]] = []
     for ability in get_abilities(card_id, "your_turn"):
@@ -788,7 +807,13 @@ def static_cost_abilities(card_id: str, info: dict[str, Any] | None = None) -> l
 
 
 def hand_cost_abilities(card_id: str, info: dict[str, Any] | None = None) -> list[dict[str, Any]]:
-    """Hand-play cost reduction abilities (self or board aura)."""
+    """Hand-play cost reduction abilities (self or board aura). Read-only: scripts mode returns shared objects."""
+    if scripts_mode():
+        return _derived(card_id, "hand_cost_abilities", lambda: _hand_cost_abilities(card_id, None))
+    return _hand_cost_abilities(card_id, info)
+
+
+def _hand_cost_abilities(card_id: str, info: dict[str, Any] | None) -> list[dict[str, Any]]:
     ensure_loaded()
     out: list[dict[str, Any]] = []
     for ability in get_abilities(card_id, "hand_cost"):
@@ -1832,6 +1857,7 @@ def resolve_ability(
                 uncertain=ability_needs_confirm(ability, info),
                 once=bool(ability.get("once")),
                 once_tag=str(ability.get("once_tag") or ""),
+                cond=ability,
             )
     if lib_abilities:
         # Curated entry exists for this timing; do not fall through to templates.

@@ -24,6 +24,7 @@ KNOWN_PURPOSES = frozenset(
     "set_active",
     "skip_untap",
     "deck_order",
+    "trigger_order",
     "general",
 }
 )
@@ -192,3 +193,18 @@ def pending_choice_purpose(pending: Any) -> str:
     if purpose == "general":
         return "general"
     return "general"
+
+
+# Prompts whose stored purpose only the board needs: the generic lookup would title them 「choose a target」.
+_VIEW_PURPOSES = {
+    "replace_leave": "replace_leave",
+    "replace": "make_room",
+    "replace_life_damage": "replace_life_damage",
+    "deal_damage_hook": "use_effect",
+}
+
+
+def view_choice_purpose(pending: Any) -> str:
+    """Purpose shown to the player. The AI keeps using ``pending_choice_purpose``."""
+    stored = str(getattr(pending, "purpose", "") or "").strip().lower()
+    return _VIEW_PURPOSES.get(stored) or pending_choice_purpose(pending)

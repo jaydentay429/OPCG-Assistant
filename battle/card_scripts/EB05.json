@@ -699,7 +699,8 @@
       {
        "op": "cannot_play_from_hand",
        "card_type": "character",
-       "duration": "turn"
+       "duration": "turn",
+       "also_effects": true
       }
      ],
      "status": "verified"
@@ -1011,7 +1012,7 @@
       {
        "op": "gain_don",
        "count": 4,
-       "optional": false
+       "optional": true
       }
      ],
      "status": "verified"
@@ -1545,6 +1546,7 @@
        "op": "deny_blocker",
        "duration": "turn",
        "cost_eq": 0,
+       "fixed_targets": true,
        "optional": false
       }
      ],

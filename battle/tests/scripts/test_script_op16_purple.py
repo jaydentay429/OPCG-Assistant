@@ -149,11 +149,11 @@ def test_op16_065_akainu_minus_6000_and_don():
 
 
 def test_op16_066_sengoku_don_draw_trash():
-    for lead, don in ((NAVY_L, 2), (LEADER, 0)):
+    for lead, don, trashed in ((NAVY_L, 2, 2), (LEADER, 0, 0)):
         st = match(player(0, lead, don_active=5, don_given=5, hand=["V:1:1000"] * 2), player(1, OPP))
         play(st, 0, "OP16-066")
         _drain(st)
-        assert st.player(0).don_rested == 5 + don and len(st.player(0).hand) == 2 and len(st.player(0).trash) == 2
+        assert st.player(0).don_rested == 5 + don and len(st.player(0).hand) == 2 and len(st.player(0).trash) == trashed
 
 
 def test_op16_067_tsuru_search_then_trash_even_if_none():

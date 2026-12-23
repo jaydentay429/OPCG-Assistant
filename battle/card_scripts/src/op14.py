@@ -80,7 +80,7 @@ CARDS["OP14-020"] = {"abilities": [
     *both_turns(require_opp_leader_attribute="Slash", ops=[{"op": "buff_self", "amount": 1000}]),
     {"timing": "activate_main", "once": True, "optional": True, "ops": [
         rest_any_own_card_cost(), {"op": "active_don", "count": 3, "optional": True, "require_field_char_cost_gte": 5},
-        {"op": "cannot_play_from_hand", "card_type": "character", "duration": "turn", "require_field_char_cost_gte": 5}]},
+        {"op": "cannot_play_from_hand", "card_type": "character", "duration": "turn", "also_effects": True, "require_field_char_cost_gte": 5}]},
 ], "notes": "Like EB03-003 Q&A, the 「If」 covers the 「Then」 part too, so the ban needs a cost 5+ Character."}
 CARDS["OP14-021"] = {"abilities": [when_rested(optional=True, ops=[
     {"op": "life_to_hand", "count": 1, "position": "top", "as_cost": True, "owner": "self", "optional": True},
@@ -90,7 +90,7 @@ CARDS["OP14-022"] = {"abilities": [{"timing": "end_of_your_turn", "require_leade
 CARDS["OP14-023"] = {"abilities": [{"timing": "end_of_your_turn", "ops": [{"op": "set_character_active", "target_kind": "self", "optional": False}]}]}
 CARDS["OP14-024"] = {"abilities": [
     {"timing": "on_play", "ops": [{"op": "active_don", "count": 3, "optional": True},
-                                  {"op": "cannot_play_from_hand", "card_type": "character", "duration": "turn"}]},
+                                  {"op": "cannot_play_from_hand", "card_type": "character", "duration": "turn", "also_effects": True}]},
     {"timing": "on_ko", "ops": [{"op": "rest_character", "count": 1, "optional": True, "target_kind": "opponent_character_active",
                                  "include_leader": True, "include_don": True, "include_stage": True}]},
 ]}
@@ -127,7 +127,7 @@ CARDS["OP14-034"] = {"abilities": [
                                      "trait_contains": "Straw Hat Crew", "color": "green", "base_cost_gte": 4}]},
     *both_turns(once=True, ops=[{"op": "replace_leave", "trigger": "opp_effect_ko", "target": "own_filtered", "trait_contains": "Straw Hat Crew",
                                  "cost": "rest_other_character", "optional": True}]),
-], "notes": "「rest 1 of your Characters」: any of your Characters, the victim included is not excluded by the text; engine rests another one."}
+], "notes": "「rest 1 of your Characters」: any of your Characters, also the one about to be K.O.'d (Q1129)."}
 CARDS["OP14-035"] = {"abilities": [when_rested(ops=[
     {"op": "skip_untap", "count": 1, "target_kind": "opponent_character_rested", "cost_lte": 4, "optional": True}])]}
 CARDS["OP14-036"] = {"abilities": [

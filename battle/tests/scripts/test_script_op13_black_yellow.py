@@ -69,6 +69,10 @@ def test_op13_079_imu_start_stage_and_deck_rule():
     p1 = {"leader_card_id": "OP14-020", "cards": {"V:1:1000": 50}, "user_id": "b"}
     st = start_match("T", p0, p1, catalog, rng=random.Random(3))
     p = st.player(0)
+    # Q&A Q1065: up to 1, chosen from the deck before the opening hands are drawn.
+    assert not p.hand and not st.player(1).hand and st.pending_choice.seat == 0
+    choose(st, 0, st.pending_choice.options[0])
+    assert len(p.hand) == len(st.player(1).hand) == 5 and st.mulligan_seat == st.first_seat
     assert [s.card_id for s in p.stages] == ["OP13-099"] and len(p.deck) + len(p.hand) == 49
 
 
@@ -113,8 +117,7 @@ def test_op13_081_koala():
     _pick(st, ["leader"])
     assert st.player(0).leader_don == 1 and st.player(0).trash == [] and st.player(0).deck[-1] == "V:1:1000"
     st = match(player(0, LEADER, don_rested=1, don_given=1, characters=[ch("k", "OP13-081")]), player(1, OPP))
-    assert _activate(st, "k")
-    _drain(st)
+    assert not _activate(st, "k")  # no card in the trash to pay with
     assert st.player(0).leader_don == 0
 
 

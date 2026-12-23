@@ -160,8 +160,9 @@ CARDS["OP17-040"] = {"abilities": [
         trash_hand_cost(), {"op": "buff", "amount": 3000, "target_kind": "leader", "duration": "battle", "optional": False}]},
 ]}
 CARDS["OP17-041"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_play", "optional": True, "ops": [
-    trash_hand_cost(),
-    {"op": "return_to_bottom", "all": True, "target_kind": "opponent_character", "base_cost_eq": 1, "optional": False}]}]}
+    trash_hand_cost(), {"op": "owner_orders_bottom", "start": True},
+    {"op": "return_to_bottom", "all": True, "target_kind": "opponent_character", "base_cost_eq": 1, "optional": False},
+    {"op": "owner_orders_bottom"}]}]}
 CARDS["OP17-042"] = {"keywords": ["blocker"], "abilities": [{"timing": "on_play", "optional": True, "ops": [
     {"op": "reveal_hand", "count": 3, "trait_contains": ROCKS, "as_cost": True, "optional": True},
     debuff_opp(3000)]}]}
@@ -246,8 +247,8 @@ CARDS["OP17-058"] = {"abilities": [
 ]}
 CARDS["OP17-059"] = {"keywords": ["blocker"], "abilities": [don_cost_ability("on_play", [
     {"op": "draw", "count": 1}, ko_opp(cost_lte=2), ko_opp(cost_lte=2)])]}
-CARDS["OP17-060"] = {"abilities": [{"timing": "on_play", "ops": [
-    {**gain_don(1), "require_leader_trait": AKP}, ko_opp(power_lte=3000)]}]}
+CARDS["OP17-060"] = {"abilities": [{"timing": "on_play", "require_leader_trait": AKP, "ops": [
+    gain_don(1), ko_opp(power_lte=3000)]}]}
 CARDS["OP17-061"] = {"abilities": [
     don_cost_ability("on_play", [{"op": "add_life", "count": 1, "optional": True, "position": "top"}], **AKP_LEADER),
     {"timing": "activate_main", "optional": True, "ops": [
@@ -313,7 +314,7 @@ def plus_3000_if_12():
 def giant_pair(partner):
     return {"abilities": [*plus_12_cost(), {"timing": "on_play", **ELB_LEADER, "ops": [
         {"op": "play_from_hand", "count": 1, "optional": True, "card_type": "character", "name_contains": partner, "cost_lte": 5, "from_zone": "hand_or_trash"},
-        {"op": "cannot_play_from_hand", "card_type": "character"}]}]}
+        {"op": "cannot_play_from_hand", "card_type": "character", "also_effects": True}]}]}
 
 
 CARDS["OP17-079"] = {"abilities": both_turns(ops=[
@@ -386,7 +387,7 @@ CARDS["OP17-102"] = {"abilities": [
                                  "exclude_name": "Charlotte Oven", "from_zone": "trash"}]},
     PLAY_SELF,
 ]}
-CARDS["OP17-103"] = {"abilities": [your_turn_on_play([{**LIFE_TOP, "require_leader_trait": BM}, debuff_opp(3000)]), PLAY_SELF]}
+CARDS["OP17-103"] = {"abilities": [your_turn_on_play(when({"require_leader_trait": BM}, LIFE_TOP, debuff_opp(3000))), PLAY_SELF]}
 CARDS["OP17-104"] = {"abilities": [your_turn_on_play([rest_don_cost(2), {**LIFE_TOP, "require_leader_trait": BM}], optional=True), PLAY_SELF]}
 CARDS["OP17-105"] = {"abilities": [{"timing": "on_play", "optional": True, "ops": [
     {**trash_hand_cost(), "require_trigger": True},

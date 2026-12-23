@@ -166,7 +166,7 @@
    "status": "reviewed"
   },
   "OP06-009": {
-   "fingerprint": "360bf75a09d9eca8",
+   "fingerprint": "6ae15a0d93a716ae",
    "status": "reviewed",
    "keywords": [
     "blocker"
@@ -1558,6 +1558,10 @@
      "timing": "on_play",
      "ops": [
       {
+       "op": "owner_orders_bottom",
+       "start": true
+      },
+      {
        "op": "return_to_bottom",
        "count": 1,
        "optional": true,
@@ -1570,6 +1574,9 @@
        "optional": true,
        "target_kind": "opponent_character",
        "cost_lte": 1
+      },
+      {
+       "op": "owner_orders_bottom"
       }
      ],
      "status": "verified"
@@ -1639,11 +1646,18 @@
      "timing": "on_play",
      "ops": [
       {
+       "op": "owner_orders_bottom",
+       "start": true
+      },
+      {
        "op": "return_to_bottom",
        "count": 2,
        "optional": true,
        "target_kind": "any_character",
        "cost_lte": 6
+      },
+      {
+       "op": "owner_orders_bottom"
       }
      ],
      "status": "verified"
@@ -3406,6 +3420,7 @@
    "abilities": [
     {
      "require_other_chars_trait": "Shandian Warrior",
+     "require_other_exclude_name": "Raki",
      "ops": [
       {
        "op": "grant_keyword",
@@ -3419,6 +3434,7 @@
     },
     {
      "require_other_chars_trait": "Shandian Warrior",
+     "require_other_exclude_name": "Raki",
      "ops": [
       {
        "op": "grant_keyword",

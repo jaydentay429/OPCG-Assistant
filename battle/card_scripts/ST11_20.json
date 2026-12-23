@@ -682,7 +682,7 @@
      "status": "verified"
     }
    ],
-   "notes": "No Q&A. A face-up Life card can still use its [Trigger]; only the add-to-hand part goes to the deck bottom instead."
+   "notes": "Q&A: a face-up Life card goes to the deck bottom, so it cannot use its [Trigger] or pay an add-to-hand cost."
   },
   "ST13-004": {
    "fingerprint": "932a925794f2f7e3",

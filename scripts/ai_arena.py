@@ -2,7 +2,8 @@
 """AI vs AI arena for tuning the battle AI by self-play (no API, no GPU).
 
 Two AI versions play the same deals with seats swapped, over the AI sample decks
-(``meta/ai_decks.json``) and the eval pool (``meta/ai_eval_pool.json``).
+(``meta/ai_decks.json``), the eval pool (``meta/ai_eval_pool.json``) and recent
+tournament decks (``meta/ai_win_decks.json``).
 
     # freeze the current AI as "v5" (copies battle/ai.py + battle/ai_search.py)
     python scripts/ai_arena.py snapshot v5
@@ -12,7 +13,7 @@ Two AI versions play the same deals with seats swapped, over the AI sample decks
 
 ``cand`` is the working tree. Results are appended as JSONL, so an interrupted
 run resumes. Every finished game also appends win-predictor features to
-``<out>.feats`` (one row per seat per turn) for refitting ``ai_search._WEIGHTS``.
+``<out>.feats`` (one row per seat per turn) for refitting ``battle/ai_value.json``.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ import importlib
 import importlib.util
 import json
 import random
+import shutil
 import sys
 import time
 import traceback
@@ -91,7 +93,11 @@ def load_decks(which: str):
         d = json.loads((ROOT / "meta" / "ai_eval_pool.json").read_text(encoding="utf-8"))
         for r in d.get("decks", d):
             decks.append({"id": r.get("id") or r["leader_card_id"], "name": r.get("name"), "leader_card_id": r["leader_card_id"], "cards": r["cards"]})
-    return decks
+    if which in ("win", "all"):
+        d = json.loads((ROOT / "meta" / "ai_win_decks.json").read_text(encoding="utf-8"))
+        for r in d["decks"]:
+            decks.append({"id": r["id"], "name": r.get("name"), "leader_card_id": r["leader_card_id"], "cards": r["cards"]})
+    return list({d["id"]: d for d in decks}.values())
 
 
 def valid_decks(decks):
@@ -272,12 +278,14 @@ def summarize(out, a, b):
 
 
 def snapshot(name: str) -> None:
-    """Freeze battle/ai.py + battle/ai_search.py as policy ``name``."""
+    """Freeze battle/ai.py, battle/ai_search.py and its fitted weights as policy ``name``."""
     WORK.mkdir(exist_ok=True)
     ai_src = (ROOT / "battle" / "ai.py").read_text(encoding="utf-8")
     search_src = (ROOT / "battle" / "ai_search.py").read_text(encoding="utf-8")
     ai_src = ai_src.replace("from battle import ai_search", f"import ai_search_{name} as ai_search")
     search_src = search_src.replace("from battle.ai import step_ai_once", f"from ai_{name} import step_ai_once")
+    search_src = search_src.replace('"ai_value.json"', f'"ai_value_{name}.json"')
+    shutil.copy(ROOT / "battle" / "ai_value.json", WORK / f"ai_value_{name}.json")
     (WORK / f"ai_{name}.py").write_text(ai_src, encoding="utf-8")
     (WORK / f"ai_search_{name}.py").write_text(search_src, encoding="utf-8")
     print(f"saved {WORK}/ai_{name}.py")

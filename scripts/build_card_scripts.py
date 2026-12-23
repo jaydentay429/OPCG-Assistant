@@ -52,6 +52,9 @@ def main(name: str) -> None:
         "cards": {},
     }
     for cid, entry in sorted(mod.CARDS.items()):
+        if cid not in cards:
+            # Only a parallel print is in the card data (P-081).
+            cards[cid] = next(c for k, c in sorted(cards.items()) if cs.base_card_id(k) == cid)
         row = {"fingerprint": cs.fingerprint(cards[cid]), "status": entry.get("status", "reviewed")}
         for key in ("keywords", "also_named", "abilities", "max_copies", "notes", "deck_ban_cost_gte", "deck_only_trait"):
             if entry.get(key):

@@ -159,8 +159,9 @@ def don_back_instead_of_ko():
 CARDS["EB04-030"] = {"abilities": [
     *don_back_instead_of_ko(),
     {"timing": "on_play", "optional": True, "ops": [
-        don_minus(2), {"op": "grant_keyword", "keyword": "rush", "target_kind": "self", "duration": "turn", "require_leader_trait": AKP},
-        {"op": "rest_opponent_character", "count": 1, "optional": True, "cost_lte": 7}]},
+        don_minus(2), *when({"require_leader_trait": AKP},
+                            {"op": "grant_keyword", "keyword": "rush", "target_kind": "self", "duration": "turn"},
+                            {"op": "rest_opponent_character", "count": 1, "optional": True, "cost_lte": 7})]},
 ]}
 CARDS["EB04-031"] = {"abilities": [
     *don_back_instead_of_ko(),
@@ -183,13 +184,13 @@ CARDS["EB04-036"] = {"abilities": [
     {"timing": "on_play", "optional": True, "ops": [
         don_minus(1), {"op": "draw", "count": 2, "require_leader_trait": FOXY},
         {"op": "trash_hand", "count": 1, "owner": "self", "optional": False, "require_leader_trait": FOXY},
-        {"op": "rest_opponent_character", "count": 1, "optional": True, "cost_lte": 9}]},
+        {"op": "rest_opponent_character", "count": 1, "optional": True, "cost_lte": 9, "require_leader_trait": FOXY}]},
     {"timing": "activate_main", "once": True, "ops": [gain_don(1, rested=True)]},
 ]}
 CARDS["EB04-037"] = {"abilities": [{"timing": "on_play", "require_leader_trait": FOXY, "ops": [search(5, FOXY)]}]}
-CARDS["EB04-038"] = {"also_named": ["Trafalgar Law", "Donquixote Rosinante"], "keywords": ["blocker"], "abilities": [{"timing": "on_play", "ops": [
-    {"op": "draw", "count": 1, "require_don_field_deficit_gte": 0}, gain_don(1)]}],
-    "notes": "The 「Then」 DON!! part does not depend on the DON!! comparison."}
+CARDS["EB04-038"] = {"also_named": ["Trafalgar Law", "Donquixote Rosinante"], "keywords": ["blocker"], "abilities": [{"timing": "on_play", "ops": when(
+    {"require_don_field_deficit_gte": 0}, {"op": "draw", "count": 1}, gain_don(1))}],
+    "notes": "The DON!! comparison covers both parts."}
 CARDS["EB04-039"] = {"abilities": [
     {"timing": "on_play", "ops": [gain_don(1)]},
     {"timing": "activate_main", "optional": True, "ops": [

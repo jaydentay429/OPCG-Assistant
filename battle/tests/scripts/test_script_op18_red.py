@@ -102,6 +102,9 @@ def test_op18_010_chopper_on_ko_adds_small_character():
                player(1, "VL:5000"), turn_seat=1)
     st.player(1).leader_don = 3
     attack_unblocked(st, 1, "leader", "c")
+    # The Leader's own effect triggers at the same time: its controller picks the order.
+    assert st.pending_choice.purpose == "trigger_order"
+    choose(st, 0, next(k for k, v in st.pending_choice.option_labels.items() if v.startswith("OP18-010")))
     assert st.pending_choice.options == ["trash:0:V:1:4000"]
     choose(st, 0, "trash:0:V:1:4000")
     assert "V:1:4000" in st.player(0).hand

@@ -5,7 +5,7 @@ import re
 from typing import Any, Callable
 
 from battle.choice_purpose import pending_choice_purpose
-from battle.engine import apply_action, inst_power, legal_actions, printed_cost, printed_counter
+from battle.engine import apply_action, inst_power, legal_actions, printed_cost, printed_counter, unchanged_board
 from battle.state import CardInst, MatchState, PendingChoice, PlayerState
 
 CatalogFn = Callable[[str], dict[str, Any]]
@@ -126,6 +126,12 @@ def _opp_removal_hits(
     catalog: CatalogFn,
 ) -> list[CardInst]:
     foe = state.player(state.other(seat))
+    if str(op.get("target_kind") or "") == "opponent_stage":
+        return [
+            st for st in foe.stages
+            if (op.get("cost_eq") is None or _inst_cost(catalog, st.card_id) == int(op["cost_eq"]))
+            and (op.get("cost_lte") is None or _inst_cost(catalog, st.card_id) <= int(op["cost_lte"]))
+        ]
     hits = [ch for ch in foe.characters if _opp_char_matches_op(state, seat, ch, op, catalog)]
     cap = op.get("total_cost_lte")
     if cap is None:
@@ -204,11 +210,15 @@ def _hand_matches_op(
 
 
 def _count_hand_matches(state: MatchState, seat: int, op: dict[str, Any], catalog: CatalogFn) -> int:
+    from battle.effects import _hand_card_matches_play_op
+
     player = state.player(seat)
     foe = state.player(state.other(seat))
+    op = _play_cost_limit(state, seat, op)
     n = 0
-    for cid in player.hand:
-        if _hand_matches_op(catalog(cid), op, cid, opp_don=foe.don_total):
+    for cid in _play_zone(player, op):
+        info = catalog(cid)
+        if _hand_matches_op(info, op, cid, opp_don=foe.don_total) and _hand_card_matches_play_op(info or {}, op):
             n += 1
     return n
 
@@ -454,6 +464,115 @@ def _choose_one_keyword_worth(
     return best
 
 
+def _ready_again_worth(state: MatchState, seat: int, op: dict[str, Any], catalog: CatalogFn) -> float:
+    """「Set up to 1 of your Characters as active」 is another attack, but only for one that is rested now."""
+    from battle.effects import _choice_options, _op_filters
+
+    kind = str(op.get("target_kind") or "own_character")
+    if kind == "self":
+        return 10.0
+    player = state.player(seat)
+    try:
+        options = set(_choice_options(state, seat, kind, catalog, _op_filters(op, {})))
+    except Exception:  # noqa: BLE001 - an odd filter only costs the AI some accuracy
+        return 10.0
+    powers = [inst_power(state, seat, c.iid, catalog) for c in player.characters if c.rested and c.iid in options]
+    if player.leader_rested and "leader" in options:
+        powers.append(inst_power(state, seat, "leader", catalog))
+    return 10.0 + max(powers) / 500.0 if powers else 0.0
+
+
+def _play_zone(player: PlayerState, op: dict[str, Any]) -> list[str]:
+    """Cards a 「Play ... from your hand / trash」 op picks from."""
+    zone = str(op.get("from_zone") or "hand")
+    return [*(player.hand if "hand" in zone else []), *(player.trash if "trash" in zone else [])]
+
+
+def _op_condition_fails(state: MatchState, seat: int, op: dict[str, Any], catalog: CatalogFn) -> bool:
+    """「If you have a Character with 8000 base power or more, ...」 on one op, checked on the board as it is."""
+    gates = {k: v for k, v in op.items() if k.startswith("require_") and v not in (None, "", False)}
+    if not gates:
+        return False
+    from battle.engine import _ability_board_conditions_ok
+
+    try:
+        return not _ability_board_conditions_ok(state, seat, gates, catalog)
+    except Exception:  # noqa: BLE001 - an unreadable condition must not stop the AI
+        return False
+
+
+def _branch_price(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: CatalogFn) -> float | None:
+    """What the own cards cost that one option of a 「trash a Character or a card from your hand」 choice takes."""
+    from battle.effects import _choice_options, _op_filters
+
+    price: float | None = None
+    for op in ops:
+        if not op.get("as_cost"):
+            continue
+        if op.get("op") == "trash_hand":
+            price = (price or 0.0) + 6.0 * int(op.get("count") or 1)
+        elif op.get("op") in {"trash", "ko"} and str(op.get("target_kind") or "") == "own_character":
+            own = {c.iid: c for c in state.player(seat).characters}
+            try:
+                options = [own[i] for i in _choice_options(state, seat, "own_character", catalog, _op_filters(op, {})) if i in own]
+            except Exception:  # noqa: BLE001 - an odd filter only costs the AI some accuracy
+                options = list(own.values())
+            if not options:
+                return 60.0
+            price = (price or 0.0) + min(
+                4.0 + 1.6 * _inst_cost(catalog, c.card_id) + inst_power(state, seat, c.iid, catalog) / 450.0 for c in options
+            )
+    return price
+
+
+def _play_cost_limit(state: MatchState, seat: int, op: dict[str, Any]) -> dict[str, Any]:
+    """「with a cost equal to or less than the number of DON!! cards on your field」 as a plain cost limit."""
+    me, foe = state.player(seat), state.player(state.other(seat))
+    for key, n in (
+        ("cost_lte_own_don_field", me.don_total),
+        ("cost_lte_opp_don_field", foe.don_total),
+        ("cost_lte_opp_life", foe.life_count),
+        ("cost_lte_own_life", me.life_count),
+        ("cost_lte_total_life", me.life_count + foe.life_count),
+    ):
+        if op.get(key) and op.get("cost_lte") is None:
+            return {**op, "cost_lte": n}
+    return op
+
+
+def _best_effect_play(
+    state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: CatalogFn, *, zone: str = ""
+) -> tuple[str, float] | None:
+    """The best card the first 「Play up to 1 ... from your hand / trash」 op could put down, scored like playing it."""
+    from battle.effects import _hand_card_matches_play_op
+
+    op = next((o for o in ops if o.get("op") == "play_from_hand" and zone in str(o.get("from_zone") or "hand")), None)
+    if op is None or op.get("owner") == "opponent" or _op_condition_fails(state, seat, op, catalog):
+        return None
+    op = _play_cost_limit(state, seat, op)
+    found: list[tuple[float, str]] = []
+    for cid in set(_play_zone(state.player(seat), op)):
+        info = catalog(cid) or {}
+        if not _hand_card_matches_play_op(info, op):
+            continue
+        body = 14.0 if _card_type(info) == "character" else 8.0
+        value = _inst_cost(catalog, cid) * 4.0 + body + min(28.0, _on_play_worth(state, seat, cid, catalog))
+        found.append((value, cid))
+    if not found:
+        return None
+    found.sort(reverse=True)
+    more = found[1 : int(op.get("count") or 1)]  # Five Elders: up to 5 bodies at once
+    return found[0][1], found[0][0] + 0.7 * sum(v for v, _cid in more)
+
+
+def _don_minus_price(state: MatchState, seat: int, ops: list[dict[str, Any]]) -> float:
+    """What 「DON!! -N」 costs: fewer DON!! every later turn, worst while still building up to 10."""
+    if _leader_has_don_return_trigger(state, seat):
+        return 0.0
+    n = sum(int(o.get("count") or 1) for o in ops if o.get("op") == "return_don" and o.get("as_cost") and o.get("owner") != "opponent")
+    return n * (9.0 if state.player(seat).don_total < 8 else 5.0)
+
+
 def _followup_worth(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog: CatalogFn) -> float:
     """Rough value of remaining effect ops (after an optional cost)."""
     if not ops:
@@ -467,6 +586,8 @@ def _followup_worth(state: MatchState, seat: int, ops: list[dict[str, Any]], cat
                 continue
         if op.get("require_opp_hand_gte") is not None and len(foe.hand) < int(op["require_opp_hand_gte"]):
             continue
+        if _op_condition_fails(state, seat, op, catalog):
+            continue
         kind = str(op.get("op") or "")
         if kind in {"draw", "search_deck", "gain_don", "active_don", "look_deck"}:
             n = max(1, int(op.get("count") or op.get("max_add") or 1))
@@ -474,6 +595,8 @@ def _followup_worth(state: MatchState, seat: int, ops: list[dict[str, Any]], cat
             if kind in {"gain_don", "active_don"} and n >= 3:
                 score += 10
         elif kind == "attach_don":
+            if op.get("from_rested") and not player.don_rested:
+                continue
             score += 6 + 3 * max(1, int(op.get("count") or 1))
         elif kind == "cannot_play_from_hand":
             continue
@@ -512,10 +635,12 @@ def _followup_worth(state: MatchState, seat: int, ops: list[dict[str, Any]], cat
                 score += 8
         elif kind == "play_from_hand":
             n = _count_hand_matches(state, seat, op, catalog)
-            score += 22 * n
+            score += 22 * min(n, max(2, int(op.get("count") or 1)))
         elif kind == "play_from_trash":
             score += 10 if player.trash else 0
-        elif kind in {"grant_keyword", "set_character_active", "rest_character"}:
+        elif kind == "set_character_active":
+            score += _ready_again_worth(state, seat, op, catalog)
+        elif kind in {"grant_keyword", "rest_character"}:
             score += 10
         elif kind == "rest_opponent_character":
             score += 10 if foe.characters else 0
@@ -619,7 +744,24 @@ def _activate_spec_value(
     payoff = [o for o in ops if not o.get("as_cost")]
     worth = _followup_worth(state, seat, payoff or ops, catalog) + _don_return_leader_play_bonus(
         state, seat, ops
-    )
+    ) - _don_minus_price(state, seat, costs)
+    play = _best_effect_play(state, seat, payoff, catalog)
+    if play is not None and worth > 0:
+        # Buggy: 5 DON!! and a card for a cost 8 or 9 body beats paying 4 DON!! for a small one.
+        price = _don_minus_price(state, seat, costs)
+        for cost_op in costs:
+            if cost_op.get("op") == "trash_hand":
+                price += 6.0 * int(cost_op.get("count") or 1)
+            elif cost_op.get("op") in {"trash", "ko"}:
+                inst = None if source_iid == "leader" else _find_inst(player, source_iid)
+                price += 0.0 if inst is None else 4.0 * _inst_cost(catalog, inst.card_id)
+            elif cost_op.get("op") == "return_don" and player.don_active and not player.don_rested:
+                price += 4.0  # after spending DON!!, a rested one could go back instead
+        if any(o.get("op") == "trash" and o.get("all") and o.get("target_kind") == "own_character" for o in payoff):
+            price += sum(14.0 + 4.0 * _inst_cost(catalog, c.card_id) for c in player.characters)
+        if len(player.hand) <= sum(int(o.get("count") or 1) for o in costs if o.get("op") == "trash_hand"):
+            return -20.0
+        return 120.0 + play[1] - price
     # Self-trash / rest-self with nothing to do afterwards is a trap.
     self_pay = any(
         (
@@ -734,6 +876,8 @@ def _score_choice(
             worth += _return_don_leader_bonus(state, seat)
         elif purpose == "return_don" or str(pending.target_kind or "") == "return_don":
             worth += _return_don_leader_bonus(state, seat)
+        if as_cost and first.get("op") == "return_don" and not already:
+            worth -= _don_minus_price(state, seat, [first])
         # Yonko Luffy: must actually return 2 DON, even if the card's own follow-up fizzled.
         if (
             _leader_don_return_ready(state, seat)
@@ -775,6 +919,9 @@ def _score_choice(
             return _keyword_grant_value(
                 state, seat, str(grants[0].get("keyword") or ""), targets, catalog
             )
+        price = _branch_price(state, seat, branch, catalog)
+        if price is not None:
+            return 10.0 + _followup_worth(state, seat, [o for o in branch if not o.get("as_cost")], catalog) - price
         label = str((pending.option_labels or {}).get(tid) or "").lower()
         if any(x in label for x in ("draw", "抽", "don", "咚", "ko", "擊破", "击破")):
             return 24.0
@@ -790,7 +937,7 @@ def _score_choice(
     if tid in {"deck:top", "deck:bottom"}:
         return 12.0 if tid == "deck:bottom" else 4.0
 
-    if tid.startswith("hand:") or tid.startswith("trash:"):
+    if re.match(r"(hand|trash|otrash|order|deck|life):\d+:", tid):
         cid = tid.split(":")[-1]
         info = catalog(cid)
         cost = _inst_cost(catalog, cid)
@@ -800,6 +947,9 @@ def _score_choice(
         if purpose in {"trash", "bottom"}:
             # Discard the least useful card; keep 2k Counters when possible.
             ctr = printed_counter(info)
+            play = _best_effect_play(state, seat, _followup_ops(pending), catalog, zone="hand")
+            if play is not None and play[0] == cid and player.hand.count(cid) == 1:
+                return -30.0  # the very card this cost is paid for
             return 8.0 - cost * 0.6 - (4 if ctype == "character" else 0) - (
                 12.0 if ctr >= 2000 else 4.0 if ctr >= 1000 else 0.0
             )
@@ -848,6 +998,9 @@ def _score_choice(
         worth = _followup_worth(state, seat, _followup_ops(pending), catalog)
         if purpose in {"ko", "trash", "bottom", "return_hand"}:
             # Pay self-cost only when the follow-up is real; otherwise pick the cheapest body.
+            play = _best_effect_play(state, seat, _followup_ops(pending), catalog)
+            if play is not None:
+                return 14.0 + play[1] / 3.0 - val  # traded for the card that comes down instead
             if worth >= 12:
                 return 14.0 - val
             return 4.0 - val
@@ -1217,14 +1370,19 @@ def _on_play_worth(state: MatchState, seat: int, card_id: str, catalog: CatalogF
             gte = ability.get("require_field_char_cost_gte")
             if gte is not None and not _field_has_char_cost_gte(state, seat, int(gte), catalog):
                 continue
+            if ability.get("require_leader_name") and _op_condition_fails(state, seat, ability, catalog):
+                continue
             ops.extend(ability.get("ops") or [])
         if not ops:
             for ability in get_abilities(card_id, "activate_main"):
                 ops.extend(ability.get("ops") or [])
+        rest_cost = sum(int(o.get("count") or 1) for o in ops if o.get("op") == "rest_don" and o.get("as_cost"))
+        if rest_cost and state.turn_seat == seat and state.player(seat).don_active - _inst_cost(catalog, card_id) < rest_cost:
+            return 0.0  # 「You may rest 3 of your DON!! cards: ...」 cannot be paid after playing this card
         payoff = [o for o in ops if not o.get("as_cost")]
         return _followup_worth(state, seat, payoff or ops, catalog) + _don_return_leader_play_bonus(
             state, seat, ops
-        )
+        ) - _don_minus_price(state, seat, ops)
     except Exception:
         return 0.0
 
@@ -1263,6 +1421,16 @@ def pick_ai_action(
     ranked_out: list[tuple[float, dict[str, Any]]] | None = None,
 ) -> dict[str, Any] | None:
     """Heuristic pick. ``ranked_out`` receives every (score, action), best first."""
+    with unchanged_board(state):
+        return _pick_ai_action(state, seat, catalog, ranked_out)
+
+
+def _pick_ai_action(
+    state: MatchState,
+    seat: int,
+    catalog: CatalogFn,
+    ranked_out: list[tuple[float, dict[str, Any]]] | None,
+) -> dict[str, Any] | None:
     actions = [a for a in legal_actions(state, seat, catalog) if a.get("type") != "concede"]
     if not actions:
         return None
@@ -1763,8 +1931,10 @@ def pick_ai_action_smart(
             better = ai_search.search_main_action(state, seat, catalog, ranked)
             if better is not None:
                 heuristic = better
+    if not ask_llm or state.pending_effect or state.phase in {"mulligan", "trigger"}:
+        return heuristic
     actions = legal_actions(state, seat, catalog)
-    if not ask_llm or not actions or state.pending_effect or state.phase in {"mulligan", "trigger"}:
+    if not actions:
         return heuristic
     player = state.player(seat)
     foe = state.player(state.other(seat))
