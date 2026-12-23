@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sqlite3
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -11,6 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+import analytics.db as analytics_db  # noqa: E402
 from analytics.db import init_analytics_db, insert_ai_crawl, insert_pageview  # noqa: E402
 from analytics.exclude import ua_is_machine  # noqa: E402
 from analytics.report import (  # noqa: E402
@@ -32,6 +34,8 @@ def _db(monkeypatch, tmp_path: Path):
     for key in ("VISITOR_IDS", "USERNAMES", "USER_IDS", "EMAILS", "IP_HASHES", "ME_TOKEN"):
         monkeypatch.delenv(f"ANALYTICS_EXCLUDE_{key}", raising=False)
     monkeypatch.setenv("ANALYTICS_DB_FILE", str(tmp_path / "analytics.db"))
+    monkeypatch.setattr(analytics_db, "BASE_DIR", tmp_path)  # No auth.db unless a test makes one.
+    monkeypatch.delenv("ANALYTICS_REPORT_EMAIL", raising=False)
     init_analytics_db()
 
 
@@ -102,8 +106,7 @@ def test_average_needs_enough_days():
     assert digest["subject"] == "[OPCG] 12 月 21 日（周一） 1 人来过，平均 7 人"
 
 
-def test_heavy_visitor_ids_only_in_log_and_link_only_in_html(monkeypatch):
-    monkeypatch.setenv("ANALYTICS_EXCLUDE_ME_TOKEN", "test token")
+def test_heavy_visitor_ids_only_in_log():
     for i in range(10):
         _view("heavy-visitor-id", f"/cards/OP01-{i:03d}", minute=i)
     insert_ai_crawl(bot="GPTBot", path="/", ts=NOON)
@@ -112,8 +115,15 @@ def test_heavy_visitor_ids_only_in_log_and_link_only_in_html(monkeypatch):
     assert "GPTBot：1 次" in digest["text"]
     assert "heavy-visitor-id" not in digest["text"] + digest["html"]
     assert any("heavy-visitor-id" in line for line in digest["diagnostics"])
+    assert "登入你的账号一次" in digest["text"] and "登入你的账号一次" in digest["html"]
+
+
+def test_exclude_button_is_in_html_only(monkeypatch):
+    assert "exclude-me" not in build_daily_digest(DAY)["html"]
+    monkeypatch.setenv("ANALYTICS_EXCLUDE_ME_TOKEN", "test token")
+    digest = build_daily_digest(DAY)
     assert "exclude-me?token=test%20token" in digest["html"]
-    assert "token" not in digest["text"]
+    assert "exclude-me" not in digest["text"] + digest["subject"] + "".join(digest["diagnostics"])
 
 
 def test_html_escapes_visitor_supplied_values():
@@ -176,3 +186,25 @@ def test_varied_one_page_visitors_are_not_flagged():
 )
 def test_claude_browser_pane_is_not_a_visitor(ua, machine):
     assert ua_is_machine(ua) is machine
+
+
+@pytest.mark.parametrize("by", ["admin", "report email"])
+def test_owner_device_is_dropped_for_good_after_one_sign_in(monkeypatch, tmp_path: Path, by: str):
+    (tmp_path / "meta").mkdir()
+    conn = sqlite3.connect(tmp_path / "meta" / "auth.db")
+    conn.execute("CREATE TABLE users (id INTEGER, email TEXT, is_admin INTEGER)")
+    conn.execute("INSERT INTO users VALUES (1, 'Owner@example.com', ?)", (1 if by == "admin" else 0,))
+    conn.execute("INSERT INTO users VALUES (2, 'fan@example.com', 0)")
+    conn.commit()
+    conn.close()
+    if by == "report email":
+        monkeypatch.setenv("ANALYTICS_REPORT_EMAIL", "owner@example.com")
+    for visitor, user in (("owner-phone", 1), ("fan-phone", 2)):
+        insert_pageview(path="/", visitor_id=visitor, session_id="s", user_id=user, ts=NOON - timedelta(days=30))
+        _view(visitor, "/")  # Signed out now.
+        for d in (1, 2, 3):
+            _view(visitor, "/", days_ago=d)
+    text = build_daily_digest(DAY)["text"]
+    assert "\n1 人来过" in text
+    assert "平均（1 人）" in text
+    assert "账号 1" in text

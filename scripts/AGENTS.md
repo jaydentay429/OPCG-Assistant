@@ -63,7 +63,8 @@ cd /opt/opcg/app && .venv/bin/python scripts/traffic_recount.py \
 - 同一次访问里连续停在同一页只算一次（搜卡页打字会改网址，以前每改一次就多算一次）。
 - 来源按人算，不按浏览次数；语言版本合并成同一页。
 - 完整的 visitor_id 和 ip_hash 只印在服务器日志 `/opt/opcg/logs/daily_analytics_latest.log`，不放进邮件。
-- 设了 `ANALYTICS_EXCLUDE_ME_TOKEN` 时，HTML 邮件会有「以后不算我」按钮；纯文字版不带网址，免得被贴出去。
+- 设了 `ANALYTICS_EXCLUDE_ME_TOKEN` 时，HTML 邮件会有「这台设备以后不算我」按钮；纯文字版不带网址，免得被贴出去。部署时服务器 `.env` 没有这个值就自动生成一个，不会印出来。
+- 站长自己的设备：管理员账号，或邮箱等于 `ANALYTICS_REPORT_EMAIL` 的账号，在一台设备登入过一次，那台设备（visitor_id）以前和以后的访问都不算，不用再登入。清掉浏览器数据后要再登入一次。
 
 ## 流量统计排除
 

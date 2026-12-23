@@ -130,6 +130,42 @@ def load_user_emails(auth_db: Path | None = None) -> dict[int, str]:
     return out
 
 
+def owner_user_ids(auth_db: Path | None = None) -> set[int]:
+    """Accounts that belong to the site owner: admins, and whoever gets the report."""
+    path = auth_db or (BASE_DIR / "meta" / "auth.db")
+    report_email = str(os.getenv("ANALYTICS_REPORT_EMAIL") or "").strip().lower()
+    owners = {uid for uid, email in load_user_emails(path).items() if report_email and email.lower() == report_email}
+    if not path.is_file():
+        return owners
+    try:
+        conn = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+    except sqlite3.Error:
+        return owners
+    try:
+        owners |= {int(r[0]) for r in conn.execute("SELECT id FROM users WHERE is_admin = 1")}
+    except sqlite3.Error:
+        pass  # Older databases have no is_admin column.
+    finally:
+        conn.close()
+    return owners
+
+
+def visitors_of_users(user_ids: set[int]) -> set[str]:
+    """Every visitor id that was ever signed in to one of these accounts."""
+    if not user_ids:
+        return set()
+    marks = ",".join("?" * len(user_ids))
+    with _lock:
+        conn = _connect()
+        try:
+            rows = conn.execute(
+                f"SELECT DISTINCT visitor_id FROM pageviews WHERE user_id IN ({marks})", tuple(user_ids)
+            ).fetchall()
+            return {str(r["visitor_id"]) for r in rows}
+        finally:
+            conn.close()
+
+
 def hash_ip(ip: str | None) -> str | None:
     ip = (ip or "").strip()
     if not ip or ip in {"127.0.0.1", "::1"}:
