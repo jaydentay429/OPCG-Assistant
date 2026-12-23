@@ -64,7 +64,8 @@ cd /opt/opcg/app && .venv/bin/python scripts/traffic_recount.py \
 - 同一次访问里连续停在同一页只算一次（搜卡页打字会改网址，以前每改一次就多算一次）。
 - 来源按人算，不按浏览次数；语言版本合并成同一页。
 - 完整的 visitor_id 和 ip_hash 只印在服务器日志 `/opt/opcg/logs/daily_analytics_latest.log`，不放进邮件。
-- 设了 `ANALYTICS_EXCLUDE_ME_TOKEN` 时，HTML 邮件会有「以后不算我」按钮；纯文字版不带网址，免得被贴出去。
+- 设了 `ANALYTICS_EXCLUDE_ME_TOKEN` 时，HTML 邮件会有「这台设备以后不算我」按钮；纯文字版不带网址，免得被贴出去。部署时服务器 `.env` 没有这个值就自动生成一个，不会印出来。
+- 站长自己的设备：管理员账号，或邮箱等于 `ANALYTICS_REPORT_EMAIL` 的账号，在一台设备登入过一次，那台设备（visitor_id）以前和以后的访问都不算，不用再登入。清掉浏览器数据后要再登入一次。
 
 ## 流量统计排除
 
@@ -77,6 +78,8 @@ extraHTTPHeaders: { "X-OPCG-Internal": "1" }
 ```
 
 HeadlessChrome、Playwright、puppeteer、python-requests、curl、wget、Go-http-client、node-fetch、axios、undici，以及 bot / crawler / spider / preview（含 Googlebot）也会被排除。数据中心 IP 用 `analytics/datacenter_cidrs.txt` 里的默认段，可用 `ANALYTICS_DATACENTER_CIDRS` 追加。
+
+有一只爬虫会跑网页脚本、用普通 Chrome 的 User-Agent、每页换一个 visitor_id，只有屏幕尺寸 1280x1200（Windows 10 Chrome）认得出来，规则在 `analytics/exclude.py` 的 `is_known_crawler`。以后出现新的一批，日报会写「很像机器」但照样计入，User-Agent 和屏幕尺寸印在服务器日志里，核实后再加规则。Claude 桌面应用的浏览器窗格（含它的手机模拟）也不计入。
 
 统计库不保存原始 IP，也不保存邮箱。写入时用当时的 CIDR 名单判断，只存 `ip_is_datacenter`（0 或 1）。之后改 CIDR 名单或 `ANALYTICS_DATACENTER_CIDRS` 只影响新写入的浏览，不会回头重算已有行。邮箱在写入时用当前登录用户的地址做判断，库里只留下是否排除；重算时只用 `user_id` 去 `auth.db` 只读反查。User-Agent 截断到 300 字后保存，供 bot 规则重算。`--log` 只在当次进程里用日志中的 IP 算出同一个标志，不写回统计库。
 

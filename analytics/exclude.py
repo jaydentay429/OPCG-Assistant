@@ -27,6 +27,7 @@ REASON_COOKIE = "cookie"
 REASON_ACCOUNT = "account"
 REASON_UA = "ua"
 REASON_IP = "ip"
+REASON_FINGERPRINT = "fingerprint"
 REASON_VISITOR_ID = "visitor_id"
 REASON_IP_HASH = "ip_hash"
 
@@ -36,6 +37,7 @@ _REASON_ORDER = (
     REASON_COOKIE,
     REASON_ACCOUNT,
     REASON_UA,
+    REASON_FINGERPRINT,
     REASON_IP,
     REASON_VISITOR_ID,
     REASON_IP_HASH,
@@ -46,6 +48,7 @@ REASON_LABELS = {
     REASON_COOKIE: "不计入我",
     REASON_ACCOUNT: "账号",
     REASON_UA: "机器 User-Agent",
+    REASON_FINGERPRINT: "伪装成浏览器的机器",
     REASON_IP: "数据中心 IP",
     REASON_VISITOR_ID: "visitor_id 名单",
     REASON_IP_HASH: "ip_hash 名单",
@@ -69,12 +72,25 @@ _UA_SUBSTRINGS = (
     "embedly",
     "iframely",
     "libcurl",
+    # Browser pane of the Claude desktop app, used to check the live site.
+    " claude/",
+    # Its phone emulation. Real Chrome sends "Android 10; K" and WebViews add
+    # "Build/...; wv", so this exact string is not a visitor's phone.
+    "(linux; android 14; pixel 8)",
 )
 # curl/wget as their own token. "libcurl" is listed above.
 _CURL_WGET = re.compile(r"(?:^|[^a-z])(?:curl|wget)(?:[^a-z]|$)", re.I)
 # Suffix/word so "Googlebot" matches and "CUBOT_X30" does not (`_` is a word char).
 _BOT_WORD = re.compile(r"\w*(?:bot|crawler|spider)\b", re.I)
 _PREVIEW = re.compile(r"preview", re.I)
+
+# A crawler that runs our JavaScript under a plain Chrome user agent and takes a
+# new visitor id on every page. Google Analytics, 2026-10-09 to 2026-12-23:
+# every one of the ~1,600 visits with this screen was Chrome on Windows 10 in
+# English, one page, never engaged; 654 of them on 2026-12-22 alone, mostly
+# from Singapore. 1280x1200 is not a common monitor size.
+_CRAWLER_SCREEN = "1280x1200"
+_CRAWLER_UA = re.compile(r"Windows NT 10\.0.*Chrome/", re.I)
 
 _network_cache_key: tuple[str, str, str] | None = None
 _network_cache: tuple[Any, ...] | None = None
@@ -92,6 +108,7 @@ class TrafficSignals:
     # Frozen at insert. Recount uses this and does not match CIDRs again.
     ip_is_datacenter: bool = False
     user_agent: str | None = None
+    screen: str | None = None
     exclude_cookie: bool = False
     internal_header: bool = False
 
@@ -158,6 +175,7 @@ def signals_from_row(
         ip=None,
         ip_is_datacenter=_flag(_row_get(row, "ip_is_datacenter", 0)),
         user_agent=(str(_row_get(row, "user_agent")).strip() if _row_get(row, "user_agent") else None),
+        screen=(str(_row_get(row, "screen")).strip() if _row_get(row, "screen") else None),
         exclude_cookie=_flag(_row_get(row, "has_exclude_cookie", 0)),
         internal_header=_flag(_row_get(row, "has_internal_header", 0)),
     )
@@ -174,6 +192,11 @@ def ua_is_machine(user_agent: str | None) -> bool:
     if _CURL_WGET.search(ua) or _BOT_WORD.search(ua) or _PREVIEW.search(ua):
         return True
     return False
+
+
+def is_known_crawler(user_agent: str | None, screen: str | None) -> bool:
+    """The one crawler that only its screen size gives away."""
+    return str(screen or "").strip() == _CRAWLER_SCREEN and bool(_CRAWLER_UA.search(str(user_agent or "")))
 
 
 def _parse_networks(items: Iterable[str]) -> list[Any]:
@@ -283,6 +306,8 @@ def exclusion_reasons(signals: TrafficSignals) -> tuple[str, ...]:
         found.append(REASON_ACCOUNT)
     if ua_is_machine(signals.user_agent):
         found.append(REASON_UA)
+    if is_known_crawler(signals.user_agent, signals.screen):
+        found.append(REASON_FINGERPRINT)
     # Prefer the flag stored at insert. A raw IP is only present in memory
     # while the hit is being recorded, never read back from pageviews.
     if signals.ip_is_datacenter or ip_is_datacenter(signals.ip):
@@ -316,6 +341,7 @@ def is_excluded_event(
     ip: str | None = None,
     ip_is_datacenter: bool = False,
     user_agent: str | None = None,
+    screen: str | None = None,
     exclude_cookie: bool = False,
     internal_header: bool = False,
 ) -> bool:
@@ -331,6 +357,7 @@ def is_excluded_event(
                 ip=ip,
                 ip_is_datacenter=ip_is_datacenter,
                 user_agent=user_agent,
+                screen=screen,
                 exclude_cookie=exclude_cookie,
                 internal_header=internal_header,
             )

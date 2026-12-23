@@ -185,6 +185,15 @@ jobs:
           set -euo pipefail
           cd /opt/opcg/app
           .venv/bin/pip install -q -r requirements.txt
+          # Token for the "don't count this device" link in the daily report.
+          # Made once on the server and never printed. If an empty line already
+          # exists, the appended one wins (systemd and dotenv keep the last).
+          if [ -f .env ] && ! grep -q '^ANALYTICS_EXCLUDE_ME_TOKEN=.' .env; then
+            token="$(openssl rand -hex 24)"
+            printf '\nANALYTICS_EXCLUDE_ME_TOKEN=%s\n' "$token" >> .env
+            unset token
+            echo "created ANALYTICS_EXCLUDE_ME_TOKEN on the server"
+          fi
           cp deploy/optcgassistant/opcg-api.service /etc/systemd/system/opcg-api.service
           cp deploy/optcgassistant/opcg-web.service /etc/systemd/system/opcg-web.service
           systemctl daemon-reload

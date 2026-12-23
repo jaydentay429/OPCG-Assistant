@@ -10,8 +10,16 @@ from typing import Any
 from urllib.parse import quote, urlparse
 from zoneinfo import ZoneInfo
 
-from analytics.db import fetch_ai_crawl_counts, fetch_pageviews, first_seen_before, load_user_emails
+from analytics.db import (
+    fetch_ai_crawl_counts,
+    fetch_pageviews,
+    first_seen_before,
+    load_user_emails,
+    owner_user_ids,
+    visitors_of_users,
+)
 from analytics.exclude import (
+    REASON_ACCOUNT,
     REASON_LABELS,
     exclusion_reasons,
     signals_from_row,
@@ -30,6 +38,10 @@ BASELINE_MIN_DAYS = 3
 # A visitor at/above this many views is listed so the owner can spot himself.
 HEAVY_MIN_VIEWS = 8
 HEAVY_TOP_N = 3
+# Warn, do not exclude: this many people on one identical browser and screen,
+# (nearly) all opening a single page, look like a crawler no rule knows yet.
+SWARM_MIN_VISITORS = 20
+SWARM_ONE_PAGE_SHARE = 0.95
 
 LANG_PREFIXES = (("/zh-hans", "简体"), ("/en", "英文"))
 DEFAULT_LANG = "繁体"
@@ -285,7 +297,20 @@ def _summarize_business(rows: list[Any], *, start_utc: str) -> dict[str, Any]:
     }
 
 
-def _baseline(day: date, email_by_user_id: dict[int, str]) -> tuple[float, int] | None:
+def _swarms(rows: list[Any]) -> list[tuple[int, str]]:
+    """[(visitors, "user agent | screen")] for groups that behave like one crawler."""
+    pages: dict[str, Counter[str]] = defaultdict(Counter)
+    for r in rows:
+        pages[f"{r['user_agent']} | {r['screen']}"][str(r["visitor_id"])] += 1
+    out = []
+    for key, visitors in pages.items():
+        one_page = sum(1 for n in visitors.values() if n == 1)
+        if len(visitors) >= SWARM_MIN_VISITORS and one_page >= SWARM_ONE_PAGE_SHARE * len(visitors):
+            out.append((len(visitors), key))
+    return sorted(out, reverse=True)
+
+
+def _baseline(day: date, email_by_user_id: dict[int, str], owner_devices: set[str]) -> tuple[float, int] | None:
     """(average visitors, days with data) for the days before `day`, same rules."""
     _l, start, _e = report_day_bounds_hkt(day - timedelta(days=BASELINE_DAYS))
     _l, _s, end = report_day_bounds_hkt(day - timedelta(days=1))
@@ -295,8 +320,9 @@ def _baseline(day: date, email_by_user_id: dict[int, str]) -> tuple[float, int] 
         if when is None:
             continue
         people = seen.setdefault(when.date(), set())
-        if not row_matches_exclude_config(r, email_by_user_id):
-            people.add(str(r["visitor_id"]))
+        vid = str(r["visitor_id"])
+        if vid not in owner_devices and not row_matches_exclude_config(r, email_by_user_id):
+            people.add(vid)
     if len(seen) < BASELINE_MIN_DAYS:
         return None
     return sum(len(v) for v in seen.values()) / len(seen), len(seen)
@@ -368,12 +394,16 @@ def build_daily_digest(day: date | None = None) -> dict[str, Any]:
     target = date.fromisoformat(label)
     all_rows = fetch_pageviews(start_utc, end_utc, include_excluded=True)
     emails = load_user_emails()
-    clean = [r for r in all_rows if not row_matches_exclude_config(r, emails)]
+    # One sign-in marks the device for good, including its signed-out visits.
+    owner_devices = visitors_of_users(owner_user_ids())
+    allowed = [r for r in all_rows if not row_matches_exclude_config(r, emails)]
+    clean = [r for r in allowed if str(r["visitor_id"]) not in owner_devices]
     reasons = exclusion_reason_counts(all_rows, emails)
+    reasons[REASON_ACCOUNT] += len(allowed) - len(clean)
     excluded_n = len(all_rows) - len(clean)
     rows = merge_repeat_views(clean)
     biz = _summarize_business(rows, start_utc=start_utc)
-    baseline = _baseline(target, emails)
+    baseline = _baseline(target, emails, owner_devices)
 
     people, views = biz["unique_visitors"], biz["pageviews"]
     when = f"{target.month} 月 {target.day} 日（周{'一二三四五六日'[target.weekday()]}）"
@@ -388,6 +418,9 @@ def build_daily_digest(day: date | None = None) -> dict[str, Any]:
             f"新来 {people - biz['returning_visitors']} 人，以前来过 {biz['returning_visitors']} 人",
             f"看了 {views} 页，其中 {biz['one_page_visitors']} 人只看 1 页就走",
         ]
+    swarms = _swarms(rows)
+    if swarms:
+        headline.append(f"注意：其中 {sum(n for n, _k in swarms)} 人很像机器（设备一模一样，几乎都只看 1 页）")
     if biz["logged_in_users"]:
         headline.append(f"登录用户 {biz['logged_in_users']} 人")
 
@@ -401,8 +434,8 @@ def build_daily_digest(day: date | None = None) -> dict[str, Any]:
         f"{h['device']} · {h['language']} · {h['start']}–{h['end']} · 看了 {h['views']} 页，最多是{h['page']}"
         for h in shown
     ]
-    exclude_url = _exclude_me_url() if heavy else None
-    notes = [f"已扣掉机器人和标记过「不算我」的设备 {excluded_n} 次。时间都是马来西亚时间。"]
+    heavy_hint = "是你的话，在那台设备登入你的账号一次，以后那台就不再算。" if heavy else ""
+    notes = [f"已扣掉机器人和你自己的设备 {excluded_n} 次。时间都是马来西亚时间。"]
     if excluded_n:
         parts = [f"{REASON_LABELS[c]} {reasons[c]}" for c in REASON_LABELS if reasons.get(c)]
         notes.append("明细：" + "、".join(parts))
@@ -414,9 +447,7 @@ def build_daily_digest(day: date | None = None) -> dict[str, Any]:
         lines += ["", f"【{title}】", *(f"{k}：{v}" for k, v in items)]
     if heavy:
         lines += ["", "【看得最多的人】", heavy_intro, *(f"- {x}" for x in heavy_lines)]
-        if exclude_url:
-            # Not the URL itself: this text gets pasted into chats.
-            lines.append("是你的话，用那台设备点邮件里的「以后不算我」。")
+        lines.append(heavy_hint)
     lines += ["", *notes]
 
     diagnostics = [
@@ -425,11 +456,12 @@ def build_daily_digest(day: date | None = None) -> dict[str, Any]:
             f"heavy visitor_id={h['visitor_id']} ip_hash={h['ip_hash']} views={h['views']} source={h['source']}"
             for h in heavy
         ),
+        *(f"possible crawler visitors={n} {key}" for n, key in swarms),
     ]
     return {
         "subject": subject,
         "text": "\n".join(lines),
-        "html": _render_html(when, people, headline, sections, heavy_intro, heavy_lines, exclude_url, notes),
+        "html": _render_html(when, people, headline, sections, heavy_intro, heavy_lines, heavy_hint, _exclude_me_url(), notes),
         "diagnostics": diagnostics,
     }
 
@@ -441,6 +473,7 @@ def _render_html(
     sections: list[tuple[str, list[tuple[str, str]]]],
     heavy_intro: str,
     heavy_lines: list[str],
+    heavy_hint: str,
     exclude_url: str | None,
     notes: list[str],
 ) -> str:
@@ -468,13 +501,15 @@ def _render_html(
     if heavy_lines:
         out.append(f'<div style="{h2}">看得最多的人</div><div>{escape(heavy_intro)}</div>')
         out += [f'<div style="padding:7px 0;border-bottom:1px solid #e5e7eb">{escape(x)}</div>' for x in heavy_lines]
-        if exclude_url:
-            out.append(
-                f'<div style="margin-top:12px"><a href="{escape(exclude_url, quote=True)}" '
-                'style="display:inline-block;padding:10px 16px;border-radius:8px;background:#111827;'
-                'color:#ffffff;text-decoration:none">以后不算我</a></div>'
-                f'<div style="{muted};margin-top:6px">每台设备点一次，要用你平常看网站的浏览器打开。</div>'
-            )
+        out.append(f'<div style="{muted};margin-top:6px">{escape(heavy_hint)}</div>')
+    if exclude_url:
+        # HTML only: the text version gets pasted into chats, and the link carries the token.
+        out.append(
+            f'<div style="margin-top:28px"><a href="{escape(exclude_url, quote=True)}" '
+            'style="display:inline-block;padding:10px 16px;border-radius:8px;background:#111827;'
+            'color:#ffffff;text-decoration:none">这台设备以后不算我</a></div>'
+            f'<div style="{muted};margin-top:6px">每台设备点一次就一直有效。要用你平常看网站的浏览器打开。</div>'
+        )
     out.append(f'<div style="{muted};margin-top:28px">' + "<br>".join(escape(x) for x in notes) + "</div></div>")
     return "".join(out)
 
