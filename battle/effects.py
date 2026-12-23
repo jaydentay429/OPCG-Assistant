@@ -14438,7 +14438,9 @@ def _apply_ops(state: MatchState, seat: int, ops: list[dict[str, Any]], catalog:
                     options.append(f"deck:0:{cid}")
             if not options:
                 continue
-            summary = str(op.get("summary") or ("Play a Character (choose replace)" if board_full else "Play a Character"))
+            kinds = {str(info.get("card_type") or info.get("type") or "").lower() for info in (catalog(tok.rsplit(":", 1)[-1]) or {} for tok in options)}
+            noun = "Stage" if kinds == {"stage"} else "Character" if "stage" not in kinds else "card"
+            summary = str(op.get("summary") or (f"Play a {noun} (choose replace)" if board_full else f"Play a {noun}"))
             rem_count = max(0, int(op.get("count") or 1) - 1)
             cont_ops: list[dict[str, Any]] = []
             if rem_count > 0:
