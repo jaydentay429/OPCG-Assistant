@@ -11604,6 +11604,7 @@ div.fx-picker {
 
 .tier-chart-label strong {
   display: block;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
