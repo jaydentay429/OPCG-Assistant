@@ -30,6 +30,10 @@ BASELINE_MIN_DAYS = 3
 # A visitor at/above this many views is listed so the owner can spot himself.
 HEAVY_MIN_VIEWS = 8
 HEAVY_TOP_N = 3
+# Warn, do not exclude: this many people on one identical browser and screen,
+# (nearly) all opening a single page, look like a crawler no rule knows yet.
+SWARM_MIN_VISITORS = 20
+SWARM_ONE_PAGE_SHARE = 0.95
 
 LANG_PREFIXES = (("/zh-hans", "简体"), ("/en", "英文"))
 DEFAULT_LANG = "繁体"
@@ -285,6 +289,19 @@ def _summarize_business(rows: list[Any], *, start_utc: str) -> dict[str, Any]:
     }
 
 
+def _swarms(rows: list[Any]) -> list[tuple[int, str]]:
+    """[(visitors, "user agent | screen")] for groups that behave like one crawler."""
+    pages: dict[str, Counter[str]] = defaultdict(Counter)
+    for r in rows:
+        pages[f"{r['user_agent']} | {r['screen']}"][str(r["visitor_id"])] += 1
+    out = []
+    for key, visitors in pages.items():
+        one_page = sum(1 for n in visitors.values() if n == 1)
+        if len(visitors) >= SWARM_MIN_VISITORS and one_page >= SWARM_ONE_PAGE_SHARE * len(visitors):
+            out.append((len(visitors), key))
+    return sorted(out, reverse=True)
+
+
 def _baseline(day: date, email_by_user_id: dict[int, str]) -> tuple[float, int] | None:
     """(average visitors, days with data) for the days before `day`, same rules."""
     _l, start, _e = report_day_bounds_hkt(day - timedelta(days=BASELINE_DAYS))
@@ -388,6 +405,9 @@ def build_daily_digest(day: date | None = None) -> dict[str, Any]:
             f"新来 {people - biz['returning_visitors']} 人，以前来过 {biz['returning_visitors']} 人",
             f"看了 {views} 页，其中 {biz['one_page_visitors']} 人只看 1 页就走",
         ]
+    swarms = _swarms(rows)
+    if swarms:
+        headline.append(f"注意：其中 {sum(n for n, _k in swarms)} 人很像机器（设备一模一样，几乎都只看 1 页）")
     if biz["logged_in_users"]:
         headline.append(f"登录用户 {biz['logged_in_users']} 人")
 
@@ -425,6 +445,7 @@ def build_daily_digest(day: date | None = None) -> dict[str, Any]:
             f"heavy visitor_id={h['visitor_id']} ip_hash={h['ip_hash']} views={h['views']} source={h['source']}"
             for h in heavy
         ),
+        *(f"possible crawler visitors={n} {key}" for n, key in swarms),
     ]
     return {
         "subject": subject,

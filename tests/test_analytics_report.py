@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from analytics.db import init_analytics_db, insert_ai_crawl, insert_pageview  # noqa: E402
+from analytics.exclude import ua_is_machine  # noqa: E402
 from analytics.report import (  # noqa: E402
     SOURCE_DIRECT,
     SOURCE_INTERNAL,
@@ -34,13 +35,14 @@ def _db(monkeypatch, tmp_path: Path):
     init_analytics_db()
 
 
-def _view(visitor: str, path: str, *, minute: int = 0, days_ago: int = 0, referrer: str | None = None, ua: str = IPHONE):
+def _view(visitor: str, path: str, *, minute: int = 0, days_ago: int = 0, referrer: str | None = None, ua: str = IPHONE, screen: str | None = None):
     insert_pageview(
         path=path,
         visitor_id=visitor,
         session_id=f"s-{visitor}",
         referrer=referrer,
         user_agent=ua,
+        screen=screen,
         ip="198.51.100.10",
         ts=NOON + timedelta(minutes=minute) - timedelta(days=days_ago),
     )
@@ -125,3 +127,52 @@ def test_empty_day():
     digest = build_daily_digest(DAY)
     assert "0 人来过" in digest["text"]
     assert "【" not in digest["text"]
+
+
+WIN_CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+
+
+def test_known_crawler_is_dropped_from_the_day_and_from_the_average():
+    for d in range(4):
+        _view(f"fan{d}", "/", days_ago=d)
+        for i in range(30):
+            _view(f"bot{d}-{i}", f"/en/cards/OP01-{i:03d}", days_ago=d, ua=WIN_CHROME, screen="1280x1200")
+    text = build_daily_digest(DAY)["text"]
+    assert "\n1 人来过" in text
+    assert "平均（1 人）" in text
+    assert "伪装成浏览器的机器 30" in text
+    assert "很像机器" not in text
+
+
+def test_same_browser_on_a_normal_screen_still_counts():
+    _view("fan", "/", ua=WIN_CHROME, screen="1920x1080")
+    _view("other", "/", ua=IPHONE, screen="1280x1200")
+    assert "\n2 人来过" in build_daily_digest(DAY)["text"]
+
+
+def test_unknown_swarm_is_counted_but_flagged():
+    for i in range(20):
+        _view(f"new{i}", f"/cards/OP01-{i:03d}", ua=WIN_CHROME, screen="1111x999")
+    digest = build_daily_digest(DAY)
+    assert "\n20 人来过" in digest["text"]
+    assert "其中 20 人很像机器" in digest["text"]
+    assert any("1111x999" in line for line in digest["diagnostics"])
+
+
+def test_varied_one_page_visitors_are_not_flagged():
+    for i in range(40):
+        _view(f"p{i}", "/", ua=WIN_CHROME, screen=f"{1000 + i}x900")
+    assert "很像机器" not in build_daily_digest(DAY)["text"]
+
+
+@pytest.mark.parametrize(
+    ("ua", "machine"),
+    [
+        ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Claude/19.56994.1 Chrome/156.0.8078.159 Safari/537.36", True),
+        ("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36", True),
+        ("Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/UQ1A; wv) AppleWebKit/537.36 Chrome/140.0.0.0 Mobile Safari/537.36", False),
+        ("Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36", False),
+    ],
+)
+def test_claude_browser_pane_is_not_a_visitor(ua, machine):
+    assert ua_is_machine(ua) is machine

@@ -196,6 +196,7 @@ def insert_pageview(
                 ip_hash=ip_h,
                 ip_is_datacenter=bool(datacenter_flag),
                 user_agent=ua_stored,
+                screen=screen,
                 exclude_cookie=bool(exclude_cookie),
                 internal_header=bool(internal_header),
             )
