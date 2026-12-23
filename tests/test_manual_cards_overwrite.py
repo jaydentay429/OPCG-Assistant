@@ -37,6 +37,7 @@ def test_seed_matches_index_and_ids_are_unique():
         "EB05-040",
         "P-160",
         "P-162",
+        "EB06-046",
         "P-122",
         "P-123",
         "P-124",
@@ -597,8 +598,8 @@ def test_seed_matches_index_and_ids_are_unique():
 
 def test_official_sync_overwrites_screenshot_row_without_duplicates():
     index: dict = {}
-    assert apply_manual_cards(index) == 150
-    assert apply_manual_cards(index) == 150
+    assert apply_manual_cards(index) == 151
+    assert apply_manual_cards(index) == 151
     assert list(index).count("EB05-046") == 1
     assert index["EB05-046"]["name"] == "大和"
 

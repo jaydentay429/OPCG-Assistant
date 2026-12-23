@@ -214846,6 +214846,61 @@
     "trigger": "",
     "trigger_en": ""
   },
+  "EB06-046": {
+    "attributes": [
+      "斬"
+    ],
+    "attributes_en": [
+      "Slash"
+    ],
+    "block_number": 5,
+    "card_id": "EB06-046",
+    "card_sets": [
+      "EAST BLUE【EB-06】"
+    ],
+    "card_type": "Character",
+    "card_type_en": "Character",
+    "category": "Character",
+    "category_en": "Character",
+    "colors": [
+      "黑"
+    ],
+    "colors_en": [
+      "Black"
+    ],
+    "cost": 5,
+    "counter": 1000,
+    "effect": "【登場時】KO最多1張對手費用2以下的角色卡。\n【KO時】使最多1張自己廢棄區中費用5以下的「拉布」登場。",
+    "effect_en": "[On Play] K.O. up to 1 of your opponent's Characters with a cost of 2 or less.\n[On K.O.] Play up to 1 [Laboon] with a cost of 5 or less from your trash.",
+    "effect_hans": "【登场时】KO最多1张对手费用2以下的角色卡。\n【KO时】使最多1张自己废弃区中费用5以下的「拉布」登场。",
+    "effect_ja": "【登場時】相手のコスト2以下のキャラ1枚までを、KOする。\n【KO時】自分のトラッシュからコスト5以下の「ラブーン」1枚までを、登場させる。",
+    "image_source": "https://x.com/ONEPIECE_tcg/status/2135556003055673587",
+    "img_full_url": "",
+    "img_url": "",
+    "life": null,
+    "manual_source": "screenshot",
+    "name": "布魯克",
+    "name_en": "Brook",
+    "name_hans": "布鲁克",
+    "name_ja": "ブルック",
+    "pack_id": "EB-06",
+    "power": 6000,
+    "preview": true,
+    "rarity": "C",
+    "reveal_source": "https://x.com/ONEPIECE_tcg/status/2135556003055673587",
+    "temp_image": true,
+    "text_origin": "self_translated_temporary",
+    "text_source": "official_x_card_image",
+    "traits": [
+      "草帽一行人"
+    ],
+    "traits_en": [
+      "Straw Hat Crew"
+    ],
+    "trigger": "",
+    "trigger_en": "",
+    "unconfirmed": true
+  },
   "P-122": {
     "card_id": "P-122",
     "preview": true,
