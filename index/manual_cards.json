@@ -4126,6 +4126,60 @@
       "text_origin": "self_translated_temporary",
       "effect_ja": "ルール上、このカードはカード名を「サンジ」としても扱う。\n【登場時】自分のデッキの上から5枚を見て、特徴《アラバスタ王国》を持つカード1枚までを公開し、手札に加え、残りを好きな順番でデッキの下に置く。その後、自分の手札1枚を捨てる。"
     },
+    "P-163": {
+      "attributes": [
+        "斬"
+      ],
+      "attributes_en": [
+        "Slash"
+      ],
+      "block_number": 5,
+      "card_id": "P-163",
+      "card_sets": [
+        "Pirates Party 2027 Vol.1"
+      ],
+      "card_type": "Leader",
+      "card_type_en": "Leader",
+      "category": "Leader",
+      "category_en": "Leader",
+      "colors": [
+        "綠"
+      ],
+      "colors_en": [
+        "Green"
+      ],
+      "cost": null,
+      "counter": null,
+      "effect": "【啟動主要】【每回合1次】可將1張自己的卡片置為休息狀態：若場上有費用5以上的角色卡時，附加最多3張休息狀態的咚‼卡在這張領航卡。",
+      "effect_en": "[Activate: Main] [Once Per Turn] You may rest 1 of your cards: If there is a Character with a cost of 5 or more, give up to 3 rested DON!! cards to this Leader.",
+      "image_source": "https://en.onepiece-cardgame.com/events/pirates-party-vol1-2027.html",
+      "img_full_url": "",
+      "img_url": "",
+      "life": 5,
+      "manual_source": "screenshot",
+      "name": "喬拉可爾・密佛格",
+      "name_en": "Dracule Mihawk",
+      "name_hans": "鹰眼米霍克",
+      "pack_id": "P",
+      "power": 5000,
+      "preview": true,
+      "rarity": "P",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2135903311001722926",
+      "reveal_source": "https://en.onepiece-cardgame.com/events/pirates-party-vol1-2027.html",
+      "temp_image": true,
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_en_site_card_image",
+      "traits": [
+        "王下七武海"
+      ],
+      "traits_en": [
+        "The Seven Warlords of the Sea"
+      ],
+      "trigger": "",
+      "trigger_en": "",
+      "unconfirmed": true,
+      "effect_hans": "【启动主要】【每回合1次】可将1张自己的卡片置为休息状态：若场上有费用5以上的角色卡时，附加最多3张休息状态的咚‼卡在这张领航卡。"
+    },
     "ST37-002": {
       "preview": true,
       "manual_source": "official_jp",
@@ -6840,6 +6894,64 @@
       "trigger": "",
       "trigger_en": "",
       "unconfirmed": true
+    },
+    "EB06-015": {
+      "attributes": [
+        "斬"
+      ],
+      "attributes_en": [
+        "Slash"
+      ],
+      "block_number": 5,
+      "card_id": "EB06-015",
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_type": "Character",
+      "card_type_en": "Character",
+      "category": "Character",
+      "category_en": "Character",
+      "colors": [
+        "綠"
+      ],
+      "colors_en": [
+        "Green"
+      ],
+      "cost": 6,
+      "counter": null,
+      "effect": "【防禦】\n【登場時】可以廢棄1張自己手牌中擁有《東方藍》特徵的卡片：抽2張卡片，並附加最多1張持有者的休息狀態咚‼卡在領航卡或1張角色卡。",
+      "effect_en": "[Blocker]\n[On Play] You may trash 1 {East Blue} type card from your hand: Draw 2 cards, and give up to 1 rested DON!! card to its owner's Leader or 1 of their Characters.",
+      "effect_ja": "【ブロッカー】\n【登場時】自分の手札から特徴《東の海》を持つカード1枚を捨てることができる：カード2枚を引き、リーダーかキャラ1枚に持ち主のレストのドン!!1枚までを、付与する。",
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2135918384684675302",
+      "img_full_url": "",
+      "img_url": "",
+      "life": null,
+      "manual_source": "screenshot",
+      "name": "克利克",
+      "name_en": "Krieg",
+      "name_hans": "克里克",
+      "name_ja": "クリーク",
+      "pack_id": "EB-06",
+      "power": 8000,
+      "preview": true,
+      "rarity": "R",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2135918448110641231",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2135918384684675302",
+      "temp_image": true,
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "traits": [
+        "東方藍",
+        "克利克海賊團"
+      ],
+      "traits_en": [
+        "East Blue",
+        "Krieg Pirates"
+      ],
+      "trigger": "",
+      "trigger_en": "",
+      "unconfirmed": true,
+      "effect_hans": "【防御】\n【登场时】可以废弃1张自己手牌中拥有《东方蓝》特征的卡片：抽2张卡片，并附加最多1张持有者的休息状态咚‼卡在领航卡或1张角色卡。"
     },
     "P-122": {
       "card_id": "P-122",

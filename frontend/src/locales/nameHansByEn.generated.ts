@@ -605,6 +605,7 @@ const NAME_HANS_BY_EN: Record<string, string> = {
   "Giolla": "乔菈",
   "Gion": "邸园",
   "Giovanni": "乔凡尼",
+  "Girl": "少女",
   "Gismonda": "吉司蒙达",
   "Gladius": "古拉迪斯",
   "Gloriosa": "嘉兰",
