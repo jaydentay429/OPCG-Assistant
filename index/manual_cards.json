@@ -6953,6 +6953,120 @@
       "unconfirmed": true,
       "effect_hans": "【防御】\n【登场时】可以废弃1张自己手牌中拥有《东方蓝》特征的卡片：抽2张卡片，并附加最多1张持有者的休息状态咚‼卡在领航卡或1张角色卡。"
     },
+    "EB06-004": {
+      "attributes": [
+        "斬"
+      ],
+      "attributes_en": [
+        "Slash"
+      ],
+      "block_number": 5,
+      "card_id": "EB06-004",
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_type": "Character",
+      "card_type_en": "Character",
+      "category": "Character",
+      "category_en": "Character",
+      "colors": [
+        "紅"
+      ],
+      "colors_en": [
+        "Red"
+      ],
+      "cost": 1,
+      "counter": 2000,
+      "effect": "【登場時】KO最多1張對手原本力量值2000以下的角色卡。",
+      "effect_en": "[On Play] K.O. up to 1 of your opponent's Characters with 2000 base power or less.",
+      "effect_ja": "【登場時】相手の元々のパワー2000以下のキャラ1枚までを、KOする。",
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2136280769073193312",
+      "img_full_url": "",
+      "img_url": "",
+      "life": null,
+      "manual_source": "screenshot",
+      "name": "西格",
+      "name_en": "Higuma",
+      "name_hans": "西格",
+      "name_ja": "ヒグマ",
+      "pack_id": "EB-06",
+      "power": 1000,
+      "preview": true,
+      "rarity": "R",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2136280769073193312",
+      "temp_image": true,
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "traits": [
+        "東方藍",
+        "山賊"
+      ],
+      "traits_en": [
+        "East Blue",
+        "Mountain Bandits"
+      ],
+      "trigger": "",
+      "trigger_en": "",
+      "unconfirmed": true,
+      "effect_hans": "【登场时】KO最多1张对手原本力量值2000以下的角色卡。"
+    },
+    "EB06-026": {
+      "attributes": [
+        "打"
+      ],
+      "attributes_en": [
+        "Strike"
+      ],
+      "block_number": 5,
+      "card_id": "EB06-026",
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_type": "Character",
+      "card_type_en": "Character",
+      "category": "Character",
+      "category_en": "Character",
+      "colors": [
+        "藍"
+      ],
+      "colors_en": [
+        "Blue"
+      ],
+      "cost": 2,
+      "counter": 2000,
+      "effect": "【登場時】可將1張自己原本力量值8000以上、擁有《多雷斯羅薩》特徵的角色卡放回持有者的手牌：使最多1張自己手牌中費用數值在自己場上的咚‼卡張數以下的「薩波」登場。",
+      "effect_en": "[On Play] You may return 1 of your {Dressrosa} type Characters with 8000 base power or more to the owner's hand: Play up to 1 [Sabo] with a cost equal to or less than the number of DON!! cards on your field from your hand.",
+      "effect_ja": "【登場時】自分の元々のパワー8000以上の特徴《ドレスローザ》を持つキャラ1枚を持ち主の手札に戻すことができる：自分の手札から自分の場のドン!!の枚数以下のコストを持つ「サボ」1枚までを、登場させる。",
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2136643165016695103",
+      "img_full_url": "",
+      "img_url": "",
+      "life": null,
+      "manual_source": "screenshot",
+      "name": "魯西",
+      "name_en": "Lucy",
+      "name_hans": "路西",
+      "name_ja": "ルーシー",
+      "pack_id": "EB-06",
+      "power": 3000,
+      "preview": true,
+      "rarity": "R",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2136643165016695103",
+      "temp_image": true,
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "traits": [
+        "多雷斯羅薩",
+        "草帽一行人"
+      ],
+      "traits_en": [
+        "Dressrosa",
+        "Straw Hat Crew"
+      ],
+      "trigger": "",
+      "trigger_en": "",
+      "unconfirmed": true,
+      "effect_hans": "【登场时】可将1张自己原本力量值8000以上、拥有《多雷斯罗萨》特征的角色卡放回持有者的手牌：使最多1张自己手牌中费用数值在自己场上的咚‼卡张数以下的「萨波」登场。"
+    },
     "P-122": {
       "card_id": "P-122",
       "preview": true,
