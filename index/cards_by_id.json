@@ -215559,6 +215559,66 @@
     "unconfirmed": true,
     "effect_hans": "【登场时】可将1张自己原本力量值8000以上、拥有《多雷斯罗萨》特征的角色卡放回持有者的手牌：使最多1张自己手牌中费用数值在自己场上的咚‼卡张数以下的「萨波」登场。"
   },
+  "EB06-031": {
+    "attributes": [
+      "斬"
+    ],
+    "attributes_en": [
+      "Slash"
+    ],
+    "block_number": 5,
+    "card_id": "EB06-031",
+    "card_sets": [
+      "EAST BLUE【EB-06】"
+    ],
+    "card_type": "Character",
+    "card_type_en": "Character",
+    "category": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紫"
+    ],
+    "colors_en": [
+      "Purple"
+    ],
+    "cost": 7,
+    "counter": null,
+    "effect": "若自己場上的咚‼卡少於等於對手場上的咚‼卡時，自己擁有《海軍》特徵的角色卡全數費用+3。\n【登場時】咚‼-1：最多2張對手休息狀態費用9以下的角色卡，在下一個對手的重整階段無法為活動狀態。",
+    "effect_en": "If the number of DON!! cards on your field is equal to or less than the number on your opponent's field, all of your {Navy} type Characters gain +3 cost.\n[On Play] DON!! −1: Up to 2 of your opponent's rested Characters with a cost of 9 or less will not become active in your opponent's next Refresh Phase.",
+    "effect_ja": "自分の場のドン!!が相手の場のドン!!の枚数以下の場合、自分の特徴《海軍》を持つキャラすべてを、コスト+3。\n【登場時】ドン!!－1：相手のレストのコスト9以下のキャラ2枚までは、次の相手のリフレッシュフェイズでアクティブにならない。",
+    "image_source": "https://x.com/ONEPIECE_tcg/status/2137005553646018749",
+    "img_full_url": "",
+    "img_url": "",
+    "life": null,
+    "manual_source": "screenshot",
+    "name": "一笑",
+    "name_en": "Issho",
+    "name_hans": "藤虎",
+    "name_ja": "イッショウ",
+    "pack_id": "EB-06",
+    "power": 8000,
+    "preview": true,
+    "rarity": "R",
+    "reveal_source": "https://x.com/ONEPIECE_tcg/status/2137005553646018749",
+    "temp_image": true,
+    "text_origin": "self_translated_temporary",
+    "text_source": "official_x_card_image",
+    "traits": [
+      "多雷斯羅薩",
+      "上將",
+      "海軍"
+    ],
+    "traits_en": [
+      "Dressrosa",
+      "Admiral",
+      "Navy"
+    ],
+    "trigger": "",
+    "trigger_en": "",
+    "unconfirmed": true,
+    "effect_hans": "若自己场上的咚‼卡少于等于对手场上的咚‼卡时，自己拥有《海军》特征的角色卡全数费用+3。\n【登场时】咚‼-1：最多2张对手休息状态费用9以下的角色卡，在下一个对手的重整阶段无法为活动状态。",
+    "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2137005567956697543"
+  },
   "P-122": {
     "card_id": "P-122",
     "preview": true,
