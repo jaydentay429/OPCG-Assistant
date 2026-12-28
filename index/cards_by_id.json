@@ -215619,6 +215619,64 @@
     "effect_hans": "若自己场上的咚‼卡少于等于对手场上的咚‼卡时，自己拥有《海军》特征的角色卡全数费用+3。\n【登场时】咚‼-1：最多2张对手休息状态费用9以下的角色卡，在下一个对手的重整阶段无法为活动状态。",
     "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2137005567956697543"
   },
+  "EB06-043": {
+    "attributes": [
+      "特"
+    ],
+    "attributes_en": [
+      "Special"
+    ],
+    "block_number": 5,
+    "card_id": "EB06-043",
+    "card_sets": [
+      "EAST BLUE【EB-06】"
+    ],
+    "card_type": "Character",
+    "card_type_en": "Character",
+    "category": "Character",
+    "category_en": "Character",
+    "colors": [
+      "黑"
+    ],
+    "colors_en": [
+      "Black"
+    ],
+    "cost": 9,
+    "counter": null,
+    "effect": "自己的角色卡全數費用+4。\n【登場時】若自己的領航卡擁有《恐怖三桅帆船海賊團》特徵時，使最多3張自己廢棄區中卡片名稱不同、費用4以下擁有《恐怖三桅帆船海賊團》特徵的角色卡，以休息狀態登場。",
+    "effect_en": "All of your Characters gain +4 cost.\n[On Play] If your Leader has the {Thriller Bark Pirates} type, play up to 3 {Thriller Bark Pirates} type Character cards with a cost of 4 or less and different card names from your trash rested.",
+    "effect_ja": "自分のキャラすべてを、コスト+4。\n【登場時】自分のリーダーが特徴《スリラーバーク海賊団》を持つ場合、自分のトラッシュからコスト4以下のカード名の異なる特徴《スリラーバーク海賊団》を持つキャラカード3枚までを、レストで登場させる。",
+    "image_source": "https://x.com/ONEPIECE_tcg/status/2137367939896725623",
+    "img_full_url": "",
+    "img_url": "",
+    "life": null,
+    "manual_source": "screenshot",
+    "name": "月光・摩利亞",
+    "name_en": "Gecko Moria",
+    "name_hans": "月光・莫利亚",
+    "name_ja": "ゲッコー・モリア",
+    "pack_id": "EB-06",
+    "power": 8000,
+    "preview": true,
+    "rarity": "R",
+    "reveal_source": "https://x.com/ONEPIECE_tcg/status/2137367939896725623",
+    "temp_image": true,
+    "text_origin": "self_translated_temporary",
+    "text_source": "official_x_card_image",
+    "traits": [
+      "王下七武海",
+      "恐怖三桅帆船海賊團"
+    ],
+    "traits_en": [
+      "The Seven Warlords of the Sea",
+      "Thriller Bark Pirates"
+    ],
+    "trigger": "",
+    "trigger_en": "",
+    "unconfirmed": true,
+    "effect_hans": "自己的角色卡全数费用+4。\n【登场时】若自己的领航卡拥有《恐怖三桅帆船海贼团》特征时，使最多3张自己废弃区中卡片名称不同、费用4以下拥有《恐怖三桅帆船海贼团》特征的角色卡，以休息状态登场。",
+    "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2137367970250662223"
+  },
   "P-122": {
     "card_id": "P-122",
     "preview": true,
