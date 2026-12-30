@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, cache } from "react";
 import { JsonLd } from "@/components/JsonLd";
+import { MetaAnswer } from "@/components/MetaAnswer";
 import { TournamentDecksPageClient } from "@/components/TournamentDecksPageClient";
 import { fetchTopdecksDecks } from "@/lib/api";
 import { toBaseCardId } from "@/lib/cardId";
-import { tierListName } from "@/lib/deckRanking";
+import { fetchDeckRanking, tierListName } from "@/lib/deckRanking";
+import { rankingIsCurrent, rankingShareList } from "@/lib/rankingText";
 import { BRAND_KEYWORDS, buildPageMetadata, breadcrumbJsonLd } from "@/lib/seo";
 import { serverCopy } from "@/lib/serverCopy";
 import {
@@ -16,12 +18,29 @@ import {
   tournamentSeoIntro,
 } from "@/lib/tournamentMeta";
 
+/** The page works without the ranking, so a slow or failed answer only drops the block. */
+const loadCurrentRanking = cache(async () => {
+  const ranking = await fetchDeckRanking(4000).catch(() => null);
+  if (!ranking?.data.items.length || !rankingIsCurrent(ranking.data.last_date)) return null;
+  return ranking;
+});
+
 export async function generateMetadata(): Promise<Metadata> {
-  const { lang } = await serverCopy();
+  const copy = await serverCopy();
+  const { lang, L } = copy;
+  const ranking = await loadCurrentRanking();
+  const top = ranking
+    ? rankingShareList(copy, ranking.data.items.slice(0, 3), (r) => r.decks, ranking.data.total_decks)
+    : "";
   const keys = await loadLatestTournamentMetaKeys();
   return buildPageMetadata({
     title: tournamentDocumentTitle(lang, keys),
-    description: tournamentPageDescription(lang, keys),
+    description: ranking
+      ? L(
+          `目前最強的 OPCG 卡組（近 30 天上榜佔比）：${top}。附冠軍卡組和 ${ranking.env.key} 等環境的賽事 deck list，可匯入組卡，資料到 ${ranking.data.last_date}。`,
+          `Best One Piece TCG decks right now, by share of top finishes in the last 30 days: ${top}. Winning lists and every ${ranking.env.key} tournament deck. Data to ${ranking.data.last_date}.`,
+        )
+      : tournamentPageDescription(lang, keys),
     path: "/tournaments",
     absoluteTitle: true,
     lang,
@@ -30,7 +49,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function TournamentsPage() {
-  const { lang, L, href, hans } = await serverCopy();
+  const copy = await serverCopy();
+  const { lang, L, href, hans } = copy;
+  const ranking = await loadCurrentRanking();
   const keys = await loadLatestTournamentMetaKeys();
   // Same query as the client's first page, so the server HTML lists real decks and the total.
   let firstPage: Awaited<ReturnType<typeof fetchTopdecksDecks>>["items"] = [];
@@ -57,7 +78,11 @@ export default async function TournamentsPage() {
       {/* Reserve the viewport while the client list loads so the footer does not jump (CLS). */}
       <div className="route-fill">
         <Suspense fallback={<div className="page-loading" role="status" aria-busy="true"><span className="page-spinner" /></div>}>
-          <TournamentDecksPageClient initialItems={firstPage} initialTotal={firstTotal} />
+          <TournamentDecksPageClient
+            initialItems={firstPage}
+            initialTotal={firstTotal}
+            answer={ranking ? <MetaAnswer copy={copy} ranking={ranking} /> : null}
+          />
         </Suspense>
       </div>
       <details className="page-about page-seo-intro">

@@ -98,3 +98,96 @@ def test_api_endpoints_respect_flag(monkeypatch, tmp_path):
     token = conn.execute("SELECT unsubscribe_token FROM card_alert_prefs").fetchone()[0]
     conn.close()
     assert app.card_alert_unsubscribe(app.CardAlertUnsubscribeRequest(token=token))["new_cards"] is False
+
+
+def test_known_cards_are_never_forgotten(tmp_path):
+    state = tmp_path / "s.json"
+    card_alerts.save_known_cards(["A", "B"], state)
+    card_alerts.save_known_cards(["A"], state)  # a deploy dropped B until the next sync
+    assert card_alerts.detect_new_cards(["A", "B"], state) == ([], False)
+
+
+def _alert_run(tmp_path, monkeypatch, users):
+    from scripts import send_card_alerts as job
+
+    import email_util
+
+    cards = tmp_path / "cards.json"
+    cards.write_text(json.dumps({"A": {"name": "a"}, "B": {"name": "b"}}))
+    state = tmp_path / "state.json"
+    card_alerts.save_known_cards(["A"], state)
+    db = tmp_path / "auth.db"
+    conn = sqlite3.connect(db)
+    conn.row_factory = sqlite3.Row
+    conn.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT, username TEXT, email_verified INTEGER)")
+    for uid, new_cards, verified in users:
+        conn.execute("INSERT INTO users VALUES (?, ?, ?, ?)", (uid, f"u{uid}@x.test", f"u{uid}", verified))
+        card_alerts.set_settings(conn, uid, new_cards=new_cards, price_watch=False)
+    conn.commit()
+    conn.close()
+    monkeypatch.setattr(job, "CARDS_PATH", cards)
+    monkeypatch.setattr(job, "PRICES_PATH", tmp_path / "none.json")
+    sent = []
+    monkeypatch.setattr(email_util, "send_email", lambda to, *a, **k: sent.append((to, k["headers"])))
+    return job.run(dry_run=False, auth_db=db, state_path=state), sent
+
+
+def test_run_mails_only_opted_in_verified_users(tmp_path, monkeypatch):
+    stats, sent = _alert_run(tmp_path, monkeypatch, [(1, True, 1), (2, False, 1), (3, True, 0)])
+    assert [to for to, _ in sent] == ["u1@x.test"] and stats["sent"] == 1
+    assert "/alerts/unsubscribe/one-click?token=" in sent[0][1]["List-Unsubscribe"]
+    assert sent[0][1]["List-Unsubscribe-Post"] == "List-Unsubscribe=One-Click"
+
+
+def test_run_stops_at_the_email_limit(tmp_path, monkeypatch):
+    monkeypatch.setenv(card_alerts.MAX_EMAILS_ENV, "2")
+    stats, sent = _alert_run(tmp_path, monkeypatch, [(i, True, 1) for i in range(1, 5)])
+    assert len(sent) == 2 and stats["over_limit"] == 2
+
+
+def test_one_click_unsubscribe_accepts_the_mail_providers_form_post(monkeypatch, tmp_path):
+    from fastapi.testclient import TestClient
+
+    import app
+
+    db = tmp_path / "auth.db"
+    monkeypatch.setattr(app, "AUTH_DB_FILE", db)
+    conn = sqlite3.connect(db)
+    conn.row_factory = sqlite3.Row
+    card_alerts.set_settings(conn, 3, new_cards=True, price_watch=True)
+    token = conn.execute("SELECT unsubscribe_token FROM card_alert_prefs").fetchone()[0]
+    client = TestClient(app.app)
+    res = client.post(f"/alerts/unsubscribe/one-click?token={token}", data={"List-Unsubscribe": "One-Click"})
+    assert res.status_code == 200
+    assert card_alerts.get_settings(conn, 3)["new_cards"] is False
+    assert client.post("/alerts/unsubscribe/one-click?token=bad").status_code == 404
+
+
+def test_enable_script_keeps_other_jobs_and_a_manual_off(tmp_path):
+    import os
+    import subprocess
+    from pathlib import Path
+
+    script = Path(__file__).resolve().parents[1] / "deploy/optcgassistant/enable_card_alerts.sh"
+    tab = tmp_path / "tab"
+    env_file = tmp_path / ".env"
+    fake = tmp_path / "crontab"
+    fake.write_text(f'#!/bin/bash\nif [ "$1" = -l ]; then cat "{tab}"; else cat > "{tab}.new" && mv "{tab}.new" "{tab}"; fi\n')
+    fake.chmod(0o755)
+    env = {"PATH": f"{tmp_path}:{os.environ['PATH']}", "OPCG_ENV_FILE": str(env_file)}
+
+    def run():
+        subprocess.run(["bash", str(script)], env=env, check=True, capture_output=True)
+
+    env_file.write_text("A=1")
+    run()  # unreadable crontab: must not be written
+    assert not tab.exists()
+    tab.write_text("0 2 * * * other\n")
+    run()
+    run()
+    assert env_file.read_text() == "A=1\nCARD_ALERTS_ENABLED=1\n"
+    lines = tab.read_text().splitlines()
+    assert lines[0] == "0 2 * * * other" and len(lines) == 2 and "run_daily_card_alerts.sh" in lines[1]
+    env_file.write_text("CARD_ALERTS_ENABLED=0\n")
+    run()
+    assert env_file.read_text() == "CARD_ALERTS_ENABLED=0\n"

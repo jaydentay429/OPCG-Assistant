@@ -8,6 +8,7 @@ import { formatDataDate } from "@/lib/dataFreshness";
 import { TIER_SHARES, fetchDeckRanking, tierOf, topBy, type RankingRow, type Tier } from "@/lib/deckRanking";
 import { localizeFilterToken } from "@/lib/filterLabels";
 import { fetchLeadersOfEnvironment, formatShare, leaderDisplayName, topdeckDateIso } from "@/lib/leaders";
+import { rankingRowName, rankingShareList } from "@/lib/rankingText";
 import { SITE_URL, breadcrumbJsonLd, buildPageMetadata, faqPageJsonLd } from "@/lib/seo";
 import { serverCopy, type ServerCopy } from "@/lib/serverCopy";
 
@@ -38,18 +39,6 @@ function monthText(copy: ServerCopy, iso: string): string {
   return copy.L(`${year} 年 ${Number(month)} 月`, en);
 }
 
-function rowName(copy: ServerCopy, r: { leader: string; name: string; name_hans: string; name_en: string }): string {
-  return copy.L(
-    `${leaderDisplayName(r, copy.lang)}（${displayCardId(r.leader)}）`,
-    `${leaderDisplayName(r, copy.lang)} (${displayCardId(r.leader)})`,
-  );
-}
-
-/** "Buggy (OP09-042) 12.0%, Luffy (OP13-001) 10.6%" */
-function shareList(copy: ServerCopy, rows: RankingRow[], count: (r: RankingRow) => number, total: number): string {
-  return rows.map((r) => copy.L(`${rowName(copy, r)}${formatShare(count(r), total)}`, `${rowName(copy, r)} ${formatShare(count(r), total)}`)).join(copy.L("、", ", "));
-}
-
 function pageTitle(copy: ServerCopy, r: Ranking | null): string {
   if (!r) return copy.L("OPCG 環境牌組排行｜海賊王卡牌強勢卡組", "One Piece TCG Tier List | Meta Decks Ranked");
   const month = monthText(copy, r.data.last_date);
@@ -67,7 +56,7 @@ function pageDescription(copy: ServerCopy, r: Ranking | null): string {
     );
   }
   const { data, env } = r;
-  const top = shareList(copy, data.items.slice(0, 3), (x) => x.decks, data.total_decks);
+  const top = rankingShareList(copy, data.items.slice(0, 3), (x) => x.decks, data.total_decks);
   return copy.L(
     `${env.key} 環境近 30 天最多上榜的牌組：${top}。統計 ${data.total_decks} 套公開賽事卡組，附核心卡、近兩週走勢和冠軍卡組，資料到 ${data.last_date}。`,
     `Top ${env.key} decks of the last 30 days: ${top}. Based on ${data.total_decks} published tournament decks, with key cards, two-week trends and winning lists. Data to ${data.last_date}.`,
@@ -107,16 +96,16 @@ function faqFor(copy: ServerCopy, r: Ranking): Array<{ question: string; answer:
       question: L(`${env.key} 環境最強的牌組是什麼？`, `What is the best deck in ${env.key}?`),
       answer: [
         L(
-          `以最近 30 天的公開上榜次數看，前三名是 ${shareList(copy, data.items.slice(0, 3), (x) => x.decks, data.total_decks)}。`,
-          `By published top finishes in the last 30 days, the top three are ${shareList(copy, data.items.slice(0, 3), (x) => x.decks, data.total_decks)}.`,
+          `以最近 30 天的公開上榜次數看，前三名是 ${rankingShareList(copy, data.items.slice(0, 3), (x) => x.decks, data.total_decks)}。`,
+          `By published top finishes in the last 30 days, the top three are ${rankingShareList(copy, data.items.slice(0, 3), (x) => x.decks, data.total_decks)}.`,
         ),
         recent.length
           ? L(
-              `只看最近 14 天，前三名是 ${shareList(copy, recent, (x) => x.recent, data.recent_decks)}。`,
-              `In the last 14 days: ${shareList(copy, recent, (x) => x.recent, data.recent_decks)}.`,
+              `只看最近 14 天，前三名是 ${rankingShareList(copy, recent, (x) => x.recent, data.recent_decks)}。`,
+              `In the last 14 days: ${rankingShareList(copy, recent, (x) => x.recent, data.recent_decks)}.`,
             )
           : "",
-        wins ? L(`30 天內冠軍最多的是${rowName(copy, wins)}，${wins.wins} 次。`, `${rowName(copy, wins)} has the most tournament wins in those 30 days, ${wins.wins}.`) : "",
+        wins ? L(`30 天內冠軍最多的是${rankingRowName(copy, wins)}，${wins.wins} 次。`, `${rankingRowName(copy, wins)} has the most tournament wins in those 30 days, ${wins.wins}.`) : "",
       ]
         .filter(Boolean)
         .join(L("", " ")),
@@ -140,8 +129,8 @@ function faqFor(copy: ServerCopy, r: Ranking): Array<{ question: string; answer:
     items.push({
       question: L("日本／亞洲和英文版賽場有什麼不同？", "How do the Japan/Asia and English formats differ?"),
       answer: L(
-        `日本／亞洲（${jpTotal} 套）前三名是 ${shareList(copy, jp, (x) => x.formats.jp || 0, jpTotal)}。英文版（${enTotal} 套）前三名是 ${shareList(copy, en, (x) => x.formats.en || 0, enTotal)}。`,
-        `Japan/Asia (${jpTotal} decks): ${shareList(copy, jp, (x) => x.formats.jp || 0, jpTotal)}. English (${enTotal} decks): ${shareList(copy, en, (x) => x.formats.en || 0, enTotal)}.`,
+        `日本／亞洲（${jpTotal} 套）前三名是 ${rankingShareList(copy, jp, (x) => x.formats.jp || 0, jpTotal)}。英文版（${enTotal} 套）前三名是 ${rankingShareList(copy, en, (x) => x.formats.en || 0, enTotal)}。`,
+        `Japan/Asia (${jpTotal} decks): ${rankingShareList(copy, jp, (x) => x.formats.jp || 0, jpTotal)}. English (${enTotal} decks): ${rankingShareList(copy, en, (x) => x.formats.en || 0, enTotal)}.`,
       ),
     });
   }
@@ -265,7 +254,7 @@ export default async function TierListPage() {
       itemListElement: ranked.map((r, i) => ({
         "@type": "ListItem",
         position: i + 1,
-        name: rowName(copy, r),
+        name: rankingRowName(copy, r),
         url: `${SITE_URL}${href(`/leaders/${encodeURIComponent(r.leader)}`)}`,
       })),
     },
@@ -287,13 +276,13 @@ export default async function TierListPage() {
       <h1 className="page-title">{title}</h1>
       <p className="set-summary">
         {L(
-          `${env.key} 環境最近 30 天最多上榜的是${rowName(copy, rows[0])}，佔 ${formatShare(rows[0].decks, total)}，其次是${rowName(copy, rows[1] || rows[0])}，佔 ${formatShare((rows[1] || rows[0]).decks, total)}。`,
-          `${rowName(copy, rows[0])} has the most top finishes in ${env.key} over the last 30 days with ${formatShare(rows[0].decks, total)}, ahead of ${rowName(copy, rows[1] || rows[0])} with ${formatShare((rows[1] || rows[0]).decks, total)}.`,
+          `${env.key} 環境最近 30 天最多上榜的是${rankingRowName(copy, rows[0])}，佔 ${formatShare(rows[0].decks, total)}，其次是${rankingRowName(copy, rows[1] || rows[0])}，佔 ${formatShare((rows[1] || rows[0]).decks, total)}。`,
+          `${rankingRowName(copy, rows[0])} has the most top finishes in ${env.key} over the last 30 days with ${formatShare(rows[0].decks, total)}, ahead of ${rankingRowName(copy, rows[1] || rows[0])} with ${formatShare((rows[1] || rows[0]).decks, total)}.`,
         )}
         {recentTop && recentTop.leader !== rows[0].leader
           ? L(
-              `只看最近 14 天，換成${rowName(copy, recentTop)}領先，佔 ${formatShare(recentTop.recent, data.recent_decks)}。`,
-              ` In the last 14 days ${rowName(copy, recentTop)} leads with ${formatShare(recentTop.recent, data.recent_decks)}.`,
+              `只看最近 14 天，換成${rankingRowName(copy, recentTop)}領先，佔 ${formatShare(recentTop.recent, data.recent_decks)}。`,
+              ` In the last 14 days ${rankingRowName(copy, recentTop)} leads with ${formatShare(recentTop.recent, data.recent_decks)}.`,
             )
           : ""}
         {L(

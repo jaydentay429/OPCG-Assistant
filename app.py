@@ -10198,6 +10198,12 @@ def card_alert_unsubscribe(payload: CardAlertUnsubscribeRequest) -> dict[str, An
     return {"ok": True, **result}
 
 
+@app.post("/alerts/unsubscribe/one-click")
+def card_alert_unsubscribe_one_click(token: str = "") -> dict[str, Any]:
+    """Called by the mail provider (List-Unsubscribe-Post), which sends a form body we do not need."""
+    return card_alert_unsubscribe(CardAlertUnsubscribeRequest(token=token))
+
+
 def _battle_user_dict(row: Any) -> dict[str, Any]:
     return {
         "user_id": _deck_owner_id_from_user_row(row),

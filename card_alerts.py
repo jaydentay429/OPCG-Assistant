@@ -23,6 +23,10 @@ from typing import Any, Iterable
 FEATURE_ENV = "CARD_ALERTS_ENABLED"
 PRICE_PCT_ENV = "CARD_ALERTS_PRICE_PCT"
 WATCH_MAX = 80
+MAX_EMAILS_ENV = "CARD_ALERTS_MAX_EMAILS"
+# Resend's free plan stops at 100 emails a day for the whole account, and sign-up and
+# password emails use the same quota, so a run leaves some of it free.
+MAX_EMAILS_DEFAULT = 60
 LANGS = {"zh-Hant", "zh-Hans", "en"}
 
 
@@ -36,6 +40,13 @@ def price_threshold_pct() -> float:
     except ValueError:
         value = 10.0
     return max(1.0, min(value, 90.0))
+
+
+def max_emails_per_run() -> int:
+    try:
+        return max(0, int(os.getenv(MAX_EMAILS_ENV) or MAX_EMAILS_DEFAULT))
+    except ValueError:
+        return MAX_EMAILS_DEFAULT
 
 
 def _now() -> str:
@@ -198,9 +209,18 @@ def detect_new_cards(current_ids: Iterable[str], state_path: Path) -> tuple[list
 
 
 def save_known_cards(current_ids: Iterable[str], state_path: Path) -> None:
+    """Add to the known ids, never drop any.
+
+    A deploy puts back the committed card index until the next official sync, so a card can
+    leave the list for a while. Forgetting it would announce it as new a second time.
+    """
+    try:
+        before = json.loads(state_path.read_text(encoding="utf-8")).get("known_ids") or []
+    except (OSError, json.JSONDecodeError):
+        before = []
     state_path.parent.mkdir(parents=True, exist_ok=True)
     state_path.write_text(
-        json.dumps({"known_ids": sorted({str(x) for x in current_ids if x}), "updated_at": _now()}),
+        json.dumps({"known_ids": sorted({str(x) for x in [*before, *current_ids] if x}), "updated_at": _now()}),
         encoding="utf-8",
     )
 
@@ -272,6 +292,14 @@ _COPY = {
         "why": "You get this email because you turned on alerts at optcgassistant.com.",
     },
 }
+
+def unsubscribe_headers(api_url: str, token: str) -> dict[str, str]:
+    """Headers behind the Unsubscribe button that Gmail and Outlook show (RFC 8058)."""
+    return {
+        "List-Unsubscribe": f"<{api_url.rstrip('/')}/alerts/unsubscribe/one-click?token={token}>",
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    }
+
 
 _LANG_PREFIX = {"zh-Hant": "", "zh-Hans": "/zh-hans", "en": "/en"}
 

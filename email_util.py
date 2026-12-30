@@ -48,7 +48,14 @@ def _skip_smtp_fallback() -> bool:
     return "gmail.com" in host.lower() and port in {587, 465}
 
 
-def _send_via_smtp(to_email: str, subject: str, body: str, *, html: str | None = None) -> None:
+def _send_via_smtp(
+    to_email: str,
+    subject: str,
+    body: str,
+    *,
+    html: str | None = None,
+    headers: dict[str, str] | None = None,
+) -> None:
     host, port, user, password, from_email = _smtp_config()
     if not host:
         raise EmailSendError("SMTP_HOST unset")
@@ -58,6 +65,8 @@ def _send_via_smtp(to_email: str, subject: str, body: str, *, html: str | None =
     msg["Subject"] = subject
     msg["From"] = from_email
     msg["To"] = to_email
+    for name, value in (headers or {}).items():
+        msg[name] = value
     msg.set_content(body)
     if html:
         msg.add_alternative(html, subtype="html")
@@ -79,7 +88,14 @@ def _resend_retryable(exc: BaseException) -> bool:
     return False
 
 
-def _send_via_resend(to_email: str, subject: str, body: str, *, html: str | None = None) -> None:
+def _send_via_resend(
+    to_email: str,
+    subject: str,
+    body: str,
+    *,
+    html: str | None = None,
+    headers: dict[str, str] | None = None,
+) -> None:
     api_key = str(os.getenv("RESEND_API_KEY") or "").strip()
     if not api_key:
         raise EmailSendError("RESEND_API_KEY unset")
@@ -92,6 +108,8 @@ def _send_via_resend(to_email: str, subject: str, body: str, *, html: str | None
     }
     if html:
         payload["html"] = html
+    if headers:
+        payload["headers"] = headers
     req = urllib.request.Request(
         "https://api.resend.com/emails",
         data=json.dumps(payload).encode("utf-8"),
@@ -136,6 +154,7 @@ def send_email(
     body: str,
     *,
     html: str | None = None,
+    headers: dict[str, str] | None = None,
     log_prefix: str = "email",
 ) -> str:
     """Send email. Prefer Resend HTTPS when configured; else SMTP."""
@@ -149,7 +168,7 @@ def send_email(
 
     if resend_key:
         try:
-            _send_via_resend(to_email, subject, body, html=html)
+            _send_via_resend(to_email, subject, body, html=html, headers=headers)
             print(f"[{log_prefix}] sent via Resend → {to_email}")
             return "resend"
         except EmailSendError:
@@ -164,7 +183,7 @@ def send_email(
         return "stdout"
 
     try:
-        _send_via_smtp(to_email, subject, body, html=html)
+        _send_via_smtp(to_email, subject, body, html=html, headers=headers)
         print(f"[{log_prefix}] sent via SMTP → {to_email}")
         return "smtp"
     except OSError as exc:

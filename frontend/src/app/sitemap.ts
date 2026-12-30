@@ -179,7 +179,6 @@ async function pageEntries(): Promise<MetadataRoute.Sitemap> {
     { path: "/collector", priority: 0.8, changeFrequency: "weekly", lastModified: BUILD_TIME, localized: false },
     { path: "/binder", priority: 0.8, changeFrequency: "weekly", lastModified: BUILD_TIME, localized: false },
     { path: "/prices", priority: 0.9, changeFrequency: "daily", lastModified: BUILD_TIME, localized: true },
-    { path: "/community", priority: 0.85, changeFrequency: "daily", lastModified: BUILD_TIME, localized: false },
     { path: "/photo", priority: 0.6, changeFrequency: "monthly", lastModified: BUILD_TIME, localized: false },
     { path: "/sets", priority: 0.92, changeFrequency: "weekly", lastModified: allCardsDate, localized: true },
     { path: "/banlist", priority: 0.88, changeFrequency: "weekly", lastModified: BANLIST_DATE, localized: true },
