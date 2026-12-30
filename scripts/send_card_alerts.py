@@ -86,6 +86,7 @@ def run(*, dry_run: bool, auth_db: Path = AUTH_DB, state_path: Path = STATE_PATH
                    u.email, u.username, u.email_verified
             FROM card_alert_prefs p JOIN users u ON u.id = p.user_id
             WHERE (p.new_cards = 1 OR p.price_watch = 1) AND u.email_verified = 1
+            ORDER BY RANDOM()  -- over the email limit, not the same people are left out every day
             """
         ).fetchall()
         for user in users:

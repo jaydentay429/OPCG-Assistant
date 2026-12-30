@@ -37,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: tournamentDocumentTitle(lang, keys),
     description: ranking
       ? L(
-          `目前最強的 OPCG 卡組（近 30 天上榜佔比）：${top}。附冠軍卡組和 ${ranking.env.key} 等環境的賽事 deck list，可匯入組卡，資料到 ${ranking.data.last_date}。`,
+          `目前最強的 OPCG 卡組（近 30 天上榜佔比）：${top}。附冠軍卡組和 ${ranking.env.key} 等環境的賽事 deck list，可直接拿來組卡，資料到 ${ranking.data.last_date}。`,
           `Best One Piece TCG decks right now, by share of top finishes in the last 30 days: ${top}. Winning lists and every ${ranking.env.key} tournament deck. Data to ${ranking.data.last_date}.`,
         )
       : tournamentPageDescription(lang, keys),
