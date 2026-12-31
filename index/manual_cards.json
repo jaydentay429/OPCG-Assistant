@@ -7185,6 +7185,120 @@
       "effect_hans": "自己的角色卡全数费用+4。\n【登场时】若自己的领航卡拥有《恐怖三桅帆船海贼团》特征时，使最多3张自己废弃区中卡片名称不同、费用4以下拥有《恐怖三桅帆船海贼团》特征的角色卡，以休息状态登场。",
       "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2137367970250662223"
     },
+    "EB06-057": {
+      "attributes": [
+        "特"
+      ],
+      "attributes_en": [
+        "Special"
+      ],
+      "block_number": 5,
+      "card_id": "EB06-057",
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_type": "Character",
+      "card_type_en": "Character",
+      "category": "Character",
+      "category_en": "Character",
+      "colors": [
+        "黃"
+      ],
+      "colors_en": [
+        "Yellow"
+      ],
+      "cost": 2,
+      "counter": 2000,
+      "effect": "【KO時】抽1張卡片。\n【啟動主要】【每回合1次】將最多1張對手費用數值在對手的生命值卡張數以下的角色卡置為休息狀態。之後，將這張角色卡置為休息狀態。",
+      "effect_en": "[On K.O.] Draw 1 card.\n[Activate: Main] [Once Per Turn] Rest up to 1 of your opponent's Characters with a cost equal to or less than the number of your opponent's Life cards. Then, rest this Character.",
+      "effect_ja": "【KO時】カード1枚を引く。\n【起動メイン】【ターン1回】相手のライフの枚数以下のコストを持つ相手のキャラ1枚までを、レストにする。その後、このキャラをレストにする。",
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2137730326868938787",
+      "img_full_url": "",
+      "img_url": "",
+      "life": null,
+      "manual_source": "screenshot",
+      "name": "培羅娜",
+      "name_en": "Perona",
+      "name_hans": "佩罗娜",
+      "name_ja": "ペローナ",
+      "pack_id": "EB-06",
+      "power": 2000,
+      "preview": true,
+      "rarity": "R",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2137730326868938787",
+      "temp_image": true,
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "traits": [
+        "恐怖三桅帆船海賊團"
+      ],
+      "traits_en": [
+        "Thriller Bark Pirates"
+      ],
+      "trigger": "",
+      "trigger_en": "",
+      "unconfirmed": true,
+      "effect_hans": "【KO时】抽1张卡片。\n【启动主要】【每回合1次】将最多1张对手费用数值在对手的生命值卡张数以下的角色卡置为休息状态。之后，将这张角色卡置为休息状态。",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2137730395277754496"
+    },
+    "EB06-005": {
+      "attributes": [
+        "特"
+      ],
+      "attributes_en": [
+        "Special"
+      ],
+      "block_number": 5,
+      "card_id": "EB06-005",
+      "card_sets": [
+        "EAST BLUE【EB-06】"
+      ],
+      "card_type": "Character",
+      "card_type_en": "Character",
+      "category": "Character",
+      "category_en": "Character",
+      "colors": [
+        "紅"
+      ],
+      "colors_en": [
+        "Red"
+      ],
+      "cost": 6,
+      "counter": null,
+      "effect": "【登場時】若自己的領航卡是「波特卡斯・D・艾斯」時，使最多1張自己手牌中力量值6000以下的「蒙其・D・魯夫」或擁有包含『白鬍子海賊團』特徵的角色卡登場。之後，在這個回合，自己無法使角色卡登場。",
+      "effect_en": "[On Play] If your Leader is [Portgas.D.Ace], play up to 1 [Monkey.D.Luffy] with 6000 power or less or up to 1 Character card with a type including \"Whitebeard Pirates\" and 6000 power or less, from your hand. Then, you cannot play Character cards during this turn.",
+      "effect_ja": "【登場時】自分のリーダーが「ポートガス・D・エース」の場合、自分の手札からパワー6000以下の、「モンキー・D・ルフィ」か『白ひげ海賊団』を含む特徴を持つキャラカード1枚までを、登場させる。その後、自分は、このターン中、キャラカードを登場できない。",
+      "image_source": "https://x.com/ONEPIECE_tcg/status/2138092717854847370",
+      "img_full_url": "",
+      "img_url": "",
+      "life": null,
+      "manual_source": "screenshot",
+      "name": "波特卡斯・D・艾斯",
+      "name_en": "Portgas.D.Ace",
+      "name_hans": "波特卡斯・D・艾斯",
+      "name_ja": "ポートガス・D・エース",
+      "pack_id": "EB-06",
+      "power": 8000,
+      "preview": true,
+      "rarity": "R",
+      "reveal_source": "https://x.com/ONEPIECE_tcg/status/2138092717854847370",
+      "temp_image": true,
+      "text_origin": "self_translated_temporary",
+      "text_source": "official_x_card_image",
+      "traits": [
+        "阿拉巴斯坦王國",
+        "白鬍子海賊團"
+      ],
+      "traits_en": [
+        "Alabasta",
+        "Whitebeard Pirates"
+      ],
+      "trigger": "",
+      "trigger_en": "",
+      "unconfirmed": true,
+      "effect_hans": "【登场时】若自己的领航卡是「波特卡斯・D・艾斯」时，使最多1张自己手牌中力量值6000以下的「蒙其・D・鲁夫」或拥有包含『白胡子海贼团』特征的角色卡登场。之后，在这个回合，自己无法使角色卡登场。",
+      "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2138092734103654403"
+    },
     "P-122": {
       "card_id": "P-122",
       "preview": true,
