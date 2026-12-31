@@ -11552,6 +11552,118 @@ div.fx-picker {
   font-size: 1em;
 }
 
+/* Answer at the top of /tournaments: which decks lead right now. */
+.meta-answer {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 0.25rem;
+}
+
+.meta-answer h2 {
+  font-size: 1.2rem;
+}
+
+.meta-answer > p {
+  max-width: 48rem;
+  line-height: 1.65;
+}
+
+.meta-answer > p.muted {
+  font-size: 0.85rem;
+}
+
+.meta-answer > p a {
+  color: #93c5fd;
+  white-space: nowrap;
+}
+
+.meta-answer-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meta-answer-list li {
+  display: grid;
+  align-content: start;
+  border-top: 2px solid var(--amber);
+  padding-top: 0.5rem;
+}
+
+.meta-answer-leader {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 0 0.6rem;
+  align-items: start;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.meta-answer-leader .card-img,
+.meta-answer-leader .card-img-placeholder {
+  grid-row: 1 / span 2;
+  width: 48px;
+  height: auto;
+  aspect-ratio: 5 / 7;
+  border-radius: 3px;
+}
+
+.meta-answer-leader small {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.meta-answer-leader strong {
+  color: var(--amber);
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta-answer-deck {
+  justify-self: start;
+  padding: 0.4rem 0;
+  color: #93c5fd;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 720px) {
+  .meta-answer-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Three rows, so the search box stays on the first screen. */
+  .meta-answer-list li:nth-child(n + 4) {
+    display: none;
+  }
+
+  .meta-answer-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+  }
+
+  .meta-answer-leader {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    align-items: center;
+    min-height: 52px;
+  }
+
+  .meta-answer-leader .card-img,
+  .meta-answer-leader .card-img-placeholder {
+    grid-row: auto;
+    width: 32px;
+  }
+
+  .meta-answer-deck {
+    padding: 0.9rem 0;
+  }
+}
+
 /* ---- Tier list (/tier-list) ---- */
 .tier-page h2 {
   margin: 1rem 0 0.6rem;

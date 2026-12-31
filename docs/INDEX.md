@@ -41,7 +41,7 @@ sitemap 的单卡 `<lastmod>` 来自 `index/card_lastmod.json`：`scripts/update
 
 价格同步 `sync_yuyutei_prices.py` 的轮转模式先查新卡和重试，再查 7 天内没查过的 miss，然后按最久未查排已有价格的卡，最近查过的 miss 放最后（`--miss-recheck-days`）。
 
-邮件提醒：登录用户在价格页关注清单里开启，`scripts/send_card_alerts.py` 每日发信（`deploy/optcgassistant/run_daily_card_alerts.sh`）。
+邮件提醒：登录用户在价格页关注清单里开启，`scripts/send_card_alerts.py` 每日发信（`deploy/optcgassistant/run_daily_card_alerts.sh`，由部署时的 `enable_card_alerts.sh` 打开，每次最多寄 60 封）。
 
 卡名搜索的外号和外文别称在 `index/card_nicknames.json`（手改这份即可增加角色）。日文卡名在 `index/card_names_ja.json`，由 `sync_card_names_ja.py` 从日本官方卡表写入，不进每日流水线。搜索读取卡上的 `name_ja` / `name_jp` 和这份侧车。
 

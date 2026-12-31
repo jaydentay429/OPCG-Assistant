@@ -194,6 +194,7 @@ jobs:
             unset token
             echo "created ANALYTICS_EXCLUDE_ME_TOKEN on the server"
           fi
+          bash deploy/optcgassistant/enable_card_alerts.sh < /dev/null
           cp deploy/optcgassistant/opcg-api.service /etc/systemd/system/opcg-api.service
           cp deploy/optcgassistant/opcg-web.service /etc/systemd/system/opcg-web.service
           systemctl daemon-reload
