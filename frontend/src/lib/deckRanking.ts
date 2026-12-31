@@ -75,9 +75,9 @@ async function newestUsable<T extends { total_decks: number }>(
   return first ? { ...first, skipped: null } : null;
 }
 
-export async function fetchDeckRanking() {
-  const envs = await fetchTournamentEnvironments();
-  const found = await newestUsable<DeckRanking>("/topdecks/ranking", envs);
+export async function fetchDeckRanking(timeoutMs?: number) {
+  const envs = await fetchTournamentEnvironments(timeoutMs);
+  const found = await newestUsable<DeckRanking>("/topdecks/ranking", envs, timeoutMs);
   if (!found) return null;
   const previous = envs[envs.findIndex((e) => e.key === found.env.key) + 1] || null;
   return { ...found, previous };

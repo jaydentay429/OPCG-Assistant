@@ -8,7 +8,8 @@ price syncs (deploy/optcgassistant/run_daily_card_alerts.sh).
   python3 scripts/send_card_alerts.py --dry-run  # print what would go out, change nothing
 
 The first run only records the current card list (meta/card_alerts_state.json),
-so nobody gets a 5,000-card "new cards" email. A watched card's first seen price
+so nobody gets a 5,000-card "new cards" email. A run sends at most
+CARD_ALERTS_MAX_EMAILS emails (default 60); price changes left over go out the next day. A watched card's first seen price
 is stored as its baseline without an email.
 """
 
@@ -44,6 +45,10 @@ def _site_url() -> str:
     return str(os.getenv("OPCG_SITE_URL") or "https://optcgassistant.com").strip().rstrip("/")
 
 
+def _api_url() -> str:
+    return str(os.getenv("API_BASE_URL") or "https://api.optcgassistant.com").strip().rstrip("/")
+
+
 def _load_json(path: Path) -> dict:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -53,7 +58,7 @@ def _load_json(path: Path) -> dict:
 
 
 def run(*, dry_run: bool, auth_db: Path = AUTH_DB, state_path: Path = STATE_PATH) -> dict[str, int]:
-    stats = {"recipients": 0, "sent": 0, "failed": 0, "new_cards": 0, "baselines": 0}
+    stats = {"recipients": 0, "sent": 0, "failed": 0, "over_limit": 0, "new_cards": 0, "baselines": 0}
     cards = _load_json(CARDS_PATH)
     prices = (_load_json(PRICES_PATH).get("cards") or {})
     prices = {str(k).upper(): v for k, v in prices.items() if isinstance(v, dict)}
@@ -67,6 +72,7 @@ def run(*, dry_run: bool, auth_db: Path = AUTH_DB, state_path: Path = STATE_PATH
     new_list = [(cid, str((cards.get(cid) or {}).get("name") or "")) for cid in new_ids[:NEW_CARDS_LIST_MAX]]
     threshold = card_alerts.price_threshold_pct()
     site = _site_url()
+    limit = card_alerts.max_emails_per_run()
 
     from email_util import EmailSendError, send_email  # noqa: WPS433
 
@@ -80,6 +86,7 @@ def run(*, dry_run: bool, auth_db: Path = AUTH_DB, state_path: Path = STATE_PATH
                    u.email, u.username, u.email_verified
             FROM card_alert_prefs p JOIN users u ON u.id = p.user_id
             WHERE (p.new_cards = 1 OR p.price_watch = 1) AND u.email_verified = 1
+            ORDER BY RANDOM()  -- over the email limit, not the same people are left out every day
             """
         ).fetchall()
         for user in users:
@@ -103,6 +110,9 @@ def run(*, dry_run: bool, auth_db: Path = AUTH_DB, state_path: Path = STATE_PATH
             if not wants_new and not changes:
                 continue
             stats["recipients"] += 1
+            if stats["sent"] + stats["failed"] >= limit:
+                stats["over_limit"] += 1
+                continue
             subject, text, html = card_alerts.build_email(
                 lang=str(user["lang"] or "zh-Hant"),
                 username=str(user["username"] or ""),
@@ -116,7 +126,14 @@ def run(*, dry_run: bool, auth_db: Path = AUTH_DB, state_path: Path = STATE_PATH
                 print(f"[card-alerts] dry-run user={uid}: {subject}")
                 continue
             try:
-                send_email(str(user["email"]), subject, text, html=html, log_prefix="card-alerts")
+                send_email(
+                    str(user["email"]),
+                    subject,
+                    text,
+                    html=html,
+                    headers=card_alerts.unsubscribe_headers(_api_url(), str(user["unsubscribe_token"])),
+                    log_prefix="card-alerts",
+                )
             except EmailSendError as exc:
                 stats["failed"] += 1
                 print(f"[card-alerts] send failed user={uid}: {exc}")
@@ -130,6 +147,8 @@ def run(*, dry_run: bool, auth_db: Path = AUTH_DB, state_path: Path = STATE_PATH
             conn.commit()
     finally:
         conn.close()
+    if stats["over_limit"]:
+        print(f"[card-alerts] WARNING limit of {limit} emails reached; {stats['over_limit']} users got nothing today")
     if not dry_run:
         card_alerts.save_known_cards(cards.keys(), state_path)
     return stats

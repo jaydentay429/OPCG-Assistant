@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import {
   fetchPricesBatch,
   fetchTopdecksDecks,
@@ -127,11 +127,14 @@ export function TournamentDecksPageClient({
   hideTitle = false,
   initialItems = [],
   initialTotal = 0,
+  answer = null,
 }: {
   hideTitle?: boolean;
   /** First page rendered on the server so crawlers see real decks instead of "0 decks". */
   initialItems?: TopdeckBrief[];
   initialTotal?: number;
+  /** Server-rendered block under the title. */
+  answer?: ReactNode;
 } = {}) {
   const { t, lang } = useI18n();
   const { token, requestLogin } = useAuth();
@@ -627,6 +630,8 @@ export function TournamentDecksPageClient({
           {latestLabel ? <p className="page-title-sub">{latestLabel}</p> : null}
         </>
       ) : null}
+
+      {answer}
 
       <form
         className="tournaments-toolbar"
