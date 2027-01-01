@@ -159,8 +159,8 @@ export function tournamentDocumentTitle(lang: Lang, keys: string[]): string {
   const sets = formatMetaLabel(keys);
   if (lang === "en") {
     return sets
-      ? `${sets} Tournament Deck Lists | OPCG Assistant`
-      : "Tournament Deck Lists | OPCG Assistant";
+      ? `One Piece TCG Top Decks: ${sets} Tournament Lists`
+      : "One Piece TCG Top Decks: Tournament Lists";
   }
   if (lang === "zh-Hans") {
     return sets

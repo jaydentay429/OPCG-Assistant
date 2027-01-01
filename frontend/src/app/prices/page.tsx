@@ -8,7 +8,7 @@ import { serverCopy } from "@/lib/serverCopy";
 export async function generateMetadata(): Promise<Metadata> {
   const { lang, L } = await serverCopy();
   return buildPageMetadata({
-    title: L("卡牌市場價格查詢 | OPCG 卡牌助手", "Card Market Prices | OPCG Card Assistant"),
+    title: L("海賊王卡牌價格查詢｜OPCG 日版卡價與走勢", "One Piece Card Price List: Japanese Market Prices"),
     description: L(
       "查詢 OPCG 卡牌市場價格與行情參考，建立關注清單追蹤價格變化，協助補牌與買賣前快速比價。",
       "Check ONE PIECE Card Game (OPCG) market prices from Japan, keep a watchlist to follow price changes, and compare before you buy or sell.",

@@ -11,7 +11,7 @@ import {
   yenPrice,
   type SetProduct,
 } from "@/lib/setProducts";
-import { getSet, setLabelEn } from "@/lib/sets";
+import { getSetPage, setLabelEn } from "@/lib/sets";
 
 /** Release dates of every numbered product. All rows come from index/set_products.json. */
 
@@ -53,7 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
     title: L(
       "OPCG 發售日程表｜海賊王卡牌補充包、起始牌組日版與英文版發售日",
-      "One Piece TCG Release Dates | All Booster Packs and Starter Decks",
+      `One Piece TCG Release Schedule ${todayUtc8().slice(0, 4)}: All Sets and Dates`,
     ),
     description: L(
       `${next ? `下一彈 ${next.label}「${next.name}」日版 ${next.ja} 發售。` : ""}ONE PIECE 卡牌對戰所有補充包和起始牌組的日版、英文版發售日與建議售價，資料取自官網。`,
@@ -90,7 +90,7 @@ function ReleaseTable({ copy, rows, price }: { copy: ServerCopy; rows: Row[]; pr
           return (
             <tr key={r.code}>
               <td className="set-table-id">{r.label}</td>
-              <td>{getSet(r.code) ? <Link href={href(`/sets/${r.code}`)}>{r.name}</Link> : r.name}</td>
+              <td>{getSetPage(r.code) ? <Link href={href(`/sets/${r.code}`)}>{r.name}</Link> : r.name}</td>
               <td>
                 <time dateTime={r.ja}>{r.ja}</time>
                 {yen ? <span className="set-printings">{L(`${yen} 日圓`, `¥${yen}`)}</span> : null}

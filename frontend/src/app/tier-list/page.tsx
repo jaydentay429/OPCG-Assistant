@@ -43,7 +43,7 @@ function pageTitle(copy: ServerCopy, r: Ranking | null): string {
   if (!r) return copy.L("OPCG 環境牌組排行｜海賊王卡牌強勢卡組", "One Piece TCG Tier List | Meta Decks Ranked");
   const month = monthText(copy, r.data.last_date);
   return copy.L(
-    `OPCG 環境牌組排行 ${r.env.key}（${month}）｜海賊王卡牌強勢卡組`,
+    `OPCG 環境 ${r.env.key}：上位牌組排行（${month}）`,
     `One Piece TCG Tier List: ${r.env.key} Meta Decks (${month})`,
   );
 }

@@ -15,9 +15,10 @@ import {
   jsonLdScript,
 } from "@/lib/seo";
 import { serverCopy, type ServerCopy } from "@/lib/serverCopy";
-import { rarityCounts, setTableRows, type SetTableRow } from "@/lib/setFacts";
+import { ANNOUNCED_SETS } from "@/lib/announcedSets";
+import { rarityCounts, setTableRows, unrevealedNumbers, type SetTableRow } from "@/lib/setFacts";
 import { setProduct, setProductName, todayUtc8, usdPrice, yenPrice } from "@/lib/setProducts";
-import { allSets, getSet, setLabel, setLabelEn, type SetCardRow, type SetIndexEntry } from "@/lib/sets";
+import { allSets, getSetPage, setLabel, setLabelEn, type SetCardRow, type SetIndexEntry } from "@/lib/sets";
 
 const LASTMOD = cardLastmod as Record<string, string>;
 
@@ -31,6 +32,7 @@ function kindOf(copy: ServerCopy, code: string): string {
   if (/^OP/.test(code)) return copy.L("補充包", "booster pack");
   if (/^EB/.test(code)) return copy.L("特殊補充包", "extra booster");
   if (/^PRB/.test(code)) return copy.L("高級補充包", "premium booster");
+  if (/^PEB/.test(code)) return copy.L("高級特殊補充包", "premium extra booster");
   if (/^ST/.test(code)) return copy.L("起始牌組", "starter deck");
   return copy.L("系列", "set");
 }
@@ -45,12 +47,15 @@ function setView(copy: ServerCopy, set: SetIndexEntry) {
   const rows = setTableRows(set.cards);
   const fullLabel = name ? L(`${label} ${name}`, `${label} ${name}`) : label;
   const unconfirmed = rows.filter((c) => c.unconfirmed).length;
+  // The official list is not out: what the product page announced, and the numbers still missing.
+  const announced = unconfirmed || !rows.length ? ANNOUNCED_SETS[code] || null : null;
+  const unrevealed = announced ? unrevealedNumbers(rows) : [];
   const rarities = rarityCounts(rows);
   const rarityText = rarities.map((r) => `${r.rarity} ${r.count}`).join(L("、", ", "));
   const leaders = rows.filter((c) => c.type === "Leader");
   const secrets = rows.filter((c) => c.rarity === "SEC");
   const updated = set.cards.map((c) => LASTMOD[c.id] || "").sort().at(-1)?.slice(0, 10) || "";
-  return { code, label, name, fullLabel, product, rows, unconfirmed, rarities, rarityText, leaders, secrets, updated };
+  return { code, label, name, fullLabel, product, rows, unconfirmed, announced, unrevealed, rarities, rarityText, leaders, secrets, updated };
 }
 
 type SetView = ReturnType<typeof setView>;
@@ -65,6 +70,7 @@ function countText(copy: ServerCopy, v: SetView): string {
   const n = v.rows.length;
   const s = n === 1 ? "" : "s";
   if (v.code === "DON") return copy.L(`本站收錄 ${n} 張`, `${n} cards on this site`);
+  if (!n) return copy.L("還沒有公開卡牌", "no cards revealed yet");
   // PRB packs are mostly reprints under their original numbers, so this is not the pack's size.
   if (/^PRB/.test(v.code)) return copy.L(`PRB 編號卡 ${n} 張`, `${n} PRB-numbered card${s}`);
   return v.unconfirmed
@@ -88,6 +94,9 @@ function releaseVerb(v: SetView): string {
 
 function titleFor(copy: ServerCopy, v: SetView): string {
   if (v.code === "P") return copy.L("P 宣傳卡卡表｜海賊王卡牌 OPCG Promo", "Promo (P) Card List | One Piece TCG");
+  if (!v.rows.length) {
+    return copy.L(`${v.fullLabel} 發售日、價格與卡表｜海賊王卡牌`, `${v.fullLabel} Release Date, Price and Card List | One Piece TCG`);
+  }
   return copy.L(`${v.fullLabel} 卡表｜海賊王卡牌 OPCG ${v.code}`, `${v.fullLabel} Card List | One Piece TCG ${v.code}`);
 }
 
@@ -99,6 +108,12 @@ function descriptionFor(copy: ServerCopy, v: SetView): string {
     );
   }
   const release = releaseText(copy, v);
+  if (!v.rows.length) {
+    return copy.L(
+      `${v.fullLabel}（海賊王卡牌${kindOf(copy, v.code)}）${release} 發售。整理官網公布的售價、每包張數和種類數，卡牌公開後會列在這裡。`,
+      `${v.fullLabel}, a One Piece TCG ${kindOf(copy, v.code)}, releases ${release}. Official price, cards per pack and number of types, with the card list added as cards are revealed.`,
+    );
+  }
   return copy.L(
     `${v.fullLabel} 全卡表：${countText(copy, v)}${release ? `，${release} 發售` : ""}。附每張卡的稀有度、顏色、種類、費用與力量，點卡號看效果和價格。`,
     `${v.fullLabel} card list: ${countText(copy, v)}${release ? `, ${releaseVerb(v)} ${release}` : ""}. Rarity, color, type, cost and power for every card, with links to effects and prices.`,
@@ -127,7 +142,12 @@ function faqFor(
   const items: Array<{ question: string; answer: string }> = [];
   if (v.code !== "DON" && !/^PRB/.test(v.code)) items.push({
     question: L(`${label} 有幾張卡？`, `How many cards are in ${label}?`),
-    answer: v.unconfirmed
+    answer: v.announced
+      ? L(
+          `官網寫的是全 ${v.announced.types} 種（種類數通常包含異畫，不等於卡號數：EB-05 官網寫全 75+2 種，卡號是 61 個）。${v.rows.length ? `本站目前收錄已公開的 ${v.rows.length} 個卡號` : "目前還沒有公開卡牌"}，總卡號數要等官方卡表公布。`,
+          `The official product page lists ${v.announced.types} types. Types usually include alternate arts, so this is not the number of card numbers: EB-05 was listed as 75+2 types and has 61 numbers. ${v.rows.length ? `This site lists the ${v.rows.length} numbers revealed so far` : "No cards have been revealed yet"}; the full count will be known when the official card list is published.`,
+        )
+      : v.unconfirmed
       ? L(
           `官方目前公開 ${v.rows.length} 張，完整張數要等官方卡表公布。`,
           `${v.rows.length} cards have been revealed so far. The full count will be known when the official card list is published.`,
@@ -205,7 +225,7 @@ export async function generateMetadata({
   const { code: raw } = await params;
   const code = decodeURIComponent(raw).toUpperCase();
   const copy = await serverCopy();
-  const set = getSet(code);
+  const set = getSetPage(code);
   if (!set) {
     return buildPageMetadata({
       title: copy.L(`${code} 卡表｜OPCG 卡牌助手`, `${code} Card List | OPCG Card Assistant`),
@@ -247,10 +267,53 @@ function ColorCell({ copy, row }: { copy: ServerCopy; row: SetTableRow }) {
   );
 }
 
+/** Dates, price and contents from the official product pages, shown until the card list is out. */
+function AnnouncedFacts({ copy, v }: { copy: ServerCopy; v: SetView }) {
+  const { L } = copy;
+  const { announced, product } = v;
+  if (!announced) return null;
+  const yen = yenPrice(product);
+  const usd = usdPrice(product);
+  const { ja, en } = announced.cardsPerPack;
+  return (
+    <dl className="set-facts">
+      {product?.ja?.date ? (
+        <div>
+          <dt>{L("日版發售", "Japanese release")}</dt>
+          <dd>
+            <time dateTime={product.ja.date}>{product.ja.date}</time>
+            <span>{L(`每包 ${ja} 張${yen ? `，${yen} 日圓（含稅）` : ""}`, `${ja} cards per pack${yen ? `, ¥${yen} (tax included)` : ""}`)}</span>
+          </dd>
+        </div>
+      ) : null}
+      {product?.en?.date ? (
+        <div>
+          <dt>{L("英文版發售", "English release")}</dt>
+          <dd>
+            <time dateTime={product.en.date}>{product.en.date}</time>
+            <span>
+              {[en ? L(`每包 ${en} 張`, `${en} cards per pack`) : "", usd ? L(`每包 ${usd} 美元`, `US$${usd} per pack`) : ""]
+                .filter(Boolean)
+                .join(L("，", ", "))}
+            </span>
+          </dd>
+        </div>
+      ) : null}
+      <div>
+        <dt>{L("官網公布種類", "Official type count")}</dt>
+        <dd>
+          <strong>{L(`全 ${announced.types} 種`, `${announced.types} types`)}</strong>
+          <span>{announced.allFoil ? L("全部都是閃卡，通常含異畫", "Every card is foil; usually includes alternate arts") : L("通常含異畫，不等於卡號數", "Usually includes alternate arts")}</span>
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
 export default async function SetPage({ params }: { params: Promise<{ code: string }> }) {
   const { code: raw } = await params;
   const code = decodeURIComponent(raw).toUpperCase();
-  const set = getSet(code);
+  const set = getSetPage(code);
   if (!set) notFound();
   const copy = await serverCopy();
   const { L, href } = copy;
@@ -270,6 +333,9 @@ export default async function SetPage({ params }: { params: Promise<{ code: stri
   const at = family.findIndex((s) => s.code === code);
   const neighbors = [family[at - 1], family[at + 1]].filter(Boolean);
   const hasTable = rows.some((r) => r.type);
+  const tableRows: Array<SetTableRow | string> = [...rows, ...v.unrevealed].sort((a, b) =>
+    v.unrevealed.length ? (typeof a === "string" ? a : a.id).localeCompare(typeof b === "string" ? b : b.id) : 0,
+  );
   const collectionLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -327,6 +393,7 @@ export default async function SetPage({ params }: { params: Promise<{ code: stri
             )
           : ""}
       </p>
+      {v.announced ? <AnnouncedFacts copy={copy} v={v} /> : null}
       {v.unconfirmed ? (
         <p className="set-unconfirmed-note" role="note">
           <span className="set-card-unconfirmed">{L("未確認 Unconfirmed", "Unconfirmed")}</span>{" "}
@@ -396,7 +463,24 @@ export default async function SetPage({ params }: { params: Promise<{ code: stri
 
       <section>
         <h2>{L(`${label} 全部卡牌`, `All ${label} cards`)}</h2>
-        <p className="muted">{L("點卡名看效果、異畫和市價。", "Open a card for its effect, alternate arts and market price.")}</p>
+        {rows.length ? (
+          <p className="muted">{L("點卡名看效果、異畫和市價。", "Open a card for its effect, alternate arts and market price.")}</p>
+        ) : (
+          <p className="muted">
+            {L(
+              `官方還沒有公開 ${label} 的卡牌。公開後會依卡號列在這裡。`,
+              `No ${label} cards have been revealed yet. They will be listed here by number once they are.`,
+            )}
+          </p>
+        )}
+        {v.unrevealed.length ? (
+          <p className="muted">
+            {L(
+              `目前最大的已公開卡號是 ${displayCardId(rows[rows.length - 1].id)}，中間還有 ${v.unrevealed.length} 個卡號未公開。後面是否還有卡號，要等官方卡表。`,
+              `The highest number revealed so far is ${displayCardId(rows[rows.length - 1].id)}, with ${v.unrevealed.length} numbers before it still unrevealed. Whether the set goes further will be known from the official list.`,
+            )}
+          </p>
+        ) : null}
         {hasTable ? (
           <table className="set-table">
             <thead>
@@ -411,7 +495,12 @@ export default async function SetPage({ params }: { params: Promise<{ code: stri
               </tr>
             </thead>
             <tbody>
-              {rows.map((c) => (
+              {tableRows.map((c) => typeof c === "string" ? (
+                <tr key={c} className="set-row-unrevealed">
+                  <td className="set-table-id">{displayCardId(c)}</td>
+                  <td colSpan={6}>{L("未公開", "Not revealed yet")}</td>
+                </tr>
+              ) : (
                 <tr key={c.id}>
                   <td className="set-table-id">{displayCardId(c.id)}</td>
                   <td>
@@ -436,7 +525,7 @@ export default async function SetPage({ params }: { params: Promise<{ code: stri
               ))}
             </tbody>
           </table>
-        ) : (
+        ) : rows.length ? (
           <ul className="set-card-list">
             {rows.map((c) => (
               <li key={c.id}>
@@ -447,7 +536,7 @@ export default async function SetPage({ params }: { params: Promise<{ code: stri
               </li>
             ))}
           </ul>
-        )}
+        ) : null}
       </section>
 
       {faq.length ? (

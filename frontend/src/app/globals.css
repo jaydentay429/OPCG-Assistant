@@ -280,6 +280,36 @@ img {
     display: none !important;
   }
 }
+/* Eight English labels do not fit next to the account buttons at the narrowest desktop width. */
+@media (min-width: 1100px) and (max-width: 1239px) {
+  .top-nav {
+    gap: 0;
+    margin-left: 0.5rem;
+  }
+  .top-nav a {
+    padding: 0.4rem 0.35rem;
+    font-size: 0.85rem;
+  }
+}
+/* A username can be 32 characters. It is cut with an ellipsis so it never covers the menu or leaves the screen;
+   the button's title has it in full. */
+.top-bar .user-menu > button {
+  display: block;
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 480px), (min-width: 1100px) and (max-width: 1239px) {
+  .top-bar .user-menu > button {
+    max-width: 5.5rem;
+  }
+}
+@media (min-width: 1100px) {
+  .top-bar .brand {
+    white-space: nowrap;
+  }
+}
 
 .lang-select-wrap {
   display: inline-flex;
@@ -10754,6 +10784,32 @@ a.community-nav-btn:active {
   display: inline-block;
   margin-left: 0.4rem;
 }
+.set-row-unrevealed td {
+  color: var(--text-muted);
+}
+.set-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  margin: 0;
+}
+.set-facts dt,
+.set-facts dd > span {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.set-facts dd {
+  margin: 0;
+}
+.set-facts dd > span {
+  display: block;
+}
+.set-facts time,
+.set-facts strong {
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 .set-printings {
   display: block;
   color: var(--text-muted);
@@ -11448,6 +11504,25 @@ a.price-strip b {
   color: #94a3b8;
 }
 
+.cover-latest-set {
+  margin: 1rem 0 0;
+}
+.cover-latest-set a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.75rem;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #f59e0b;
+  border-radius: 10px;
+  color: #fde68a;
+  text-decoration: none;
+}
+.cover-latest-set span {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
 .cover-beginner {
   margin: 0.9rem 0 0;
   font-size: 0.92rem;

@@ -10,7 +10,7 @@ import type { Lang } from "@/lib/i18n";
 export const HOME_DOCUMENT_TITLES: Record<Lang, string> = {
   "zh-Hant": "OPCG 卡牌助手 (optcgassistant) | OPCG Assistant 卡牌搜索・構築・賽事卡組",
   "zh-Hans": "OPCG 卡牌助手 (optcgassistant) | OPCG Assistant 卡牌搜索・构筑・赛事卡组",
-  en: "OPCG Card Assistant (optcgassistant) | OPCG Assistant Card Search, Deck Building, Tournament Decks",
+  en: "OPTCG Assistant: One Piece Card Lists, Decks and Prices",
 };
 
 export function homeDocumentTitle(lang: Lang): string {

@@ -10,7 +10,7 @@ import { SITE_URL } from "@/lib/seo";
 import { SITEMAP_SECTIONS, type SitemapSection, sitemapCardLang } from "@/lib/sitemapSections";
 import { RESTRICTION_ENTRIES } from "@/lib/restriction";
 import { PRODUCTS_CHECKED_ON } from "@/lib/setProducts";
-import { allSets } from "@/lib/sets";
+import { allSetPages } from "@/lib/sets";
 
 // Leader rows come from the API; refresh hourly instead of freezing them at build.
 export const revalidate = 3600;
@@ -201,8 +201,8 @@ async function pageEntries(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  for (const set of allSets()) {
-    const setDate = latest(set.cards.map((c) => cardLastModified(c.id))) ?? BUILD_TIME;
+  for (const set of allSetPages()) {
+    const setDate = latest(set.cards.map((c) => cardLastModified(c.id))) ?? RELEASES_DATE;
     const route = `/sets/${encodeURIComponent(set.code)}`;
     for (const lang of LANGS) {
       entries.push({

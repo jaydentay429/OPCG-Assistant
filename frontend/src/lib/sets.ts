@@ -1,4 +1,5 @@
 import setIndex from "@/generated/set-index.json";
+import { ANNOUNCED_SETS } from "./announcedSets";
 
 export type SetCardRow = {
   id: string;
@@ -33,6 +34,18 @@ export function getSet(code: string): SetIndexEntry | null {
   const needle = String(code || "").trim().toUpperCase();
   if (!needle) return null;
   return SETS.find((s) => s.code === needle) || null;
+}
+
+/** Like getSet, but an announced pack with no revealed card yet gets an empty entry, so its page exists. */
+export function getSetPage(code: string): SetIndexEntry | null {
+  const needle = String(code || "").trim().toUpperCase();
+  return getSet(needle) || (Object.hasOwn(ANNOUNCED_SETS, needle) ? { code: needle, count: 0, cards: [] } : null);
+}
+
+/** Every set with a page: the card index plus announced packs that have no card yet. */
+export function allSetPages(): SetIndexEntry[] {
+  const empty = Object.keys(ANNOUNCED_SETS).filter((code) => !getSet(code));
+  return [...SETS, ...empty.map((code) => ({ code, count: 0, cards: [] }))];
 }
 
 export function setLabel(code: string): string {

@@ -26,6 +26,19 @@ export function setTableRows(cards: SetCardRow[]): SetTableRow[] {
   return [...rows.values()];
 }
 
+/**
+ * Numbers below the highest revealed one that have no card yet ("EB06-002").
+ * It says nothing about numbers above it: the full count is only known from the official list.
+ */
+export function unrevealedNumbers(rows: SetCardRow[]): string[] {
+  const nums = rows.map((r) => r.id.match(/^([A-Z]+\d+)-(\d{3})$/)).filter((m): m is RegExpMatchArray => Boolean(m));
+  if (!nums.length) return [];
+  const have = new Set(nums.map((m) => Number(m[2])));
+  return Array.from({ length: Math.max(...have) }, (_, i) => i + 1)
+    .filter((n) => !have.has(n))
+    .map((n) => `${nums[0][1]}-${String(n).padStart(3, "0")}`);
+}
+
 export function rarityCounts(rows: SetCardRow[]): Array<{ rarity: string; count: number }> {
   const counts = new Map<string, number>();
   for (const r of rows) if (r.rarity) counts.set(r.rarity, (counts.get(r.rarity) || 0) + 1);

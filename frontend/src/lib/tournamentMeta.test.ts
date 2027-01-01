@@ -113,7 +113,7 @@ describe("tournament copy", () => {
     );
     assert.equal(
       tournamentDocumentTitle("en", keys),
-      "EB05+OP18 / OP17 Tournament Deck Lists | OPCG Assistant",
+      "One Piece TCG Top Decks: EB05+OP18 / OP17 Tournament Lists",
     );
     assert.match(tournamentPageDescription("zh-Hant", keys), /EB05\+OP18 \/ OP17/);
     assert.match(tournamentPageDescription("zh-Hans", keys), /EB05\+OP18 \/ OP17/);

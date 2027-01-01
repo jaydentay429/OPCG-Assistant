@@ -13,7 +13,7 @@ import { useLocalizedHref } from "@/lib/langNav";
 /** Real cards shown beside the cover copy; each links to its card page. */
 const COVER_CARDS = ["OP01-120", "OP05-119", "OP01-001"] as const;
 
-export function CoverLanding() {
+export function CoverLanding({ latestSet }: { latestSet?: { href: string; label: string; note: string } | null }) {
   const { lang, t } = useI18n();
   const href = useLocalizedHref();
   usePinnedDocumentTitle(homeDocumentTitle(lang));
@@ -58,6 +58,14 @@ export function CoverLanding() {
               </Link>
             ) : null}
           </div>
+          {latestSet ? (
+            <p className="cover-latest-set">
+              <Link href={latestSet.href} onClick={() => markTabNavScrollReset()}>
+                <strong>{latestSet.label}</strong>
+                {latestSet.note ? <span>{latestSet.note}</span> : null}
+              </Link>
+            </p>
+          ) : null}
           <p className="cover-beginner">
             {t("cover.beginner_lead")}{" "}
             <Link href={href("/beginner")} onClick={() => markTabNavScrollReset()}>

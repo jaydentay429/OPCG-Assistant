@@ -25,7 +25,8 @@ function GlobeIcon() {
 const LANG_NAME: Record<Lang, string> = { "zh-Hant": "繁體中文", "zh-Hans": "简体中文", en: "English" };
 
 const DESKTOP_NAV_ALL = [
-  { href: "/search", key: "nav.search", match: ["/search", "/cards", "/photo", "/sets"] },
+  { href: "/search", key: "nav.search", match: ["/search", "/cards", "/photo"] },
+  { href: "/sets", key: "nav.sets", match: ["/sets", "/releases"] },
   { href: "/builder", key: "nav.builder", match: ["/builder"] },
   { href: "/tournaments", key: "nav.tournaments", match: ["/tournaments", "/leaders", "/tier-list"] },
   { href: "/prices", key: "nav.prices", match: ["/prices"] },

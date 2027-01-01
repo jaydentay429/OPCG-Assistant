@@ -3,7 +3,7 @@ import Link from "next/link";
 import { breadcrumbJsonLd, buildPageMetadata, jsonLdScript } from "@/lib/seo";
 import { serverCopy } from "@/lib/serverCopy";
 import { setProductName } from "@/lib/setProducts";
-import { allSets, setLabel, setLabelEn } from "@/lib/sets";
+import { allSetPages, setLabel, setLabelEn } from "@/lib/sets";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { lang, L } = await serverCopy();
@@ -30,10 +30,15 @@ export default async function SetsIndexPage() {
   const copy = await serverCopy();
   const { lang, L, href, hans } = copy;
   const label = (code: string) => (lang === "en" ? setLabelEn(code) : hans(setLabel(code)));
-  const sets = allSets().filter((s) => s.code !== "DON");
+  const sets = allSetPages().filter((s) => s.code !== "DON");
   const groups = [
     { key: "OP", title: L("補充包 OP", "Booster packs (OP)"), items: sets.filter((s) => s.code.startsWith("OP")).reverse() },
     { key: "EB", title: "Extra Booster EB", items: sets.filter((s) => s.code.startsWith("EB")).reverse() },
+    {
+      key: "PRB",
+      title: L("高級補充包 PRB、PEB", "Premium boosters (PRB, PEB)"),
+      items: sets.filter((s) => /^P[RE]B/.test(s.code)).reverse(),
+    },
     { key: "ST", title: L("起始牌組 ST", "Starter decks (ST)"), items: sets.filter((s) => s.code.startsWith("ST")).reverse() },
     { key: "P", title: L("宣傳卡", "Promos"), items: sets.filter((s) => s.code === "P") },
   ];
@@ -70,7 +75,7 @@ export default async function SetsIndexPage() {
                 <li key={s.code}>
                   <Link href={href(`/sets/${encodeURIComponent(s.code)}`)}>
                     {label(s.code)} {setProductName(copy, s.code)}
-                    <span className="muted">{L(` ${s.count} 張`, ` ${s.count} cards`)}</span>
+                    <span className="muted">{/^PRB/.test(s.code) ? L(` PRB 編號 ${s.count} 張`, ` ${s.count} PRB-numbered`) : s.count ? L(` ${s.count} 張`, ` ${s.count} cards`) : L(" 即將發售", " Coming soon")}</span>
                   </Link>
                 </li>
               ))}
