@@ -219,7 +219,8 @@ def test_committed_snapshot_matches_known_cdn_bytes():
     assert data["EB06-036"] == "c2d96ce0"
     assert data["EB06-047"] == "6d00d445"
     assert data["EB06-053"] == "b905358e"
-    assert len(data) == 5474
+    assert data["EB06-038"] == "75ac0235"
+    assert len(data) == 5475
     for missing in ("OP18-021-P1", "OP16-098-P2"):
         assert missing not in data
 
