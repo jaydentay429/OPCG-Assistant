@@ -41,7 +41,7 @@
 - sitemap 分 4 份（索引 /sitemap.xml）：功能页约 226 个 + 每种语言 3,473 张卡页（不含 DON!! 和异画），另加领袖页；不列卡图。
 
 ## 待确认 / 已知问题
-- 卡价：2026-12-13 查明单卡价格更新慢的原因：11-27 用 0.9 秒间隔连跑 3 小时后，yuyu-tei 每班只给 12–300 张就回 429，一天两班轮一圈要一个多月。已改成每 2 小时一班、约 4 秒一个请求、每班最多 95 分钟（见 `deploy/optcgassistant/README.txt`）。服务器 crontab 要跟着改。
+- 卡价：2026-12-24 起 yuyu-tei 对服务器回 403（之前逐卡搜寻一天几千次）。2027-01-01 改成一天一轮读约 72 个系列页，按 `index/yuyutei_listing_map.json` 对卡；被挡就停，不清价格（见 `deploy/optcgassistant/README.txt`）。
 - 有 4 个测试本来就失败（main 上也一样）：3 个 yuyutei 价格（op05_119、op09_051、op13_042）+ test_official_restriction。
 - 广告：暂时不做。
 - 例行检查（新环境要重新设置）：每天约 10:00 MYT（含周末）看官方 X @ONEPIECE_tcg 和 @ONEPIECE_tcg_EN，有新卡、新卡包、卡表或规则时才通知他，说明网站有没有、问他要不要加。

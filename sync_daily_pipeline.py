@@ -146,22 +146,11 @@ def main() -> None:
         finalize_status(started_at, steps)
         raise SystemExit(1)
 
-    # 3) 价格同步（严格异画 + 分批防限流）
+    # 3) 价格同步（一天一轮系列页；脚本自己限频）
     steps.append(
         run_step(
             "yuyutei_price_sync",
-            [
-                args.python,
-                "sync_yuyutei_prices.py",
-                "--strict-variant",
-                "--two-pass",
-                "--batch-size",
-                str(args.batch_size),
-                "--batch-sleep",
-                str(args.batch_sleep),
-                "--retry-sleep-on-429",
-                str(args.retry_sleep_on_429),
-            ],
+            [args.python, "sync_yuyutei_catalog.py"],
         )
     )
 

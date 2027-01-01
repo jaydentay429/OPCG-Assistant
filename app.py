@@ -2349,9 +2349,7 @@ def get_market_price_info(card_id: str, exact: bool = False) -> dict[str, Any] |
     card_key = normalize_card_id(card_id)
     candidates = [card_key]
     if not exact:
-        base_id = _base_card_id(card_key)
-        if base_id not in candidates:
-            candidates.append(base_id)
+        # Never fall back to the base card: an alternate art can be worth 1,000x more.
         compact = card_key.replace("-", "")
         if compact not in candidates:
             candidates.append(compact)
@@ -2379,12 +2377,17 @@ def get_market_price_info(card_id: str, exact: bool = False) -> dict[str, Any] |
         except (TypeError, ValueError):
             price_val = None
         cleaned_history.append({"ts": ts, "price": price_val})
+    # A refused request is not a check: show the day the price was really seen.
+    last_seen = str(info.get("last_seen") or "")
+    last_checked = str(info.get("last_checked") or "")
+    if str(info.get("status") or "").startswith(("http_", "request_error", "network_error")):
+        last_checked = last_seen
     return {
         "source": str(info.get("source") or "yuyu-tei"),
         "currency": str(info.get("currency") or "JPY"),
         "current_price": visible_market_current_price(info),
-        "last_seen": str(info.get("last_seen") or ""),
-        "last_checked": str(info.get("last_checked") or ""),
+        "last_seen": last_seen,
+        "last_checked": last_checked,
         "history": cleaned_history,
     }
 
