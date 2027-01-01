@@ -202,6 +202,12 @@ HARD_MISS_PREFIXES = (
 )
 
 
+def is_fetch_failure_status(status: str) -> bool:
+    """The shop did not answer (403, 429, 5xx, network). Says nothing about the card."""
+    s = str(status or "").strip().lower()
+    return s.startswith(("http_", "request_error", "network_error")) or s == "error"
+
+
 def is_hard_miss_status(status: str) -> bool:
     s = str(status or "").strip().lower()
     return any(p in s for p in HARD_MISS_PREFIXES)
@@ -2218,7 +2224,7 @@ def select_sync_card_ids(
             continue
         if unpriced_only and usable:
             continue
-        if status in RETRY_SOON_STATUSES:
+        if status in RETRY_SOON_STATUSES or is_fetch_failure_status(status):
             retry_ids.append(cid)
             continue
         if usable and is_hard_miss_status(status):
@@ -2617,6 +2623,17 @@ def main() -> None:
         nonlocal found, not_found, errors, network_errors, hit_429, consecutive_429
         source_url = DEFAULT_SEARCH_TEMPLATES[0].format(query=quote_plus(base_card_id(card_id)))
         final_price, final_status = price, status
+        if final_price is None and is_fetch_failure_status(final_status):
+            # A refused request must not erase a price or count as a check
+            # (2026-12-24: 403s wiped every alternate-art price this way).
+            row = dict(cards.get(card_id) or {})
+            row.setdefault("source", "yuyu-tei")
+            row.setdefault("currency", "JPY")
+            row["status"] = final_status
+            cards[card_id] = row
+            errors += 1
+            miss_ids.append(card_id)
+            return
         # Pass-1 of two-pass must not freeze a miss as strict; the job is often killed
         # before hash pass 2, and the next daily run used to skip those forever.
         if (
@@ -2772,7 +2789,8 @@ def main() -> None:
                             f"(ok={found}, miss={not_found}, err={errors}, 429={hit_429}, "
                             f"sleep={adaptive_sleep:.2f}s)"
                         )
-                any_429 = any(st == "http_429" for _, st in results.values())
+                # 403 = the shop is refusing this machine; treat it like 429 and stop.
+                any_429 = any(st in {"http_429", "http_403"} for _, st in results.values())
                 if any_429:
                     consecutive_429 += 1
                     hit_429 += 1

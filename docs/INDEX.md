@@ -25,7 +25,7 @@ OPTCG 工具站：Python API 加 Next.js 前端，界面为繁中、简中、英
 
 ## 数据流
 
-官方或第三方来源 → 根目录 `sync_official_cards.py`、`sync_yuyutei_prices.py`、`sync_limitless.py` 等，由 `sync_daily_pipeline.py` 串起来 → `index/*.json` → `app.py` → `frontend/`。
+官方或第三方来源 → 根目录 `sync_official_cards.py`、`sync_yuyutei_catalog.py`、`sync_limitless.py` 等，由 `sync_daily_pipeline.py` 串起来 → `index/*.json` → `app.py` → `frontend/`。
 
 `app.py` 运行中会发现 `index/cards_by_id.json` 被改写：每个请求最多每 60 秒看一次文件时间，变了就在后台线程重新载入（`reload_cards_index_if_changed`），读坏了保留旧资料。所以每日官方同步加的新卡不用重启就会出现。卡组页、系列列表、sitemap 用的 `frontend/src/generated/*` 仍是部署时生成的。
 
@@ -39,7 +39,7 @@ sitemap 分成 4 份：`/sitemap.xml` 是索引（`frontend/src/app/sitemap.xml/
 
 sitemap 的单卡 `<lastmod>` 来自 `index/card_lastmod.json`：`scripts/update_card_lastmod.py` 对每张卡的索引行加图片 hash 取指纹，指纹变了才更新日期。改了 `index/cards_by_id.json` 或卡图 manifest 之后在仓库根跑一次再提交；`tests/test_card_lastmod_fresh.py` 会在过期时失败。构建时 `frontend/scripts/generate-card-ids.mjs` 把它写成 `frontend/src/generated/card-lastmod.json`。
 
-价格同步 `sync_yuyutei_prices.py` 的轮转模式先查新卡和重试，再查 7 天内没查过的 miss，然后按最久未查排已有价格的卡，最近查过的 miss 放最后（`--miss-recheck-days`）。
+价格同步用 `sync_yuyutei_catalog.py`：一天一轮读 yuyu-tei 约 72 个系列页，按 `index/yuyutei_listing_map.json` 把商品对到卡。`sync_yuyutei_prices.py` 是旧的逐卡搜寻，只留作共用函数和单卡排查，不要再用来扫全库（2026-12-24 因此被 403）。
 
 邮件提醒：登录用户在价格页关注清单里开启，`scripts/send_card_alerts.py` 每日发信（`deploy/optcgassistant/run_daily_card_alerts.sh`，由部署时的 `enable_card_alerts.sh` 打开，每次最多寄 60 封）。
 
