@@ -215791,6 +215791,62 @@
     "effect_hans": "【登场时】若自己的领航卡是「波特卡斯・D・艾斯」时，使最多1张自己手牌中力量值6000以下的「蒙其・D・鲁夫」或拥有包含『白胡子海贼团』特征的角色卡登场。之后，在这个回合，自己无法使角色卡登场。",
     "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2138092734103654403"
   },
+  "EB06-014": {
+    "attributes": [
+      "知"
+    ],
+    "attributes_en": [
+      "Wisdom"
+    ],
+    "block_number": 5,
+    "card_id": "EB06-014",
+    "card_sets": [
+      "EAST BLUE【EB-06】"
+    ],
+    "card_type": "Character",
+    "card_type_en": "Character",
+    "category": "Character",
+    "category_en": "Character",
+    "colors": [
+      "綠"
+    ],
+    "colors_en": [
+      "Green"
+    ],
+    "cost": 1,
+    "counter": 2000,
+    "effect": "【登場時】從自己的卡組上面查看4張卡片，公開最多1張擁有《東方藍》特徵的卡片，並加入手牌。之後，將其餘卡片依任意順序放到卡組下面。",
+    "effect_en": "[On Play] Look at 4 cards from the top of your deck; reveal up to 1 {East Blue} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+    "effect_ja": "【登場時】自分のデッキの上から4枚を見て、特徴《東の海》を持つカード1枚までを公開し、手札に加える。その後、残りを好きな順番でデッキの下に置く。",
+    "image_source": "https://x.com/ONEPIECE_tcg/status/2138455104126697920",
+    "img_full_url": "",
+    "img_url": "",
+    "life": null,
+    "manual_source": "screenshot",
+    "name": "卡蒙",
+    "name_en": "Gaimon",
+    "name_hans": "卡蒙",
+    "name_ja": "ガイモン",
+    "pack_id": "EB-06",
+    "power": 0,
+    "preview": true,
+    "rarity": "R",
+    "reveal_source": "https://x.com/ONEPIECE_tcg/status/2138455104126697920",
+    "temp_image": true,
+    "text_origin": "self_translated_temporary",
+    "text_source": "official_x_card_image",
+    "traits": [
+      "東方藍"
+    ],
+    "traits_en": [
+      "East Blue"
+    ],
+    "trigger": "",
+    "trigger_en": "",
+    "unconfirmed": true,
+    "effect_hans": "【登场时】从自己的卡组上面查看4张卡片，公开最多1张拥有《东方蓝》特征的卡片，并加入手牌。之后，将其余卡片依任意顺序放到卡组下面。",
+    "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2138455120907997594"
+  },
   "P-122": {
     "card_id": "P-122",
     "preview": true,
