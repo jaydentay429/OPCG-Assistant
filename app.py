@@ -601,6 +601,7 @@ _market_price_reload_lock = threading.Lock()
 _log = logging.getLogger(__name__)
 topdecks_payload: dict[str, Any] = {}
 topdecks_mtime: float = 0.0
+_topdecks_reload_lock = threading.Lock()
 topdecks_by_id: dict[str, dict[str, Any]] = {}
 # Newest-first deck list (same rows as payload["decks"], pre-sorted for list API).
 topdecks_decks_sorted: list[dict[str, Any]] = []
@@ -2104,24 +2105,11 @@ def load_topdecks_data() -> None:
     try:
         payload = json.loads(TOPDECKS_FILE.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        topdecks_payload = {}
-        topdecks_mtime = 0.0
-        topdecks_by_id = {}
-        topdecks_by_card_base = {}
-        topdecks_appearances_by_card = {}
-        topdecks_decks_sorted = []
-        topdecks_facets_cache = {}
-        topdecks_meta_blob_by_id = {}
-        return
+        payload = None
     if not isinstance(payload, dict):
-        topdecks_payload = {}
-        topdecks_mtime = 0.0
-        topdecks_by_id = {}
-        topdecks_by_card_base = {}
-        topdecks_appearances_by_card = {}
-        topdecks_decks_sorted = []
-        topdecks_facets_cache = {}
-        topdecks_meta_blob_by_id = {}
+        # Half-written or broken file: keep what is in memory. mtime stays old,
+        # so the next request tries again.
+        _log.warning("topdecks file unreadable, keeping the previous snapshot")
         return
     decks = payload.get("decks") if isinstance(payload.get("decks"), list) else []
     by_id: dict[str, dict[str, Any]] = {}
@@ -2226,8 +2214,17 @@ def ensure_topdecks_data_fresh() -> None:
         mtime = TOPDECKS_FILE.stat().st_mtime
     except OSError:
         return
-    if mtime > topdecks_mtime:
+    if mtime <= topdecks_mtime:
+        return
+    # The file is ~20 MB. Parsing it in many request threads at once used up the
+    # server's memory every day after the 06:00 UTC sync. One request reloads;
+    # the others keep serving the snapshot already in memory.
+    if not _topdecks_reload_lock.acquire(blocking=False):
+        return
+    try:
         load_topdecks_data()
+    finally:
+        _topdecks_reload_lock.release()
 
 
 def ensure_market_price_data_fresh() -> None:
