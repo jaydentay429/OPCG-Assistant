@@ -11474,6 +11474,25 @@ a.price-strip b {
   color: #94a3b8;
 }
 
+.cover-latest-set {
+  margin: 1rem 0 0;
+}
+.cover-latest-set a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.75rem;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #f59e0b;
+  border-radius: 10px;
+  color: #fde68a;
+  text-decoration: none;
+}
+.cover-latest-set span {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
 .cover-beginner {
   margin: 0.9rem 0 0;
   font-size: 0.92rem;
