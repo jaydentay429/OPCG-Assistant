@@ -216502,5 +216502,347 @@
     ],
     "trigger_hans": "【触发器】发动这张卡片的【主要】效果。",
     "trigger_ja": "【トリガー】このカードの【メイン】効果を発動する。"
+  },
+  "EB06-002": {
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ],
+    "block_number": 5,
+    "card_id": "EB06-002",
+    "card_sets": [
+      "EAST BLUE【EB-06】"
+    ],
+    "card_type": "Character",
+    "card_type_en": "Character",
+    "category": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 4,
+    "counter": 2000,
+    "effect": "若自己沒有原本力量值7000以上的角色卡時，手牌中這張卡片的費用-2。\n【登場時】這張角色卡，在這個回合，獲得【速攻】。之後，最多1張對手休息狀態的角色卡，在這個回合，力量值-4000。",
+    "effect_en": "If you have no Characters with 7000 base power or more, give this card in your hand −2 cost.\n[On Play] This Character gains [Rush] during this turn. Then, give up to 1 of your opponent's rested Characters −4000 power during this turn.",
+    "effect_ja": "手札のこのカードは、自分の元々のパワー7000以上のキャラがいない場合、コスト-2。\n【登場時】このキャラは、このターン中、【速攻】を得る。その後、相手のレストのキャラ1枚までを、このターン中、パワー-4000。",
+    "image_source": "https://www.youtube.com/watch?v=TsW38MGGdsI",
+    "img_full_url": "",
+    "img_url": "",
+    "life": null,
+    "manual_source": "screenshot",
+    "name": "香吉士",
+    "name_en": "Sanji",
+    "name_hans": "山治",
+    "name_ja": "サンジ",
+    "pack_id": "EB-06",
+    "power": 1000,
+    "preview": true,
+    "rarity": "R",
+    "reveal_source": "https://www.youtube.com/watch?v=TsW38MGGdsI",
+    "temp_image": true,
+    "text_origin": "self_translated_temporary",
+    "text_source": "official_youtube_card_image",
+    "traits": [
+      "東方藍",
+      "草帽一行人"
+    ],
+    "traits_en": [
+      "East Blue",
+      "Straw Hat Crew"
+    ],
+    "trigger": "",
+    "trigger_en": "",
+    "unconfirmed": true,
+    "effect_hans": "若自己没有原本力量值7000以上的角色卡时，手牌中这张卡片的费用-2。\n【登场时】这张角色卡，在这个回合，获得【速攻】。之后，最多1张对手休息状态的角色卡，在这个回合，力量值-4000。"
+  },
+  "EB06-012": {
+    "attributes": [
+      "特"
+    ],
+    "attributes_en": [
+      "Special"
+    ],
+    "block_number": 5,
+    "card_id": "EB06-012",
+    "card_sets": [
+      "EAST BLUE【EB-06】"
+    ],
+    "card_type": "Character",
+    "card_type_en": "Character",
+    "category": "Character",
+    "category_en": "Character",
+    "colors": [
+      "綠"
+    ],
+    "colors_en": [
+      "Green"
+    ],
+    "cost": 9,
+    "counter": null,
+    "effect": "【登場時】若自己的領航卡擁有《ODYSSEY》特徵時，將最多1張對手的角色卡置為休息狀態，並KO最多1張對手休息狀態費用5以下的角色卡。之後，最多1張對手休息狀態的角色卡，在下一個對手的重整階段無法為活動狀態。",
+    "effect_en": "[On Play] If your Leader has the {ODYSSEY} type, rest up to 1 of your opponent's Characters and K.O. up to 1 of your opponent's rested Characters with a cost of 5 or less. Then, up to 1 of your opponent's rested Characters will not become active in your opponent's next Refresh Phase.",
+    "effect_ja": "【登場時】自分のリーダーが特徴《ODYSSEY》を持つ場合、相手のキャラ1枚までを、レストにし、相手のレストのコスト5以下のキャラ1枚までを、KOする。その後、相手のレストのキャラ1枚までは、次の相手のリフレッシュフェイズでアクティブにならない。",
+    "image_source": "https://www.youtube.com/watch?v=TsW38MGGdsI",
+    "img_full_url": "",
+    "img_url": "",
+    "life": null,
+    "manual_source": "screenshot",
+    "name": "艾狄歐＆神之氣息",
+    "name_en": "Adio & Divine Breath",
+    "name_hans": "艾狄欧＆神之气息",
+    "name_ja": "アディオ＆神の息吹",
+    "pack_id": "EB-06",
+    "power": 10000,
+    "preview": true,
+    "rarity": "R",
+    "reveal_source": "https://www.youtube.com/watch?v=TsW38MGGdsI",
+    "temp_image": true,
+    "text_origin": "self_translated_temporary",
+    "text_source": "official_youtube_card_image",
+    "traits": [
+      "ODYSSEY"
+    ],
+    "traits_en": [
+      "ODYSSEY"
+    ],
+    "trigger": "",
+    "trigger_en": "",
+    "unconfirmed": true,
+    "effect_hans": "【登场时】若自己的领航卡拥有《ODYSSEY》特征时，将最多1张对手的角色卡置为休息状态，并KO最多1张对手休息状态费用5以下的角色卡。之后，最多1张对手休息状态的角色卡，在下一个对手的重整阶段无法为活动状态。"
+  },
+  "EB06-027": {
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ],
+    "block_number": 5,
+    "card_id": "EB06-027",
+    "card_sets": [
+      "EAST BLUE【EB-06】"
+    ],
+    "card_type": "Character",
+    "card_type_en": "Character",
+    "category": "Character",
+    "category_en": "Character",
+    "colors": [
+      "藍"
+    ],
+    "colors_en": [
+      "Blue"
+    ],
+    "cost": 6,
+    "counter": null,
+    "effect": "【防禦】\n【登場時】若自己的領航卡擁有《多雷斯羅薩》特徵時，發動最多1張自己手牌中費用4以下擁有《多雷斯羅薩》特徵的事件卡。",
+    "effect_en": "[Blocker]\n[On Play] If your Leader has the {Dressrosa} type, activate up to 1 {Dressrosa} type Event with a cost of 4 or less from your hand.",
+    "effect_ja": "【ブロッカー】\n【登場時】自分のリーダーが特徴《ドレスローザ》を持つ場合、自分の手札からコスト4以下の特徴《ドレスローザ》を持つイベント1枚までを、発動する。",
+    "image_source": "https://www.youtube.com/watch?v=TsW38MGGdsI",
+    "img_full_url": "",
+    "img_url": "",
+    "life": null,
+    "manual_source": "screenshot",
+    "name": "魯西",
+    "name_en": "Lucy",
+    "name_hans": "路西",
+    "name_ja": "ルーシー",
+    "pack_id": "EB-06",
+    "power": 8000,
+    "preview": true,
+    "rarity": "R",
+    "reveal_source": "https://www.youtube.com/watch?v=TsW38MGGdsI",
+    "temp_image": true,
+    "text_origin": "self_translated_temporary",
+    "text_source": "official_youtube_card_image",
+    "traits": [
+      "多雷斯羅薩",
+      "革命軍"
+    ],
+    "traits_en": [
+      "Dressrosa",
+      "Revolutionary Army"
+    ],
+    "trigger": "",
+    "trigger_en": "",
+    "unconfirmed": true,
+    "effect_hans": "【防御】\n【登场时】若自己的领航卡拥有《多雷斯罗萨》特征时，发动最多1张自己手牌中费用4以下拥有《多雷斯罗萨》特征的事件卡。"
+  },
+  "EB06-036": {
+    "attributes": [
+      "斬"
+    ],
+    "attributes_en": [
+      "Slash"
+    ],
+    "block_number": 5,
+    "card_id": "EB06-036",
+    "card_sets": [
+      "EAST BLUE【EB-06】"
+    ],
+    "card_type": "Character",
+    "card_type_en": "Character",
+    "category": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紫"
+    ],
+    "colors_en": [
+      "Purple"
+    ],
+    "cost": 7,
+    "counter": null,
+    "effect": "【登場時】若有自己已附加的咚‼卡時，從咚‼卡組追加最多1張休息狀態的咚‼卡。之後，將最多1張對手生命值區上面的卡片，加入持有者的手牌。\n【攻擊時】最多1張對手力量值6000以下的角色卡，在這個回合，效果無效。",
+    "effect_en": "[On Play] If you have any DON!! cards given, add up to 1 DON!! card from your DON!! deck and rest it. Then, add up to 1 card from the top of your opponent's Life cards to the owner's hand.\n[When Attacking] Negate the effect of up to 1 of your opponent's Characters with 6000 power or less during this turn.",
+    "effect_ja": "【登場時】自分の付与されているドン!!がある場合、ドン!!デッキからドン!!1枚までを、レストで追加する。その後、相手のライフの上から1枚までを、持ち主の手札に加える。\n【アタック時】相手のパワー6000以下のキャラ1枚までを、このターン中、効果を無効にする。",
+    "image_source": "https://www.youtube.com/watch?v=TsW38MGGdsI",
+    "img_full_url": "",
+    "img_url": "",
+    "life": null,
+    "manual_source": "screenshot",
+    "name": "斯克巴・賈巴",
+    "name_en": "Scopper Gaban",
+    "name_hans": "斯克巴・贾巴",
+    "name_ja": "スコッパー・ギャバン",
+    "pack_id": "EB-06",
+    "power": 9000,
+    "preview": true,
+    "rarity": "R",
+    "reveal_source": "https://www.youtube.com/watch?v=TsW38MGGdsI",
+    "temp_image": true,
+    "text_origin": "self_translated_temporary",
+    "text_source": "official_youtube_card_image",
+    "traits": [
+      "艾爾帕布",
+      "前羅傑海賊團"
+    ],
+    "traits_en": [
+      "Elbaph",
+      "Former Roger Pirates"
+    ],
+    "trigger": "",
+    "trigger_en": "",
+    "unconfirmed": true,
+    "effect_hans": "【登场时】若有自己已附加的咚‼卡时，从咚‼卡组追加最多1张休息状态的咚‼卡。之后，将最多1张对手生命值区上面的卡片，加入持有者的手牌。\n【攻击时】最多1张对手力量值6000以下的角色卡，在这个回合，效果无效。"
+  },
+  "EB06-047": {
+    "attributes": [
+      "打"
+    ],
+    "attributes_en": [
+      "Strike"
+    ],
+    "block_number": 5,
+    "card_id": "EB06-047",
+    "card_sets": [
+      "EAST BLUE【EB-06】"
+    ],
+    "card_type": "Character",
+    "card_type_en": "Character",
+    "category": "Character",
+    "category_en": "Character",
+    "colors": [
+      "黑"
+    ],
+    "colors_en": [
+      "Black"
+    ],
+    "cost": 1,
+    "counter": 2000,
+    "effect": "【啟動主要】可將這張角色卡放置在廢棄區：使最多1張自己廢棄區中力量值1000的「蒙其・D・魯夫」登場。",
+    "effect_en": "[Activate: Main] You may trash this Character: Play up to 1 [Monkey.D.Luffy] with 1000 power from your trash.",
+    "effect_ja": "【起動メイン】このキャラをトラッシュに置くことができる：自分のトラッシュからパワー1000の「モンキー・D・ルフィ」1枚までを、登場させる。",
+    "image_source": "https://www.youtube.com/watch?v=TsW38MGGdsI",
+    "img_full_url": "",
+    "img_url": "",
+    "life": null,
+    "manual_source": "screenshot",
+    "name": "蒙其・D・魯夫",
+    "name_en": "Monkey.D.Luffy",
+    "name_hans": "蒙奇・D・路飞",
+    "name_ja": "モンキー・D・ルフィ",
+    "pack_id": "EB-06",
+    "power": 0,
+    "preview": true,
+    "rarity": "R",
+    "reveal_source": "https://www.youtube.com/watch?v=TsW38MGGdsI",
+    "temp_image": true,
+    "text_origin": "self_translated_temporary",
+    "text_source": "official_youtube_card_image",
+    "traits": [
+      "東方藍",
+      "佛夏村"
+    ],
+    "traits_en": [
+      "East Blue",
+      "Windmill Village"
+    ],
+    "trigger": "",
+    "trigger_en": "",
+    "unconfirmed": true,
+    "effect_hans": "【启动主要】可将这张角色卡放置在废弃区：使最多1张自己废弃区中力量值1000的「蒙奇・D・路飞」登场。"
+  },
+  "EB06-053": {
+    "attributes": [
+      "斬",
+      "打"
+    ],
+    "attributes_en": [
+      "Slash",
+      "Strike"
+    ],
+    "block_number": 5,
+    "card_id": "EB06-053",
+    "card_sets": [
+      "EAST BLUE【EB-06】"
+    ],
+    "card_type": "Character",
+    "card_type_en": "Character",
+    "category": "Character",
+    "category_en": "Character",
+    "colors": [
+      "黃"
+    ],
+    "colors_en": [
+      "Yellow"
+    ],
+    "cost": 4,
+    "counter": null,
+    "effect": "【防禦】\n【登場時】可以廢棄1張自己的手牌：KO最多1張對手費用數值在對手的生命值卡張數以下的角色卡。",
+    "effect_en": "[Blocker]\n[On Play] You may trash 1 card from your hand: K.O. up to 1 of your opponent's Characters with a cost equal to or less than the number of your opponent's Life cards.",
+    "effect_ja": "【ブロッカー】\n【登場時】自分の手札1枚を捨てることができる：相手のライフの枚数以下のコストを持つ相手のキャラ1枚までを、KOする。",
+    "image_source": "https://www.youtube.com/watch?v=TsW38MGGdsI",
+    "img_full_url": "",
+    "img_url": "",
+    "life": null,
+    "manual_source": "screenshot",
+    "name": "甘・福爾＆皮耶爾",
+    "name_en": "Gan.Fall & Pierre",
+    "name_hans": "甘・福尔＆皮耶尔",
+    "name_ja": "ガン・フォール＆ピエール",
+    "pack_id": "EB-06",
+    "power": 6000,
+    "preview": true,
+    "rarity": "R",
+    "reveal_source": "https://www.youtube.com/watch?v=TsW38MGGdsI",
+    "temp_image": true,
+    "text_origin": "self_translated_temporary",
+    "text_source": "official_youtube_card_image",
+    "traits": [
+      "動物",
+      "空島"
+    ],
+    "traits_en": [
+      "Animal",
+      "Sky Island"
+    ],
+    "trigger": "",
+    "trigger_en": "",
+    "unconfirmed": true,
+    "effect_hans": "【防御】\n【登场时】可以废弃1张自己的手牌：KO最多1张对手费用数值在对手的生命值卡张数以下的角色卡。"
   }
 }
