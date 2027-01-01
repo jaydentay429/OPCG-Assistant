@@ -14,7 +14,7 @@ describe("home document title", () => {
     );
     assert.equal(
       homeDocumentTitle("en"),
-      "OPCG Card Assistant (optcgassistant) | OPCG Assistant Card Search, Deck Building, Tournament Decks",
+      "OPTCG Assistant: One Piece Card Lists, Decks and Prices",
     );
   });
 });

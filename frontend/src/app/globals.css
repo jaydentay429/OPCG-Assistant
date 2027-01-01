@@ -10754,6 +10754,32 @@ a.community-nav-btn:active {
   display: inline-block;
   margin-left: 0.4rem;
 }
+.set-row-unrevealed td {
+  color: var(--text-muted);
+}
+.set-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  margin: 0;
+}
+.set-facts dt,
+.set-facts dd > span {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.set-facts dd {
+  margin: 0;
+}
+.set-facts dd > span {
+  display: block;
+}
+.set-facts time,
+.set-facts strong {
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 .set-printings {
   display: block;
   color: var(--text-muted);

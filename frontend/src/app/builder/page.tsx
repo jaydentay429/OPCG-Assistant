@@ -13,12 +13,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const { lang, L } = await serverCopy();
   return buildPageMetadata({
     title: L(
-      "卡組構築 | OPCG 卡牌助手 - 打造你的最強牌組",
-      "Deck Builder | OPCG Card Assistant - build your ONE PIECE Card Game deck",
+      "OPCG 組牌器｜線上組牌網站，自動算整副價錢",
+      "OPTCG Deck Builder with Prices | Free Online",
     ),
     description: L(
-      "線上構築 OPCG / 航海王卡牌卡組：選擇領導卡、編輯主牌與費用曲線、檢查張數限制，並儲存或分享你的牌組列表。",
-      "Build ONE PIECE Card Game (OPCG) decks online: pick a leader, edit the main deck and cost curve, check copy limits, then save or share your deck list.",
+      "線上構築 OPCG / 航海王卡牌卡組：選擇領導卡、編輯主牌與費用曲線、檢查張數限制，自動加總整副市價，並儲存或分享你的牌組列表。",
+      "Build ONE PIECE Card Game (OPCG) decks online: pick a leader, edit the main deck and cost curve, check copy limits, see the whole deck's price, then save or share your deck list.",
     ),
     path: "/builder",
     absoluteTitle: true,
