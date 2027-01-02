@@ -48,6 +48,12 @@ export function allSetPages(): SetIndexEntry[] {
   return [...SETS, ...empty.map((code) => ({ code, count: 0, cards: [] }))];
 }
 
+/** Index rows for card numbers from any set, in the order given. Unknown numbers are left out. */
+export function cardsByNumber(ids: string[]): SetCardRow[] {
+  const byId = new Map(SETS.flatMap((s) => s.cards).map((c) => [c.id, c]));
+  return ids.map((id) => byId.get(id)).filter((c): c is SetCardRow => Boolean(c));
+}
+
 export function setLabel(code: string): string {
   const c = String(code || "").toUpperCase();
   if (c === "P") return "P 宣傳卡";
