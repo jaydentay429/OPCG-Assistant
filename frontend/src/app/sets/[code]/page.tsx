@@ -18,7 +18,7 @@ import { serverCopy, type ServerCopy } from "@/lib/serverCopy";
 import { ANNOUNCED_SETS } from "@/lib/announcedSets";
 import { rarityCounts, setTableRows, unrevealedNumbers, type SetTableRow } from "@/lib/setFacts";
 import { setProduct, setProductName, todayUtc8, usdPrice, yenPrice } from "@/lib/setProducts";
-import { allSets, getSetPage, setLabel, setLabelEn, type SetCardRow, type SetIndexEntry } from "@/lib/sets";
+import { allSets, cardsByNumber, getSetPage, setLabel, setLabelEn, type SetCardRow, type SetIndexEntry } from "@/lib/sets";
 
 const LASTMOD = cardLastmod as Record<string, string>;
 
@@ -49,13 +49,14 @@ function setView(copy: ServerCopy, set: SetIndexEntry) {
   const unconfirmed = rows.filter((c) => c.unconfirmed).length;
   // The official list is not out: what the product page announced, and the numbers still missing.
   const announced = unconfirmed || !rows.length ? ANNOUNCED_SETS[code] || null : null;
+  const reprints = cardsByNumber(announced?.reprints?.ids || []);
   const unrevealed = announced ? unrevealedNumbers(rows) : [];
   const rarities = rarityCounts(rows);
   const rarityText = rarities.map((r) => `${r.rarity} ${r.count}`).join(L("、", ", "));
   const leaders = rows.filter((c) => c.type === "Leader");
   const secrets = rows.filter((c) => c.rarity === "SEC");
   const updated = set.cards.map((c) => LASTMOD[c.id] || "").sort().at(-1)?.slice(0, 10) || "";
-  return { code, label, name, fullLabel, product, rows, unconfirmed, announced, unrevealed, rarities, rarityText, leaders, secrets, updated };
+  return { code, label, name, fullLabel, product, rows, unconfirmed, announced, reprints, unrevealed, rarities, rarityText, leaders, secrets, updated };
 }
 
 type SetView = ReturnType<typeof setView>;
@@ -70,6 +71,12 @@ function countText(copy: ServerCopy, v: SetView): string {
   const n = v.rows.length;
   const s = n === 1 ? "" : "s";
   if (v.code === "DON") return copy.L(`本站收錄 ${n} 張`, `${n} cards on this site`);
+  if (!n && v.reprints.length) {
+    return copy.L(
+      `目前已公開 ${v.reprints.length} 種再錄卡，${v.label} 編號的卡還沒有公開`,
+      `${v.reprints.length} reprints revealed so far and no ${v.label}-numbered cards yet`,
+    );
+  }
   if (!n) return copy.L("還沒有公開卡牌", "no cards revealed yet");
   // PRB packs are mostly reprints under their original numbers, so this is not the pack's size.
   if (/^PRB/.test(v.code)) return copy.L(`PRB 編號卡 ${n} 張`, `${n} PRB-numbered card${s}`);
@@ -108,6 +115,12 @@ function descriptionFor(copy: ServerCopy, v: SetView): string {
     );
   }
   const release = releaseText(copy, v);
+  if (!v.rows.length && v.reprints.length) {
+    return copy.L(
+      `${v.fullLabel}（海賊王卡牌${kindOf(copy, v.code)}）${release} 發售。整理官網公布的售價、每包張數和種類數，並列出已公開的 ${v.reprints.length} 種再錄卡；${v.label} 編號的卡公開後會列在這裡。`,
+      `${v.fullLabel}, a One Piece TCG ${kindOf(copy, v.code)}, releases ${release}. Official price, cards per pack and the ${v.reprints.length} reprints revealed so far. ${v.label}-numbered cards will be added once revealed.`,
+    );
+  }
   if (!v.rows.length) {
     return copy.L(
       `${v.fullLabel}（海賊王卡牌${kindOf(copy, v.code)}）${release} 發售。整理官網公布的售價、每包張數和種類數，卡牌公開後會列在這裡。`,
@@ -144,8 +157,8 @@ function faqFor(
     question: L(`${label} 有幾張卡？`, `How many cards are in ${label}?`),
     answer: v.announced
       ? L(
-          `官網寫的是全 ${v.announced.types} 種（種類數通常包含異畫，不等於卡號數：EB-05 官網寫全 75+2 種，卡號是 61 個）。${v.rows.length ? `本站目前收錄已公開的 ${v.rows.length} 個卡號` : "目前還沒有公開卡牌"}，總卡號數要等官方卡表公布。`,
-          `The official product page lists ${v.announced.types} types. Types usually include alternate arts, so this is not the number of card numbers: EB-05 was listed as 75+2 types and has 61 numbers. ${v.rows.length ? `This site lists the ${v.rows.length} numbers revealed so far` : "No cards have been revealed yet"}; the full count will be known when the official card list is published.`,
+          `官網寫的是全 ${v.announced.types} 種（種類數通常包含異畫，不等於卡號數：EB-05 官網寫全 75+2 種，卡號是 61 個）。${v.rows.length ? `本站目前收錄已公開的 ${v.rows.length} 個卡號` : v.reprints.length ? `目前已公開 ${v.reprints.length} 種再錄卡，${label} 編號的卡還沒有公開` : "目前還沒有公開卡牌"}，總卡號數要等官方卡表公布。`,
+          `The official product page lists ${v.announced.types} types. Types usually include alternate arts, so this is not the number of card numbers: EB-05 was listed as 75+2 types and has 61 numbers. ${v.rows.length ? `This site lists the ${v.rows.length} numbers revealed so far` : v.reprints.length ? `${v.reprints.length} reprints have been revealed, but no ${label}-numbered cards yet` : "No cards have been revealed yet"}; the full count will be known when the official card list is published.`,
         )
       : v.unconfirmed
       ? L(
@@ -461,6 +474,35 @@ export default async function SetPage({ params }: { params: Promise<{ code: stri
         </section>
       ) : null}
 
+      {v.announced?.reprints && v.reprints.length ? (
+        <section>
+          <h2>{L("已公開的再錄卡", "Reprints revealed so far")}</h2>
+          <p className="muted">
+            {L(
+              `官方在 ${v.announced.reprints.announcedOn} 的 `,
+              `The official `,
+            )}
+            <a href={v.announced.reprints.source} target="_blank" rel="noopener noreferrer nofollow">
+              {L("YouTube 節目", "YouTube show")}
+            </a>
+            {L(
+              `公布，${label} 收錄 ${v.announced.reprints.total} 種再錄卡，目前公開了這 ${v.reprints.length} 種。再錄卡沿用原本的卡號，換上新的卡圖；下面連到原卡號的卡頁。`,
+              ` on ${v.announced.reprints.announcedOn} said ${label} includes ${v.announced.reprints.total} reprinted cards and showed these ${v.reprints.length}. Reprints keep their original numbers and get new art; the links open the original card pages.`,
+            )}
+          </p>
+          <ul className="set-card-list">
+            {v.reprints.map((c) => (
+              <li key={c.id}>
+                <Link href={href(`/cards/${encodeURIComponent(c.id)}`)}>
+                  <span className="set-card-id">{displayCardId(c.id)}</span>
+                  <span>{cardName(copy, c)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <section>
         <h2>{L(`${label} 全部卡牌`, `All ${label} cards`)}</h2>
         {rows.length ? (
@@ -468,8 +510,8 @@ export default async function SetPage({ params }: { params: Promise<{ code: stri
         ) : (
           <p className="muted">
             {L(
-              `官方還沒有公開 ${label} 的卡牌。公開後會依卡號列在這裡。`,
-              `No ${label} cards have been revealed yet. They will be listed here by number once they are.`,
+              `官方還沒有公開 ${label} ${v.reprints.length ? "編號" : ""}的卡牌。公開後會依卡號列在這裡。`,
+              `No ${label}${v.reprints.length ? "-numbered" : ""} cards have been revealed yet. They will be listed here by number once they are.`,
             )}
           </p>
         )}

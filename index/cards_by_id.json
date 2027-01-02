@@ -216844,5 +216844,63 @@
     "trigger_en": "",
     "unconfirmed": true,
     "effect_hans": "【防御】\n【登场时】可以废弃1张自己的手牌：KO最多1张对手费用数值在对手的生命值卡张数以下的角色卡。"
+  },
+  "EB06-038": {
+    "attributes": [
+      "斬"
+    ],
+    "attributes_en": [
+      "Slash"
+    ],
+    "block_number": 5,
+    "card_id": "EB06-038",
+    "card_sets": [
+      "EAST BLUE【EB-06】"
+    ],
+    "card_type": "Character",
+    "card_type_en": "Character",
+    "category": "Character",
+    "category_en": "Character",
+    "colors": [
+      "紫"
+    ],
+    "colors_en": [
+      "Purple"
+    ],
+    "cost": 4,
+    "counter": 2000,
+    "effect": "【登場時】從咚‼卡組追加最多1張休息狀態的咚‼卡。之後，若自己的領航卡未擁有《海軍》特徵時，廢棄1張自己的手牌。",
+    "effect_en": "[On Play] Add up to 1 DON!! card as rested from your DON!! deck. Then, if your Leader does not have the {Navy} type, trash 1 card from your hand.",
+    "effect_ja": "【登場時】ドン!!デッキからドン!!1枚までを、レストで追加する。その後、自分のリーダーが特徴《海軍》を持たない場合、自分の手札1枚を捨てる。",
+    "image_source": "https://x.com/ONEPIECE_tcg/status/2138817497713537453",
+    "img_full_url": "",
+    "img_url": "",
+    "life": null,
+    "manual_source": "screenshot",
+    "name": "達絲琪",
+    "name_en": "Tashigi",
+    "name_hans": "达斯琪",
+    "name_ja": "たしぎ",
+    "pack_id": "EB-06",
+    "power": 5000,
+    "preview": true,
+    "rarity": "R",
+    "reveal_source": "https://x.com/ONEPIECE_tcg/status/2138817497713537453",
+    "temp_image": true,
+    "text_origin": "self_translated_temporary",
+    "text_source": "official_x_card_image",
+    "traits": [
+      "東方藍",
+      "海軍"
+    ],
+    "traits_en": [
+      "East Blue",
+      "Navy"
+    ],
+    "trigger": "",
+    "trigger_en": "",
+    "unconfirmed": true,
+    "effect_hans": "【登场时】从咚‼卡组追加最多1张休息状态的咚‼卡。之后，若自己的领航卡未拥有《海军》特征时，废弃1张自己的手牌。",
+    "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2138817511369896178"
   }
 }
