@@ -1465,6 +1465,7 @@ const NAME_HANS_BY_EN: Record<string, string> = {
   "You Need Me, Don't You?!!♡": "你需要我对吧!!?♡",
   "You'll Frighten Me... ♡": "本宫…好害怕哦♡",
   "You're Just Not My Type!": "你不是我喜欢的类型啦…………!!",
+  "You're Putting Your Life on the Line by Pointing That at Me": "既然拔了枪，就要赌上性命",
   "You're the One Who Should Disappear.": "那就你消失吧",
   "Younger Brother Marine": "海兵弟",
   "Yu": "小悠",

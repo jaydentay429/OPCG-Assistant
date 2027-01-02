@@ -216902,5 +216902,61 @@
     "unconfirmed": true,
     "effect_hans": "【登场时】从咚‼卡组追加最多1张休息状态的咚‼卡。之后，若自己的领航卡未拥有《海军》特征时，废弃1张自己的手牌。",
     "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2138817511369896178"
+  },
+  "EB06-011": {
+    "attributes": [],
+    "attributes_en": [],
+    "block_number": 5,
+    "card_id": "EB06-011",
+    "card_sets": [
+      "EAST BLUE【EB-06】"
+    ],
+    "card_type": "Event",
+    "card_type_en": "Event",
+    "category": "Event",
+    "category_en": "Event",
+    "colors": [
+      "紅"
+    ],
+    "colors_en": [
+      "Red"
+    ],
+    "cost": 6,
+    "counter": null,
+    "effect": "【主要】若自己的領航卡擁有《紅髮海賊團》特徵時，最多2張對手的角色卡，在這個回合，力量值-5000。之後，將最多1張對手力量值2000以下的角色卡放置到廢棄區。\n【觸發器】抽2張卡片，並廢棄1張自己的手牌。",
+    "effect_en": "[Main] If your Leader has the {Red-Haired Pirates} type, give up to 2 of your opponent's Characters −5000 power during this turn. Then, trash up to 1 of your opponent's Characters with 2000 power or less.\n[Trigger] Draw 2 cards and trash 1 card from your hand.",
+    "effect_ja": "【メイン】自分のリーダーが特徴《赤髪海賊団》を持つ場合、相手のキャラ2枚までを、このターン中、パワー-5000。その後、相手のパワー2000以下のキャラ1枚までを、トラッシュに置く。\n【トリガー】カード2枚を引き、自分の手札1枚を捨てる。",
+    "image_source": "https://x.com/ONEPIECE_tcg/status/2139179878473752788",
+    "img_full_url": "",
+    "img_url": "",
+    "life": null,
+    "manual_source": "screenshot",
+    "name": "既然拔了槍，就要賭上性命",
+    "name_en": "You're Putting Your Life on the Line by Pointing That at Me",
+    "name_hans": "既然拔了枪，就要赌上性命",
+    "name_ja": "銃を抜いたからには命を懸けろよ",
+    "pack_id": "EB-06",
+    "power": null,
+    "preview": true,
+    "rarity": "C",
+    "reveal_source": "https://x.com/ONEPIECE_tcg/status/2139179878473752788",
+    "temp_image": true,
+    "text_origin": "self_translated_temporary",
+    "text_source": "official_x_card_image",
+    "traits": [
+      "東方藍",
+      "紅髮海賊團"
+    ],
+    "traits_en": [
+      "East Blue",
+      "Red-Haired Pirates"
+    ],
+    "trigger": "【觸發器】抽2張卡片，並廢棄1張自己的手牌。",
+    "trigger_en": "[Trigger] Draw 2 cards and trash 1 card from your hand.",
+    "unconfirmed": true,
+    "effect_hans": "【主要】若自己的领航卡拥有《红发海贼团》特征时，最多2张对手的角色卡，在这个回合，力量值-5000。之后，将最多1张对手力量值2000以下的角色卡放置到废弃区。\n【触发器】抽2张卡片，并废弃1张自己的手牌。",
+    "trigger_hans": "【触发器】抽2张卡片，并废弃1张自己的手牌。",
+    "trigger_ja": "【トリガー】カード2枚を引き、自分の手札1枚を捨てる。",
+    "reveal_announcement": "https://x.com/ONEPIECE_tcg_EN/status/2139179894697246774"
   }
 }
